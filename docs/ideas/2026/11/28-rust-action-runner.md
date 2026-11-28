@@ -4,7 +4,7 @@
 |---|---|
 | Date | 2026-11-28 |
 | Status | Idea for discussion; no implementation or migration is approved. |
-| Scope | Replacing Make as an ASC action entry point, not implementing GNU Make. |
+| Scope | An ASC action runner, a possible Rust DSL interpreter, and ideas for restricted agent access; not implementing GNU Make. |
 | Evidence | Static inspection of this checkout; no compatibility audit or runtime test was performed for this idea. |
 
 ## Intent
@@ -49,6 +49,56 @@ This is a direction to investigate, not a settled interface. In particular,
 existing calls that use ASC's Make escaping conventions would need an explicit
 migration or compatibility decision; the new runner should not silently decode
 ordinary arguments as though they had passed through Make.
+
+## A Rust DSL interpreter and restricted entry points
+
+A further possibility is to implement the ASC DSL interpreter itself in Rust,
+parse a request into structured calls, and map each call to an ASC entry point.
+A policy layer could then decide which calls an agent may request, with which
+arguments and under which execution constraints. This resembles a firewall for
+ASC actions: it would evaluate structured operations against policy rather than
+rely only on filtering text. A WAF is an analogy for the policy function, not a
+claim that HTTP or web-application rules are involved.
+
+For example, one agent might be allowed to list local information while another
+may also run selected tests. A policy could consider the agent identity, action,
+arguments, target environment, and resource limits. Default-deny, explicit
+grants, and a record of allowed and denied requests are possibilities to explore.
+Action names alone may be too coarse: an allowed action may accept a dangerous
+argument, call another action, execute a shell or arbitrary program, or reach a
+remote system. Policies would need to cover those indirect capabilities too.
+
+The current [DSL specification](../../../specs/asc/dsl.md) describes the
+interpreter as intended for trusted callers; resolved actions run with the
+caller's privileges. A Rust parser or an allowlist by itself would not change
+that. It is also not established that every ASC call currently goes through the
+DSL: scripts and Make targets can be invoked directly. Therefore, making the
+interpreter a meaningful enforcement point would require an independently
+enforced boundary around the agent and its processes, so they cannot bypass it
+by running scripts, Make, a shell, or another tool directly.
+
+Possible arrangements include a restricted agent environment and a separate
+broker that authenticates the agent, applies policy, and launches permitted
+actions in a suitably constrained execution environment. The broker, its
+policy, action mappings, scripts, credentials, and relevant configuration
+would need protection from modification by the restricted agent. Isolation
+would also need to account for filesystem access, environment variables,
+network access, process creation, inherited credentials, and the privileges of
+child processes. The appropriate operating-system or container mechanisms and
+their supported platforms remain open questions.
+
+The interaction with existing actions needs particular care. An action may use
+hooks or invoke other scripts directly; restricting only the initial request
+does not automatically constrain what that action subsequently does. A later
+investigation should identify which actions can be safely exposed, which need
+stronger isolation or redesign, and whether internal calls need mediation.
+This is a possible security architecture, not a promise that existing ASC
+actions are sandboxed or that a Rust implementation alone would sandbox them.
+
+A pure Rust interpreter would also need an explicit compatibility study against
+the existing DSL's grammar, binding and resolution behavior, error handling,
+and execution semantics. Whether it replaces the Bash interpreter, coexists
+with it, or exposes a smaller restricted language is undecided.
 
 ## Compatibility work to investigate
 
@@ -105,5 +155,13 @@ against actual requirements before committing to a new toolchain.
 - Which project-specific Make features must remain available?
 - Should discovery remain in Bash permanently, or eventually move to the runner?
 - Which platforms and installation methods must the runner support?
+- What agent identities and trust boundaries are available, and who controls
+  policy and its updates?
+- Which actions and argument combinations are safe to expose to each class of
+  agent, including the capabilities of their hooks and child processes?
+- Should restricted agents use the full DSL or a smaller subset, and should a
+  complete multi-call program be authorized before any call executes?
+- What isolation, resource limits, audit records, and denial behavior would be
+  needed, and how would attempts to bypass the broker be tested?
 
 Nothing in this idea changes ASC behavior or authorizes implementation.

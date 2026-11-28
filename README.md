@@ -428,16 +428,16 @@ The "main" branch is currently still in a massive rewrite state. But here's the 
 - Branches like `v1.1.0-alpha` are meant for current merged, up to date work in progress following the Semver convention
 - There are no other enforced branch names
 
-#### What we do in the shadows (of gitignore, not the tv show)
-
 Whichever issue system (or any other organizing convention) is in use, those would dictate the branch naming convention.
+
+#### What we do in the shadows (of gitignore, not the tv show)
 
 ASC is an agnostic, "free for all" namespace squatting system.
 
 Its [.gitignore](.gitignore) (TODO should we just generate it instead of manual editing ?) default conventions include :
 
 - any file or folder named with the following prefix : `._` (ex : `scripts/asc/contrib/asc/._penpot`) is ignored; for use cases like a "shadow stash"
-- anything inside `data/` is ignored (except ASC default README files)
+- anything inside `data/` is ignored (except ASC default README files and paths)
 - same for `scripts/asc/local/`, historically meant for local hardcoded manual tests
 - and also :
 
