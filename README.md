@@ -436,7 +436,8 @@ ASC is an agnostic, "free for all" namespace squatting system.
 
 Its [.gitignore](.gitignore) (TODO should we just generate it instead of manual editing ?) default conventions include :
 
-- anything inside `data/` is ignored
+- any file or folder named with the following prefix : `._` (ex : `scripts/asc/contrib/asc/._penpot`) is ignored; for use cases like a "shadow stash"
+- anything inside `data/` is ignored (except ASC default README files)
 - same for `scripts/asc/local/`, historically meant for local hardcoded manual tests
 - and also :
 
