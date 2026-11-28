@@ -52,7 +52,7 @@ The main README (this file) is authoritative on the meaning associated with ASC 
   - [Skills, Instructions, Capabilities (`AGENTS.md` & `SKILL.md`)](#skills-instructions-capabilities-agentsmd--skillmd)
   - [Design patterns vs. Anti-patterns](#design-patterns-vs-anti-patterns)
     - [Design patterns : DOS / HOWTOS, tutorials](#design-patterns--dos--howtos-tutorials)
-  - [Extension points tree cache](#extension-points-tree-cache)
+  - [Yaml "codec" for state : tree cache diff](#yaml-codec-for-state--tree-cache-diff)
     - [Anti-patterns : DONTS / GUARDS, "gates"](#anti-patterns--donts--guards-gates)
   - [Correlations between the `data/` and `docs/` files](#correlations-between-the-data-and-docs-files)
   - [REVIEWS, GOALS : Enforcement, "alignment" (drift control), completion / progress](#reviews-goals--enforcement-alignment-drift-control-completion--progress)
@@ -327,15 +327,15 @@ But how does hydration works ?
 
 TODO We need a Yaml "codec" for state. It would give the ability to hydrate builder strings, templates and design patterns using Yaml (data) files as input (and controls like foreach, etc), and cross-referencing the mutable env vars as defined in the ASC implementations themselves, possibly under manipulation by the Rust ASC interpreter instead of make.
 
-### Extension points tree cache
+### Yaml "codec" for state : tree cache diff
 
-TODO the idea is to store in plan text something easily decoded by enforcing strict indenting, syntax, and naming conventions.
+TODO the idea is to store in plan text something easily decoded by enforcing strict indenting, syntax, and naming conventions. See `data/asc/active.tree.txt` - currently :
 
-Example :
-
-```txt
-
+```sh
+make tree-write
 ```
+
+This, combined with gitignored balanced decisions, leads to a minimalist "sync" system - both from ASC "mother" upstream repo and from any other project "dev stack" repo in other ASC project instances.
 
 #### Anti-patterns : DONTS / GUARDS, "gates"
 
