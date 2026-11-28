@@ -3,8 +3,9 @@
 ##
 # Writes Git-visible and enabled-extension trees for this instance.
 #
-# The active tree uses the extension ignore file selected by ASC bootstrap.
-# Git-tracked files remain visible even when they match Git ignore rules.
+# The active tree uses the extension ignore file selected by ASC bootstrap,
+# omits subject-ignore files and root editor settings, and includes an existing
+# local pre-commit hook. Git-tracked files remain visible even when ignored.
 #
 # @example
 #   asc/instance/tree/write.sh
@@ -63,11 +64,11 @@ awk '
     if (skip && depth <= skip_depth) {
       skip = 0
     }
-    if (!skip && ignored[path]) {
+    if (!skip && (ignored[path] || path == ".vscode")) {
       skip = 1
       skip_depth = depth
     }
-    if (!skip) {
+    if (!skip && line != ".asc_subjects_ignore") {
       print
     }
   }
@@ -75,14 +76,34 @@ awk '
   data/asc/cache/not-gitignored.tree.txt > data/asc/active.tree.txt \
   || throw "Error in $BASH_SOURCE line $LINENO: failed to write 'data/asc/active.tree.txt'."
 
-# TODO now do a post-processing phase where files like :
-# asc/.asc_subjects_ignore
-# are also filtered out from the active tree.
+# TODO do this for all default commit hooks :
+arr=()
+arr+=('applypatch-msg')
+arr+=('pre-applypatch')
+arr+=('post-applypatch')
+arr+=('pre-commit')
+arr+=('prepare-commit-msg')
+arr+=('commit-msg')
+arr+=('post-commit')
+arr+=('pre-rebase')
+arr+=('post-checkout')
+arr+=('post-merge')
+arr+=('pre-push')
+arr+=('pre-receive')
+arr+=('update')
+arr+=('post-update')
+arr+=('post-receive')
+arr+=('post-update')
+arr+=('push-to-checkout')
+arr+=('pre-auto-gc')
+arr+=('post-rewrite')
+arr+=('rebase')
+arr+=('sendemail-validate')
+arr+=('fsmonitor-watchman')
 
-# Finally, things like the following can be excluded as they have their place in
-# this repo, but not for the use cases the "active tree" will have :
-#   .vscode
-
-# On the contrary, files like :
-# .git/hooks/pre-commit
-# must be in the active tree.
+for name in "${arr[@]}"; do
+  if [[ -f ".git/hooks/$name" ]]; then
+    printf ".git/\n  hooks/\n    $name\n" >> data/asc/active.tree.txt \
+      || throw "Error in $BASH_SOURCE line $LINENO: failed to append the pre-commit hook to 'data/asc/active.tree.txt'."
+  fi
+done
