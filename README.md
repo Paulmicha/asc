@@ -52,6 +52,7 @@ The main README (this file) is authoritative on the meaning associated with ASC 
   - [Skills, Instructions, Capabilities (`AGENTS.md` & `SKILL.md`)](#skills-instructions-capabilities-agentsmd--skillmd)
   - [Design patterns vs. Anti-patterns](#design-patterns-vs-anti-patterns)
     - [Design patterns : DOS / HOWTOS, tutorials](#design-patterns--dos--howtos-tutorials)
+  - [Extension points tree cache](#extension-points-tree-cache)
     - [Anti-patterns : DONTS / GUARDS, "gates"](#anti-patterns--donts--guards-gates)
   - [Correlations between the `data/` and `docs/` files](#correlations-between-the-data-and-docs-files)
   - [REVIEWS, GOALS : Enforcement, "alignment" (drift control), completion / progress](#reviews-goals--enforcement-alignment-drift-control-completion--progress)
@@ -66,6 +67,7 @@ The main README (this file) is authoritative on the meaning associated with ASC 
     - [Quick mode (one-shots)](#quick-mode-one-shots)
   - [Git workflow](#git-workflow)
     - [What we do in the shadows (of gitignore, not the tv show)](#what-we-do-in-the-shadows-of-gitignore-not-the-tv-show)
+    - [Branching VS Forking](#branching-vs-forking)
   - [Correlations between `data/`, `docs/` and worflow phase](#correlations-between-data-docs-and-worflow-phase)
 - [ASC concepts](#asc-concepts)
   - [General notes](#general-notes)
@@ -307,6 +309,34 @@ TODO Introduction paragraph. Skills need to be aware of such docs (markdown pros
 
 TODO see `asc/extensions/builder` + decide if we need a more "controlled" vocabulary like [Atomic Design](https://atomicdesign.bradfrost.com/chapter-2/).
 
+The builder's job is to implement something like, with `$scope` (variable name as used below) = `"$subject/$action"` or `"$subject/$object/$action"` :
+
+```txt
+gen(doc,plan,new,data/$scope/YYYY/MM/DD-$plan_name.data.yml)
+```
+
+The builder extension currently provides basic "template hydratation" (in bash), so don't expect miracles. But it currently is distinguished in 3 levels occupying central pivots in our "free for all" namespace squatting system :
+
+- string templates (stdin) = `str` = `asc/extensions/builder/instance/src.sh`
+- file templates = `tpl` = `asc/extensions/builder/instance/tpl.sh`
+- design patterns = `gen` = `asc/extensions/builder/instance/gen.sh`
+
+The comparison with the Atomic Design methodology works on their shared nested organization.
+
+But how does hydration works ?
+
+TODO We need a Yaml "codec" for state. It would give the ability to hydrate builder strings, templates and design patterns using Yaml (data) files as input (and controls like foreach, etc), and cross-referencing the mutable env vars as defined in the ASC implementations themselves, possibly under manipulation by the Rust ASC interpreter instead of make.
+
+### Extension points tree cache
+
+TODO the idea is to store in plan text something easily decoded by enforcing strict indenting, syntax, and naming conventions.
+
+Example :
+
+```txt
+
+```
+
 #### Anti-patterns : DONTS / GUARDS, "gates"
 
 TODO see `docs/anti-patterns` + decide **how to "wire" these with agents skills**, perhaps as a generic hook that generates skills and/or docs somewhere gitignored (like the `data` folder).
@@ -456,6 +486,10 @@ Its [.gitignore](.gitignore) (TODO should we just generate it instead of manual 
 
 TODO what about NEXT_STEPS.md + variants ?
 TODO what about gates.yml + variants ?
+
+#### Branching VS Forking
+
+TODO document the use of `scripts/asc/override/` - cf. builder (execution phase).
 
 ### Correlations between `data/`, `docs/` and worflow phase
 
