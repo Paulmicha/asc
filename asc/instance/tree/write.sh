@@ -76,8 +76,8 @@ git ls-files --cached --others --exclude-standard -z |
         }
       }
     }
-  ' <(printf '%s\0' "${extensions_ignore_arr[@]}") - || throw \
-    "Error in $BASH_SOURCE line $LINENO: failed to write instance trees."
+  ' <( printf '%s\0' "${extensions_ignore_arr[@]}" ) - \
+  || throw "Error in $BASH_SOURCE line $LINENO: failed to write instance trees."
 
 hooks_path=$(git rev-parse --git-path hooks) || throw \
   "Error in $BASH_SOURCE line $LINENO: failed to resolve Git hooks directory."
