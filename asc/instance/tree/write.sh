@@ -103,7 +103,7 @@ arr+=('fsmonitor-watchman')
 
 for name in "${arr[@]}"; do
   if [[ -f ".git/hooks/$name" ]]; then
-    printf ".git/\n  hooks/\n    $name\n" >> data/asc/active.tree.txt \
-      || throw "Error in $BASH_SOURCE line $LINENO: failed to append the pre-commit hook to 'data/asc/active.tree.txt'."
+    printf ".git/\n  hooks/\n    $name\n" >> data/asc/active.tree.txt || throw \
+      "Error in $BASH_SOURCE line $LINENO: failed to append the $name hook to 'data/asc/active.tree.txt'."
   fi
 done
