@@ -69,6 +69,7 @@ The main README (this file) is authoritative on the meaning associated with ASC 
     - [What we do in the shadows (of gitignore, not the tv show)](#what-we-do-in-the-shadows-of-gitignore-not-the-tv-show)
   - [Correlations between `data/`, `docs/` and worflow phase](#correlations-between-data-docs-and-worflow-phase)
   - [Synchronization](#synchronization)
+    - [Full ASC "mother" (re)install](#full-asc-mother-reinstall)
     - [Incremental updates using tree cache diff](#incremental-updates-using-tree-cache-diff)
 - [ASC concepts](#asc-concepts)
   - [General notes](#general-notes)
@@ -532,6 +533,10 @@ uses [batch directories](data/test/result/local/README.md).
 ### Synchronization
 
 The `data` and `docs` dirs can be used to sync things like configurations, default values, fixtures across local and/or remote instances, etc. First, we need to decide what travels - e.g. ASC specs, anti-patterns, etc. This is currently implemented as :
+
+#### Full ASC "mother" (re)install
+
+This can run from any ASC project instance, and it will use the local state of ASC core files in the git work tree as a source to overwrite a manually hardcoded list of dirs and files in the given path to any other ASC project instance.
 
 ```sh
 # Synchronize (replace) another project instance files from the current local
