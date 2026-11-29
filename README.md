@@ -546,6 +546,14 @@ make core-install path/to/folder
 asc/core/install.sh path/to/folder
 ```
 
+The alternative is to create a temporary git shallow clone of the ASC "mother" repo from the [public github repo](https://github.com/Paulmicha/asc) as a source for the same result, in which case, use the `upgrade` action :
+
+```sh
+make core-upgrade
+# Or :
+asc/core/upgrade.sh
+```
+
 #### Incremental updates using tree cache diff
 
 TODO the idea is to avoid doing a full `make reinit` for little specific changes. The active tree could be used for that (in case of ASC upstream mother repo upgrades or any upstream change to be merged into project instances).
