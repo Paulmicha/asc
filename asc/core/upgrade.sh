@@ -6,6 +6,8 @@
 # Deletes and replaces the following folders with contents from ASC main public
 # repo :
 # - asc
+# - docs/specs/asc
+# - docs/anti-patterns/asc, general, and python
 # - scripts/asc/contrib/asc
 # - the shared ASC skill directories under .agents/skills
 #
@@ -98,6 +100,9 @@ esac
 dirs_swapped=()
 dirs_swapped+=('asc')
 dirs_swapped+=('docs/specs/asc')
+dirs_swapped+=('docs/anti-patterns/asc')
+dirs_swapped+=('docs/anti-patterns/general')
+dirs_swapped+=('docs/anti-patterns/python')
 dirs_swapped+=('scripts/asc/contrib/asc')
 dirs_swapped+=('.agents/skills/asc-actions-priority')
 dirs_swapped+=('.agents/skills/asc-author-code')
@@ -105,7 +110,8 @@ dirs_swapped+=('.agents/skills/asc-author-docs')
 dirs_swapped+=('.agents/skills/asc-mother-guard')
 
 # Ensure the parent folders of every path that needs replacing already exists.
-mkdir -p 'docs/specs/asc'
+mkdir -p 'docs/specs'
+mkdir -p 'docs/anti-patterns'
 mkdir -p 'scripts/asc/contrib'
 mkdir -p '.agents/skills'
 
