@@ -76,12 +76,12 @@ The main README (this file) is authoritative on the meaning associated with ASC 
   - [ASC data convention](#asc-data-convention)
   - [ASC cache : `data/asc/cache`](#asc-cache--dataasccache)
   - [Logs : `data/log`](#logs--datalog)
-  - [Test `data/test`](#test-datatest)
-    - [Results `data/test/result`](#results-datatestresult)
-    - ["Frozen" results `data/test/frozen`](#frozen-results-datatestfrozen)
-    - [Reports `data/test/report`](#reports-datatestreport)
   - [Temporary files : `data/tmp`](#temporary-files--datatmp)
   - [Host copies and storage](#host-copies-and-storage)
+- [Tests](#tests)
+    - [ASC core tests](#asc-core-tests)
+    - [Pre and post test suite execution (shunit2) functions](#pre-and-post-test-suite-execution-shunit2-functions)
+    - [Test results](#test-results)
 - [ASC concepts](#asc-concepts)
   - [General notes](#general-notes)
   - [Vendor (= third-party) libs](#vendor--third-party-libs)
@@ -113,10 +113,6 @@ The main README (this file) is authoritative on the meaning associated with ASC 
   - [Hosts](#hosts)
   - [(Projet) Instance(s)](#projet-instances)
   - [ASC discovery recap](#asc-discovery-recap)
-  - [Tests](#tests)
-    - [ASC core tests](#asc-core-tests)
-    - [Pre and post test suite execution (shunit2) functions](#pre-and-post-test-suite-execution-shunit2-functions)
-    - [Test results](#test-results)
   - [ASC domain-specific language : *DSL* syntax](#asc-domain-specific-language--dsl-syntax)
 - [Naming convention](#naming-convention)
   - [File names](#file-names)
@@ -794,20 +790,6 @@ TODO
 - `logged-*` prefix ? (logged-thread, logged-batch...)
 - stdout / stderr / both ?
 
-### Test `data/test`
-
-#### Results `data/test/result`
-
-TODO
-
-#### "Frozen" results `data/test/frozen`
-
-TODO
-
-#### Reports `data/test/report`
-
-TODO
-
 ### Temporary files : `data/tmp`
 
 TODO
@@ -823,6 +805,59 @@ One host may hold two checkouts of the same repository. The buffer branch is the
 Storage is several mechanisms at once. A sidecar contract stores volatile instances as YAML under `data/entities/<type>/`. A store names a backend (directory, registry, or a database). The registry stays one string per key. Entity types, instances, and the planned rules extension share one YAML shape for DSL combinations. Secrets stay in `.env-local.yml` or git-crypt. `docs/plans/2026/09/10-begin-entity-system-with-remote-instances.md` is the entity vocabulary. `docs/plans/2026/09/22-xdg-state-store.md` records the accepted host registry path. Memory stays disabled.
 
 &lt;/proposal-2026-09-24&gt;
+
+## Tests
+
+ASC tests are integrated in levels :
+
+- entry point (level 0)
+- test batch (level 1)
+- test suite (level 2)
+- test case (level 3)
+- assertions (level 4)
+
+#### ASC core tests
+
+ASC core provides its own coverage, see :
+
+- level 0 (*entry point*) = `asc/test/core.sh` : defines the `test-core` entry point, which triggers a hook so that other extensions may implement their own low-level ASC tests - i.e. `hook -s 'test' -a 'core' -v 'PROVISION_USING HOST_TYPE HOST_OS'`
+- level 1 (*batch*) = `f_test_batch_exec 'asc/test/core'` in `asc/test/core.hook.sh` : ASC core itself implements its own hook to run default low-level tests
+- level 2 (*suite*) = e.g. `asc/test/core/bootstrap.test.sh` : a test suite is a file named like `$suite.test.sh` in the dir passed as argument to the `f_test_batch_exec()` function
+- level 3 (*case*) = e.g. `test_asc_has_essential_globals()` in `asc/test/core/bootstrap.test.sh` : a single test case is a function named like `test_$case()`
+- level 4 (*assertion*) = individual calls to shunit2 functions like `assertFalse()` or `assertTrue()` inside test case functions (see `asc/vendor/shunit2/shunit2`)
+
+#### Pre and post test suite execution (shunit2) functions
+
+Test suites can implement the following special functions picked up by shunit2 :
+
+```sh
+oneTimeSetUp() {
+  # This runs ONCE before any test starts.
+}
+```
+
+```sh
+oneTimeTearDown() {
+  # Only when teardown is needed (purge, cleanup). Omit if empty.
+}
+```
+
+See the embedded vendor [shunit2 README](asc/vendor/shunit2/README.md) for additional details.
+
+#### Test results
+
+&lt;proposal-2026-11-27&gt;
+
+Test results are written under `data/test/result`. That tree is **Git-ignored**
+in the mother (parent `/data` / nested rules); it is not a tracked archive of
+unstable-branch status. Workflow may later change where results live; do not
+assume commits pick up those files unless an ignore exception says so.
+
+&lt;/proposal-2026-11-27&gt;
+
+- Results `data/test/result`
+- "Frozen" results `data/test/frozen`
+- Reports `data/test/report`
 
 ## ASC concepts
 
@@ -1436,55 +1471,6 @@ hook_ms 'dry-run' -s 'stack' -a 'compose.override' -c 'yml' -v 'DC_YML_VARIANTS'
 - `$ext/stack/compose.yml`
 - `$ext/stack/compose.override.local.dev.yml`
 - etc.
-
-### Tests
-
-ASC tests are integrated in levels :
-
-- entry point (level 0)
-- test batch (level 1)
-- test suite (level 2)
-- test case (level 3)
-- assertions (level 4)
-
-#### ASC core tests
-
-ASC core provides its own coverage, see :
-
-- level 0 (*entry point*) = `asc/test/core.sh` : defines the `test-core` entry point, which triggers a hook so that other extensions may implement their own low-level ASC tests - i.e. `hook -s 'test' -a 'core' -v 'PROVISION_USING HOST_TYPE HOST_OS'`
-- level 1 (*batch*) = `f_test_batch_exec 'asc/test/core'` in `asc/test/core.hook.sh` : ASC core itself implements its own hook to run default low-level tests
-- level 2 (*suite*) = e.g. `asc/test/core/bootstrap.test.sh` : a test suite is a file named like `$suite.test.sh` in the dir passed as argument to the `f_test_batch_exec()` function
-- level 3 (*case*) = e.g. `test_asc_has_essential_globals()` in `asc/test/core/bootstrap.test.sh` : a single test case is a function named like `test_$case()`
-- level 4 (*assertion*) = individual calls to shunit2 functions like `assertFalse()` or `assertTrue()` inside test case functions (see `asc/vendor/shunit2/shunit2`)
-
-#### Pre and post test suite execution (shunit2) functions
-
-Test suites can implement the following special functions picked up by shunit2 :
-
-```sh
-oneTimeSetUp() {
-  # This runs ONCE before any test starts.
-}
-```
-
-```sh
-oneTimeTearDown() {
-  # Only when teardown is needed (purge, cleanup). Omit if empty.
-}
-```
-
-See the embedded vendor [shunit2 README](asc/vendor/shunit2/README.md) for additional details.
-
-#### Test results
-
-&lt;proposal-2026-11-27&gt;
-
-Test results are written under `data/test/result`. That tree is **Git-ignored**
-in the mother (parent `/data` / nested rules); it is not a tracked archive of
-unstable-branch status. Workflow may later change where results live; do not
-assume commits pick up those files unless an ignore exception says so.
-
-&lt;/proposal-2026-11-27&gt;
 
 ### ASC domain-specific language : *DSL* syntax
 
