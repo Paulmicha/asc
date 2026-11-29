@@ -475,6 +475,7 @@ The default ASC [.gitignore](.gitignore) (TODO should we just generate it instea
 - any file or folder named with the following prefix : `._` (ex : `scripts/asc/contrib/asc/._penpot`) is ignored; for use cases like a "shadow stash"
 - anything inside `data/` is ignored (except ASC default README files and paths)
 - same for `scripts/asc/local/`, historically meant for local hardcoded manual tests
+- Recent upstream "mother" repo local copies of files to merge (manually for now), such as `.asc_extensions_ignore.asc-upstream-copy`, `.gitignore.asc-upstream-copy`, `Makefile.asc-upstream-copy`
 - and also :
 
 ```gitignore
