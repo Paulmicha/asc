@@ -71,6 +71,7 @@ The main README (this file) is authoritative on the meaning associated with ASC 
   - [Synchronization](#synchronization)
     - [Full ASC "mother" (re)install](#full-asc-mother-reinstall)
     - [Incremental updates (based on tree snapshots)](#incremental-updates-based-on-tree-snapshots)
+    - [Gradual synchronization](#gradual-synchronization)
 - [ASC concepts](#asc-concepts)
   - [General notes](#general-notes)
   - [Vendor (= third-party) libs](#vendor--third-party-libs)
@@ -595,7 +596,104 @@ asc/cache/sync.sh
 
 We'll need to choose the format most easy to read, lookup, and write (perf).
 
-This, combined with gitignored rules, leads to a minimalist "sync" system - both from ASC "mother" upstream repo and from *any* other project "dev stack" repo in their own ASC project instances.
+TODO The "advertising" of mutable *scoped variables* remains something to be specified - something like :
+
+```text
+asc/
+  instance/
+    throw.echo.hook.sh
+    throw.sh
+      $LV:error
+      $CODE:1
+      $HANDLER:echo
+      $VARIANTS:LV HANDLER HOST_TYPE
+      $ARGS:$@
+```
+
+Or :
+
+```text
+asc/instance/throw.echo.hook.sh
+asc/instance/throw.sh
+asc/instance/throw.sh$LV:error
+asc/instance/throw.sh$CODE:1
+asc/instance/throw.sh$HANDLER:echo
+asc/instance/throw.sh$VARIANTS:LV HANDLER HOST_TYPE
+asc/instance/throw.sh$ARGS:$@
+```
+
+Derived from docblocks excerpts in shell scripts or functions themselves, e.g. :
+
+```text
+# @var LV : String : log level.
+#   Defaults to 'error'.
+#
+# @var CODE : Integer : exit code.
+#   Defaults to 1.
+#
+# @var HANDLER : String : arbitrary hook variant variable to differenciate how
+#   to record (or not) the "exception".
+#   Defaults to 'echo'.
+#
+# @var VARIANTS : String : space-separated hooks variants' variable names.
+#   Defaults to 'LV HANDLER HOST_TYPE'.
+#
+# @var ARGS : String : all arguments passed (as string).
+#   Defaults to "$@".
+```
+
+This, combined with gitignored rules, leads to a minimalist "sync" system, able to tell if some generated files in the data/asc folder needs rebuilding. The diff source can come from either the ASC "mother" upstream repo or from *any* other project "dev stack" repo, tailored to their own ASC project instances (like the [Projet Complexe ASC stack repo](https://github.com/Paulmicha/projet-complexe-asc) example).
+
+#### Gradual synchronization
+
+These may contain hook variants, answering needs such as :
+
+- Does this host (laptop, server) have the necessary software requirements ? (variants : debian, bluefin, pi, synology, tiiny...)
+- Are the software requirements met ?
+- Is the stack started ?
+- Healthchecks ?
+- Multiple project instance on the same host (local domains centralized routing) ?
+- ASC upstream "mother" repo instanciated on the same host ?
+- etc.
+
+This is why the `core-sync` pivot exists (`asc/core/sync.sh`). Here's the crux of it :
+
+```bash
+export instance_path="$1"
+
+if [[ -z "$instance_path" ]]; then
+  instance_path="$PROJECT_DOCROOT"
+fi
+
+if [[ ! -d "$instance_path" ]]; then
+  echo >&2
+  echo "Error in $BASH_SOURCE line $LINENO: instance path does not exist." >&2
+  echo "-> Aborting (1)." >&2
+  echo >&2
+  exit 1
+fi
+
+# Instead of a full, slow "make reinit", target specific diffed trees only.
+# "Wireable" as a git hook or anything.
+asc/dsl.sh << DSL
+
+ext-sync
+cache-sync
+data-sync
+specs-sync
+providers-sync
+models-sync
+skills-sync
+host-sync
+remote-hosts-sync
+agents-sync
+docs-sync
+stack-sync
+
+DSL
+
+exit $?
+```
 
 ## ASC concepts
 
@@ -1637,57 +1735,6 @@ Depending on the selected agent role, it may ultimately produce calls like :
 
 ```txt
 make model-prompt 'codex' 'gpt-6.1-terra-high' 'worspace-foobar' 'path/to/foobar.prompt.md'
-```
-
-The "advertising" of mutable *scoped variables* remains something to be specified.
-
-These may contain hook variants, answering needs such as :
-
-- Does this host (laptop, server) have the necessary software requirements ? (variants : debian, bluefin, pi, synology, tiiny...)
-- Are the software requirements met ?
-- Is the stack started ?
-- Healthchecks ?
-- Multiple project instance on the same host (local domains centralized routing) ?
-- ASC upstream "mother" repo instanciated on the same host ?
-- etc.
-
-This is why the `core-sync` pivot exists (`asc/core/sync.sh`). Here's the crux of it :
-
-```bash
-export instance_path="$1"
-
-if [[ -z "$instance_path" ]]; then
-  instance_path="$PROJECT_DOCROOT"
-fi
-
-if [[ ! -d "$instance_path" ]]; then
-  echo >&2
-  echo "Error in $BASH_SOURCE line $LINENO: instance path does not exist." >&2
-  echo "-> Aborting (1)." >&2
-  echo >&2
-  exit 1
-fi
-
-# Instead of a full, slow "make reinit", target specific diffed trees only.
-# "Wireable" as a git hook or anything.
-asc/dsl.sh << DSL
-
-ext-sync
-cache-sync
-data-sync
-specs-sync
-providers-sync
-models-sync
-skills-sync
-host-sync
-remote-hosts-sync
-agents-sync
-docs-sync
-stack-sync
-
-DSL
-
-exit $?
 ```
 
 ### Data dirs = "data pivots"
