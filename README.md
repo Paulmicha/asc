@@ -72,6 +72,16 @@ The main README (this file) is authoritative on the meaning associated with ASC 
     - [Full ASC "mother" (re)install](#full-asc-mother-reinstall)
     - [Incremental updates (based on tree snapshots)](#incremental-updates-based-on-tree-snapshots)
     - [Gradual synchronization](#gradual-synchronization)
+- [Data dirs = "data pivots"](#data-dirs--data-pivots)
+  - [ASC data convention](#asc-data-convention)
+  - [ASC cache : `data/asc/cache`](#asc-cache--dataasccache)
+  - [Logs : `data/log`](#logs--datalog)
+  - [Test `data/test`](#test-datatest)
+    - [Results `data/test/result`](#results-datatestresult)
+    - ["Frozen" results `data/test/frozen`](#frozen-results-datatestfrozen)
+    - [Reports `data/test/report`](#reports-datatestreport)
+  - [Temporary files : `data/tmp`](#temporary-files--datatmp)
+  - [Host copies and storage](#host-copies-and-storage)
 - [ASC concepts](#asc-concepts)
   - [General notes](#general-notes)
   - [Vendor (= third-party) libs](#vendor--third-party-libs)
@@ -108,21 +118,6 @@ The main README (this file) is authoritative on the meaning associated with ASC 
     - [Pre and post test suite execution (shunit2) functions](#pre-and-post-test-suite-execution-shunit2-functions)
     - [Test results](#test-results)
   - [ASC domain-specific language : *DSL* syntax](#asc-domain-specific-language--dsl-syntax)
-  - [Data dirs = "data pivots"](#data-dirs--data-pivots)
-    - [ASC data convention](#asc-data-convention)
-    - [Deployable local project instance settings (instance-level + host-level)](#deployable-local-project-instance-settings-instance-level--host-level)
-    - [ASC cache : `data/asc/cache`](#asc-cache--dataasccache)
-    - [Logs : `data/log`](#logs--datalog)
-    - [Test `data/test`](#test-datatest)
-      - [Results `data/test/result`](#results-datatestresult)
-      - ["Frozen" results `data/test/frozen`](#frozen-results-datatestfrozen)
-      - [Reports `data/test/report`](#reports-datatestreport)
-    - [Temporary files : `data/tmp`](#temporary-files--datatmp)
-  - [Host copies and storage](#host-copies-and-storage)
-  - [(re)Search](#research)
-  - [Ideas](#ideas)
-  - [Change(log)s](#changelogs)
-  - [Doubts](#doubts)
 - [Naming convention](#naming-convention)
   - [File names](#file-names)
   - [Coding style](#coding-style)
@@ -690,6 +685,144 @@ TODO decide v1 scope for all this :
 | host-sync | `asc/host/sync.sh` |  |  | `data/host/local`, `data/software`, `data/hardware` |
 | remote-hosts-sync | `asc/extensions/remote/remote/host/sync.sh` |  |  | `data/host/$remote_name` |
 | stack-sync | `asc/instance/stack/sync.sh` |  |  |  |
+
+## Data dirs = "data pivots"
+
+Files placed in `data/*` are usually writeable per project instance. They are meant for ASC core, contrib and/or custom implementations.
+
+The goal is to preferably aim for mimicking the ASC file structure, swapping the
+extension points' relative dirs for `data`.
+
+This applies to both volatile / temporary *and* frozen / deployable filesystem records (or "sidecars"), scoped by ASC project instance by default.
+
+Example :
+
+- Local cache files
+- DB dumps
+- SQLite / [Turso](https://docs.turso.tech/agentfs/introduction) - like databases
+- Doc fixtures
+- Doc fonts
+- Frozen test results
+- Host-level dependencies
+- Remote instances bidirectional sync
+- etc.
+
+### ASC data convention
+
+The general guideline is this :
+
+- In the same way actions are scoped by subjects (i.e. `$subject` / `$action`), all data read from and written to the local project instance filesystem must be also scoped by the same "by subject" organizing principle (i.e. `data/$subject`).
+- For cases like `$subject` / `$object` / `$action`, it follows : `data/$subject/$object`
+
+Examples :
+
+|  | Extension point | Data pivot | Example |
+|--|-----------------|------------|------------|
+| Core cache files | `asc/core` | `data/asc/cache` | `data/asc/cache/hook/s-asc.a-bootstrap.v-v1,compose.sh` |
+| Doc fixtures | `asc/doc` | `data/doc/fixtures` | `data/doc/fixtures/long-code.pdf` |
+| Doc fonts | `asc/doc` | `data/doc/fonts` | `data/doc/fonts/Spectral/Spectral-Medium.ttf` |
+| Local Frozen test results | `asc/test` | `data/test/frozen` | `data/test/frozen/local/…` (**proposed** layout; dirs ship README placeholders, tests do not write these example files) |
+| Remote Frozen test results (ex: `preprod` remote) | `asc/test` | `data/test/frozen` | `data/test/frozen/preprod/…` (**proposed** host-qualified layout) |
+| Local Test reports | `asc/test` | `data/test/report` | `data/test/report/local/…` (**proposed** layout; README placeholders only today) |
+| Remote Test reports (ex: `preprod` remote) | `asc/test` | `data/test/report` | `data/test/report/preprod/…` (**proposed** host-qualified layout) |
+| Local host(s) | `asc/host` | `data/host/local` | `data/host/local/foobar.local-domain.home.arpa.yml` (**proposed** layout) |
+| Remote host(s) | `asc/extensions/remote/host` | `data/host/remote` | `data/host/remote/….yml` (**proposed** layout) |
+| Local project instances | `asc/instance` | `data/instance/local` | `data/instance/local/foobar.yml` (**proposed** layout) |
+| Remote project instances | `asc/extensions/remote` | `data/instance/remote` | Generated: `data/instance/remote/<id>.sh` (**current**). Nested `…/foobar.remote-domain.com/foobar.yml` is **proposed**, not the flat generated path. |
+
+&lt;proposal-2026-11-27&gt;
+
+Active producers still use plural paths such as `data/logs/` and `data/threads/`
+(not only the singular trees listed elsewhere). Label local and host-qualified
+frozen/report archive paths as proposed (README placeholders; tests do not write
+the example files). Generated remote definitions today are flat
+`data/instance/remote/<id>.sh`.
+
+&lt;/proposal-2026-11-27&gt;
+
+### ASC cache : `data/asc/cache`
+
+Lookup artifacts only. `make cc` (`asc/core/cache_clear.sh`) deletes `data/asc/cache/` and **must not** delete `data/asc/globals.sh`, `data/asc/pivots.mk`, or `.env`. Those are instance state: `make reinit` rewrites them; `make uninit` wipes them (and the cache).
+
+```text
+data/
+  asc/
+    global.vars.sh              ← instance env (reinit / uninit)
+    pivots.mk                   ← Make include (reinit / uninit)
+    cache/
+      tree/
+        graph.txt               ← filtered cached copy of instance filesystem
+      core/
+        active.sh               ← discovery lists + ASC_INC (stamp-gated)
+        stamp                   ← discovery inputs (not hook file bodies)
+      hook/
+        <canonical-key>.sh   ← hook lookup (bodies still sourced from disk)
+      pivots.sh
+      test-cases.sh
+```
+
+Bootstrap always sources the four kernel includes (`utils.inc.sh`, `core.inc.sh`, `hook.inc.sh`, `autoload.inc.sh`). `yml.inc.sh` is eager via `ASC_INC` (`asc/yml` is an *active dir*). Then, if `global.vars.sh` exists, it is sourced. Then `f_asc_primitives_cache_ensure`: stamp match → source `core/active.sh`; miss → `f_asc_extend`, rewrite `active.sh` + stamp, wipe `cache/hook/` only. `pre_bootstrap` / `alias` / `bootstrap` still run on both the cold and warm paths.
+
+&lt;proposal-2026-09-21&gt;
+
+Kernel four are `utils.manual-inc.sh`, `core.manual-inc.sh`, `hook.manual-inc.sh`, `autoload.manual-inc.sh`. Not on `ASC_INC`. `yml.inc.sh` stays eager via `ASC_INC`.
+
+&lt;/proposal-2026-09-21&gt;
+
+
+Stamp v1 watches instance identity (`HOST_TYPE`, `INSTANCE_TYPE`, `STACK_VERSION`, selected `.asc_extensions_ignore` path), ignore-file mtimes, and directory mtimes of `asc/`, `asc/extensions/`, `scripts/asc/`, contrib, and extend. A new `*.hook.sh` or `$subject/$action.sh` inside an **existing** folder still needs `make cc` (and `make reinit` when a new Make target is required). Nested-file discovery is v1.1.
+
+Hook cache keys come from **parsed** flags (not `"$@"`): `s`, `a`, `p`, `v`, `e`, `c`, then `t` / `r`. Variant **values** stay in the key. `-d` and `-w` do not. Multi-value lists use comma.
+
+After `make cc`, the next bootstrap is a stamp miss: one `f_asc_extend`, then hook files refill on miss. Make targets and env remain.
+
+See `docs/plans/2026/09/11-bootstrap-cache-layout-and-invalidation.md`.
+
+&lt;proposal-2026-11-28&gt;
+
+The generated globals file is `data/asc/globals.sh`. The tree writer currently
+produces `data/asc/active.tree.txt` and
+`data/asc/cache/not-gitignored.tree.txt`. See the
+[generated-data reference](data/asc/README.md) for the current paths.
+
+&lt;/proposal-2026-11-28&gt;
+
+### Logs : `data/log`
+
+TODO
+
+- `logged-*` prefix ? (logged-thread, logged-batch...)
+- stdout / stderr / both ?
+
+### Test `data/test`
+
+#### Results `data/test/result`
+
+TODO
+
+#### "Frozen" results `data/test/frozen`
+
+TODO
+
+#### Reports `data/test/report`
+
+TODO
+
+### Temporary files : `data/tmp`
+
+TODO
+
+&lt;proposal-2026-09-24&gt;
+
+### Host copies and storage
+
+One host may hold two checkouts of the same repository. The buffer branch is the parent (`debian-<major>` in the home-directory example). A machine branch appends a suffix. Git commits move up through that buffer, then into the ASC mother when every instance should share them. A second pass mirrors named directories between the two work trees, both directions. That pass is not `make core-upgrade`, and it is not written yet.
+
+`asc/host/asc_core_sync.sh` is the entry point aimed at ASC core files (`asc/` and `scripts/asc/contrib/asc/`) between the mother work tree and each instance `asc/instance/discover.sh` lists. The script is still a stub. `docs/plans/2026/09/23-host-asc-core-sync.md` specifies a report and a forward mirror only, and its gates row is not a go. The bidirectional contract needs its own row. Discover is specified in `docs/plans/2026/09/20-host-scan-project-instances.md` and is not on disk. The catalog it will write uses the host registry path above.
+
+Storage is several mechanisms at once. A sidecar contract stores volatile instances as YAML under `data/entities/<type>/`. A store names a backend (directory, registry, or a database). The registry stays one string per key. Entity types, instances, and the planned rules extension share one YAML shape for DSL combinations. Secrets stay in `.env-local.yml` or git-crypt. `docs/plans/2026/09/10-begin-entity-system-with-remote-instances.md` is the entity vocabulary. `docs/plans/2026/09/22-xdg-state-store.md` records the accepted host registry path. Memory stays disabled.
+
+&lt;/proposal-2026-09-24&gt;
 
 ## ASC concepts
 
@@ -1359,168 +1492,6 @@ TODO refactor in progress, see :
 
 - [`docs/asc-dsl/initial-desription.md`](docs/asc-dsl/initial-desription.md)
 - [`docs/ideas/2026/11/28-rust-action-runner.md`](docs/ideas/2026/11/28-rust-action-runner.md)
-
-### Data dirs = "data pivots"
-
-Files placed in `data/*` are usually writeable per project instance. They are meant for ASC core, contrib and/or custom implementations.
-
-The goal is to preferably aim for mimicking the ASC file structure, swapping the
-extension points' relative dirs for `data`.
-
-This applies to both volatile / temporary *and* frozen / deployable filesystem records (or "sidecars"), scoped by ASC project instance by default.
-
-Example :
-
-- Local cache files
-- DB dumps
-- SQLite / [Turso](https://docs.turso.tech/agentfs/introduction) - like databases
-- Doc fixtures
-- Doc fonts
-- Frozen test results
-- Host-level dependencies
-- Remote instances bidirectional sync
-- etc.
-
-#### ASC data convention
-
-The general guideline is this :
-
-- In the same way actions are scoped by subjects (i.e. `$subject` / `$action`), all data read from and written to the local project instance filesystem must be also scoped by the same "by subject" organizing principle (i.e. `data/$subject`).
-- For cases like `$subject` / `$object` / `$action`, it follows : `data/$subject/$object`
-
-Examples :
-
-|  | Extension point | Data pivot | Example |
-|--|-----------------|------------|------------|
-| Core cache files | `asc/core` | `data/asc/cache` | `data/asc/cache/hook/s-asc.a-bootstrap.v-v1,compose.sh` |
-| Doc fixtures | `asc/doc` | `data/doc/fixtures` | `data/doc/fixtures/long-code.pdf` |
-| Doc fonts | `asc/doc` | `data/doc/fonts` | `data/doc/fonts/Spectral/Spectral-Medium.ttf` |
-| Local Frozen test results | `asc/test` | `data/test/frozen` | `data/test/frozen/local/…` (**proposed** layout; dirs ship README placeholders, tests do not write these example files) |
-| Remote Frozen test results (ex: `preprod` remote) | `asc/test` | `data/test/frozen` | `data/test/frozen/preprod/…` (**proposed** host-qualified layout) |
-| Local Test reports | `asc/test` | `data/test/report` | `data/test/report/local/…` (**proposed** layout; README placeholders only today) |
-| Remote Test reports (ex: `preprod` remote) | `asc/test` | `data/test/report` | `data/test/report/preprod/…` (**proposed** host-qualified layout) |
-| Local host(s) | `asc/host` | `data/host/local` | `data/host/local/foobar.local-domain.home.arpa.yml` (**proposed** layout) |
-| Remote host(s) | `asc/extensions/remote/host` | `data/host/remote` | `data/host/remote/….yml` (**proposed** layout) |
-| Local project instances | `asc/instance` | `data/instance/local` | `data/instance/local/foobar.yml` (**proposed** layout) |
-| Remote project instances | `asc/extensions/remote` | `data/instance/remote` | Generated: `data/instance/remote/<id>.sh` (**current**). Nested `…/foobar.remote-domain.com/foobar.yml` is **proposed**, not the flat generated path. |
-
-&lt;proposal-2026-11-27&gt;
-
-Active producers still use plural paths such as `data/logs/` and `data/threads/`
-(not only the singular trees listed elsewhere). Label local and host-qualified
-frozen/report archive paths as proposed (README placeholders; tests do not write
-the example files). Generated remote definitions today are flat
-`data/instance/remote/<id>.sh`.
-
-&lt;/proposal-2026-11-27&gt;
-
-#### Deployable local project instance settings (instance-level + host-level)
-
-TODO document the **sync** process separately and/or just the **spec** here ?
-
-#### ASC cache : `data/asc/cache`
-
-Lookup artifacts only. `make cc` (`asc/core/cache_clear.sh`) deletes `data/asc/cache/` and **must not** delete `data/asc/globals.sh`, `data/asc/pivots.mk`, or `.env`. Those are instance state: `make reinit` rewrites them; `make uninit` wipes them (and the cache).
-
-```text
-data/
-  asc/
-    global.vars.sh              ← instance env (reinit / uninit)
-    pivots.mk                   ← Make include (reinit / uninit)
-    cache/
-      tree/
-        graph.txt               ← filtered cached copy of instance filesystem
-      core/
-        active.sh               ← discovery lists + ASC_INC (stamp-gated)
-        stamp                   ← discovery inputs (not hook file bodies)
-      hook/
-        <canonical-key>.sh   ← hook lookup (bodies still sourced from disk)
-      pivots.sh
-      test-cases.sh
-```
-
-Bootstrap always sources the four kernel includes (`utils.inc.sh`, `core.inc.sh`, `hook.inc.sh`, `autoload.inc.sh`). `yml.inc.sh` is eager via `ASC_INC` (`asc/yml` is an *active dir*). Then, if `global.vars.sh` exists, it is sourced. Then `f_asc_primitives_cache_ensure`: stamp match → source `core/active.sh`; miss → `f_asc_extend`, rewrite `active.sh` + stamp, wipe `cache/hook/` only. `pre_bootstrap` / `alias` / `bootstrap` still run on both the cold and warm paths.
-
-&lt;proposal-2026-09-21&gt;
-
-Kernel four are `utils.manual-inc.sh`, `core.manual-inc.sh`, `hook.manual-inc.sh`, `autoload.manual-inc.sh`. Not on `ASC_INC`. `yml.inc.sh` stays eager via `ASC_INC`.
-
-&lt;/proposal-2026-09-21&gt;
-
-
-Stamp v1 watches instance identity (`HOST_TYPE`, `INSTANCE_TYPE`, `STACK_VERSION`, selected `.asc_extensions_ignore` path), ignore-file mtimes, and directory mtimes of `asc/`, `asc/extensions/`, `scripts/asc/`, contrib, and extend. A new `*.hook.sh` or `$subject/$action.sh` inside an **existing** folder still needs `make cc` (and `make reinit` when a new Make target is required). Nested-file discovery is v1.1.
-
-Hook cache keys come from **parsed** flags (not `"$@"`): `s`, `a`, `p`, `v`, `e`, `c`, then `t` / `r`. Variant **values** stay in the key. `-d` and `-w` do not. Multi-value lists use comma.
-
-After `make cc`, the next bootstrap is a stamp miss: one `f_asc_extend`, then hook files refill on miss. Make targets and env remain.
-
-See `docs/plans/2026/09/11-bootstrap-cache-layout-and-invalidation.md`.
-
-&lt;proposal-2026-11-28&gt;
-
-The generated globals file is `data/asc/globals.sh`. The tree writer currently
-produces `data/asc/active.tree.txt` and
-`data/asc/cache/not-gitignored.tree.txt`. See the
-[generated-data reference](data/asc/README.md) for the current paths.
-
-&lt;/proposal-2026-11-28&gt;
-
-#### Logs : `data/log`
-
-TODO
-
-- `logged-*` prefix ? (logged-thread, logged-batch...)
-- stdout / stderr / both ?
-
-#### Test `data/test`
-
-##### Results `data/test/result`
-
-TODO
-
-##### "Frozen" results `data/test/frozen`
-
-TODO
-
-##### Reports `data/test/report`
-
-TODO
-
-#### Temporary files : `data/tmp`
-
-TODO
-
-&lt;proposal-2026-09-24&gt;
-
-### Host copies and storage
-
-One host may hold two checkouts of the same repository. The buffer branch is the parent (`debian-<major>` in the home-directory example). A machine branch appends a suffix. Git commits move up through that buffer, then into the ASC mother when every instance should share them. A second pass mirrors named directories between the two work trees, both directions. That pass is not `make core-upgrade`, and it is not written yet.
-
-`asc/host/asc_core_sync.sh` is the entry point aimed at ASC core files (`asc/` and `scripts/asc/contrib/asc/`) between the mother work tree and each instance `asc/instance/discover.sh` lists. The script is still a stub. `docs/plans/2026/09/23-host-asc-core-sync.md` specifies a report and a forward mirror only, and its gates row is not a go. The bidirectional contract needs its own row. Discover is specified in `docs/plans/2026/09/20-host-scan-project-instances.md` and is not on disk. The catalog it will write uses the host registry path above.
-
-Storage is several mechanisms at once. A sidecar contract stores volatile instances as YAML under `data/entities/<type>/`. A store names a backend (directory, registry, or a database). The registry stays one string per key. Entity types, instances, and the planned rules extension share one YAML shape for DSL combinations. Secrets stay in `.env-local.yml` or git-crypt. `docs/plans/2026/09/10-begin-entity-system-with-remote-instances.md` is the entity vocabulary. `docs/plans/2026/09/22-xdg-state-store.md` records the accepted host registry path. Memory stays disabled.
-
-&lt;/proposal-2026-09-24&gt;
-
-### (re)Search
-
-TODO
-
-### Ideas
-
-TODO
-
-### Change(log)s
-
-TODO
-
-### Doubts
-
-In some implementation decisions, several alternatives may have been explored in more or less detail, and the final or current choice sometimes carries some amount of doubt, such as : *"we could have chosen to implement this in the following alternative manner, but we chose this one, and we may eventually revisit our decision depending on future use cases we chose not to pursue at this moment in time"*.
-
-The doubts deserve their own dedicated documentation structure, which is part of ASC standard workfown process.
-
-TODO define basic, simple structure for those docs + references to the other types of documents.
 
 ## Naming convention
 
