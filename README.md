@@ -209,13 +209,12 @@ Implications : change ASC core current files discovery mechanisms to support bot
 1. [x] ~~Refactor core + core extensions~~
 1. [x] ~~Refactor tests~~
 1. [ ] Complete the Builder core extension
-1. [ ] Complete DSL interpreter
-1. [ ] Complete all synchronization entry points (instance, host, data)
+1. [x] Complete all synchronization entry points (instance, host, data)
 1. [ ] Stabilize Stack and Host orchestration (containerization, virtualization, etc)
-1. [ ] Stabilize docs and skills
-1. [ ] Stabilize workflow (agent loop controls, git branching model, gates)
-1. [ ] Agents (for now : Cursor + Codex + Ollama + Ollaya, next : Claude Code)
-1. [ ] Sandboxing and Permissions ?
+1. [x] Stabilize docs and skills
+1. [ ] Stabilize workflow (thread, git branching model, gates)
+1. [ ] Complete DSL interpreter with Sandboxing and Permissions (agent IDs)
+1. [ ] Agents, Loop controls (for now : Cursor + Codex + Ollama + Ollaya, next : Claude Code)
 
 ## Documentation
 
