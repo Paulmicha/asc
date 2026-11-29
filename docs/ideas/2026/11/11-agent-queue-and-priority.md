@@ -24,7 +24,7 @@ One store for both is the mistake to avoid. A work item carries approval; a queu
 What exists or is proposed, none settled:
 
 - **Gates file.** Rows have `lane` (`sequential`, `parallel`, `discuss`, `held`) and `order`. `go: yes` is allowed only for approved rows whose predecessors in a sequential lane are done. Rows are removed after implementation. Nothing in the runtime reads it. This is already an ordered, approved backlog.
-- **Next-steps file.** Generated from plan status cells. Sections: Sequential, Parallel, Awaiting approval, Do not re-run. The generator still scans `changelog/` by default.
+- **Next-steps file.** Generated from plan status cells. Sections: Sequential, Parallel, Awaiting approval, Do not re-run. The generator still scans `docs/plans/` by default.
 - **`workflow-next`** (proposed in the workflow plan): print the runnable gates rows. That is "peek at the head of the queue".
 - **Needs inbox** (proposed). The plan says outright that it is not a queue: no consumer, no ordering promise, no dispatch.
 - **Plan status** (`ready`) and the `plan-is 'ready'` predicate. Readiness is not authorisation.

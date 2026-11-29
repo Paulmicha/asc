@@ -11,7 +11,7 @@
 
 `$` in this file is the ASC docs placeholder (`$subject` / `$action`), except `$HOME`.
 
-Until [`changelog/README.md`](../../../../changelog/README.md) is rewritten, this note is the priority record. The root [`README.md`](../../../../README.md) stays the concept source. Where that file mixes a contract, a running behavior, and a proposal, this note records the split and a recommended repair. A dated proposal is **proposed**. It becomes a decision only when it is **accepted**, and it leaves the backlog only when a maintained plan **reflects** it. `gates.core.yml` stays the approval surface for later code. Do not add a row for this note.
+Until [`docs/plans/README.md`](../../../../docs/plans/README.md) is rewritten, this note is the priority record. The root [`README.md`](../../../../README.md) stays the concept source. Where that file mixes a contract, a running behavior, and a proposal, this note records the split and a recommended repair. A dated proposal is **proposed**. It becomes a decision only when it is **accepted**, and it leaves the backlog only when a maintained plan **reflects** it. `gates.core.yml` stays the approval surface for later code. Do not add a row for this note.
 
 **End.** When the changelog index and the maintained plans carry the reconciled priorities, set this note’s status to superseded by those files. It is not a second permanent queue.
 
@@ -23,7 +23,7 @@ The split below is a reading of status rows on 2026-09-27, with spot checks. It 
 
 Completed work, design decisions, inventories, and executable plans sit in one index and look equally pending.
 
-- The [index frontier](../../../../changelog/README.md) still calls entity discovery unstarted. [10-begin-entity-system-with-remote-instances.md](10-begin-entity-system-with-remote-instances.md) says tasks 1–7 are done. The remainder is a README proposal (task 8, host-fixture table).
+- The [index frontier](../../../../docs/plans/README.md) still calls entity discovery unstarted. [10-begin-entity-system-with-remote-instances.md](10-begin-entity-system-with-remote-instances.md) says tasks 1–7 are done. The remainder is a README proposal (task 8, host-fixture table).
 - The index says the subshell inventory finished waves 1–3. [31-subshell-printf-v-candidates.md](../07/31-subshell-printf-v-candidates.md) says waves 1–8 are done. What remains there is category G (bootstrap global command-substitution literals) and a later `eval` / `f_yaml_parse` implementation.
 - [19-lazy-opt-inc-remaining-core-waves.md](19-lazy-opt-inc-remaining-core-waves.md) has every checkbox checked. Its status line still names `make.inc.sh` and the wave table still names later subjects (`thread`, `host`, `instance`). `asc/make/make.inc.sh` is still on disk. A checkbox queue marks that note finished and drops the leftover.
 - [`NEXT_STEPS.agent.core.md`](../../../../NEXT_STEPS.agent.core.md) was generated on 2026-09-22. Plans dated 23, 25, 26, and 27 are absent.
@@ -225,7 +225,7 @@ Cover the DSL validation command, `alter` as the merging operator, the required-
 
 ### 2. Reconcile the backlog
 
-Update [`changelog/README.md`](../../../../changelog/README.md) into four sections: active work, decisions awaiting review, parked ideas, history. Each active topic gets one next action and one completion condition from this note, including the acceptance cases named below. Follow the consolidation rule above so a child plan is not still actionable.
+Update [`docs/plans/README.md`](../../../../docs/plans/README.md) into four sections: active work, decisions awaiting review, parked ideas, history. Each active topic gets one next action and one completion condition from this note, including the acceptance cases named below. Follow the consolidation rule above so a child plan is not still actionable.
 
 Reflect accepted items as decisions in their maintained plans. The
 `include` / `includes` distinction in the July note is settled. Scalar

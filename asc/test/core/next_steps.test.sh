@@ -36,9 +36,9 @@ test_doc_next_steps_lanes_from_fixture() {
 
   dir="$(mktemp -d)"
   out="$dir/NEXT_STEPS.agent.md"
-  mkdir -p "$dir/changelog/2026/09" "$dir/changelog/2026/07"
+  mkdir -p "$dir/docs/plans/2026/09" "$dir/docs/plans/2026/07"
 
-  cat > "$dir/changelog/2026/09/19-live.md" <<'EOF'
+  cat > "$dir/docs/plans/2026/09/19-live.md" <<'EOF'
 | **Status** | live next |
 | **Scope** | fixture |
 
@@ -46,7 +46,7 @@ test_doc_next_steps_lanes_from_fixture() {
 - [ ] After the shrink, update the case table
 EOF
 
-  cat > "$dir/changelog/2026/09/11-optional.md" <<'EOF'
+  cat > "$dir/docs/plans/2026/09/11-optional.md" <<'EOF'
 | **Status** | split — parent |
 | **Scope** | fixture |
 
@@ -54,21 +54,21 @@ EOF
 - [ ] Pointer only: [child](./19-live.md)
 EOF
 
-  cat > "$dir/changelog/2026/07/31-partial.md" <<'EOF'
+  cat > "$dir/docs/plans/2026/07/31-partial.md" <<'EOF'
 | **Status** | partial implementation — waves 1–3 done |
 | **Scope** | fixture |
 
 - [ ] wave 4 focused pass
 EOF
 
-  cat > "$dir/changelog/2026/09/20-later.md" <<'EOF'
+  cat > "$dir/docs/plans/2026/09/20-later.md" <<'EOF'
 | **Status** | proposed, later. No code. |
 | **Scope** | fixture |
 
 - [ ] do not start this
 EOF
 
-  cat > "$dir/changelog/2026/09/04-old.md" <<'EOF'
+  cat > "$dir/docs/plans/2026/09/04-old.md" <<'EOF'
 | **Status** | implemented (`abc`) |
 | **Scope** | fixture |
 
@@ -122,7 +122,7 @@ test_doc_next_steps_refuses_human_file() {
 
   dir="$(mktemp -d)"
   mkdir -p "$dir/changelog"
-  printf '| **Status** | live |\n\n- [ ] something\n' > "$dir/changelog/a.md"
+  printf '| **Status** | live |\n\n- [ ] something\n' > "$dir/docs/plans/a.md"
 
   (
     next_steps_changelog_dir="$dir/changelog"

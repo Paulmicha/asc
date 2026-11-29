@@ -273,7 +273,7 @@ Small `git mv` + retarget source lines + **file-level docblock** + tests. One cl
 3. **`global.opt-inc.sh` → `global.manual-inc.sh`** — every source site in the table above; caller-only header. Test: `test_f_global_aggregate_helpers_absent_from_kernel_bootstrap` still holds; `global.test.sh` sources the new path.
 4. **`str.opt-inc.sh` → `str_slug.manual-inc.sh`** — slug/snake callers; caller-only header. Test: `test_f_str_slug_helpers_absent_from_kernel_bootstrap`.
 5. **Rule + case table** — lightweight rule three-kind line; [19-eager-vs-lazy-include-cases.md](19-eager-vs-lazy-include-cases.md) row for `fs.opt-inc.sh` becomes the two `*.manual-inc.sh` files, “never auto”.
-6. **README (human)** — escaped `&lt;proposal-YYYY-MM-DD&gt;` block next to Recap. Do not replace human-written lines. Do not write `changelog/…-readme-…`.
+6. **README (human)** — escaped `&lt;proposal-YYYY-MM-DD&gt;` block next to Recap. Do not replace human-written lines. Do not write `docs/plans/…-readme-…`.
 
 ### Proposed README recap (3 rows, not the full table)
 

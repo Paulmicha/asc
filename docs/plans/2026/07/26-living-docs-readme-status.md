@@ -33,7 +33,7 @@ Compiled those notes into:
 
 ## Safety / locks
 
-- Filename-DSL punctuation in `changelog/2026/07/24-filename-dsl.md` remains SoT until explicitly superseded.
+- Filename-DSL punctuation in `docs/plans/2026/07/24-filename-dsl.md` remains SoT until explicitly superseded.
 - Positional / function-arg prefix is **`a` / `a_*`** (not `p_*`).
 - README punctuation invert + `bo` tokens documented as **proposed only** under `shell-usage.md` § proposed DSL redesign.
 

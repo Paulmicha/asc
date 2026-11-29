@@ -1,13 +1,33 @@
-# Git-ignored local environment files
+# Generated ASC state
 
-The files contained in this directory are automatically generated and git-ignored. They should not be edited manually.
+ASC generates the files described here for the local instance. They are
+Git-ignored in the mother checkout. Edit their source configuration and
+regenerate them.
 
-ASC generates by default the following files during **instance init**:
+## Initialization and discovery
 
-- `global.vars.sh` — readonly global values for the current local instance (sourced on every bootstrap)
-- `pivots.mk` — make shortcuts for discovered subject/action entry points (and per-case test targets)
-- `cache/` — lookup only (`core/active.sh` + stamp, `hook/`, `pivots.sh`, `test-cases.sh`, `entities/`). Not `global.vars.sh` / `pivots.mk`.
+- `globals.sh` contains the instance's generated global values. Bootstrap
+  sources it by default when present. Active `global.vars.sh` files are inputs.
+- `pivots.mk` defines Make shortcuts for discovered actions and test cases.
+- `cache/` holds rebuildable artifacts, including the discovery inventory
+  and stamp under `core/`, hook lookups under `hook/`, `pivots.sh`, and
+  `test-cases.sh`.
 
-Extensions may also use this folder for instance-specific generated code (e.g. registry files under `registry/`).
+See [instance initialization](../../asc/instance/instance.inc.sh) and the
+[README's cache section](../../README.md#asc-cache--dataasccache).
 
-See `u_instance_init()` in `asc/instance/instance.inc.sh` and [docs/asc/globals.md](../../docs/asc/globals.md).
+## Tree snapshots
+
+From an initialized instance, run `make tree-write`. The direct action is
+[`asc/instance/tree/write.sh`](../../asc/instance/tree/write.sh).
+
+- `cache/not-gitignored.tree.txt` lists existing tracked files and untracked
+  files visible to Git under its standard exclusions.
+- `active.tree.txt` starts from the same inventory, applies the selected
+  ASC extension ignore file, drops `.asc_subjects_ignore` files and root
+  `.vscode/`, and appends existing standard Git hooks under `.git/hooks/`.
+
+These are indented text snapshots of paths. The active snapshot uses
+extension-level filtering and is distinct from the bootstrap's discovered
+actions and hooks. YAML encoding, tree diffs, and synchronization remain
+proposals in the [README](../../README.md#yaml-codec-for-state--tree-cache-diff).

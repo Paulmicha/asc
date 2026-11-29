@@ -3,13 +3,21 @@
 | Field | Value |
 |-------|--------|
 | **Date** | 2026-09-22 |
-| **Status** | **plan / review** (not an implementation go-ahead) |
+| **Status** | superseded |
 | **Scope** | Fill the existing builder entry point so it renders ASC code from a string template, a file template, or a directory template. First code slice: [22-make-generate-string.md](22-make-generate-string.md). |
 | **Out of this plan** | The kernel move in [20-builder-kernel-subject.md](20-builder-kernel-subject.md). A YAML loader for `literal.able` / `template.able`. `<asc-if>`. Writing a second substituter in `template/hydrate.sh`. Scaffolding a new project instance (`make setup` / `make init`). |
 
+**Superseded on 2026-11-28.** The
+[README's builder direction](../../../../README.md#design-patterns--dos--howtos-tutorials)
+describes separate `str`, `tpl`, and `gen` pivots. The old
+`instance/generate.sh` path is absent. The new pivots are placeholders, so
+rendering behavior and YAML inputs still need a contract.
+
 `$` in this file is the ASC docs placeholder (`$subject` / `$action`), not a shell variable.
 
-Go-ahead is the `make generate` row in [`gates.yml`](../../../gates.yml). `go` stays `no` until that row is approved. Approving it authorizes the string-print slice only.
+The historical go-ahead was the `make generate` row in
+[`gates.core.yml`](../../../../gates.core.yml). That row still records
+`go: "no"`.
 
 ---
 

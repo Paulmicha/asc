@@ -53,7 +53,7 @@ These were applied before writing, and they are why the specs look the way they 
 
 **Mother guard.** Client names, ticket ids, private hostnames, domains, docroots, and mail addresses do not go into mother files. Review notes that live outside the repository were mined for generic constraints (laptop as control plane, nothing listens, JSONL append-only, timer not broker) and cited without their private path in the specs. This process note is the exception the later request asked for: the path list is here, in one file, for a redaction pass.
 
-**Pull before planning.** A gap survey of ASC parts is supposed to start with `git -C` pull of the mother. The work tree was already dirty: `changelog/README.md` deleted, `CHANGELOG.md` untracked, and the four empty spec files untracked. The rule says to stop and leave the checkout. No pull was run. The drafts describe the dirty tree of 2026-11-11, not a freshly pulled upstream. That limit is still true.
+**Pull before planning.** A gap survey of ASC parts is supposed to start with `git -C` pull of the mother. The work tree was already dirty: `docs/plans/README.md` deleted, `CHANGELOG.md` untracked, and the four empty spec files untracked. The rule says to stop and leave the checkout. No pull was run. The drafts describe the dirty tree of 2026-11-11, not a freshly pulled upstream. That limit is still true.
 
 **No second model, no branch.** Workers inherited the session model. No feature branch was created. The files were written on the branch that was already checked out.
 
@@ -554,7 +554,7 @@ What the plan leaves open, on purpose:
 - The wider exit-code table. The plan cites the record-conventions note and does not adopt it.
 - Everything in leans 6, 7, 8, 11, 12, 14, and 15. The plan says those are out of its slice.
 
-The plan tells the probe note to be written at `changelog/2026/11/11-thread-control-probe.md` when the probe runs. The documentation convention and the changelog migration put new dated notes under `docs/plans/` or `docs/ideas/`. That path is another residue of the `changelog/` default. It is not a reason to ignore the probe. It is a reason to decide the path when the probe is actually run.
+The plan tells the probe note to be written at `docs/plans/2026/11/11-thread-control-probe.md` when the probe runs. The documentation convention and the changelog migration put new dated notes under `docs/plans/` or `docs/ideas/`. That path is another residue of the `docs/plans/` default. It is not a reason to ignore the probe. It is a reason to decide the path when the probe is actually run.
 
 ### 11.3 The revival note
 
@@ -606,7 +606,7 @@ On 2026-11-11, after the eleven files were written:
 
 - Every relative link in the eleven files was resolved from the file's directory. None was broken. Links to plans that were not fully re-read still point at files that exist.
 - A search of the eleven files for home directory prefixes, the local literature review, mail addresses, dotted IP addresses, hardware addresses, and the device and model names from the original request. No hits. The four specs do not discuss Ollaya as a product. The string appears in links to the agent-plan documents, which already used that name, and in the run-tracking note as the CLI that was read.
-- `git status` showed the eleven files untracked, plus the pre-existing `CHANGELOG.md` untracked and `changelog/README.md` deleted. Nothing was staged.
+- `git status` showed the eleven files untracked, plus the pre-existing `CHANGELOG.md` untracked and `docs/plans/README.md` deleted. Nothing was staged.
 
 Not done then, and not done for this process note either:
 

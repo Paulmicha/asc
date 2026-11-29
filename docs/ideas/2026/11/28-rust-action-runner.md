@@ -36,6 +36,12 @@ model. These observations do not establish how every ASC instance uses Make.
 
 ## Proposed direction
 
+The [README's tree-cache sketch](../../../../README.md#yaml-codec-for-state--tree-cache-diff)
+also mentions a possible Rust interpreter for YAML-driven rendering and
+synchronization. The [tree writer](../../../../data/asc/README.md#tree-snapshots)
+produces text path inventories today. A discovery format for the runner and a
+state format for rendering or synchronization each need a contract of their own.
+
 Introduce an ASC-specific runner alongside Make, then migrate only after its
 behavior has been checked against real projects. Initially, reuse the existing
 ASC discovery logic or a suitable output from it rather than independently

@@ -67,7 +67,6 @@ The main README (this file) is authoritative on the meaning associated with ASC 
     - [Quick mode (one-shots)](#quick-mode-one-shots)
   - [Git workflow](#git-workflow)
     - [What we do in the shadows (of gitignore, not the tv show)](#what-we-do-in-the-shadows-of-gitignore-not-the-tv-show)
-    - [Branching VS Forking](#branching-vs-forking)
   - [Correlations between `data/`, `docs/` and worflow phase](#correlations-between-data-docs-and-worflow-phase)
 - [ASC concepts](#asc-concepts)
   - [General notes](#general-notes)
@@ -327,6 +326,15 @@ But how does hydration works ?
 
 TODO We need a Yaml "codec" for state. It would give the ability to hydrate builder strings, templates and design patterns using Yaml (data) files as input (and controls like foreach, etc), and cross-referencing the mutable env vars as defined in the ASC implementations themselves, possibly under manipulation by the Rust ASC interpreter instead of make.
 
+&lt;proposal-2026-11-28&gt;
+
+The builder ships [authoring templates](asc/extensions/builder/subject/).
+The proposed `str`, `tpl`, and `gen` action files under
+`asc/extensions/builder/instance/` are empty. The string path is `str.sh`.
+YAML-driven rendering and the `gen(…)` example describe future behavior.
+
+&lt;/proposal-2026-11-28&gt;
+
 ### Yaml "codec" for state : tree cache diff
 
 TODO the idea is to store in plan text something easily decoded by enforcing strict indenting, syntax, and naming conventions. See `data/asc/active.tree.txt` - currently :
@@ -337,13 +345,21 @@ make tree-write
 
 This, combined with gitignored balanced decisions, leads to a minimalist "sync" system - both from ASC "mother" upstream repo and from any other project "dev stack" repo in other ASC project instances.
 
+&lt;proposal-2026-11-28&gt;
+
+`make tree-write` produces two Git-ignored text inventories described in the
+[generated-data reference](data/asc/README.md). A YAML representation, tree
+diffing, and synchronization based on those snapshots are still design work.
+
+&lt;/proposal-2026-11-28&gt;
+
 #### Anti-patterns : DONTS / GUARDS, "gates"
 
 TODO see `docs/anti-patterns` + decide **how to "wire" these with agents skills**, perhaps as a generic hook that generates skills and/or docs somewhere gitignored (like the `data` folder).
 
 &lt;proposal-2026-09-22&gt;
 
-The project docroot file `gates.yml` is a `hook_ms()` implementation (like `env.yml`) that contains pointers to current project instance changelog files.
+The project docroot file `gates.yml` is a `hook_ms()` implementation (like `env.yml`) that contains pointers to other docs.
 
 `hook_ms` returns the live gates file. `SPECIMEN.gates.yml` is the anonymized copy model. This checkout uses `gates.core.yml` when `INSTANCE_TYPE` is `core`.
 
@@ -487,9 +503,13 @@ Its [.gitignore](.gitignore) (TODO should we just generate it instead of manual 
 TODO what about NEXT_STEPS.md + variants ?
 TODO what about gates.yml + variants ?
 
-#### Branching VS Forking
+&lt;proposal-2026-11-28&gt;
 
-TODO document the use of `scripts/asc/override/` - cf. builder (execution phase).
+This checkout tracks `gates.core.yml`, `SPECIMEN.gates.yml`, and several
+`NEXT_STEPS*.md` files. Their future storage and use are under review in the
+[gates and next-steps idea](docs/ideas/2026/11/10-gates-and-next-steps.md).
+
+&lt;/proposal-2026-11-28&gt;
 
 ### Correlations between `data/`, `docs/` and worflow phase
 
@@ -507,6 +527,16 @@ Here :
 | Issues sync | ❌ |  | `data/$scope/issues.md` + variants | ❌ |
 | Living docs/sidecars sync | ❌ | `docs/**/*.md` | `data/$scope/*.*` + variants | mixed |
 | Next steps sync | ❌ | TODO deprecate `NEXT_STEPS.md` + variants ? | TODO `data/next-steps/**/*.yml` + variants ? | ❌ |
+
+&lt;proposal-2026-11-28&gt;
+
+Use `docs/plans/` (plural) for plans, including quick one-shots. See the
+[documentation specification](docs/specs/asc/documentation.md) for the current
+document homes and the distinction between maintained documents and sidecars.
+The workflow table sketches possible sidecar layouts. The current test archive
+uses [batch directories](data/test/result/local/README.md).
+
+&lt;/proposal-2026-11-28&gt;
 
 ## ASC concepts
 
@@ -688,6 +718,15 @@ The lazy-include rows above replace the deleted
 not a claim that every checkout already sources `db.opt-inc.sh` automatically.
 
 &lt;/proposal-2026-11-27&gt;
+
+&lt;proposal-2026-11-28&gt;
+
+The three `remote-db-*` actions load their shared `remote/db/db.opt-inc.sh`
+explicitly after bootstrap. The generic subject-level lookup is separate
+from this wiring. See the
+[remote DB loading record](docs/plans/2026/11/27-remote-db-action-loading.md).
+
+&lt;/proposal-2026-11-28&gt;
 
 ### Project instance (re)initialization process
 
@@ -1450,6 +1489,20 @@ and discovery behavior remain open.
 
 #### DSL examples
 
+&lt;proposal-2026-11-28&gt;
+
+The examples below include design sketches. Builder `gen` is a stub, nested
+workflow expressions are beyond the implemented DSL grammar, and the
+`core-sync` script sketches a synchronization workflow. The `prompt` action
+is a stub. The `transcribe-file` action lives in the
+[contrib transcription extension](scripts/asc/contrib/asc/transcription/transcribe/file.sh).
+The [DSL specification](docs/specs/asc/dsl.md#current-implementation) lists the
+working interface. The
+[Rust action runner](docs/ideas/2026/11/28-rust-action-runner.md) is an idea under
+discussion.
+
+&lt;/proposal-2026-11-28&gt;
+
 The authoritative form of expressing one's need is the following :
 
 "In order to achieve X I need: first Task 1, then Task 2, Then e.g. combinations, batch..."
@@ -1674,6 +1727,15 @@ After `make cc`, the next bootstrap is a stamp miss: one `f_asc_extend`, then ho
 
 See `docs/plans/2026/09/11-bootstrap-cache-layout-and-invalidation.md`.
 
+&lt;proposal-2026-11-28&gt;
+
+The generated globals file is `data/asc/globals.sh`. The tree writer currently
+produces `data/asc/active.tree.txt` and
+`data/asc/cache/not-gitignored.tree.txt`. See the
+[generated-data reference](data/asc/README.md) for the current paths.
+
+&lt;/proposal-2026-11-28&gt;
+
 #### Logs : `data/log`
 
 TODO
@@ -1868,7 +1930,6 @@ asc/instance/rebuild.sh
   │   │   └── ...
   │   └── ...
   ├── app,site,api/ …         ← [optional, nested git repos] application trees (per ASC_APPS / env.yml)
-  ├── changelog/              ← [optional] documentation of past or planned modifications
   ├── asc/                    ← [$subject/$action ext.point] ASC core (update = replace folder)
   │   ├── core/               ← low-level, "kernel" functions & utilities
   │   ├── doc/                ← markdown-related functions & markdown to pdf generation
@@ -1894,20 +1955,44 @@ asc/instance/rebuild.sh
   │   │   ├── registry/       ← [optional] contains keyed "file-based store" values
   │   │   ├── pivots.mk       ← current local instance generated make entry points
   │   │   └── globals.sh      ← current local instance generated (readonly) ENV vars
-  │   ├── entities/               ← [optional, git-ignored] default place for logs (see also log-rotate)
-  │   ├── logs/               ← [optional, git-ignored] default place for logs (see also log-rotate)
+  │   ├── cron/
+  │   ├── db/
+  │   │   ├── dump/
+  │   │   │   ├── local/
+  │   │   │   └── ...
+  │   │   └── ...
+  │   ├── log/                ← [optional, git-ignored] default place for logs (see also log-rotate)
   │   ├── private/            ← [optional, git-ignored] default place for private files
-  │   ├── test-results/       ← [optional] frozen (versionned) test results
-  │   ├── threads/            ← [optional, git-ignored] default place for storing threads info
+  │   ├── test/
+  │   │   ├── frozen/
+  │   │   │   ├── local/
+  │   │   │   └── ...
+  │   │   ├── report/
+  │   │   │   ├── local/
+  │   │   │   └── ...
+  │   │   └── result/
+  │   │   │   ├── local/
+  │   │   │   └── ...
+  │   ├── thread/             ← [optional, git-ignored] default place for storing threads info
   │   ├── tmp/                ← [optional, git-ignored] default place for temporary files
+  │   └── ...
+  ├── docs/                   ← Used by .agents/skills and humans
+  │   ├── anti-patterns/      ← Synced from ASC upstream repo
+  │   ├── howtos/
+  │   ├── ideas/
+  │   ├── plans/
+  │   ├── specs/
+  │   │   ├── asc/
+  │   │   └── ...
+  │   ├── tutorials/
   │   └── ...
   ├── scripts/
   │   └── asc/
   │       ├── contrib/
-  │       │   ├── asc/             ← ASC ships its own "contrib" extensions
+  │       │   ├── asc/            ← ASC ships its own "contrib" extensions
   │       │   │   └── ...
-  │       │   ├── $vendor/         ← yields : $vendor.$ext exclusions patterns in .asc_extensions_ignore
-  │       │   │   ├── $ext/            ← [$subject/$action ext.point] contrib asc extension
+  │       │   ├── $vendor/        ← yields : $vendor.$ext exclusions patterns in .asc_extensions_ignore
+  │       │   │   ├── $ext/       ← [$subject/$action ext.point] contrib asc extension
   │       │   │   │   └── ...
   │       │   │   └── ...
   │       │   └── ...
@@ -1947,15 +2032,15 @@ TODO update missing one-liner explanations in project docroot-level files newly 
 The canonical path for writing files related to time-recurrent or long processes is :
 
 ```txt
-data/<data_name>/YYYY/MM/DD/HH.MM.SS.MS.<file_name>.md
+data/$scope/YYYY/MM/DD/HH.MM.SS.MS.$file_name.md
 ```
 
 Ex : `data/event/2026/07/17/11.06.55.1234.drush_cron.md`
 
-The `changelog/` dir tipically contains files like :
+The `docs/plans/` dir typically contains files like :
 
 ```txt
-docs/plans/YYYY/MM/DD-<file_name>.md
+docs/plans/YYYY/MM/DD-$plan_name.md
 ```
 
 Ex : `docs/plans/2026/07/17-implement-new-ollama-subject.md`

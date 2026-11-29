@@ -28,7 +28,7 @@ A runnable approval covers only the `workflow-next` queue printer.
 
 That changelog is the case study because it already walked the manual lap:
 
-1. A plan file under `changelog/YYYY/MM/` with a status row `plan / review` and at least one open `- [ ]` task (otherwise `asc/doc/next_steps.sh` skips it).
+1. A plan file under `docs/plans/YYYY/MM/` with a status row `plan / review` and at least one open `- [ ]` task (otherwise `asc/doc/next_steps.sh` skips it).
 2. A `gates.yml` row: `lane: discuss`, `approved: "no"`, `go: "no"`, `summary` short enough to approve without opening the file.
 3. `asc/doc/next_steps.sh` would list it under “Awaiting human approval”. It does not write `gates.yml` or `NEXT_STEPS.md`.
 4. A human sets `approved` and `go`. Discuss and held stay `go: "no"` (the registry comment). Sequential `go` also waits on lower `order` in that lane.

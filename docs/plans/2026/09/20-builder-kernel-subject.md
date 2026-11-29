@@ -11,6 +11,13 @@
 
 ---
 
+**2026-11-28 update.** The
+[README's builder direction](../../../../README.md#design-patterns--dos--howtos-tutorials)
+uses an extension with `str`, `tpl`, and `gen` pivots. Source templates
+now live under [`builder/subject/`](../../../../asc/extensions/builder/subject/).
+The former `prototype/` and `template/` action paths have changed. The
+kernel move and the YAML sketches below would need a fresh design review.
+
 ## Kernel subject ≠ kernel include
 
 **Kernel include** = the four files every bootstrap sources (`asc/core/utils.inc.sh`, `asc/core/core.inc.sh`, `hook.inc.sh`, `autoload.inc.sh`). Empty `global.inc.sh` was dropped after Wave B. `yml.inc.sh` is **ASC_INC** (active dir `yml`), not kernel ([19-lazy-opt-inc-remaining-core-waves.md](19-lazy-opt-inc-remaining-core-waves.md)). Builder must **not** join the kernel list.

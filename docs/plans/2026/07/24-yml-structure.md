@@ -11,7 +11,7 @@
 | **Date** | 2026-07-24 |
 | **Status** | plan / **accepted for discussion** (2026-09-22 gates). Still **not** implementation go-ahead for loaders or schema merge. |
 | **Scope** | ASC repo `/home/paul/Documents/asc` — conventions for **inside** YAML (`*.able.yml`, `*.entity.yml`, `*.yml.yml`, `*.hook.yml`, specimen / includes); anchors = **git `$state`** draft + emerging **primordial** inheritance / contract / wrap sketches |
-| **Related** | Filename DSL plan `changelog/2026/07/24-filename-dsl.md` (**separate**, complementary — owns filename stems / `$action.able.yml` *path* mapping, not YAML body schema); `docs/asc/entities.md` (`.able.yml` catalog); `docs/asc/organization.md` (globals / cache / state layers); entity blueprint under `asc/extensions/entity/`; draft commits below |
+| **Related** | Filename DSL plan `docs/plans/2026/07/24-filename-dsl.md` (**separate**, complementary — owns filename stems / `$action.able.yml` *path* mapping, not YAML body schema); `docs/asc/entities.md` (`.able.yml` catalog); `docs/asc/organization.md` (globals / cache / state layers); entity blueprint under `asc/extensions/entity/`; draft commits below |
 | **Lifecycle** | Local review stub: `data/plans/review/2026-07-24-yml-structure.md` (dir mostly gitignored — **this changelog is the tracked SoT**, same pattern as `24-filename-dsl.md`). Move stub across `review` → `iterate` → `accepted` / `rejected` per `data/ideas/2026/07/23/idea-changelog-workflow.md`. |
 | **Living docs** | `docs/asc/yml-structure.md` (YAML body conventions; pointer in `docs/asc/README.md`) — still thin; re-sync when this plan’s second wave locks |
 

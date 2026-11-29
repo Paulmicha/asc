@@ -28,7 +28,7 @@
 - Offline print: no CDN. Graphviz is a **host binary**, not a vendored JS bundle.
 - **Missing `dot` never aborts export.** Same rule with or without Graphviz fences, including when every fence fails. Each Graphviz fence becomes `pre.graphviz-error` (escaped source) plus `warning: graphviz fence N failed: …` on stderr. Do **not** `sys.exit` / `exit 1` / return a failed conversion because `dot` is missing, timed out, or non-zero. Do **not** leave a leftover ```` ```dot ```` fence. Lazy host dep: exporter startup must not require `dot` (Mermaid-only docs still export).
 - Do not rewrite Mermaid sources or disable Mermaid. Both may coexist in one file.
-- In changelog/docs prose, `$` prefixes remain ASC placeholders only.
+- In docs/plans/docs prose, `$` prefixes remain ASC placeholders only.
 - Do not commit unless the user asks. Task “Commit” steps are checkpoints for the implementing session.
 - Do not convert consumer Markdown outside this repo. The ASC fixture encodes the visual language (ellipse / box / labeled arrows).
 

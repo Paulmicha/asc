@@ -220,7 +220,7 @@ These are different conventions. This note adds none.
 
 | Spelling | Where | Writer? |
 |----------|-------|---------|
-| `YYYY/MM/DD-$name.md` | `changelog/` | Human files. Accepted for this directory. |
+| `YYYY/MM/DD-$name.md` | `docs/plans/` | Human files. Accepted for this directory. |
 | `data/$name/YYYY/MM/DD/HH.MM.SS.MS.$file.md` | README long-process example, `data/event/…` | No writer found. |
 | `data/$name/YYYY/MM/DD/HH-II-SS-$file.txt` | `docs/plans/2026/09/25-concert-order.md` | Proposal. `sidecar.able.yml` at `asc/sidecar/` is absent. |
 | `YYYY/MM/DD/HHhMM-$slug-need.md` | Needs plan, under `$HOME/.local/state/asc/needs/` | No writer. A review on 2026-11-06 asked for zero-padded hours. |
@@ -378,7 +378,7 @@ README edits that follow are dated proposals beside the Entities, Data dirs, and
 3. **Remote.** The remote compiler is a real writer and it ignores `remote_instance.entity.yml`. Leave that compiler untouched until `remote` is enabled somewhere, which is the proposal here?
 4. **Anti-pattern path.** Leave the Markdown under `docs/anti-patterns/`, or move it beside `asc/extensions/checker/` in a later rename?
 5. **Ignored extension trees.** Delete empty YAML now, and leave `hardware`, `software`, `memory`, and `workflow` directories in place until each extension is either implemented or removed as a whole?
-6. **Index.** The frontier paragraph in `changelog/README.md` still describes 2026-09-21. Rewriting that paragraph is its own edit. This note only adds a 2026-11 row.
+6. **Index.** The frontier paragraph in `docs/plans/README.md` still describes 2026-09-21. Rewriting that paragraph is its own edit. This note only adds a 2026-11 row.
 
 The proposed answers are: keep the host specimen for one slice; keep `skill.entity.yml` until its test is explicitly retired; leave the remote compiler alone; leave the anti-pattern path alone; delete empty YAML without removing extension directories; leave the frontier paragraph for a dedicated index edit.
 

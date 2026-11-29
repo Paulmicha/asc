@@ -14,9 +14,21 @@ Are `gates*.yml` and the generated / human next-steps files still the right surf
 
 This idea is **not** an implementation go-ahead. The changelog → `docs/plans/` migration only retargets broken paths; it does not assume the current scanner or gate model is the long-term design.
 
+## What the README settled on 2026-11-28
+
+The [workflow](../../../../README.md#workflow) keeps dated plans and describes
+next-steps sync as a follow-up phase. `docs/plans/` is the established home
+for work records. The phase does not depend on a particular queue or scanner.
+
+The tracked files in the mother still include `gates.core.yml`,
+`SPECIMEN.gates.yml`, and `NEXT_STEPS*.md`. The README raises
+`data/next-steps/**/*.yml` as a possible successor. Retention, Git tracking,
+generator retirement, and any runtime connection between a gate and a worker
+remain open.
+
 ## Why separate this from the docs-tree migration
 
-Moving dated notes out of `changelog/` forces path maintenance in gates rows, next-steps lists, and `@see` comments. That mechanical work must not quietly redesign approval, lane classification, or queue generation. Those are product questions about ASC’s agent workflow.
+Moving dated notes out of `docs/plans/` forces path maintenance in gates rows, next-steps lists, and `@see` comments. That mechanical work must not quietly redesign approval, lane classification, or queue generation. Those are product questions about ASC’s agent workflow.
 
 ## What to explore later
 
@@ -28,11 +40,13 @@ Moving dated notes out of `changelog/` forces path maintenance in gates rows, ne
 
 ## Known follow-up after the docs/plans migration
 
-The narrow migration leaves `asc/doc/next_steps.sh` unchanged. Its default scan directory still names `changelog/`. **After dated notes move to `docs/plans/`, that default will no longer discover them.** The scanner is not currently relied on for day-to-day work; choosing a new default (or retiring the scan) belongs here, together with any lane/classification redesign — not in the path-move plan. Keep this discovery warning visible until that choice is made.
+The [scanner](../../../../asc/doc/next_steps.sh) still defaults to `docs/plans/`,
+so it misses the dated notes now under `docs/plans/`. Choosing a new default
+or retiring the scan belongs here, alongside any lane or classification change.
 
 ## Non-goals for this idea file
 
-- Migrating `changelog/` files (see the related plan).
+- Migrating `docs/plans/` files (see the related plan).
 - Extracting ADRs from historical notes.
 - Rewriting the root README’s ASC concept sections.
 - Running next-steps or gates as part of the docs-tree move.

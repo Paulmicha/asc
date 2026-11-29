@@ -5,7 +5,7 @@
 | **Date** | 2026-07-31 |
 | **Status** | implemented (2026-07-31) — code migration applied across ASC repo |
 | **Scope** | ASC repo `/home/paul/Documents/asc` — **ordinary** shell script variables only: Bash indexed arrays, associative arrays, and nameref locals in `*.sh`, `*.inc.sh`, `*.opt-inc.sh` (excluding `asc/vendor/`). **Out of scope:** capitalized (`ALL_CAPS`) global names, especially `readonly` ones — leave untouched (see § Exclusions). |
-| **Related** | `docs/plans/2026/07/31-subshell-printf-v-candidates.md`; `changelog/2026/07/23-f-e-naming-convention.md`; `asc/core/utils/arr/arr.opt-inc.sh` |
+| **Related** | `docs/plans/2026/07/31-subshell-printf-v-candidates.md`; `docs/plans/2026/07/23-f-e-naming-convention.md`; `asc/core/utils/arr/arr.opt-inc.sh` |
 | **Lifecycle** | Review inventory; rename in focused PRs. Do **not** treat this file as permission for a repo-wide mechanical rewrite. |
 
 ---

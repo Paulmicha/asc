@@ -1,11 +1,13 @@
 ---
 status: draft
-updated: 2026-11-16
+updated: 2026-11-28
 ---
 
 # Agent plans
 
-Draft. **Observed** means present in the mother tree on 2026-11-11. **Proposed** means written in a plan and not implemented. Nothing proposed here is approved. Gates, next-steps files and the needs inbox are themselves under review; their shapes are recorded as they stand.
+Draft. **Observed** refers to behavior or files in the mother checkout.
+**Proposed** sections describe design work. Gates, next-steps files, and the
+needs inbox remain under review.
 
 A **plan** is a dated Markdown document describing task-specific work. This spec covers the plan file, the evidence an agent loop produces about it, and the files that say whether work may start.
 
@@ -47,7 +49,12 @@ effect of an update remain open.
 | Header | not uniform: status lines, bullets or a table |
 | Authority | the Markdown file, over any derived index |
 
-Defined in the [documentation spec](documentation.md).
+The [documentation spec](documentation.md) defines the path, lifecycle, and
+authority for all dated plans, including the README's quick workflow. A review
+is a distinct phase in the [full workflow](../../../README.md#typical-steps).
+The plan header format and the storage of reviewer output remain open. Local
+test results can support execution review. The current batch format is
+described in the [test archive reference](../../../data/test/result/local/README.md).
 
 ## Plan content (proposed)
 
@@ -206,7 +213,12 @@ gates:
 | `NEXT_STEPS[.$INSTANCE_TYPE].md` | a human; selected by `hook_ms` |
 | `NEXT_STEPS.agent[.$INSTANCE_TYPE].md` | `asc/doc/next_steps.sh`, from status cells of dated notes |
 
-Generated sections: Sequential, Parallel, Awaiting approval, Do not re-run. The generator's default scan directory is `changelog/`.
+Generated sections: Sequential, Parallel, Awaiting approval, Do not re-run. The generator's default scan directory is `docs/plans/`.
+
+In this checkout the dated source notes live under `docs/plans/`. The
+default scan therefore misses them. The
+[gates and next-steps idea](../../ideas/2026/11/10-gates-and-next-steps.md)
+tracks the scanner and the proposed YAML sidecar alternative.
 
 ## Needs inbox (proposed)
 

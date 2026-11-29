@@ -8,6 +8,11 @@ files. The [ASC README](../../../README.md) remains authoritative for the meanin
 and purpose of ASC concepts; instance-specific documentation belongs in its own
 project.
 
+Use Diátaxis to choose the reader's purpose (tutorial, how-to, reference, or
+explanation). Directory names such as `docs/tutorials/` and `docs/howtos/`
+are optional. Use the document homes below for shared ASC conventions.
+See the [README's documentation guidance](../../../README.md#agnostic-namespaces).
+
 ## Document homes
 
 | Path | Purpose |
@@ -57,6 +62,22 @@ spec when a delivered change alters its contract. A task's acceptance criteria
 can remain in its plan. Markdown source documents are authoritative over any
 derived index or status dashboard.
 
+## Workflow and sidecars
+
+The [README workflow](../../../README.md#typical-steps) gives a typical sequence.
+Substantial work can iterate through ideas, specification and review, planning
+and review, execution and review, then update issues, living docs, and next
+steps as needed. For a quick one-shot, a plan and execution can suffice. Use
+`docs/plans/` for dated plans in either workflow.
+
+Keep durable requirements, decisions, and conclusions in the appropriate
+Markdown document. Local transcripts, generated test output, and other
+supporting files may live in `data/`. For data associated with an ASC action,
+the README prefers paths following the action's scope. Its workflow table
+sketches possible layouts for reviews, issues, and other sidecars. Consult the
+actual producer and the instance's ignore rules before relying on a particular
+path or tracking policy.
+
 ## Adoption and existing material
 
 This convention is the shared documentation model, not a claim that every ASC
@@ -66,7 +87,6 @@ records the move of dated legacy notes to `docs/plans/`; it did not migrate
 other instances or implement all categories. Its retained
 [legacy index](../../../CHANGELOG.md) preserves historical context.
 
-The mother README still describes `changelog/` as a home for past or planned
-work. Its historical wording and this convention have not yet been reconciled.
-The next-steps scanner's legacy default and related workflow are addressed by
+The mother uses `docs/plans/` for dated work records. The next-steps
+scanner's legacy default and related workflow are addressed by
 the separate [gates and next-steps idea](../../ideas/2026/11/10-gates-and-next-steps.md).

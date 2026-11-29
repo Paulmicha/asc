@@ -29,7 +29,7 @@
 - Offline only: keep `asc/vendor/mermaid.esm.min.mjs` and `asc/vendor/katex/`. Upgrade a vendor bundle only if a named bug in this plan requires it, and record the version.
 - Pagination must **never** push an element whose rendered height exceeds one page’s content box (that recreates issue 5).
 - **Pipeline order is locked** (Locked design § pipeline order). Orphan/widow pagination runs **last**. Do not reorder stages to “simplify” a task.
-- In changelog/docs prose, `$` prefixes remain ASC placeholders only. Math delimiters are written in backticks.
+- In docs/plans/docs prose, `$` prefixes remain ASC placeholders only. Math delimiters are written in backticks.
 - `html_preview.sh` shares every stage **except** pagination (string transforms + Mermaid + KaTeX + long-paragraph mark). The `<br>` loop is PDF-only.
 - Do not commit unless the user asks. Task “Commit” steps are checkpoints for the implementing session.
 

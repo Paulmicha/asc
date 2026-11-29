@@ -2,6 +2,12 @@
 
 Status: draft
 
+**2026-11-28 update.** The mother checkout's flat generated path, ownership
+marker, collision behavior, and lifecycle handling are documented in the
+[completed remote lifecycle plan](27-remote-lifecycle-ownership.md). That work
+and the [mother ignore change](27-mother-data-gitignore.md) cover the mother.
+The first-upgrade and Git-exclusion policy for existing instances remains open.
+
 Restore the remote extension's own file loader and cleanup while retaining its
 existing YAML discovery and generation. Existing project declarations must work
 after installing ASC and running `make reinit`, including on repeated runs.

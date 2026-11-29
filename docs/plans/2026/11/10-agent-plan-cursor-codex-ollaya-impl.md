@@ -72,7 +72,7 @@ and `plan-execute` before creating an orchestrator.
 | `scripts/asc/contrib/asc/ollaya/…` | **Not** required for v1; mother ignore stays |
 | `.asc_extensions_ignore` (mother) | **Must contain** `asc/ollaya` (preemptively added; keep when committing contrib) |
 | `asc/extensions/agent/test/core/*.test.sh` (new) | hook/role + plan_stage, plan_sandbox, plan_is (schema/digest/prereq/outcome), plan_loop |
-| `changelog/2026/11/10-agent-plan-cursor-codex-ollaya-host.md` (new) | Host feasibility |
+| `docs/plans/2026/11/10-agent-plan-cursor-codex-ollaya-host.md` (new) | Host feasibility |
 
 **Do not create:** loader/sentinel machinery; **`review/is.sh`**; **`plan/needs.sh`**; `review/is.clean.hook.sh`.
 
@@ -132,7 +132,7 @@ Hooks remain sandbox-unaware. Bare `make chat-new` without the wrapper is not `e
 **Normative:** design §4, §6 (models/threshold), Decisions table.
 
 **Files:**
-- Create: `changelog/2026/11/10-agent-plan-cursor-codex-ollaya-host.md`
+- Create: `docs/plans/2026/11/10-agent-plan-cursor-codex-ollaya-host.md`
 - Draft: `asc/extensions/agent/agent/sandbox/writer.bwrap.conf`, `reviewer.bwrap.conf`
 
 **Produces:** Cursor Auto flags; Codex Terra 6.1 High flags; Ollaya model id; threshold keep/revise; isolation mode; **enumerated RW auth binds**; create/resume smoke notes under draft profile if attempted.

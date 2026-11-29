@@ -1,6 +1,6 @@
 ---
 status: draft
-updated: 2026-11-16
+updated: 2026-11-28
 ---
 
 # Agent work, permissions, and sandboxes
@@ -52,6 +52,11 @@ the two objects remains open. The `reply` object concerns
 
 ## Review actions (proposed)
 
+The [README](../../../README.md#reviews-goals--enforcement-alignment-drift-control-completion--progress)
+associates reviews and goals with alignment, progress, and completion. Its
+workflow calls for separate reviews of specifications, plans, and execution
+on substantial tasks.
+
 The shared verb suggests an assessment of the named subject or object. Each
 action still needs to define what is reviewed, which evidence it uses, and
 whether it returns findings or stores them. A review that can affect state
@@ -83,8 +88,8 @@ plan runner remains open. See [agent plans](agent-plans.md#four-separate-questio
 
 ## Still open
 
-- What identifies a goal and whether `goal-review` assesses alignment or
-  another property.
+- What identifies a goal, what evidence `goal-review` uses to assess
+  alignment or progress, and how the assessment affects its state.
 - How a task refers to a plan, a named step, or an execution attempt. What
   `delegate` hands off and whether task review includes a recommendation
   about priority are open. When a task runs a plan step, readiness

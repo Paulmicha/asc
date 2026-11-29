@@ -2,6 +2,12 @@
 
 Status: draft
 
+**2026-11-28 update.** The
+[mother ignore change](27-mother-data-gitignore.md) restored coverage through
+`/data/*` with exceptions for maintained files. The README now describes this
+default. Existing instances still need their own policy for adopting updated
+rules while preserving project-managed exceptions.
+
 Commit `aee5a425` changed the mother `.gitignore` to use several new data paths
 without moving all current producers. This plan records the resulting gap and
 the proposed correction. It is not evidence that any generated data was staged

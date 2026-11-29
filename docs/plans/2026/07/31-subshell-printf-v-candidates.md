@@ -5,7 +5,7 @@
 | **Date** | 2026-07-31 |
 | **Status** | partial implementation — waves 1–8 done (2026-09-22). **`eval` / `f_yaml_parse` design written** (2026-09-22; implementation still needs a later gates row). Bootstrap `global.vars.sh` captures deferred (category G). |
 | **Scope** | ASC repo `/home/paul/Documents/asc` — subshell usages that capture function/command output, as candidates for the output-variable / `printf -v` pattern |
-| **Related** | `asc/core/utils/str/str.opt-inc.sh` (`f_str_convert_tokens`, lines 143–144); `asc/core/utils/fs/fs.opt-inc.sh` (`f_fs_get_file_contents`, line 287); `changelog/2026/07/23-f-e-naming-convention.md` (`f_*` naming) |
+| **Related** | `asc/core/utils/str/str.opt-inc.sh` (`f_str_convert_tokens`, lines 143–144); `asc/core/utils/fs/fs.opt-inc.sh` (`f_fs_get_file_contents`, line 287); `docs/plans/2026/07/23-f-e-naming-convention.md` (`f_*` naming) |
 | **Lifecycle** | Waves 1–8 migrated by 2026-09-22. Category C **design** accepted 2026-09-22 (keep `eval` until a later implementation go-ahead). Bootstrap `global … "$(f_*)"` literals stay deferred (category G). Do **not** treat this file as permission for a repo-wide mechanical rewrite. |
 
 ---

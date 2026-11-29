@@ -162,13 +162,13 @@ Create a sibling file **only if the human asks to persist** a long review. Propo
 
 | Agent | Proposed path if persisted |
 |-------|----------------------------|
-| Review-fs | `changelog/2026/09/20-review-fs-archive-lazy-include.md` |
-| Review-db | `changelog/2026/09/20-review-db-thin-inc-and-opt-inc.md` |
-| Review-mysql | `changelog/2026/09/20-review-mysql-pgsql-hook-opt-inc.md` |
-| Review-remaining | `changelog/2026/09/20-review-lazy-opt-inc-remaining-core-waves.md` |
-| Mistakes | `changelog/2026/09/20-review-cross-plan-mistakes.md` |
-| Improvements | `changelog/2026/09/20-review-lightweight-improvements.md` |
-| Synthesis (optional) | `changelog/2026/09/20-review-delta-list.md` |
+| Review-fs | `docs/plans/2026/09/20-review-fs-archive-lazy-include.md` |
+| Review-db | `docs/plans/2026/09/20-review-db-thin-inc-and-opt-inc.md` |
+| Review-mysql | `docs/plans/2026/09/20-review-mysql-pgsql-hook-opt-inc.md` |
+| Review-remaining | `docs/plans/2026/09/20-review-lazy-opt-inc-remaining-core-waves.md` |
+| Mistakes | `docs/plans/2026/09/20-review-cross-plan-mistakes.md` |
+| Improvements | `docs/plans/2026/09/20-review-lightweight-improvements.md` |
+| Synthesis (optional) | `docs/plans/2026/09/20-review-delta-list.md` |
 
 ---
 

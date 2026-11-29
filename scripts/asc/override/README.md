@@ -1,18 +1,34 @@
 # Overrides
 
-If the "counterpart" of a given script exists in the folder `scripts/asc/override`, it will be used *instead* of the original file.
+Overrides substitute a file after ASC has selected its original path. See
+the [README definition](../../../README.md#overrides).
 
-This allows to replace any includes or hook implementations.
+## Paths in this checkout
 
-Example : if we want to override `asc/git/init.hook.sh` - effectively bypassing the existing implementation, we'll create the following file :
+The following paths apply to counterparts of files under `asc/`.
+
+| Caller | Where it looks for a counterpart |
+|---|---|
+| `hook` and hook-local optional includes using `f_hook_resolve_source_path` | `scripts/asc/override/` |
+| Bootstrap include loading and `hook_ms` hook-body lookup using `f_autoload_override` | `scripts/overrides/` |
+
+The two resolvers disagree on the base directory. A single override path
+for both mechanisms remains unresolved.
+[`f_hook_resolve_source_path`](../../../asc/core/hook.manual-inc.sh),
+[`f_autoload_override`](../../../asc/core/autoload.manual-inc.sh).
+
+## Example using `hook`
+
+To replace `asc/git/init.hook.sh` when `hook` selects it, create the
+following counterpart.
 
 ```txt
 scripts/asc/override/git/init.hook.sh
 ```
 
-The matching is done by by replacing the leading `asc/` in filepaths with `scripts/asc/override/`. It works for extensions too. Here's an example using an include instead of a hook implementation for a change :
+The same resolver applies to a hook-local optional include.
 
 ```txt
-asc/extensions/compose/compose.inc.sh
--> scripts/asc/override/extensions/compose/compose.inc.sh
+asc/test/test.opt-inc.sh
+-> scripts/asc/override/test/test.opt-inc.sh
 ```

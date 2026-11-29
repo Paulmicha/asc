@@ -1,6 +1,6 @@
 ---
 status: draft
-updated: 2026-11-19
+updated: 2026-11-28
 ---
 
 # ASC custom DSL
@@ -20,6 +20,13 @@ and `ASC_DS_EXPR` / first argv as either inline DSL or a `.dsl.txt` path — see
 [19-dsl-line-breaks-and-dsl-txt.md](../../plans/2026/11/19-dsl-line-breaks-and-dsl-txt.md).
 The **`;` token**, other combinators, options / `~`, and `make replay` remain
 deferred.
+
+The README also sketches builder-generated actions, nested workflow calls,
+and synchronization. The working parser below covers pivot calls and
+newline-separated programs. The
+[Rust action runner idea](../../ideas/2026/11/28-rust-action-runner.md) discusses
+a possible additional interpreter. The Bash interpreter and its Make carrier
+are the current interfaces.
 
 ## Current implementation
 
@@ -416,9 +423,8 @@ Use a fixture with known positive and negative results for interpreter
 acceptance, and give YAML validation its own end-to-end test once the action
 and the embedding exist.
 
-[The workflow extension's draft entity](../../../asc/extensions/workflow/change/change.entity.yml)
-still uses `a-1` in its validation sketches. That spelling predates the
-proposed `p1` binding.
+The former workflow change-entity sketch used `a-1` in its validation
+examples. That draft predates the `p1` binding.
 
 ## Historical notes
 

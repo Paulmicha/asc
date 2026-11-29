@@ -4,7 +4,7 @@ Status: open idea
 Created: 2026-11-12
 Sources, all `status: draft`: [agent threads](../../../specs/asc/agent-threads.md), [agent chats](../../../specs/asc/agent-chats.md), [agent plans](../../../specs/asc/agent-plans.md), [agent skills](../../../specs/asc/agent-skills.md), [agent models](../../../specs/asc/agent-models.md). The later sections are the open choices in Projet Complexe 2026 Revival (v6), §19, read on 2026-11-12. That note lives in the Projet Complexe repository, not in this one.
 
-The provider-pivot row below was an open lean toward `llm-*` on 2026-11-12. Commit `75a25a8` added `model-*` filenames and empty `agent-provider-*` paths. [Agent models](../../../specs/asc/agent-models.md) records those filenames and is still draft. `agent-status`, `agent-stop`, and `agent-stop_all` remain on disk. That is not an accepted naming contract. The rest of this list is still open.
+The provider-pivot row below was an open lean toward `llm-*` on 2026-11-12. Commit `75a25a8` added `model-*` filenames and empty `agent-provider-*` paths. [Agent models](../../../specs/asc/agent-models.md) records those filenames and is still draft. `agent-status`, `agent-stop`, and `agent-stop_all` remain on disk. That is not an accepted naming contract.
 
 This is the list of choices those texts leave open. A lean is a preference written in the source. It is not a decision, and this note does not approve one. Nothing here is an implementation go-ahead.
 
@@ -46,15 +46,23 @@ The [thread-control plan](../../../plans/2026/11/11-thread-control-before-agent-
 
 Gates and next-steps are marked under review in the plans spec as well as here.
 
+**Settled convention (2026-11-28).** The
+[documentation specification](../../../specs/asc/documentation.md) defines
+`docs/plans/YYYY/MM/DD-subject.md` as the plan's home and names its lifecycle
+statuses. The Markdown plan is the authoritative record, including for the
+README's quick workflow. The full workflow includes review and allows local
+test output as supporting evidence. Machine-readable headers, durable
+review-loop evidence, and automated authorization remain open.
+
 | Decision | Candidates |
 |---|---|
 | What authorizes a step to start | the gates file, a status in the plan, a checklist in the plan, or a direct human instruction only |
 | Backlog order | `order` in gates, line order in a next-steps file, or a `workflow-next` action that prints runnable rows |
 | Next-steps generator | point it at `docs/plans/`, or retire it |
 | Gates storage | the docroot file, as today, or registry keys |
-| Plan header | one shape for status, date, and scope |
+| Machine-readable plan header | whether and how to encode status, date, and scope uniformly |
 | Step progress inside a plan | none, or checkboxes `[ ]` `[~]` `[x]` `[!]` |
-| Where loop evidence is kept | staging only, or a dated directory under `data/` |
+| Where reviewer and writer loop evidence is kept | staging only, or durable sidecars under `data/` |
 | Decision-model readiness hook | deferred; the deterministic merge stays the default |
 | Plan budget | a declared count of new files, globals, and entry points |
 

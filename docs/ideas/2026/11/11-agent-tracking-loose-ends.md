@@ -37,7 +37,7 @@ The `agent` extension is ignored by default, so none of this fails a default boo
 
 ## Documentation plumbing
 
-- `asc/doc/next_steps.sh` scans `changelog/` unless told otherwise. Dated notes moved to `docs/plans/`. The generator finds nothing by default.
+- `asc/doc/next_steps.sh` scans `docs/plans/` unless told otherwise. Dated notes moved to `docs/plans/`. The generator finds nothing by default.
 - Relative links in `docs/specs/asc/documentation.md` resolve one level short: `../../README.md` points at `docs/README.md`, `../plans/…` at `docs/specs/plans/…`. They read as written for `docs/specs/`.
 - The same file links a legacy changelog index that is deleted in the current work tree.
 - `docs/specs/asc/` is in the upgrade swap list. Every file there is copied into each instance. Links from those specs to mother plans and ideas will not resolve in an instance. A spec meant to travel should stand without them, or the links should be absolute URLs.

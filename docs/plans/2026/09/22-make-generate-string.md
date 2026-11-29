@@ -3,13 +3,19 @@
 | Field | Value |
 |-------|--------|
 | **Date** | 2026-09-22 |
-| **Status** | **plan / review** (not an implementation go-ahead) |
+| **Status** | superseded |
 | **Scope** | First slice of [22-make-generate.md](22-make-generate.md): substitute `{{ name }}` in one string and print it. |
 | **Out of this slice** | File mode, directory mode, filename tokens, `<asc-if>`, `template/hydrate.sh`, the builder `git mv`. |
 
+**Superseded on 2026-11-28.** The string slice belonged to the
+[old `generate` interface](22-make-generate.md). Builder now has an empty
+[`instance/str.sh`](../../../../asc/extensions/builder/instance/str.sh)
+placeholder. This plan's argument and token rules are historical proposals.
+
 `$` in this file is the ASC docs placeholder (`$subject` / `$action`), not a shell variable.
 
-Starts only when the `make generate` row in [`gates.yml`](../../../gates.yml) has `go: "yes"`.
+This slice originally depended on the `make generate` row in
+[`gates.core.yml`](../../../../gates.core.yml), which still records `go: "no"`.
 
 ---
 

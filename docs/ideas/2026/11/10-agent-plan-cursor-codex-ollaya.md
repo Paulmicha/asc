@@ -326,7 +326,7 @@ Inside the sandbox namespace, `$PROJECT_DOCROOT/data/asc/cache` (and any other l
 **`agent-plan`:**
 
 ```bash
-make agent-plan plan:changelog/…/plan.md prompt:brief.md named_step:"'Task 0'"
+make agent-plan plan:docs/plans/…/plan.md prompt:brief.md named_step:"'Task 0'"
 # optional explicit prereq list file:
 make agent-plan … named_step:"'Task 0'" required_prerequisites:data/…/task-0-prereqs.json
 ```
