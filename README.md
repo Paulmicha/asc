@@ -52,7 +52,6 @@ The main README (this file) is authoritative on the meaning associated with ASC 
   - [Skills, Instructions, Capabilities (`AGENTS.md` & `SKILL.md`)](#skills-instructions-capabilities-agentsmd--skillmd)
   - [Design patterns vs. Anti-patterns](#design-patterns-vs-anti-patterns)
     - [Design patterns : DOS / HOWTOS, tutorials](#design-patterns--dos--howtos-tutorials)
-  - [Yaml "codec" for state : tree cache diff](#yaml-codec-for-state--tree-cache-diff)
     - [Anti-patterns : DONTS / GUARDS, "gates"](#anti-patterns--donts--guards-gates)
   - [Correlations between the `data/` and `docs/` files](#correlations-between-the-data-and-docs-files)
   - [REVIEWS, GOALS : Enforcement, "alignment" (drift control), completion / progress](#reviews-goals--enforcement-alignment-drift-control-completion--progress)
@@ -66,8 +65,11 @@ The main README (this file) is authoritative on the meaning associated with ASC 
     - [Non-trivial tasks](#non-trivial-tasks)
     - [Quick mode (one-shots)](#quick-mode-one-shots)
   - [Git workflow](#git-workflow)
+    - [Branch names](#branch-names)
     - [What we do in the shadows (of gitignore, not the tv show)](#what-we-do-in-the-shadows-of-gitignore-not-the-tv-show)
   - [Correlations between `data/`, `docs/` and worflow phase](#correlations-between-data-docs-and-worflow-phase)
+  - [Synchronization](#synchronization)
+    - [Incremental updates using tree cache diff](#incremental-updates-using-tree-cache-diff)
 - [ASC concepts](#asc-concepts)
   - [General notes](#general-notes)
   - [Vendor (= third-party) libs](#vendor--third-party-libs)
@@ -322,9 +324,7 @@ The builder extension currently provides basic "template hydratation" (in bash),
 
 The comparison with the Atomic Design methodology works on their shared nested organization.
 
-But how does hydration works ?
-
-TODO We need a Yaml "codec" for state. It would give the ability to hydrate builder strings, templates and design patterns using Yaml (data) files as input (and controls like foreach, etc), and cross-referencing the mutable env vars as defined in the ASC implementations themselves, possibly under manipulation by the Rust ASC interpreter instead of make.
+But how does hydration works ? -> See the section about builder.
 
 &lt;proposal-2026-11-28&gt;
 
@@ -332,24 +332,6 @@ The builder ships [authoring templates](asc/extensions/builder/subject/).
 The proposed `str`, `tpl`, and `gen` action files under
 `asc/extensions/builder/instance/` are empty. The string path is `str.sh`.
 YAML-driven rendering and the `gen(…)` example describe future behavior.
-
-&lt;/proposal-2026-11-28&gt;
-
-### Yaml "codec" for state : tree cache diff
-
-TODO the idea is to store in plan text something easily decoded by enforcing strict indenting, syntax, and naming conventions. See `data/asc/active.tree.txt` - currently :
-
-```sh
-make tree-write
-```
-
-This, combined with gitignored balanced decisions, leads to a minimalist "sync" system - both from ASC "mother" upstream repo and from any other project "dev stack" repo in other ASC project instances.
-
-&lt;proposal-2026-11-28&gt;
-
-`make tree-write` produces two Git-ignored text inventories described in the
-[generated-data reference](data/asc/README.md). A YAML representation, tree
-diffing, and synchronization based on those snapshots are still design work.
 
 &lt;/proposal-2026-11-28&gt;
 
@@ -468,6 +450,16 @@ TODO there is a tight correlation between documentation and workflow. The idea i
 
 ### Git workflow
 
+ASC is an agnostic, "free for all" (pivots) namespace squatting system. This applies to subjects, objects, action names, variants, but it is also true for git branch names.
+
+One possibility is to follow industry conventions such as the [Conventional Commits specification](https://www.conventionalcommits.org/en/v1.0.0/) for automation-related advantages around the [Semantic Versioning](https://semver.org/) convention.
+
+It is not, however, enforced by default.
+
+TODO separate extension for Conventional Commits + semver, or core presets ?
+
+#### Branch names
+
 The "main" branch is currently still in a massive rewrite state. But here's the idea at this stage :
 
 - Branch `main` is meant for stability
@@ -478,9 +470,7 @@ Whichever issue system (or any other organizing convention) is in use, those wou
 
 #### What we do in the shadows (of gitignore, not the tv show)
 
-ASC is an agnostic, "free for all" namespace squatting system.
-
-Its [.gitignore](.gitignore) (TODO should we just generate it instead of manual editing ?) default conventions include :
+The default ASC [.gitignore](.gitignore) (TODO should we just generate it instead of manual editing ?) notable rules are :
 
 - any file or folder named with the following prefix : `._` (ex : `scripts/asc/contrib/asc/._penpot`) is ignored; for use cases like a "shadow stash"
 - anything inside `data/` is ignored (except ASC default README files and paths)
@@ -535,6 +525,30 @@ Use `docs/plans/` (plural) for plans, including quick one-shots. See the
 document homes and the distinction between maintained documents and sidecars.
 The workflow table sketches possible sidecar layouts. The current test archive
 uses [batch directories](data/test/result/local/README.md).
+
+&lt;/proposal-2026-11-28&gt;
+
+### Synchronization
+
+TODO the data dir can be used to sync things like configurations, default values, fixtures across local and/or remote instances.
+
+#### Incremental updates using tree cache diff
+
+TODO the idea is to avoid doing a full "make reinit" for little specific changes. The active tree could be used for that (in case of ASC upstream mother repo upgrades or any upstream change to be merged into project instances).
+
+See `data/asc/active.tree.txt` - currently :
+
+```sh
+make tree-write
+```
+
+This, combined with gitignored rules, leads to a minimalist "sync" system - both from ASC "mother" upstream repo and from any other project "dev stack" repo in other ASC project instances.
+
+&lt;proposal-2026-11-28&gt;
+
+`make tree-write` produces two Git-ignored text inventories described in the
+[generated-data reference](data/asc/README.md). A YAML representation, tree
+diffing, and synchronization based on those snapshots are still design work.
 
 &lt;/proposal-2026-11-28&gt;
 
