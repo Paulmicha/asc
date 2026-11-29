@@ -8,6 +8,8 @@
 # logical .git/hooks branch. Git-tracked files remain visible when ignored.
 #
 # @example
+#   make tree-write
+#   # Or :
 #   asc/instance/tree/write.sh
 #
 
@@ -102,3 +104,21 @@ for name in "${hooks[@]}"; do
       "Error in $BASH_SOURCE line $LINENO: failed to append the $name hook."
   fi
 done
+
+# TODO complete with mutable env vars detection.
+# Canonical example to follow in terms of docblock syntax is :
+# asc/instance/throw.sh
+# <extract>
+#   #!/usr/bin/env bash
+#
+#   ##
+#   # ASC "exceptions" handling. Exits immediately.
+#   #
+#   # Mutable scoped env vars :
+#   #
+#   # @var LV : String : log level.
+#   #   Defaults to 'error'.
+#   #
+# </extract>
+# -> We could implement a minimal parser to extract "LV" from the docblock's use
+# of substrings like "@var LV".
