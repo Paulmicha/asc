@@ -70,7 +70,7 @@ The main README (this file) is authoritative on the meaning associated with ASC 
   - [Correlations between `data/`, `docs/` and worflow phase](#correlations-between-data-docs-and-worflow-phase)
   - [Synchronization](#synchronization)
     - [Full ASC "mother" (re)install](#full-asc-mother-reinstall)
-    - [Incremental updates using tree cache diff](#incremental-updates-using-tree-cache-diff)
+    - [Incremental updates (based on tree snapshots)](#incremental-updates-based-on-tree-snapshots)
 - [ASC concepts](#asc-concepts)
   - [General notes](#general-notes)
   - [Vendor (= third-party) libs](#vendor--third-party-libs)
@@ -554,7 +554,7 @@ make core-upgrade
 asc/core/upgrade.sh
 ```
 
-#### Incremental updates using tree cache diff
+#### Incremental updates (based on tree snapshots)
 
 TODO the idea is to avoid doing a full `make reinit` for little specific changes. The active tree could be used for that (in case of ASC upstream mother repo upgrades or any upstream change to be merged into project instances).
 
