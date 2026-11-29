@@ -216,7 +216,6 @@ gates:
 Generated sections: Sequential, Parallel, Awaiting approval, Do not re-run. The generator's default scan directory is `docs/plans/`.
 
 In this checkout the dated source notes live under `docs/plans/`. The
-default scan therefore misses them. The
 [gates and next-steps idea](../../ideas/2026/11/10-gates-and-next-steps.md)
 tracks the scanner and the proposed YAML sidecar alternative.
 

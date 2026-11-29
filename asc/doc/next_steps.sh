@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 
 ##
-# Refresh the agent next-steps file from changelog status rows.
+# Refresh the agent next-steps file from plan status rows.
 #
 # Both files are hook_ms data on the project-docroot rung (same model as
 # env.yml: -c md -r, variants STACK_VERSION HOST_TYPE INSTANCE_TYPE).
@@ -27,7 +27,7 @@
 #
 
 ##
-# Classify one changelog status cell.
+# Classify one plan status cell.
 #
 # Writes $lane in the calling scope: skip, held, discuss, parallel, sequential.
 #
@@ -175,11 +175,11 @@ f_doc_next_steps_emit_tasks() {
 # when INSTANCE_TYPE is set (this checkout: NEXT_STEPS.agent.core.md).
 #
 # Calling-scope overrides (optional):
-# @var next_steps_changelog_dir
+# @var next_steps_plans_dir
 # @var next_steps_agent_path
 #
 f_doc_next_steps_write() {
-  local changelog_dir="${next_steps_changelog_dir:-changelog}"
+  local plans_dir="${next_steps_plans_dir:-docs/plans}"
   local default_agent='NEXT_STEPS.agent.md'
   if [[ -n "${INSTANCE_TYPE:-}" ]]; then
     default_agent="NEXT_STEPS.agent.${INSTANCE_TYPE}.md"
@@ -215,9 +215,9 @@ f_doc_next_steps_write() {
     ;;
   esac
 
-  if [[ ! -d "$changelog_dir" ]]; then
+  if [[ ! -d "$plans_dir" ]]; then
     echo >&2
-    echo "Error in f_doc_next_steps_write() - $BASH_SOURCE line $LINENO: missing changelog dir: $changelog_dir" >&2
+    echo "Error in f_doc_next_steps_write() - $BASH_SOURCE line $LINENO: missing plans dir: $plans_dir" >&2
     echo "Aborting (1)." >&2
     echo >&2
     return 1
@@ -228,7 +228,7 @@ f_doc_next_steps_write() {
       README.md|*/README.md) continue ;;
     esac
 
-    path="$changelog_dir/$rel"
+    path="$plans_dir/$rel"
     status="$(sed -n 's/^| \*\*Status\*\* | //p' "$path" | head -n 1)"
     status="${status%|}"
     status="${status#"${status%%[![:space:]]*}"}"
@@ -262,12 +262,12 @@ f_doc_next_steps_write() {
       plain="${plain% *}..."
     fi
 
-    next_steps_order+=("$changelog_dir/$rel")
-    next_steps_lane["$changelog_dir/$rel"]="$lane"
-    next_steps_status["$changelog_dir/$rel"]="$plain"
-    next_steps_now["$changelog_dir/$rel"]="$now"
-    next_steps_after["$changelog_dir/$rel"]="$after"
-  done < <(cd "$changelog_dir" && find . -name '*.md' -printf '%P\n' | sort)
+    next_steps_order+=("$plans_dir/$rel")
+    next_steps_lane["$plans_dir/$rel"]="$lane"
+    next_steps_status["$plans_dir/$rel"]="$plain"
+    next_steps_now["$plans_dir/$rel"]="$now"
+    next_steps_after["$plans_dir/$rel"]="$after"
+  done < <(cd "$plans_dir" && find . -name '*.md' -printf '%P\n' | sort)
 
   generated="$(date -I)"
   next_steps_buf="# NEXT_STEPS.agent
@@ -289,7 +289,7 @@ Lanes: **sequential** waits on the row above; **parallel** does not wait on the 
   f_doc_next_steps_emit_tasks 'Parallel' 'parallel' 'Independent of the sequential chain. Still wait for approval in the human next-steps file.'
 
   next_steps_buf+=$'\n'"## Awaiting human approval"$'\n\n'
-  next_steps_buf+="Open changelog notes that are not an implementation go-ahead. Discussion belongs in the human next-steps file."$'\n'
+  next_steps_buf+="Open plans that are not an implementation go-ahead. Discussion belongs in the human next-steps file."$'\n'
   any=0
   for rel in "${next_steps_order[@]}"; do
     if [[ "${next_steps_lane[$rel]}" != 'discuss' ]]; then

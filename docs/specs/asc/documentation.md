@@ -88,5 +88,5 @@ other instances or implement all categories. Its retained
 [legacy index](../../../CHANGELOG.md) preserves historical context.
 
 The mother uses `docs/plans/` for dated work records. The next-steps
-scanner's legacy default and related workflow are addressed by
-the separate [gates and next-steps idea](../../ideas/2026/11/10-gates-and-next-steps.md).
+scanner defaults to that directory; its longer-term workflow is addressed by
+the [gates and next-steps idea](../../ideas/2026/11/10-gates-and-next-steps.md).

@@ -76,7 +76,7 @@ EOF
 EOF
 
   (
-    next_steps_changelog_dir="$dir/changelog"
+    next_steps_plans_dir="$dir/docs/plans"
     next_steps_agent_path="$out"
     f_doc_next_steps_write
   )
@@ -121,11 +121,11 @@ test_doc_next_steps_refuses_human_file() {
   local status
 
   dir="$(mktemp -d)"
-  mkdir -p "$dir/changelog"
+  mkdir -p "$dir/docs/plans"
   printf '| **Status** | live |\n\n- [ ] something\n' > "$dir/docs/plans/a.md"
 
   (
-    next_steps_changelog_dir="$dir/changelog"
+    next_steps_plans_dir="$dir/docs/plans"
     next_steps_agent_path="$dir/NEXT_STEPS.md"
     f_doc_next_steps_write
   ) 2>/dev/null
@@ -139,7 +139,7 @@ test_doc_next_steps_docroot_rung() {
   local before
   local after
   local human
-  local next_steps_changelog_dir='docs/plans'
+  local next_steps_plans_dir='docs/plans'
 
   if [[ -z "${INSTANCE_TYPE:-}" ]]; then
     INSTANCE_TYPE=core
@@ -170,6 +170,24 @@ test_doc_next_steps_docroot_rung() {
   most_specific_match=''
   hook_ms 'dry-run' -s 'doc' -a 'NEXT_STEPS' -c 'md' -v 'STACK_VERSION HOST_TYPE INSTANCE_TYPE' -r
   assertEquals 'human core file wins without the agent variant.' 'NEXT_STEPS.core.md' "$most_specific_match"
+}
+
+test_doc_next_steps_defaults_to_plans() {
+  local dir status
+  dir="$(mktemp -d)"
+  mkdir -p "$dir/docs/plans/2026/11"
+  printf '| **Status** | live |\n\n- [ ] default plan task\n' > "$dir/docs/plans/2026/11/29-example.md"
+
+  (
+    cd "$dir" || exit 1
+    unset next_steps_plans_dir
+    next_steps_agent_path="$dir/NEXT_STEPS.agent.md"
+    f_doc_next_steps_write
+  )
+  status=$?
+  assertEquals 'default plan scan succeeds' 0 "$status"
+  assertTrue 'default plan task is included' "grep -q 'default plan task' '$dir/NEXT_STEPS.agent.md'"
+  rm -rf "$dir"
 }
 
 test_gates_yml_docroot_rung() {

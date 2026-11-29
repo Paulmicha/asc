@@ -47,4 +47,38 @@ test_install_copies_upstream_to_instance_paths() {
   rm -rf "$test_dir"
 }
 
+##
+# Upgrade applies the same instance-owned file handling as installation.
+#
+test_upgrade_copies_reference_files_and_preserves_local_configuration() {
+  local test_dir target upstream status
+  test_dir="$(mktemp -d "$PWD/data/tmp/upgrade-test.XXXXXX")"
+  target="$test_dir/instance"
+  upstream="$target/data/tmp/upstream-asc"
+  mkdir -p "$upstream" "$target/asc"
+  cp -a asc "$target/"
+  cp -a asc docs scripts .agents AGENTS.asc.md AGENTS.md README.md .asc_extensions_ignore .gitignore Makefile "$upstream/"
+  printf 'local settings\n' > "$target/.asc_extensions_ignore"
+  printf 'local ignore\n' > "$target/.gitignore"
+  printf 'local makefile\n' > "$target/Makefile"
+  printf 'local instructions\n' > "$target/AGENTS.md"
+
+  (cd "$target" && bash asc/core/upgrade.sh n k) > "$test_dir/output" 2>&1
+  status=$?
+  assertEquals "upgrade succeeds: $(cat "$test_dir/output")" 0 "$status"
+  assertEquals 'local extension settings preserved' 'local settings' "$(cat "$target/.asc_extensions_ignore")"
+  assertEquals 'local ignore preserved' 'local ignore' "$(cat "$target/.gitignore")"
+  assertEquals 'local Makefile preserved' 'local makefile' "$(cat "$target/Makefile")"
+  assertEquals 'local instructions preserved' 'local instructions' "$(cat "$target/AGENTS.md")"
+
+  for file in .asc_extensions_ignore .gitignore Makefile; do
+    cmp -s "$upstream/$file" "$target/$file.asc-upstream-copy"
+    assertEquals "upstream copy of $file is available" 0 "$?"
+  done
+
+  cmp -s "$upstream/README.md" "$target/README.asc.md"
+  assertEquals 'upstream README is available' 0 "$?"
+  rm -rf "$test_dir"
+}
+
 . asc/vendor/shunit2/shunit2

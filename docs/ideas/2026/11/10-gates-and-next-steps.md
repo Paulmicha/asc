@@ -28,25 +28,24 @@ remain open.
 
 ## Why separate this from the docs-tree migration
 
-Moving dated notes out of `docs/plans/` forces path maintenance in gates rows, next-steps lists, and `@see` comments. That mechanical work must not quietly redesign approval, lane classification, or queue generation. Those are product questions about ASC’s agent workflow.
+Moving dated notes into `docs/plans/` requires path maintenance in gates rows, next-steps lists, and `@see` comments. That mechanical work must not quietly redesign approval, lane classification, or queue generation. Those are product questions about ASC’s agent workflow.
 
 ## What to explore later
 
 1. **Need:** Which failures appear without gates / next-steps (lost approvals, duplicate work, unclear authorization)?
 2. **Overlap:** What already belongs in README, plans’ own status lines, Make entry points, or agent skills?
-3. **Scanner coupling:** Today `asc/doc/next_steps.sh` classifies notes by status-cell wording under a scanned directory. Should that continue, move, or shrink once plans live under `docs/plans/`?
+3. **Scanner coupling:** Today `asc/doc/next_steps.sh` classifies notes by status-cell wording under `docs/plans/` by default. Should that continue, move, or shrink?
 4. **Gates shape:** Keep YAML approvals, replace with another store, or fold go-ahead into entry-point / DSL / agent-tool contracts?
 5. **Instance variants:** How `gates.$INSTANCE_TYPE.yml` and `NEXT_STEPS*.md` should behave across mother vs client instances after docs layout changes.
 
 ## Known follow-up after the docs/plans migration
 
-The [scanner](../../../../asc/doc/next_steps.sh) still defaults to `docs/plans/`,
-so it misses the dated notes now under `docs/plans/`. Choosing a new default
-or retiring the scan belongs here, alongside any lane or classification change.
+The [scanner](../../../../asc/doc/next_steps.sh) defaults to `docs/plans/`.
+Whether to retain the scan belongs here, alongside any lane or classification change.
 
 ## Non-goals for this idea file
 
-- Migrating `docs/plans/` files (see the related plan).
+- Migrating the former dated work records (see the related plan).
 - Extracting ADRs from historical notes.
 - Rewriting the root README’s ASC concept sections.
 - Running next-steps or gates as part of the docs-tree move.
