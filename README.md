@@ -745,21 +745,13 @@ Two axes. This list is **kind**. Lookup lists later (extension points, active di
     - `asc/extensions/cron` : generic abstract placeholders for cron-related operations
     - `asc/extensions/db` : generic abstract placeholders (hooks) for database-related operations
     - `asc/extensions/file_registry` : minimalist local file-based key/value store (supports host-level and instance-level scopes). Host scope defaults to `$HOME/.local/state/asc/registry`.
+    - `asc/extensions/hardware` : generic abstract placeholders (hooks) for detecting hardware and actions related to firmware, drivers, etc.
     - `asc/extensions/interaction` : generic abstract placeholders (hooks) for interaction-related operations (like triggering input devices actions - e.g. mouse, keyboard, touch events, etc.)
     - `asc/extensions/memory` : generic abstract placeholders (hooks) for memory-related operations (like : find out if and where something is stored, using which storage, etc.)
     - `asc/extensions/remote` : default implementations related to remote communication (ssh, etc)
-    - `asc/extensions/remote_asc` : implementations related to remote ASC project instances (sync, init, DB helpers)
-    - `asc/extensions/software` : default implementations for managing software - usually dependencies, i.e. : updates, configuration, (un)installation, etc.
-    - `asc/extensions/workflow` : default implementations for streamlining work processes, kinda like a minimalist and simpler implementation of [superpowers](https://github.com/obra/superpowers) for projects using ASC
-
-&lt;proposal-2026-11-27&gt;
-
-Extension inventory names must match directories that exist under
-`asc/extensions/` (`remote_asc`, not the removed `remote_instance`). The
-former `rules` extension is gone; do not cite it as a live complement of
-`workflow`.
-
-&lt;/proposal-2026-11-27&gt;
+    - `asc/extensions/remote_asc` : implementations related to remote ASC project instances (sync, init)
+    - `asc/extensions/remote_db` : implementations related to remote ASC project instances (DB helpers)
+    - `asc/extensions/software` : default implementations for managing software - usually dependencies, i.e. : updates, configuration, (un)installation, etc. (but hardware-specific software should reside in the hardware subject)
 
 #### Extensions
 
