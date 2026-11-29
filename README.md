@@ -680,20 +680,27 @@ asc/dsl.sh << DSL
 ext-sync
 cache-sync
 data-sync
-specs-sync
-providers-sync
-models-sync
 skills-sync
 host-sync
 remote-hosts-sync
-agents-sync
-docs-sync
 stack-sync
 
 DSL
 
 exit $?
 ```
+
+TODO decide v1 scope for all this :
+
+| Step | Sync action | Docs | Cache | Data (Sidecars) |
+|------|-------------|------|-------|-----------------|
+| ext-sync | `asc/instance/ext/sync.sh` |  |  | `data/asc/active.tree.txt` |
+| cache-sync | `asc/cache/sync.sh` |  | `data/asc/cache/hook/$hook_implementation.*` + variants |  |
+| data-sync | `asc/data/sync.sh` |  |  |  |
+| skills-sync | `asc/skill/sync.sh` |  |  | `.agents/skills` |
+| host-sync | `asc/host/sync.sh` |  |  | `data/host/local`, `data/software`, `data/hardware` |
+| remote-hosts-sync | `asc/extensions/remote/remote/host/sync.sh` |  |  | `data/host/$remote_name` |
+| stack-sync | `asc/instance/stack/sync.sh` |  |  |  |
 
 ## ASC concepts
 

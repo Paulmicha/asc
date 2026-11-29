@@ -46,14 +46,9 @@ asc/dsl.sh << DSL
 ext-sync
 cache-sync
 data-sync
-specs-sync
-providers-sync
-models-sync
 skills-sync
 host-sync
 remote-hosts-sync
-agents-sync
-docs-sync
 stack-sync
 
 DSL
