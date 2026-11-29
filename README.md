@@ -551,8 +551,6 @@ See `data/asc/active.tree.txt` - currently :
 make tree-write
 ```
 
-This, combined with gitignored rules, leads to a minimalist "sync" system - both from ASC "mother" upstream repo and from any other project "dev stack" repo in other ASC project instances.
-
 &lt;proposal-2026-11-28&gt;
 
 `make tree-write` produces two Git-ignored text inventories described in the
@@ -560,6 +558,32 @@ This, combined with gitignored rules, leads to a minimalist "sync" system - both
 diffing, and synchronization based on those snapshots are still design work.
 
 &lt;/proposal-2026-11-28&gt;
+
+In case of an ASC "mother" upstream local upgrade, a simple diff on the local copies could match specific, "atomic" sidecars application.
+
+TODO detail how this would work + decide format :
+
+1. Either indenting like current format `data/asc/active.tree.txt` - i.e. :
+
+```txt
+asc/
+  bootstrap.sh
+  cache/
+    sync.sh
+```
+
+2. Or, each line is a full path :
+
+```txt
+asc/
+asc/bootstrap.sh
+asc/cache/
+asc/cache/sync.sh
+```
+
+We'll need to choose the format most easy to read, lookup, and write (perf).
+
+This, combined with gitignored rules, leads to a minimalist "sync" system - both from ASC "mother" upstream repo and from *any* other project "dev stack" repo in their own ASC project instances.
 
 ## ASC concepts
 
