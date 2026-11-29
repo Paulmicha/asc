@@ -164,7 +164,7 @@ That split is the reconciliation target for the guidance notes. Describing a con
 | Extension defaults | Only `file_registry` is enabled | `.asc_extensions_ignore` also leaves `builder`, `checker`, and `entity` enabled |
 | Builder example (2026-09-26 proposal) | `asc/extensions/builder/template/core/` | That path is absent. Authoring templates are `asc/extensions/builder/subject/` |
 | Host copies (2026-09-24 proposal) | `asc/instance/discover.sh`, and discover “is not on disk” | That path was withdrawn. The stub is `asc/host/instance/discover.sh` |
-| Compose instructions | `asc/extensions/docker-compose/compose/update.sh` | The extension directory is `asc/extensions/compose` |
+| Compose instructions | `asc/extensions/compose/compose/update.sh` | The extension directory is `asc/extensions/compose` |
 | `hook_ms()` lookup | TODO | [21-hook-specificity-rungs.md](21-hook-specificity-rungs.md) is done. A short explanation belongs in that README section |
 
 The status checklist also marks “Refactor core + core extensions” done. Lazy-loading leftovers stay in the loading candidate list above.

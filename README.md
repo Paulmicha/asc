@@ -743,7 +743,7 @@ Lookup artifacts only. `make cc` (`asc/core/cache_clear.sh`) deletes `data/asc/c
 ```text
 data/
   asc/
-    global.vars.sh              ← instance env (reinit / uninit)
+    global.sh                   ← instance env (reinit / uninit)
     pivots.mk                   ← Make include (reinit / uninit)
     cache/
       tree/
@@ -752,36 +752,12 @@ data/
         active.sh               ← discovery lists + ASC_INC (stamp-gated)
         stamp                   ← discovery inputs (not hook file bodies)
       hook/
-        <canonical-key>.sh   ← hook lookup (bodies still sourced from disk)
+        <canonical-key>.sh      ← hook lookup (bodies still sourced from disk)
       pivots.sh
       test-cases.sh
 ```
 
-Bootstrap always sources the four kernel includes (`utils.inc.sh`, `core.inc.sh`, `hook.inc.sh`, `autoload.inc.sh`). `yml.inc.sh` is eager via `ASC_INC` (`asc/yml` is an *active dir*). Then, if `global.vars.sh` exists, it is sourced. Then `f_asc_primitives_cache_ensure`: stamp match → source `core/active.sh`; miss → `f_asc_extend`, rewrite `active.sh` + stamp, wipe `cache/hook/` only. `pre_bootstrap` / `alias` / `bootstrap` still run on both the cold and warm paths.
-
-&lt;proposal-2026-09-21&gt;
-
-Kernel four are `utils.manual-inc.sh`, `core.manual-inc.sh`, `hook.manual-inc.sh`, `autoload.manual-inc.sh`. Not on `ASC_INC`. `yml.inc.sh` stays eager via `ASC_INC`.
-
-&lt;/proposal-2026-09-21&gt;
-
-
-Stamp v1 watches instance identity (`HOST_TYPE`, `INSTANCE_TYPE`, `STACK_VERSION`, selected `.asc_extensions_ignore` path), ignore-file mtimes, and directory mtimes of `asc/`, `asc/extensions/`, `scripts/asc/`, contrib, and extend. A new `*.hook.sh` or `$subject/$action.sh` inside an **existing** folder still needs `make cc` (and `make reinit` when a new Make target is required). Nested-file discovery is v1.1.
-
-Hook cache keys come from **parsed** flags (not `"$@"`): `s`, `a`, `p`, `v`, `e`, `c`, then `t` / `r`. Variant **values** stay in the key. `-d` and `-w` do not. Multi-value lists use comma.
-
-After `make cc`, the next bootstrap is a stamp miss: one `f_asc_extend`, then hook files refill on miss. Make targets and env remain.
-
-See `docs/plans/2026/09/11-bootstrap-cache-layout-and-invalidation.md`.
-
-&lt;proposal-2026-11-28&gt;
-
-The generated globals file is `data/asc/globals.sh`. The tree writer currently
-produces `data/asc/active.tree.txt` and
-`data/asc/cache/not-gitignored.tree.txt`. See the
-[generated-data reference](data/asc/README.md) for the current paths.
-
-&lt;/proposal-2026-11-28&gt;
+TODO rewrite cache explanations.
 
 ### Logs : `data/log`
 
@@ -961,7 +937,7 @@ The matching is done by replacing the leading `asc/` or `scripts/asc/contrib/` i
 Examples :
 
 - if we want to *override* `asc/git/init.hook.sh` = **swap** it with our own copy of that file, we'll place it at that path : `scripts/asc/override/git/init.hook.sh` ;
-- `asc/extensions/docker-compose/docker-compose.inc.sh` → `scripts/asc/override/extensions/docker-compose/docker-compose.inc.sh` ;
+- `asc/extensions/compose/docker-compose.inc.sh` → `scripts/asc/override/extensions/compose/docker-compose.inc.sh` ;
 - etc.
 
 This overriding mechanism is not to be confused with :
@@ -1539,7 +1515,7 @@ Setup runs, in order:
 2. **instance start** — start services if hooks implement them
 3. **stage2 / post setup hooks** — e.g. create DBs, import dumps, vendor install (extension-defined)
 
-Idempotent: safe to re-run. If globals are already `readonly` in the current shell, use a new terminal or `make reinit` instead of `setup` for the init step.
+If globals are already `readonly` in the current shell, use a new terminal or `make reinit` instead of `setup` for the init step.
 
 ### Setup parameters
 
@@ -1583,7 +1559,7 @@ If we did **not** touch any *env var* value, this will suffice :
 ```sh
 make compose-update
 # Or :
-asc/extensions/docker-compose/compose/update.sh
+asc/extensions/compose/compose/update.sh
 ```
 
 In both cases, this will re-generate the (git-ignored) files in PROJECT_DOCROOT that `docker compose` will use :
