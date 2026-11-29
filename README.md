@@ -530,11 +530,19 @@ uses [batch directories](data/test/result/local/README.md).
 
 ### Synchronization
 
-TODO the data dir can be used to sync things like configurations, default values, fixtures across local and/or remote instances.
+The `data` and `docs` dirs can be used to sync things like configurations, default values, fixtures across local and/or remote instances, etc. First, we need to decide what travels - e.g. ASC specs, anti-patterns, etc. This is currently implemented as :
+
+```sh
+# Synchronize (replace) another project instance files from the current local
+# instance ASC "mother" paths only.
+make core-install path/to/folder
+# Or :
+asc/core/install.sh path/to/folder
+```
 
 #### Incremental updates using tree cache diff
 
-TODO the idea is to avoid doing a full "make reinit" for little specific changes. The active tree could be used for that (in case of ASC upstream mother repo upgrades or any upstream change to be merged into project instances).
+TODO the idea is to avoid doing a full `make reinit` for little specific changes. The active tree could be used for that (in case of ASC upstream mother repo upgrades or any upstream change to be merged into project instances).
 
 See `data/asc/active.tree.txt` - currently :
 

@@ -8,9 +8,9 @@
 # @param 1 String : new instance folder path.
 #
 # @example
-#   asc/core/install.sh path/to/folder
-#   # Or :
 #   make core-install path/to/folder
+#   # Or :
+#   asc/core/install.sh path/to/folder
 #
 
 . asc/bootstrap.sh
@@ -36,9 +36,15 @@ fi
 echo "Copy ASC core files ..."
 
 # Consolidated synchronizing of entire folders.
+# TODO an opt-out thing for project instances modifications to be preserved,
+# e.g. in situations like docs/anti-patterns/general
+# or just target file by file, not dirs.
 dirs=()
 dirs+=('asc')
 dirs+=('docs/specs/asc')
+dirs+=('docs/anti-patterns/asc')
+dirs+=('docs/anti-patterns/general')
+dirs+=('docs/anti-patterns/python')
 dirs+=('scripts/asc/contrib/asc')
 dirs+=('.agents/skills/asc-actions-priority')
 dirs+=('.agents/skills/asc-author-code')
@@ -46,7 +52,8 @@ dirs+=('.agents/skills/asc-author-docs')
 dirs+=('.agents/skills/asc-mother-guard')
 
 # Ensure the parent folders of every path that needs replacing already exists.
-mkdir -p "$p_instance_path/docs/specs/asc"
+mkdir -p "$p_instance_path/docs/specs"
+mkdir -p "$p_instance_path/docs/anti-patterns"
 mkdir -p "$p_instance_path/scripts/asc/contrib"
 mkdir -p "$p_instance_path/.agents/skills"
 

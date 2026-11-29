@@ -8,7 +8,7 @@ them into the manually maintained prose is a separate editorial decision.
 
 **Authority for remediation intent:** the manual README updates from
 27–28 November. Code remediation remains in
-[docs/instance/review.md](../../../instance/review.md) and the other `27-*-`
+[data/instance/local/review.md](../../../instance/review.md) and the other `27-*-`
 plans dated the same day.
 
 **Out of scope:** other ASC project instance compatibility; implementing

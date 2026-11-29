@@ -8,7 +8,7 @@ discovery limited to **enabled** extensions and subjects, defined duplicate-job
 handling, and normal `hook_ms` dispatch (not dry-run lookup plus manual
 sourcing). The outcome is recorded below.
 
-**Authority:** [docs/instance/review.md](../../../instance/review.md) owns
+**Authority:** [data/instance/local/review.md](../../../instance/review.md) owns
 remediation decisions (what and why). This plan owns steps and acceptance for
 the cron migration.
 

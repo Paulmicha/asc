@@ -9,7 +9,7 @@ exceptions never take effect. Inventory trackable paths from
 `git check-ignore --no-index`, and land with remote ownership as **one**
 criterion. The outcome is recorded below.
 
-**Authority:** [docs/instance/review.md](../../../instance/review.md) owns
+**Authority:** [data/instance/local/review.md](../../../instance/review.md) owns
 remediation decisions (what and why). This plan owns steps and acceptance for
 the mother ignore shape. Background inventory also appears in
 [24-restore-active-data-ignore-rules.md](24-restore-active-data-ignore-rules.md);

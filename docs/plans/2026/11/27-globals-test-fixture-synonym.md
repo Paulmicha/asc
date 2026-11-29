@@ -7,7 +7,7 @@ fixture-owned `anti-pattern/code-smell` synonym. The synonym approach was
 verified in a disposable checkout against `12d6a6b1` (all six globals tests
 passed). The outcome is recorded below.
 
-**Authority:** [docs/instance/review.md](../../../instance/review.md) owns
+**Authority:** [data/instance/local/review.md](../../../instance/review.md) owns
 remediation decisions; this plan owns steps and acceptance. Other ASC project
 instance compatibility is out of scope.
 

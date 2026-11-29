@@ -9,7 +9,7 @@ generated remotes stay ignored while maintained files can remain trackable.
 Land as **one coherent change set** with
 [27-mother-data-gitignore.md](27-mother-data-gitignore.md). The outcome is recorded below.
 
-**Authority:** [docs/instance/review.md](../../../instance/review.md) owns
+**Authority:** [data/instance/local/review.md](../../../instance/review.md) owns
 remediation decisions (what and why). This plan owns steps and acceptance for
 the remote lifecycle work. Background only (not authority over those decisions
 or this plan’s steps):

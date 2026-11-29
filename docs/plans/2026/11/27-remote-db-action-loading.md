@@ -9,7 +9,7 @@ explicit DB ID), and fixtures verify **completion and failure** at the actual
 dump and restore operations — not merely that a stub was reached or that
 `f_db_set` selected a DB in the calling shell. The outcome is recorded below.
 
-**Authority:** [docs/instance/review.md](../../../instance/review.md) owns
+**Authority:** [data/instance/local/review.md](../../../instance/review.md) owns
 remediation decisions (what and why). This plan owns steps and acceptance for
 the remote DB action work.
 

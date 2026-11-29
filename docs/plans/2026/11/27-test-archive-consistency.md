@@ -8,7 +8,7 @@ distinct keys, keep archive self-tests inside their fixture directory, and
 record **per-case statuses** that match case-level evidence (not aggregate
 failure assigned to the last case). The outcome is recorded below.
 
-**Authority:** [docs/instance/review.md](../../../instance/review.md) owns
+**Authority:** [data/instance/local/review.md](../../../instance/review.md) owns
 remediation decisions (what and why). This plan owns steps and acceptance for
 the archive work.
 
