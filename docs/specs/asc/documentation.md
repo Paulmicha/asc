@@ -76,7 +76,11 @@ supporting files may live in `data/`. For data associated with an ASC action,
 the README prefers paths following the action's scope. Its workflow table
 sketches possible layouts for reviews, issues, and other sidecars. Consult the
 actual producer and the instance's ignore rules before relying on a particular
-path or tracking policy.
+path or tracking policy. The observed test batch archive and the proposed
+`local|$remote_id/$scope/$test_suite_or_slug` layout are documented in
+[30-test-result-env-isolation.md](../../plans/2026/11/30-test-result-env-isolation.md);
+do not assume the workflow table’s `$test_filename.md` sketch is what the
+writer writes.
 
 ## Adoption and existing material
 

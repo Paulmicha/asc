@@ -434,6 +434,16 @@ looks something like a loopable set of steps :
 1. Living docs sync
 1. Next steps sync
 
+&lt;proposal-2026-11-30&gt;
+
+Proposed live and frozen batch archives (not the observed flat batch-slug
+writer): `data/test/result/local|$remote_id/$scope/$test_suite_or_slug/*` and
+`data/test/frozen/local|$remote_id/$scope/$test_suite_or_slug/*`, mirroring
+dump trees under `local` / `$remote_id`. See
+[test-result path contract](docs/plans/2026/11/30-test-result-env-isolation.md).
+
+&lt;/proposal-2026-11-30&gt;
+
 TODO there is a tight correlation between documentation and workflow. The idea is to express state using  "snapshots" as filesystem *sidecars* and/or any combination of storage and/or streams etc. of all kinds, all guided by the same underlying (pivots' and hooks') naming convention.
 
 #### Quick mode (one-shots)
@@ -521,6 +531,18 @@ The workflow table sketches possible sidecar layouts. The current test archive
 uses [batch directories](data/test/result/local/README.md).
 
 &lt;/proposal-2026-11-28&gt;
+
+&lt;proposal-2026-11-30&gt;
+
+Do not read the Execution sidecar cell as the batch writer’s layout. Observed
+writer: flat `data/test/result/$batch_slug/` (see
+[local README](data/test/result/local/README.md)). Proposed contract to ratify:
+`data/test/result/local|$remote_id/$scope/$test_suite_or_slug/*` (gitignored)
+and the same under `data/test/frozen/` (trackable). Pattern matches
+`data/db/dumps/local|…/$remote_id/…`. Plan:
+[30-test-result-env-isolation.md](docs/plans/2026/11/30-test-result-env-isolation.md).
+
+&lt;/proposal-2026-11-30&gt;
 
 ### Synchronization
 
@@ -748,6 +770,20 @@ the example files). Generated remote definitions today are flat
 
 &lt;/proposal-2026-11-27&gt;
 
+&lt;proposal-2026-11-30&gt;
+
+Proposed frozen and live result examples (batch archives):
+`data/test/frozen/local/$scope/$test_suite_or_slug/…`,
+`data/test/frozen/$remote_id/$scope/$test_suite_or_slug/…`,
+`data/test/result/local/$scope/$test_suite_or_slug/…`,
+`data/test/result/$remote_id/$scope/$test_suite_or_slug/…`.
+Same instance qualifier pattern as `data/db/dumps/local|…/$remote_id/…`.
+Observed writer remains flat `data/test/result/$batch_slug/` until that plan
+ships. Browser summaries (`data/test/result/$kind/$instance_id.txt`) are a
+separate layout outside that cutover.
+
+&lt;/proposal-2026-11-30&gt;
+
 ### ASC cache : `data/asc/cache`
 
 Lookup artifacts only. `make cc` (`asc/core/cache_clear.sh`) deletes `data/asc/cache/` and **must not** delete `data/asc/globals.sh`, `data/asc/pivots.mk`, or `.env`. Those are instance state: `make reinit` rewrites them; `make uninit` wipes them (and the cache).
@@ -842,6 +878,18 @@ unstable-branch status. Workflow may later change where results live; do not
 assume commits pick up those files unless an ignore exception says so.
 
 &lt;/proposal-2026-11-27&gt;
+
+&lt;proposal-2026-11-30&gt;
+
+Observed batch archive: `data/test/result/$batch_slug/` (gitignored);
+`local/` is only a README placeholder. Proposed:
+`data/test/result/local|$remote_id/$scope/$test_suite_or_slug/*` (gitignored)
+and `data/test/frozen/local|$remote_id/$scope/$test_suite_or_slug/*`
+(**trackable** frozen evidence — requires ignore-rule changes). Not the same
+as the workflow table’s older `$scope/$test_filename.md` sketch. Details:
+[30-test-result-env-isolation.md](docs/plans/2026/11/30-test-result-env-isolation.md).
+
+&lt;/proposal-2026-11-30&gt;
 
 - Results `data/test/result`
 - "Frozen" results `data/test/frozen`
