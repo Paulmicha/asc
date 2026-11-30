@@ -61,7 +61,7 @@ producer is a separate, justified change.
 This guideline supports keeping the singular pivot `data/test/result/` (and
 `data/test/frozen/`) while making instance and batch segments explicit. It does
 not by itself settle segment order or require individual Markdown result files.
-See [30-test-result-env-isolation.md](../../plans/2026/11/30-test-result-env-isolation.md).
+See the [test archive specification](test-archive.md).
 
 ## Status and authority
 
@@ -103,10 +103,11 @@ sketches possible layouts for reviews, issues, and other sidecars. Consult the
 actual producer and the instance's ignore rules before relying on a particular
 path or tracking policy. The observed test batch archive and the proposed
 `local|$remote_id/$scope/$test_suite_or_slug` layout under singular
-`data/test/result|frozen/` are documented in
-[30-test-result-env-isolation.md](../../plans/2026/11/30-test-result-env-isolation.md);
-do not assume the workflow table’s `$test_filename.md` sketch is what the
-writer writes. See also [path naming](#path-naming-for-docs-and-data).
+`data/test/result|frozen/` are documented in the
+[test archive specification](test-archive.md); do not assume the workflow
+table’s `$test_filename.md` sketch is what the writer writes. See also
+[path naming](#path-naming-for-docs-and-data). Shared guidance installed into
+instances must not depend on mother-only `docs/plans/` links.
 
 ## Adoption and existing material
 

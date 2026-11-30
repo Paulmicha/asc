@@ -175,7 +175,8 @@ Keep pivot names discoverable; each stub **fails closed** (nonzero exit, short s
 | `asc/core/global.manual-inc.sh` and/or YAML load path | Alias using effective nonempty values |
 | `asc/cache/sync.sh`, `asc/data/{flush,rotate,update,sync}.sh` | Fail-closed stubs |
 | `asc/core/sync.sh` | Omit stubs or aggregate status (see Design C) |
-| `asc/test/core/` (new or extended suites) | Doc (cold/warm/multi); dump alias; stubs; core-sync integration |
+| `asc/core/install.sh`, `data/doc/fonts/SHARED.manifest` | Manifest-only shared fonts; no recursive font tree dump |
+| `asc/test/core/` (new or extended suites) | Doc (cold/warm/multi); dump alias; stubs; core-sync; install fonts + link scan |
 
 **Do not create:** real PDF export in tests; dump file migrations; instance-only env pins in this repository.
 
@@ -226,7 +227,19 @@ Keep pivot names discoverable; each stub **fails closed** (nonzero exit, short s
 - [ ] **5.3** Apply Design C decision (omit from DSL **or** fail-fast/worst-status wrapper).
 - [ ] **5.4** Integration fixture: remaining sync steps + **final status** when stubs fail or are omitted.
 
-### Task 6: Privacy gate before delivery
+### Task 6: Installer — shared font manifest + distributed-link check
+
+**Files:** `asc/core/install.sh`; `data/doc/fonts/SHARED.manifest`; `asc/test/core/install.test.sh`.
+
+**Fonts:** `cp -Rn data/doc/fonts/.` can copy instance-owned or generated files when `core-install` runs from a non-mother source tree. Copy **only** paths listed in `SHARED.manifest` (with `cp -n`). Fixture: place an extra file under the source `data/doc/fonts/` that is **not** in the manifest; after install into a disposable target, that file must be absent.
+
+**Distributed links:** skills that name the archive contract, `docs/specs/asc/test-archive.md`, and installed `data/test/*/local/README.md` must not markdown-link mother-only plans. Durable archive contract lives in `docs/specs/asc/test-archive.md`. After install, scan **those** files for markdown links to `docs/plans/` (or `../plans/`) and fail on hits. Broader cleanup of historical plan links inside other installed specs is out of this task.
+
+- [x] **6.1** Manifest-owned font copy; extra-file fixture PASS (`SHARED.manifest` + install loop).
+- [x] **6.2** Post-install link scan on archive guidance files PASS (skills + `test-archive.md` + result/frozen READMEs).
+- [x] **6.3** `bash asc/test/core/install.test.sh` — 3 tests OK (2026-11-30).
+
+### Task 7: Privacy gate before delivery
 
 - [ ] Search the mother diff for client-identifying strings. Exclude `asc/vendor/**`. Report path + category on a hit; do not publish until clean.
 - [ ] Re-read final plan and commit message for indirect identification.
@@ -249,6 +262,7 @@ Keep pivot names discoverable; each stub **fails closed** (nonzero exit, short s
 
 - Captured design after scope **B** selection; scrubbed client identifiers.
 - **2026-11-30 review revision:** hook cold/warm multi-body status change in scope; sticky EXT restore; dump empty-vs-declared clarified to effective nonempty; stubs + `core-sync` final-status decision and integration fixture; Status returned to `draft` pending re-ratify.
+- **Install gaps:** Task 6 — shared font manifest (no recursive font dump); post-install scan so distributed guidance does not link mother-only `docs/plans/`.
 
 ## References
 

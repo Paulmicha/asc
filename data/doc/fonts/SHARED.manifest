@@ -1,0 +1,27 @@
+# Shared PDF fonts installed into project instances (one relative path per line).
+# Paths are relative to this directory. Comments and blank lines are ignored.
+# Install/upgrade copies only these files (cp -n); never a recursive tree dump.
+
+SourceCodePro-Powerline-Awesome-Regular.ttf
+SourceSans3/OFL.txt
+SourceSans3/README.md
+SourceSans3/SourceSans3-Bold.ttf
+SourceSans3/SourceSans3-BoldItalic.ttf
+SourceSans3/SourceSans3-Italic.ttf
+SourceSans3/SourceSans3-Regular.ttf
+Spectral/OFL.txt
+Spectral/README.md
+Spectral/Spectral-Bold.ttf
+Spectral/Spectral-BoldItalic.ttf
+Spectral/Spectral-ExtraBold.ttf
+Spectral/Spectral-ExtraBoldItalic.ttf
+Spectral/Spectral-ExtraLight.ttf
+Spectral/Spectral-ExtraLightItalic.ttf
+Spectral/Spectral-Italic.ttf
+Spectral/Spectral-Light.ttf
+Spectral/Spectral-LightItalic.ttf
+Spectral/Spectral-Medium.ttf
+Spectral/Spectral-MediumItalic.ttf
+Spectral/Spectral-Regular.ttf
+Spectral/Spectral-SemiBold.ttf
+Spectral/Spectral-SemiBoldItalic.ttf

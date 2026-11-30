@@ -3,157 +3,162 @@
 Status: draft
 
 **Date:** 2026-11-30  
-**Revised:** 2026-11-30 (path contract choice; README vs writer; browser out of slice)  
+**Revised:** 2026-11-30 (distributed spec; ignore upgrade; qualifier rules)  
 **Scope:** mother (`asc/test/`, `.gitignore`, README proposals, shared skills/docs)  
 **Authorization:** draft only. Ratify open decisions before implementation. Execution needs a direct instruction or applicable gate.
 
 Separate follow-up from [30-core-doc-dump-stub-regressions.md](./30-core-doc-dump-stub-regressions.md).
 
-**Privacy:** inspired by a private instance review of writer/reader layout drift. No client names, hostnames, or instance paths. Instance-owned resume filters stay in their repositories unless a later mother attempt format is ratified.
+**Durable contract (installed):** [docs/specs/asc/test-archive.md](../../../specs/asc/test-archive.md) — copied with `docs/specs/asc/` on install/upgrade. This plan is **mother-only** (not installed). Skills, documentation spec, and `data/test/*/local/README.md` must link the **spec**, never this plan, so fresh instances do not get broken references.
+
+**Privacy:** inspired by a private instance review of writer/reader layout drift. No client names, hostnames, or instance paths.
 
 ## Goal
 
-Ratify and implement a **new** default path contract for gitignored live test archives and trackable frozen archives, keyed like DB dumps (`local` vs `$remote_id`), then `$scope`, then suite/slug. Update the writer, status lookup, ignore rules, README (escaped proposals), skills, and local path READMEs. This is **not** “bring the writer into alignment with the old README `$scope/$test_filename.md` sketch”; that sketch and the batch writer were already two stories.
+Ratify and implement the proposed layout in the distributed test-archive spec: keep singular pivots `data/test/result|frozen/`, add `local|$remote_id` then `$scope` then suite/slug, close unscoped frozen PASS leaks, migrate ignore rules for **fresh install and upgrade**, and define a safe instance qualifier. Not “align the writer to the old README `$scope/$test_filename.md` sketch.”
 
 ## Observed context (do not conflate)
 
-| Source | What it describes |
-| --- | --- |
-| [README workflow table](../../../../README.md) (~L500) | `$scope` = `$subject/$action` or `$subject/$object/$action`. Sidecar column sketches Markdown paths `data/test/result/$scope/$test_filename.md` (and frozen). Adjacent [proposal-2026-11-28](../../../../README.md) already says the table sketches possible layouts and that the **current** archive uses [batch directories](../../../../data/test/result/local/README.md). |
-| [Batch writer](../../../../asc/test/test.opt-inc.sh) `f_test_results_batch_begin` (~L100) | Slug = normalized batch-directory **basename** + hash of that path. Writes `output.txt`, `summary.yml`, case `*.txt`, temps under `data/test/result/${test_results_slug}/` — **no** instance segment, **no** `$scope` segment. |
-| [result local README](../../../../data/test/result/local/README.md) | `local/` is a **reserved placeholder**; generated results are not written there today. |
-| [Status reader](../../../../asc/test/test.opt-inc.sh) `f_test_results_case_status` (~L399) | Falls back to unscoped `data/test/frozen/${slug}.txt`. A PASS is trusted only with `evidence: case-v1` and a matching case entry. Isolation fixtures must plant **valid marked** frozen evidence so the cross-instance risk is real. |
-| [Browser summary helper](../../../../asc/test/test.opt-inc.sh) `f_test_results_write_browser_tree` (~L470) | Separate layout: `data/test/result/${kind}/${p_env}.txt` (**kind** before instance id). Does **not** establish an instance-first + `$scope` contract. |
-| [DB dumps](../../../../asc/extensions/db/global.vars.sh) | Host layout uses `…/local/…` and `…/$remote_id/…` under `ASC_DB_DUMPS_DIR` — the instance-qualifier pattern this plan mirrors for test trees. |
+Summarized in the [test archive specification](../../../specs/asc/test-archive.md). In short: flat batch-slug writer; `local/` placeholder; unscoped frozen fallback with case-v1 gate; browser `kind`-first helper out of this cutover; dumps show the `local|$remote_id` pattern.
 
-## Naming guideline (supports this plan)
+## Naming guideline
 
-[Path naming for docs/ and data/](../../../specs/asc/documentation.md#path-naming-for-docs-and-data):
-plural collection names under `docs/`; singular subject pivots under `data/`;
-role-based names deeper in. That supports **keeping** the singular pivots
-`data/test/result/` and `data/test/frozen/` while making instance (`local` /
-`$remote_id`) and batch (`$scope` / `$test_suite_or_slug`) segments explicit. It
-does **not** by itself settle segment order or require individual Markdown
-result files. Do not rename these pivots for plural/singular cosmetics.
+[Path naming](../../../specs/asc/documentation.md#path-naming-for-docs-and-data) supports keeping singular `data/test/result|frozen/` while making instance and batch segments explicit. It does not settle segment order or require Markdown leaves.
 
-## Proposed path contract (choice to ratify)
+## Proposed path contract
 
-Default (gitignored) live results under the existing singular pivot:
+Authority: [test-archive.md](../../../specs/asc/test-archive.md). Shape:
 
 ```text
-data/test/result/local/$scope/$test_suite_or_slug/*
-data/test/result/$remote_id/$scope/$test_suite_or_slug/*
+data/test/result/local|$remote_id/$scope/$test_suite_or_slug/*
+data/test/frozen/local|$remote_id/$scope/$test_suite_or_slug/*
 ```
 
-Frozen runs (same shape; **intended not gitignored** so committed evidence can live here — today’s mother `.gitignore` still ignores frozen contents except README placeholders; cutover must change that policy):
+### Instance qualifier (must ratify before coding)
 
-```text
-data/test/frozen/local/$scope/$test_suite_or_slug/*
-data/test/frozen/$remote_id/$scope/$test_suite_or_slug/*
-```
+The qualifier names the **system under test (SUT)**, not the host that runs the harness.
 
-### Token meanings
-
-| Token | Meaning |
+| Rule | Detail |
 | --- | --- |
-| `local` | Local project instance (same role as `data/db/dumps/local/…`). |
-| `$remote_id` | Remote/instance qualifier (same role as dump trees under a remote id — not the browser `kind`). |
-| `$scope` | `$subject/$action` or `$subject/$object/$action` (README definition). |
-| `$test_suite_or_slug` | Suite identity and/or batch slug segment under that scope (exact encoding is an open decision: keep today’s basename-hash slug, suite stem only, or a documented hybrid). |
+| Default | `local` when the SUT is the local project instance |
+| Remote SUT | Use that remote’s id, including when tests execute on a remote host against that SUT |
+| Reserved | `local` is reserved; a remote configured as id `local` must be **rejected or remapped** (no silent collision) |
+| Valid component | `^[a-zA-Z0-9][a-zA-Z0-9._-]*$` — reject empty, `/`, `\`, `..`, and other separators **before** any write |
+| Isolation | Two distinct remote ids → two distinct roots for the same scope+slug |
 
-Batch artifacts under that directory remain the writer’s files (`summary.yml`, `output.txt`, `${suite}.${case}.txt`, temps, etc.) unless a separate decision changes formats. The Markdown `$test_filename.md` workflow sketch is **not** the batch writer’s on-disk format.
+**Fixtures required:** two distinct remotes; reserved/`local` remote id rejected; invalid IDs (`a/b`, `..`, empty); local SUT path; remote SUT path (including “run on remote host” scenario if the harness can express it).
 
-### Ignore policy
+### Ignore policy — fresh install vs upgrade (P1)
 
-| Tree | Intended policy after cutover |
+| Case | Behavior |
 | --- | --- |
-| `data/test/result/**` | Remain **gitignored** (keep tracked README placeholders as today). |
-| `data/test/frozen/**` | **Trackable** (not gitignored), aside from any explicit noise rules. Adjust [.gitignore](../../../../.gitignore) accordingly. |
+| Mother `.gitignore` | Result ignored; frozen under the new shape trackable (after cutover edits) |
+| **Fresh install** | Instance receives mother `.gitignore` when none exists → verify active rules with `git check-ignore -v` |
+| **Upgrade** | Existing `.gitignore` is **preserved**; only `.gitignore.asc-upstream-copy` is written ([install.sh](../../../../asc/core/install.sh) ~L136). Frozen can remain ignored until the instance merges upstream rules |
+
+**Required verification:**
+
+1. Fresh-install fixture: active ignore matches the intended result/frozen policy.
+2. Upgrade fixture: instance keeps an old ignore that still ignores frozen; assert frozen stays ignored under the **active** file; assert upstream copy contains the new rules; document operator merge steps (what to copy from `.gitignore.asc-upstream-copy`).
+3. Upgrade fixture after simulated merge: frozen trackable, result still ignored.
+
+Do **not** treat a mother-only `git check-ignore` as proof for upgraded instances.
 
 ### Browser summaries — out of this slice
 
-`f_test_results_write_browser_tree` and its consumers stay on `data/test/result/${kind}/${p_env}.txt` until a **follow-up** either aligns them to `…/local|remote_id/$scope/…` or documents a permanent exception. This plan’s cutover does **not** rewrite that helper. Goal language below means every **batch archive** write (begin / case flush / end / status lookup / frozen fallback), not every function under `test.opt-inc.sh`.
+`f_test_results_write_browser_tree` stays on `data/test/result/${kind}/${p_env}.txt` until a follow-up.
+
+## Distributed guidance (P1)
+
+| Distributed path | Must link |
+| --- | --- |
+| `docs/specs/asc/test-archive.md` | Contract (self) |
+| `docs/specs/asc/documentation.md` | Spec, not this plan |
+| `.agents/skills/asc-author-*.md` | Spec, not this plan |
+| `data/test/result|frozen/local/README.md` | Spec, not this plan |
+| `README.asc.md` proposals | Spec (README is copied as `README.asc.md`) |
+
+**Installation check:** after `core-install` into a disposable instance, fail if distributed guidance under those trees contains relative links to `docs/plans/` (or missing targets for required relative links). Owned with [30-core-doc-dump-stub-regressions.md](./30-core-doc-dump-stub-regressions.md) installer tasks / `install.test.sh`.
 
 ## Out of scope
 
-- Instance freeze/`finish:` implementation in this repository.
-- Attempt provenance in the core writer (see open decisions) unless ratified as a mother format.
-- Browser tree helper cutover (follow-up).
-- Doc dispatch / dump alias (sibling plan), except citing dumps as the path-pattern precedent.
+- Instance freeze/`finish:` implementation here.
+- Attempt provenance unless ratified as a mother format (qualify as instance-owned until then).
+- Browser helper cutover.
+- Doc/dump/stub slices (sibling plan), except dumps as pattern precedent and shared installer checks.
 
 ## Open decisions (must close before coding)
 
-1. **Encode `$test_suite_or_slug`** — keep basename+hash slug under the new prefix; suite-only; or hybrid. One layout only after cutover.
-2. **How `$scope` is supplied** — derive from batch path / action registration; caller argument; global. Must be stable for the same batch.
-3. **How `$remote_id` vs `local` is selected** — explicit argument; `INSTANCE` / remote globals; default `local` when unset.
-4. **Legacy migration** — first read of flat `data/test/result/${slug}/` or unscoped `data/test/frozen/${slug}.txt`: discard or unknown; never silent cross-instance merge.
-5. **Frozen fallback** — after cutover, only `data/test/frozen/{local|$remote_id}/$scope/$test_suite_or_slug/…` (or the single file form chosen under that prefix). Remove unscoped frozen lookup. Fixture: valid `evidence: case-v1` PASS under the wrong instance or unscoped path must **not** yield PASS for another instance.
-6. **Attempt / resume rules** — qualify as instance-owned reader requirements **or** define mother attempt records. Env/instance scoping alone does not prove “latest attempt PASS”.
-7. **Concurrency** — unsupported for two writers on the same final directory (lock) **or** run-id isolation under the suite/slug segment.
-8. **Reports tree** — `data/test/report/…` already has proposed `local` / remote placeholders in the README table; include in this cutover or defer explicitly (default: **defer**, same as browser).
+1. Encode `$test_suite_or_slug` (basename+hash under new prefix; suite-only; or hybrid).
+2. How `$scope` is supplied (stable for the same batch).
+3. Wire qualifier selection to the rules above (close the old “open selection” item).
+4. Legacy migration for flat result / unscoped frozen.
+5. Frozen fallback only under new-shape paths; marked case-v1 wrong-qualifier fixture.
+6. Attempt / resume ownership.
+7. Concurrency (lock vs run-id).
+8. Reports tree deferral (default: defer).
+9. Exact operator steps for merging `.gitignore` on upgrade.
 
-### Acceptance (this slice can prove)
+### Acceptance
 
 | Case | Expected |
 | --- | --- |
-| Same scope+slug, `local` vs `$remote_id` | Distinct roots; no shared summary/case files |
-| Valid `evidence: case-v1` PASS only under wrong instance / unscoped frozen | Lookup for the other instance does not return PASS |
-| After cutover | No new batch-archive writes under flat `data/test/result/${slug}/` |
-| Second concurrent writer same final dir | Rejected or isolated per decision 7 |
-| `.gitignore` | New result paths ignored; frozen paths under the new shape are trackable |
+| Same scope+slug, `local` vs remote A vs remote B | Three distinct roots |
+| Valid case-v1 PASS only under wrong qualifier / unscoped frozen | Other qualifier lookup is not PASS |
+| Invalid / reserved qualifier | Fail closed; no write outside intended root |
+| After cutover | No new writes under flat `data/test/result/${slug}/` |
+| Concurrent second writer | Rejected or isolated per decision 7 |
+| Fresh install ignore | Active rules: result ignored, frozen trackable |
+| Upgrade before merge | Active old ignore may still ignore frozen; upstream copy has new rules |
+| Upgrade after merge | Active rules match intended policy |
+| Installed guidance | No broken `docs/plans/` links in distributed files |
 
 ## Architecture
 
-- One cutover for batch archive producers/consumers listed in the file map.
-- README: escaped `&lt;proposal-2026-11-30&gt;` blocks beside workflow, data-convention, and test-results passages (human text preserved).
-- Skills / documentation spec: short pointers to the ratified contract — do not duplicate long inventories.
-- Instance resume stays in extend; call shared path helpers.
+- Spec holds durable contract; this plan holds cutover tasks and mother-only notes.
+- One writer cutover for batch begin / flush_case / end / case_status.
+- Instance resume stays in extend.
 
 ## File map (provisional)
 
 | Path | Role |
 | --- | --- |
-| `asc/test/test.opt-inc.sh` | Batch begin / flush_case / end / case_status; path helpers; frozen policy; lock or run-id |
-| `asc/test/core/test_results*.test.sh` | Isolation, marked frozen leak, cutover, concurrency |
-| `.gitignore` | result ignored; frozen trackable under new shape |
-| `data/test/result/local/README.md`, `data/test/frozen/local/README.md` | Document contract |
-| `README.md` | Escaped proposals (workflow, data table, test results) |
-| `.agents/skills/asc-author-docs/SKILL.md` (and code skill if needed) | Pointer to path contract |
-| `docs/specs/asc/documentation.md` | Brief sidecar note if needed |
-
-**Do not create:** dual permanent writer layouts; attempt-based skip claims without attempt records; silent README rewrite outside proposal delimiters.
+| `docs/specs/asc/test-archive.md` | Distributed contract |
+| `asc/test/test.opt-inc.sh` | Writer/lookup cutover |
+| `asc/test/core/test_results*.test.sh` | Isolation, qualifier, frozen, concurrency |
+| `.gitignore` | Mother rules |
+| Result/frozen local READMEs | Point at spec |
+| Skills + documentation.md | Point at spec |
+| `asc/test/core/install.test.sh` | Distributed-link check; ignore upgrade cases (with sibling plan) |
 
 ## Implementation tasks (after decisions)
 
 ### Task 0: Ratify open decisions
 
-- [ ] Lock tokens, slug encoding, scope/remote selection, legacy, frozen, attempt ownership, concurrency, reports deferral.
+- [ ] Lock slug encoding, scope supply, qualifier wiring, legacy, frozen, attempt ownership, concurrency, reports, gitignore merge steps.
 - [ ] Status → `ready` only after that ratification.
 
-### Task 1: Path helpers + isolation fixtures
+### Task 1: Path helpers + qualifier fixtures
 
-- [ ] Resolve/list helpers for `(instance_qualifier, scope, test_suite_or_slug)`.
-- [ ] Two qualifiers, same scope+slug → distinct paths.
+- [ ] Helpers for `(qualifier, scope, test_suite_or_slug)`.
+- [ ] Fixtures: two remotes; reserved `local` remote id; invalid IDs; local and remote SUT paths.
 
 ### Task 2: Batch writer cutover
 
-- [ ] Update `batch_begin`, `flush_case`, `batch_end` (temps), `case_status` together.
-- [ ] Assert no writes to flat `data/test/result/${slug}/`.
-- [ ] Frozen: only new-shape paths; fixture with **valid case-v1** PASS in unscoped/wrong-qualifier frozen must not authorize the other qualifier.
-- [ ] Concurrency per decision 7.
-- [ ] Focused suite in a disposable fixture.
+- [ ] `batch_begin`, `flush_case`, `batch_end`, `case_status` together; no flat-root writes.
+- [ ] Marked case-v1 frozen leak fixture; concurrency per decision 7.
 
-### Task 3: Ignore rules
+### Task 3: Ignore rules — mother, fresh install, upgrade
 
-- [ ] Adjust `.gitignore` so live results stay ignored and frozen under the new shape is trackable; keep README placeholders as required.
-- [ ] `git check-ignore -v` fixtures for representative result and frozen paths (positive and negative).
+- [ ] Mother `.gitignore` cutover.
+- [ ] Fresh-install `git check-ignore -v` on active rules.
+- [ ] Upgrade: preserved ignore still ignores frozen; upstream copy differs; post-merge fixture passes intended policy.
+- [ ] Document operator merge in What was done / spec ignore section.
 
-### Task 4: Docs and skills
+### Task 4: Docs (mother) + keep distributed links valid
 
-- [ ] Escaped README proposals (dated) for workflow sidecars, data-convention examples, and Test results section — state proposed vs observed writer until code ships.
-- [ ] Update result/frozen local READMEs.
-- [ ] Thin skill / documentation-spec pointers.
-- [ ] Optional follow-up issue/plan note for browser helper alignment.
+- [ ] README proposals already point at the spec; keep them updated.
+- [ ] Re-run install distributed-link check after any guidance edit.
 
 ### Task 5: Privacy gate
 
@@ -163,29 +168,29 @@ Batch artifacts under that directory remain the writer’s files (`summary.yml`,
 
 - Do not claim the batch writer already matches the README Markdown sketch.
 - Do not claim attempt-accurate resume from path isolation alone.
-- Closing unscoped frozen PASS (with real case-v1 evidence in the fixture) is mandatory before ratification.
-- Changing frozen from ignored to trackable can surface large trees in `git status` on existing checkouts — call out migration for operators.
+- Closing unscoped frozen PASS (with real case-v1 evidence) is mandatory before ratification.
+- Upgrade ignore preservation means mother-only ignore tests are insufficient.
+- Invalid qualifiers must not escape the intended directory tree.
 
 ## Open tasks
 
 - [ ] Ratify Task 0
 - [ ] Implement Tasks 1–4
-- [ ] Browser helper follow-up (align or permanent exception)
+- [ ] Browser helper follow-up
 
 ## What was done
 
-- Split this work from the doc/dump/stub plan.
-- Review revision: frozen/attempt/concurrency/cutover strengthened.
-- **Path-contract revision:** ratified *direction* toward `local|$remote_id` / `$scope` / `$test_suite_or_slug`; explicitly not “align to old README md sketch”; browser helper out of slice; dumps cited as pattern precedent; ignore policy for frozen called out; marked case-v1 fixture required.
-- Linked shared path-naming guideline (plural `docs/` categories, singular `data/` pivots); keeps `data/test/result|frozen/` and does not force Markdown leaf files.
+- Split from the doc/dump/stub plan; path contract and naming guideline captured.
+- **Review revision:** frozen/attempt/concurrency/cutover; marked case-v1 fixture.
+- **Distributed guidance:** durable contract moved to `docs/specs/asc/test-archive.md`; installed skills/spec/READMEs retargeted off this plan.
+- **Ignore upgrade:** fresh vs upgrade verification and operator merge called out.
+- **Qualifier:** SUT-based rules, reserved `local`, valid path components, multi-remote fixtures required.
 
 ## References
 
+- [test-archive.md](../../../specs/asc/test-archive.md) (installed)
 - [test.opt-inc.sh](../../../../asc/test/test.opt-inc.sh)
-- [README.md](../../../../README.md) (workflow ~L431/L510; data table ~L732; test results ~L835)
-- [data/test/result/local/README.md](../../../../data/test/result/local/README.md)
-- [data/test/frozen/local/README.md](../../../../data/test/frozen/local/README.md)
-- [27-test-archive-consistency.md](./27-test-archive-consistency.md)
+- [install.sh](../../../../asc/core/install.sh) (gitignore preserve ~L136)
 - [30-core-doc-dump-stub-regressions.md](./30-core-doc-dump-stub-regressions.md)
-- [ASC documentation specification](../../../specs/asc/documentation.md)
+- [documentation.md](../../../specs/asc/documentation.md)
 - [asc-mother-guard](../../../../.agents/skills/asc-mother-guard/SKILL.md)

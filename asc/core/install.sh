@@ -63,12 +63,36 @@ for dir in "${dirs[@]}"; do
     "Error in $BASH_SOURCE line $LINENO: unable to copy the new sources from '$dir' to '$target_dir'."
 done
 
-# Supply missing PDF fonts without replacing instance-owned files.
+# Supply missing shared PDF fonts without replacing instance-owned files.
+# Only paths listed in data/doc/fonts/SHARED.manifest are copied (never a full
+# recursive dump of the source instance's fonts tree).
 mkdir -p "$p_instance_path/data/doc/fonts" || throw \
   "Error in $BASH_SOURCE line $LINENO: mkdir -p '$p_instance_path/data/doc/fonts' failed."
 
-cp -Rn data/doc/fonts/. "$p_instance_path/data/doc/fonts/" || throw \
-  "Error in $BASH_SOURCE line $LINENO: unable to copy PDF fonts to '$p_instance_path/data/doc/fonts'."
+[[ -f data/doc/fonts/SHARED.manifest ]] || throw \
+  "Error in $BASH_SOURCE line $LINENO: missing 'data/doc/fonts/SHARED.manifest'."
+
+while IFS= read -r font_rel || [[ -n "$font_rel" ]]; do
+  [[ -z "$font_rel" || "$font_rel" == \#* ]] && continue
+  case "$font_rel" in
+    /*|*..*)
+      throw "Error in $BASH_SOURCE line $LINENO: invalid font manifest path '$font_rel'."
+      ;;
+  esac
+  font_src="data/doc/fonts/$font_rel"
+  [[ -f "$font_src" ]] || throw \
+    "Error in $BASH_SOURCE line $LINENO: font manifest entry missing at '$font_src'."
+  if [[ "$font_rel" == */* ]]; then
+    mkdir -p "$p_instance_path/data/doc/fonts/${font_rel%/*}" || throw \
+      "Error in $BASH_SOURCE line $LINENO: unable to create parent for font '$font_rel'."
+  fi
+  cp -n "$font_src" "$p_instance_path/data/doc/fonts/$font_rel" || throw \
+    "Error in $BASH_SOURCE line $LINENO: unable to copy font '$font_rel'."
+done < data/doc/fonts/SHARED.manifest
+
+# Also install the manifest itself when missing (cp -n).
+cp -n data/doc/fonts/SHARED.manifest "$p_instance_path/data/doc/fonts/SHARED.manifest" || throw \
+  "Error in $BASH_SOURCE line $LINENO: unable to copy SHARED.manifest."
 
 # Supply ASC sidecars without copying instance-generated data or replacing
 # files already owned by the target instance. Some source instances may not

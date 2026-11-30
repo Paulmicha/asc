@@ -439,8 +439,8 @@ looks something like a loopable set of steps :
 Proposed live and frozen batch archives (not the observed flat batch-slug
 writer): `data/test/result/local|$remote_id/$scope/$test_suite_or_slug/*` and
 `data/test/frozen/local|$remote_id/$scope/$test_suite_or_slug/*`, mirroring
-dump trees under `local` / `$remote_id`. See
-[test-result path contract](docs/plans/2026/11/30-test-result-env-isolation.md).
+dump trees under `local` / `$remote_id`. See the
+[test archive specification](docs/specs/asc/test-archive.md).
 
 &lt;/proposal-2026-11-30&gt;
 
@@ -536,11 +536,11 @@ uses [batch directories](data/test/result/local/README.md).
 
 Do not read the Execution sidecar cell as the batch writer’s layout. Observed
 writer: flat `data/test/result/$batch_slug/` (see
-[local README](data/test/result/local/README.md)). Proposed contract to ratify:
+[local README](data/test/result/local/README.md)). Proposed contract:
 `data/test/result/local|$remote_id/$scope/$test_suite_or_slug/*` (gitignored)
 and the same under `data/test/frozen/` (trackable). Pattern matches
-`data/db/dumps/local|…/$remote_id/…`. Plan:
-[30-test-result-env-isolation.md](docs/plans/2026/11/30-test-result-env-isolation.md).
+`data/db/dumps/local|…/$remote_id/…`. Spec:
+[test-archive.md](docs/specs/asc/test-archive.md).
 
 &lt;/proposal-2026-11-30&gt;
 
@@ -898,9 +898,10 @@ Observed batch archive: `data/test/result/$batch_slug/` (gitignored);
 `local/` is only a README placeholder. Proposed:
 `data/test/result/local|$remote_id/$scope/$test_suite_or_slug/*` (gitignored)
 and `data/test/frozen/local|$remote_id/$scope/$test_suite_or_slug/*`
-(**trackable** frozen evidence — requires ignore-rule changes). Not the same
-as the workflow table’s older `$scope/$test_filename.md` sketch. Details:
-[30-test-result-env-isolation.md](docs/plans/2026/11/30-test-result-env-isolation.md).
+(**trackable** frozen evidence — requires ignore-rule changes; upgrades must
+merge the instance `.gitignore`). Not the same as the workflow table’s older
+`$scope/$test_filename.md` sketch. Details:
+[test-archive.md](docs/specs/asc/test-archive.md).
 
 &lt;/proposal-2026-11-30&gt;
 

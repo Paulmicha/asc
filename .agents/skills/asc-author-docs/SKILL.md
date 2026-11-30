@@ -23,13 +23,11 @@ Prefer plural collection names under `docs/` and singular subject pivots under
 role. Do not rename an existing path only for singular/plural consistency.
 See [path naming](../../../docs/specs/asc/documentation.md#path-naming-for-docs-and-data).
 
-When describing test archives, distinguish **observed** batch paths
-(`data/test/result/$batch_slug/`) from the **proposed**
-`local|$remote_id/$scope/$test_suite_or_slug` contract under the singular pivot
-`data/test/result/` in
-[30-test-result-env-isolation.md](../../../docs/plans/2026/11/30-test-result-env-isolation.md)
-and any matching escaped README proposals. Do not treat the workflow table’s
-older `$scope/$test_filename.md` sketch as the batch writer’s layout.
+When describing test archives, follow the distributed
+[test archive specification](../../../docs/specs/asc/test-archive.md)
+(observed vs proposed under `data/test/result|frozen/`). Do not treat the
+workflow table’s older `$scope/$test_filename.md` sketch as the batch writer’s
+layout. Do not link installed guidance to mother-only `docs/plans/` paths.
 
 ## README proposals
 

@@ -66,7 +66,67 @@ test_install_copies_upstream_to_instance_paths() {
     else
       assertEquals 'default extension settings are installed' "$(cat .asc_extensions_ignore)" "$(cat "$target/.asc_extensions_ignore" 2>/dev/null)"
     fi
+
+    # Archive contract guidance must not markdown-link mother-only plans.
+    # (Other installed specs may still cite plans historically; that is a
+    # separate cleanup. This check covers skills + test-archive + sidecars.)
+    assertTrue 'distributed test-archive spec is installed' \
+      "[ -f '$target/docs/specs/asc/test-archive.md' ]"
+    plans_link_hits="$(grep -n -E '\]\([^)]*(docs/plans/|\.\./plans/)[^)]*\)' \
+      "$target/docs/specs/asc/test-archive.md" \
+      "$target/.agents/skills/asc-author-code/SKILL.md" \
+      "$target/.agents/skills/asc-author-docs/SKILL.md" \
+      "$target/data/test/result/local/README.md" \
+      "$target/data/test/frozen/local/README.md" \
+      2>/dev/null || true)"
+    assertEquals "no plan markdown links in archive guidance for $target: $plans_link_hits" \
+      '' "$plans_link_hits"
   done
+
+  rm -rf "$test_dir"
+}
+
+##
+# Font install copies only SHARED.manifest entries, not extra source-tree files.
+#
+test_install_does_not_copy_unmanifested_fonts() {
+  local test_dir source target status
+  test_dir="$(mktemp -d "$PWD/data/tmp/install-fonts-test.XXXXXX")"
+  source="$test_dir/source-asc"
+  target="$test_dir/instance"
+  mkdir -p "$target" "$source"
+  cp -a asc docs scripts .agents AGENTS.asc.md AGENTS.md README.md \
+    .asc_extensions_ignore .gitignore Makefile "$source/"
+  mkdir -p "$source/data/doc" "$source/data/test/result/local" \
+    "$source/data/test/frozen/local" "$source/data/test/report/local" \
+    "$source/data/log" "$source/data/asc" "$source/data/cron" \
+    "$source/data/db/dumps/local" "$source/data/host/local" \
+    "$source/data/instance/local" "$source/data/thread" \
+    "$source/scripts/asc/local"
+  cp -a data/doc/fonts data/doc/fixtures "$source/data/doc/"
+  cp data/test/result/local/README.md "$source/data/test/result/local/"
+  cp data/test/frozen/local/README.md "$source/data/test/frozen/local/"
+  [[ -f data/test/report/local/README.md ]] && cp data/test/report/local/README.md "$source/data/test/report/local/"
+  cp data/log/README.md "$source/data/log/"
+  [[ -f data/asc/README.md ]] && cp data/asc/README.md "$source/data/asc/"
+  [[ -f data/cron/README.md ]] && cp data/cron/README.md "$source/data/cron/"
+  [[ -f data/db/dumps/local/README.md ]] && cp data/db/dumps/local/README.md "$source/data/db/dumps/local/"
+  [[ -f data/host/local/README.md ]] && cp data/host/local/README.md "$source/data/host/local/"
+  [[ -f data/instance/local/README.md ]] && cp data/instance/local/README.md "$source/data/instance/local/"
+  [[ -f data/thread/README.md ]] && cp data/thread/README.md "$source/data/thread/"
+  [[ -f scripts/asc/local/README.md ]] && cp scripts/asc/local/README.md "$source/scripts/asc/local/"
+
+  printf 'not-shared\n' > "$source/data/doc/fonts/instance-only.ttf"
+  assertFalse 'precondition: instance-only font is not in manifest' \
+    "grep -qx 'instance-only.ttf' '$source/data/doc/fonts/SHARED.manifest'"
+
+  (cd "$source" && bash asc/core/install.sh "$target") > "$test_dir/output" 2>&1
+  status=$?
+  assertEquals "install from source with extra font: $(cat "$test_dir/output")" 0 "$status"
+  assertFalse 'unmanifested font must not be installed' \
+    "[ -f '$target/data/doc/fonts/instance-only.ttf' ]"
+  assertTrue 'shared font still installed' \
+    "[ -f '$target/data/doc/fonts/Spectral/Spectral-Regular.ttf' ]"
 
   rm -rf "$test_dir"
 }
