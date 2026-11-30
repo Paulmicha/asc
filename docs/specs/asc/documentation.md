@@ -38,6 +38,31 @@ shown above. Living specs and guides use stable subject names; subject
 subdirectories can be added as they grow. Keep a document's path stable through
 status changes so links and references continue to work.
 
+## Path naming for `docs/` and `data/`
+
+Guide **new shared paths** by what the name represents. Do not apply a blanket
+singular-versus-plural rule at every depth, and do not rename an existing path
+only for spelling consistency: producers, readers, ignore rules, and retained
+evidence may depend on the current name.
+
+| Area | Prefer | Examples |
+|---|---|---|
+| Document categories under `docs/` | Plural collection names | `docs/plans/`, `docs/specs/`, `docs/ideas/`, `docs/anti-patterns/` |
+| Top-level pivots under `data/` | Singular ASC subject (or namespace) names | `data/test/`, `data/doc/`, `data/host/`, `data/log/`, `data/thread/` |
+| Deeper segments under a `data/` pivot | Names that fit their role | Singular category such as `data/test/result/`; plural collection such as `data/doc/fonts/` |
+
+Tracked top-level directories largely follow that split (plural under `docs/`,
+singular under `data/`). Generated trees are often Git-ignored, so the
+checkout can still hold producers on plural paths such as `data/logs/` or
+`data/threads/` while the intended singular pivots are `data/log/` and
+`data/thread/`. Label intended versus observed when they differ; migrating a
+producer is a separate, justified change.
+
+This guideline supports keeping the singular pivot `data/test/result/` (and
+`data/test/frozen/`) while making instance and batch segments explicit. It does
+not by itself settle segment order or require individual Markdown result files.
+See [30-test-result-env-isolation.md](../../plans/2026/11/30-test-result-env-isolation.md).
+
 ## Status and authority
 
 Place a clear status near the top when a document's lifecycle matters. The
@@ -77,10 +102,11 @@ the README prefers paths following the action's scope. Its workflow table
 sketches possible layouts for reviews, issues, and other sidecars. Consult the
 actual producer and the instance's ignore rules before relying on a particular
 path or tracking policy. The observed test batch archive and the proposed
-`local|$remote_id/$scope/$test_suite_or_slug` layout are documented in
+`local|$remote_id/$scope/$test_suite_or_slug` layout under singular
+`data/test/result|frozen/` are documented in
 [30-test-result-env-isolation.md](../../plans/2026/11/30-test-result-env-isolation.md);
 do not assume the workflow table’s `$test_filename.md` sketch is what the
-writer writes.
+writer writes. See also [path naming](#path-naming-for-docs-and-data).
 
 ## Adoption and existing material
 

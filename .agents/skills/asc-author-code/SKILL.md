@@ -174,13 +174,20 @@ Support runtime claims with `make test-core`, a file under `asc/test/`, or the
 action under test, actually executed, and report its result. Static inspection
 or syntax checks alone do not prove runtime behavior. Unrun stays unverified.
 
+When adding shared filesystem paths, follow
+[path naming for docs/ and data/](../../../docs/specs/asc/documentation.md#path-naming-for-docs-and-data):
+plural document categories under `docs/`; singular subject pivots under
+`data/`; role-based names deeper in. Do not rename existing producer paths for
+spelling alone.
+
 When editing test-archive writers or readers under `asc/test/`, follow the path
 contract in
 [30-test-result-env-isolation.md](../../../docs/plans/2026/11/30-test-result-env-isolation.md)
-once ratified: `data/test/result|frozen/local|$remote_id/$scope/$test_suite_or_slug/`.
-Until that ships, preserve the observed flat `data/test/result/$batch_slug/`
-behavior unless the task explicitly implements the cutover. Browser summaries
-under `data/test/result/$kind/…` are a separate layout.
+once ratified: keep the singular pivot `data/test/result|frozen/`, then
+`local|$remote_id/$scope/$test_suite_or_slug/`. Until that ships, preserve the
+observed flat `data/test/result/$batch_slug/` behavior unless the task
+explicitly implements the cutover. Browser summaries under
+`data/test/result/$kind/…` are a separate layout.
 
 Briefly report the templates/records used, validation performed, and unresolved
 departures. Reading guidance once does not replace this final comparison. Apply

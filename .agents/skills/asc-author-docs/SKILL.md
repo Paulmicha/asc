@@ -13,13 +13,20 @@ verify paths before describing them as existing implementations.
 
 For ASC project documentation conventions, read and follow the local
 [documentation specification](../../../docs/specs/asc/documentation.md).
-It defines document homes, lifecycle status, and authority across ASC projects;
-apply it without assuming that an instance has already migrated its existing
-files. If the specification is unavailable, report that limitation.
+It defines document homes, lifecycle status, path naming for `docs/` and
+`data/`, and authority across ASC projects; apply it without assuming that an
+instance has already migrated its existing files. If the specification is
+unavailable, report that limitation.
+
+Prefer plural collection names under `docs/` and singular subject pivots under
+`data/` for **new** shared paths. Within a data pivot, name segments for their
+role. Do not rename an existing path only for singular/plural consistency.
+See [path naming](../../../docs/specs/asc/documentation.md#path-naming-for-docs-and-data).
 
 When describing test archives, distinguish **observed** batch paths
 (`data/test/result/$batch_slug/`) from the **proposed**
-`local|$remote_id/$scope/$test_suite_or_slug` contract in
+`local|$remote_id/$scope/$test_suite_or_slug` contract under the singular pivot
+`data/test/result/` in
 [30-test-result-env-isolation.md](../../../docs/plans/2026/11/30-test-result-env-isolation.md)
 and any matching escaped README proposals. Do not treat the workflow table’s
 older `$scope/$test_filename.md` sketch as the batch writer’s layout.

@@ -744,6 +744,19 @@ The general guideline is this :
 - In the same way actions are scoped by subjects (i.e. `$subject` / `$action`), all data read from and written to the local project instance filesystem must be also scoped by the same "by subject" organizing principle (i.e. `data/$subject`).
 - For cases like `$subject` / `$object` / `$action`, it follows : `data/$subject/$object`
 
+&lt;proposal-2026-11-30&gt;
+
+Path naming: plural collection names for document categories under `docs/`
+(`docs/plans/`, `docs/specs/`, `docs/ideas/`); singular subject namespaces for
+top-level `data/` pivots (`data/test/`, `data/doc/`, `data/host/`). Deeper
+names follow their role (e.g. `data/test/result/`, `data/doc/fonts/`). Guide
+new shared paths; do not rename existing paths for spelling alone when
+producers, ignore rules, or evidence depend on them. Intended singular pivots
+and observed plural producers (e.g. `data/logs/`) may still differ. Full text:
+[documentation specification](docs/specs/asc/documentation.md#path-naming-for-docs-and-data).
+
+&lt;/proposal-2026-11-30&gt;
+
 Examples :
 
 |  | Extension point | Data pivot | Example |

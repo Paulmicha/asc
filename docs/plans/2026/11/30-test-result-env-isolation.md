@@ -26,9 +26,19 @@ Ratify and implement a **new** default path contract for gitignored live test ar
 | [Browser summary helper](../../../../asc/test/test.opt-inc.sh) `f_test_results_write_browser_tree` (~L470) | Separate layout: `data/test/result/${kind}/${p_env}.txt` (**kind** before instance id). Does **not** establish an instance-first + `$scope` contract. |
 | [DB dumps](../../../../asc/extensions/db/global.vars.sh) | Host layout uses `…/local/…` and `…/$remote_id/…` under `ASC_DB_DUMPS_DIR` — the instance-qualifier pattern this plan mirrors for test trees. |
 
+## Naming guideline (supports this plan)
+
+[Path naming for docs/ and data/](../../../specs/asc/documentation.md#path-naming-for-docs-and-data):
+plural collection names under `docs/`; singular subject pivots under `data/`;
+role-based names deeper in. That supports **keeping** the singular pivots
+`data/test/result/` and `data/test/frozen/` while making instance (`local` /
+`$remote_id`) and batch (`$scope` / `$test_suite_or_slug`) segments explicit. It
+does **not** by itself settle segment order or require individual Markdown
+result files. Do not rename these pivots for plural/singular cosmetics.
+
 ## Proposed path contract (choice to ratify)
 
-Default (gitignored) live results:
+Default (gitignored) live results under the existing singular pivot:
 
 ```text
 data/test/result/local/$scope/$test_suite_or_slug/*
@@ -167,6 +177,7 @@ Batch artifacts under that directory remain the writer’s files (`summary.yml`,
 - Split this work from the doc/dump/stub plan.
 - Review revision: frozen/attempt/concurrency/cutover strengthened.
 - **Path-contract revision:** ratified *direction* toward `local|$remote_id` / `$scope` / `$test_suite_or_slug`; explicitly not “align to old README md sketch”; browser helper out of slice; dumps cited as pattern precedent; ignore policy for frozen called out; marked case-v1 fixture required.
+- Linked shared path-naming guideline (plural `docs/` categories, singular `data/` pivots); keeps `data/test/result|frozen/` and does not force Markdown leaf files.
 
 ## References
 
