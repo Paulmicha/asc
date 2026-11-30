@@ -17,7 +17,7 @@ Status: draft
 - Preserve outputs, side effects, branch choices, failure propagation, cleanup, postconditions, documented or consumed exit codes, and behavior in sourced versus executed contexts. Intentional behavior changes require a separately reviewed decision and focused tests.
 - `throw` exits the current shell and invokes hooks; its `CODE` defaults to 1 and may be inherited, as can handler settings. Verify availability and intended hook effects, status and diagnostics at each call site. Retain a direct stderr/return/exit path before bootstrap, during bootstrap, or where `throw` would violate a contract.
 - Do not replace `if` mechanically: multiple actions or branches, recoverable outcomes, `set -e`, `ERR` traps, pipelines, command substitutions, subshells and function return statuses require semantic review. Do not replace a command plus a postcondition with only the command-status check.
-- Leave the existing local changes to `asc/core/install.sh` and `asc/test/core/install.test.sh` intact until their owner resolves or explicitly includes them. The current installer diff contains a bare `-f` command and changes distinct exit codes and a copy postcondition; it is not a validated reference implementation.
+- Review the current `asc/core/install.sh` separately before using it as a migration example: its bare `-f` command is not a file test, and its recent changes altered distinct exit codes and a copy postcondition. Establish the intended contracts and add focused tests before correcting or migrating it.
 - Mother changes reach other instances through their selected upstream installer/upgrade, not automatically. Instance-owned code requires a separate owner-approved rollout; do not access or change other instances under this plan without authorization.
 
 ## Review focus
@@ -27,7 +27,7 @@ For each migrated slice, demonstrate these where applicable:
 1. False guards in a function do not accidentally change its successful return status or trigger `errexit`.
 2. Failing commands and missing postconditions are both detected, with required diagnostics and status.
 3. Recoverable failures and sourced includes do not unexpectedly exit the caller; cleanup and traps still run as contracted.
-4. Pipelines, substitutions, and hook variants propagate the same intended failure and preserve needed context.
+4. Pipelines, substitutions, hook variants and functions used on the left of `||` propagate the same intended failure and preserve needed context; test functions whose internal `errexit` can be suppressed by that position.
 5. Alternate `CODE` / handler settings and existing callers retain their supported behavior; tests do not assume default hooks when overrides matter.
 
 ## 1. Inventory and contract map
@@ -41,7 +41,7 @@ For each migrated slice, demonstrate these where applicable:
 
 ## 2. Establish a safe pilot
 
-**Files:** Select a bootstrapped action and its existing focused tests from the manifest, avoiding the dirty installer until its work is resolved.
+**Files:** Select a bootstrapped action and its existing focused tests from the manifest, avoiding the installer until its contracts are resolved.
 
 - [ ] Add focused tests for a valid path, a rejected condition, a failing command, and any independent postcondition. Check status, diagnostics, and side effects against the pre-change contract. Run the tests on the baseline and record results; when adding a test for a confirmed existing defect, record the expected baseline failure separately.
 - [ ] Rewrite only eligible single-action guards and fatal failures according to the skill. Keep explicit branches and direct `return` / `exit` paths where needed. Preserve each required status and hook behavior; if not equivalent, defer the candidate.

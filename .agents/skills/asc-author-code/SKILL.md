@@ -48,7 +48,9 @@ the control flow or status is clearer that way. `a && b || c` also runs `c`
 when `b` fails; do not use it as an if/else substitute. A false `[[ ... ]] &&`
 guard returns nonzero: do not accidentally make it a function's final status
 or change behavior under `set -e`. Consider pipelines, subshells, traps, and
-the caller's status handling before rewriting.
+the caller's status handling before rewriting. Calling a shell function as the
+left side of `||` can suppress `errexit` inside that function, so inspect its
+body and test its failures before putting it in that position.
 
 `throw` calls instance hooks and exits the current shell; it defaults to code 1
 and the default echo hook writes to stderr. Its `CODE`, `HANDLER`, `LV`, and
