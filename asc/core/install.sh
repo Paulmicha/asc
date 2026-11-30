@@ -70,11 +70,52 @@ mkdir -p "$p_instance_path/data/doc/fonts" || throw \
 cp -Rn data/doc/fonts/. "$p_instance_path/data/doc/fonts/" || throw \
   "Error in $BASH_SOURCE line $LINENO: unable to copy PDF fonts to '$p_instance_path/data/doc/fonts'."
 
+# Supply ASC sidecars without copying instance-generated data or replacing
+# files already owned by the target instance. Some source instances may not
+# contain every sidecar.
+sidecars=(
+  data/asc/README.md
+  data/cron/README.md
+  data/db/dumps/local/README.md
+  data/host/local/README.md
+  data/instance/local/README.md
+  data/log/README.md
+  data/test/frozen/local/README.md
+  data/test/report/local/README.md
+  data/test/result/local/README.md
+  data/thread/README.md
+  data/doc/fixtures/graphviz-er.md
+  data/doc/fixtures/graphviz-er.pdf
+  data/doc/fixtures/katex-delimiters.md
+  data/doc/fixtures/katex-delimiters.pdf
+  data/doc/fixtures/long-code.md
+  data/doc/fixtures/long-code.pdf
+  data/doc/fixtures/mermaid-dense.md
+  data/doc/fixtures/mermaid-dense.pdf
+  data/doc/fixtures/orphan-heading-stack.md
+  data/doc/fixtures/orphan-heading-stack.pdf
+  data/doc/fixtures/orphan-heading.md
+  data/doc/fixtures/orphan-heading.pdf
+  data/doc/fixtures/para-gap.md
+  data/doc/fixtures/para-gap.pdf
+  data/doc/fixtures/widow-table.md
+  data/doc/fixtures/widow-table.pdf
+  scripts/asc/local/README.md
+)
+
+for file in "${sidecars[@]}"; do
+  [[ -f "$file" ]] || continue
+  mkdir -p "$p_instance_path/${file%/*}" || throw \
+    "Error in $BASH_SOURCE line $LINENO: unable to create parent directory for '$p_instance_path/$file'."
+  cp -n "$file" "$p_instance_path/$file" || throw \
+    "Error in $BASH_SOURCE line $LINENO: unable to copy '$file' to '$p_instance_path/$file'."
+done
+
 # Shared agent instructions. The instance owns its root AGENTS.md.
 cp -f "AGENTS.asc.md" "$p_instance_path/AGENTS.asc.md" || throw \
   "Error in $BASH_SOURCE line $LINENO: unable to (over)write '$p_instance_path/AGENTS.asc.md'."
 
--f "$p_instance_path/AGENTS.asc.md" || throw \
+[[ -f "$p_instance_path/AGENTS.asc.md" ]] || throw \
   "Error in $BASH_SOURCE line $LINENO: unable to copy 'AGENTS.asc.md' to '$p_instance_path/AGENTS.asc.md'."
 
 # For newly created project instances, we need an initial AGENTS.md.

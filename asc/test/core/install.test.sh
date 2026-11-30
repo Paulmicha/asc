@@ -27,6 +27,7 @@ test_install_copies_upstream_to_instance_paths() {
     printf 'current frozen evidence\n' > "$target/data/test/frozen/local/result.txt"
     printf 'legacy frozen evidence\n' > "$target/data/test-results/frozen/result.txt"
     printf 'saved report\n' > "$target/data/test/report/local/report.txt"
+    printf 'local readme\n' > "$target/data/test/report/local/README.md"
     bash asc/core/install.sh "$target" > "$test_dir/output" 2>&1
     status=$?
     assertEquals "installation succeeds for $target: $(cat "$test_dir/output")" 0 "$status"
@@ -44,10 +45,21 @@ test_install_copies_upstream_to_instance_paths() {
     done
 
     assertFalse 'old core is replaced' "[ -f '$target/asc/old' ]"
+    cmp -s AGENTS.asc.md "$target/AGENTS.asc.md"
+    assertEquals 'shared instructions are copied' 0 "$?"
     assertEquals 'instance instructions are preserved' 'local' "$(cat "$target/AGENTS.md")"
     assertEquals 'current frozen evidence is preserved' 'current frozen evidence' "$(cat "$target/data/test/frozen/local/result.txt" 2>/dev/null)"
     assertEquals 'legacy frozen evidence is preserved' 'legacy frozen evidence' "$(cat "$target/data/test-results/frozen/result.txt" 2>/dev/null)"
     assertEquals 'test report is preserved' 'saved report' "$(cat "$target/data/test/report/local/report.txt" 2>/dev/null)"
+    assertEquals 'existing sidecar is preserved' 'local readme' "$(cat "$target/data/test/report/local/README.md")"
+    cmp -s data/test/result/local/README.md "$target/data/test/result/local/README.md"
+    assertEquals 'missing result sidecar is installed' 0 "$?"
+    cmp -s data/log/README.md "$target/data/log/README.md"
+    assertEquals 'missing log sidecar is installed' 0 "$?"
+    cmp -s data/doc/fixtures/graphviz-er.md "$target/data/doc/fixtures/graphviz-er.md"
+    assertEquals 'missing document fixture is installed' 0 "$?"
+    cmp -s scripts/asc/local/README.md "$target/scripts/asc/local/README.md"
+    assertEquals 'missing local scripts sidecar is installed' 0 "$?"
 
     if [[ "$target" == "$relative_target" ]]; then
       assertEquals 'existing extension settings are preserved' 'local settings' "$(cat "$target/.asc_extensions_ignore")"
@@ -69,9 +81,12 @@ test_upgrade_copies_reference_files_and_preserves_local_configuration() {
   upstream="$target/data/tmp/upstream-asc"
   mkdir -p "$upstream" "$target/asc" "$target/data/test/report/local"
   printf 'saved report\n' > "$target/data/test/report/local/report.txt"
-  mkdir -p "$target/data/doc/fonts/Spectral" "$upstream/data/doc"
+  mkdir -p "$target/data/doc/fonts/Spectral" "$upstream/data"
   printf 'local font\n' > "$target/data/doc/fonts/Spectral/Spectral-Bold.ttf"
-  cp -a data/doc/fonts "$upstream/data/doc/"
+  mkdir -p "$upstream/data/doc" "$upstream/data/test/result/local" "$upstream/data/log"
+  cp -a data/doc/fonts data/doc/fixtures "$upstream/data/doc/"
+  cp data/test/result/local/README.md "$upstream/data/test/result/local/README.md"
+  cp data/log/README.md "$upstream/data/log/README.md"
   cp -a asc "$target/"
   cp -a asc docs scripts .agents AGENTS.asc.md AGENTS.md README.md .asc_extensions_ignore .gitignore Makefile "$upstream/"
   printf 'local settings\n' > "$target/.asc_extensions_ignore"
@@ -90,6 +105,8 @@ test_upgrade_copies_reference_files_and_preserves_local_configuration() {
   cmp -s "$upstream/data/doc/fonts/Spectral/Spectral-Regular.ttf" "$target/data/doc/fonts/Spectral/Spectral-Regular.ttf"
   assertEquals 'missing PDF font installed on upgrade' 0 "$?"
   assertEquals 'test report preserved' 'saved report' "$(cat "$target/data/test/report/local/report.txt" 2>/dev/null)"
+  cmp -s "$upstream/data/test/result/local/README.md" "$target/data/test/result/local/README.md"
+  assertEquals 'missing result sidecar installed on upgrade' 0 "$?"
 
   for file in .asc_extensions_ignore .gitignore Makefile; do
     cmp -s "$upstream/$file" "$target/$file.asc-upstream-copy"
