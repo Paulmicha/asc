@@ -33,6 +33,32 @@ conditions over helper functions. Multiple callers alone do not justify
 extraction. A new helper must encapsulate substantial behavior beyond naming
 the expression it replaces. That is `shell_function_existence.md`.
 
+### Conditions and errors
+
+Use a short-circuit guard for a single simple condition or command and one
+resulting action: `[[ condition ]] && action` when true triggers the action,
+or `command || action` when failure triggers it. For fatal errors in a fully
+bootstrapped ASC context, the usual action is `throw` with a diagnostic naming
+the failed operation and relevant context. Break a long diagnostic onto the
+next line with `\`. Use `[[ ... ]]` (or another actual test command) for file
+and value predicates; a bare `-f` is not a Bash test.
+
+Use `if` / `elif` / `else` for multiple branches, multiple actions, or when
+the control flow or status is clearer that way. `a && b || c` also runs `c`
+when `b` fails; do not use it as an if/else substitute. A false `[[ ... ]] &&`
+guard returns nonzero: do not accidentally make it a function's final status
+or change behavior under `set -e`. Consider pipelines, subshells, traps, and
+the caller's status handling before rewriting.
+
+`throw` calls instance hooks and exits the current shell; it defaults to code 1
+and the default echo hook writes to stderr. Its `CODE`, `HANDLER`, `LV`, and
+`VARIANTS` settings can change behavior. Use it only where that exit, hooks,
+and status are appropriate and available. Preserve documented or consumed exit
+codes, recoverable returns, cleanup, diagnostics, and required postconditions.
+Before bootstrap or in standalone scripts, use an available context-appropriate
+error path instead of assuming `throw` exists. Capture a command's status
+directly when needed; do not check a stale `$?` after another command.
+
 The extension ignore file is the project-root `.asc_extensions_ignore` and the
 variants listed in `f_asc_extensions_ignore_filepath`.
 `scripts/asc/override/.asc_extensions_ignore` is not one of them (legacy path).

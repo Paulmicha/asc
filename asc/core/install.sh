@@ -17,21 +17,11 @@
 
 p_instance_path="$1"
 
-if [[ -z "$p_instance_path" ]]; then
-  echo >&2
-  echo "Error in $BASH_SOURCE line $LINENO: new instance folder path required." >&2
-  echo "-> Aborting (1)." >&2
-  echo >&2
-  exit 1
-fi
+[[ -z "$p_instance_path" ]] && throw \
+  "Error in $BASH_SOURCE line $LINENO: new instance folder path required."
 
-if [[ ! -d "$p_instance_path" ]]; then
-  echo >&2
-  echo "Error in $BASH_SOURCE line $LINENO: new instance folder path does not exist." >&2
-  echo "-> Aborting (2)." >&2
-  echo >&2
-  exit 2
-fi
+[[ ! -d "$p_instance_path" ]] && throw \
+  "Error in $BASH_SOURCE line $LINENO: new instance folder path does not exist."
 
 echo "Copy ASC core files ..."
 
@@ -64,39 +54,28 @@ for dir in "${dirs[@]}"; do
   target_dir="$p_instance_path/$dir"
 
   if [[ -d "$target_dir" ]]; then
-    rm -rf "$target_dir"
-
-    if [[ $? -ne 0 ]]; then
-      echo >&2
-      echo "Error in $BASH_SOURCE line $LINENO: failed to remove ASC core dir '$target_dir'." >&2
-      echo "-> Aborting (5)." >&2
-      echo >&2
-      exit 5
-    fi
+    rm -rf "$target_dir" || throw \
+      "Error in $BASH_SOURCE line $LINENO: failed to remove ASC core dir '$target_dir'."
   fi
 
   # Replace them with the new ones.
-  cp -r "$dir" "$target_dir"
-
-  if [[ $? -ne 0 || ! -d "$target_dir" ]]; then
-    echo >&2
-    echo "Error in $BASH_SOURCE line $LINENO: unable to copy the new sources from '$dir' to '$target_dir'." >&2
-    echo "-> Aborting (6)." >&2
-    echo >&2
-    exit 6
-  fi
+  cp -r "$dir" "$target_dir" || throw \
+    "Error in $BASH_SOURCE line $LINENO: unable to copy the new sources from '$dir' to '$target_dir'."
 done
 
-# Shared agent instructions. The instance owns its root AGENTS.md.
-cp -f "AGENTS.asc.md" "$p_instance_path/AGENTS.asc.md"
+# Supply missing PDF fonts without replacing instance-owned files.
+mkdir -p "$p_instance_path/data/doc/fonts" || throw \
+  "Error in $BASH_SOURCE line $LINENO: mkdir -p '$p_instance_path/data/doc/fonts' failed."
 
-if [[ $? -ne 0 || ! -f "$p_instance_path/AGENTS.asc.md" ]]; then
-  echo >&2
-  echo "Error in $BASH_SOURCE line $LINENO: unable to copy 'AGENTS.asc.md' to '$p_instance_path/AGENTS.asc.md'." >&2
-  echo "-> Aborting (7)." >&2
-  echo >&2
-  exit 7
-fi
+cp -Rn data/doc/fonts/. "$p_instance_path/data/doc/fonts/" || throw \
+  "Error in $BASH_SOURCE line $LINENO: unable to copy PDF fonts to '$p_instance_path/data/doc/fonts'."
+
+# Shared agent instructions. The instance owns its root AGENTS.md.
+cp -f "AGENTS.asc.md" "$p_instance_path/AGENTS.asc.md" || throw \
+  "Error in $BASH_SOURCE line $LINENO: unable to (over)write '$p_instance_path/AGENTS.asc.md'."
+
+-f "$p_instance_path/AGENTS.asc.md" || throw \
+  "Error in $BASH_SOURCE line $LINENO: unable to copy 'AGENTS.asc.md' to '$p_instance_path/AGENTS.asc.md'."
 
 # For newly created project instances, we need an initial AGENTS.md.
 if [[ ! -f "$p_instance_path/AGENTS.md" ]]; then
@@ -105,15 +84,8 @@ fi
 
 # Initialize extension settings without replacing instance configuration.
 if [[ ! -f "$p_instance_path/.asc_extensions_ignore" ]]; then
-  cp ".asc_extensions_ignore" "$p_instance_path/.asc_extensions_ignore"
-
-  if [[ $? -ne 0 ]]; then
-    echo >&2
-    echo "Error in $BASH_SOURCE line $LINENO: unable to copy '.asc_extensions_ignore' to '$p_instance_path/.asc_extensions_ignore'." >&2
-    echo "-> Aborting (8)." >&2
-    echo >&2
-    exit 8
-  fi
+  cp ".asc_extensions_ignore" "$p_instance_path/.asc_extensions_ignore" || throw \
+    "Error in $BASH_SOURCE line $LINENO: unable to copy '.asc_extensions_ignore' to '$p_instance_path/.asc_extensions_ignore'."
 else
   cp -f ".asc_extensions_ignore" "$p_instance_path/.asc_extensions_ignore.asc-upstream-copy"
   echo "TODO : '.asc_extensions_ignore' needs manual review."

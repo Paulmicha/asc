@@ -256,6 +256,18 @@ ASC core (this repo = "mother" ASC repo) contains an `AGENTS.md` document pointi
 - `.agents/skills/asc-author-code` describes ASC-specific (bash) shell coding styles and design patterns ;
 - `.agents/skills/asc-mother-guard` guards against potential privacy-related issues when improvements made on ASC itself is being contributed to this "mother" (*upstream*) repo from other projects using ASC.
 
+&lt;proposal-2026-11-30&gt;
+
+For a simple Bash condition and one action, use a short-circuit guard such as
+`[[ -z "$p_path" ]] && throw "path required"`. Handle a failed command directly
+with `command || throw "operation failed"` when a fatal `throw` fits the
+context. Use `if` for branches or multiple actions, and preserve exit codes,
+cleanup, and checks of required results. The shared
+[`asc-author-code` skill](.agents/skills/asc-author-code/SKILL.md) details the
+context and status constraints; the existing scripts are to be migrated.
+
+&lt;/proposal-2026-11-30&gt;
+
 &lt;proposal-2026-10-30&gt;
 
 TODO [wip] we need to clarify things for the special use case of eventually turning the linux home dir into an ASC project instance, and more generally, how the eventual customzing of local project instances skills may conflict with eventual ASC upstream updates to be merged into individual project instances.

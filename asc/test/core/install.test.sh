@@ -38,6 +38,11 @@ test_install_copies_upstream_to_instance_paths() {
       assertEquals "source copied to $target/$dir" 0 "$?"
     done
 
+    for file in Spectral/Spectral-Regular.ttf SourceSans3/SourceSans3-Regular.ttf SourceCodePro-Powerline-Awesome-Regular.ttf; do
+      cmp -s "data/doc/fonts/$file" "$target/data/doc/fonts/$file"
+      assertEquals "PDF font installed: $file" 0 "$?"
+    done
+
     assertFalse 'old core is replaced' "[ -f '$target/asc/old' ]"
     assertEquals 'instance instructions are preserved' 'local' "$(cat "$target/AGENTS.md")"
     assertEquals 'current frozen evidence is preserved' 'current frozen evidence' "$(cat "$target/data/test/frozen/local/result.txt" 2>/dev/null)"
@@ -64,6 +69,9 @@ test_upgrade_copies_reference_files_and_preserves_local_configuration() {
   upstream="$target/data/tmp/upstream-asc"
   mkdir -p "$upstream" "$target/asc" "$target/data/test/report/local"
   printf 'saved report\n' > "$target/data/test/report/local/report.txt"
+  mkdir -p "$target/data/doc/fonts/Spectral" "$upstream/data/doc"
+  printf 'local font\n' > "$target/data/doc/fonts/Spectral/Spectral-Bold.ttf"
+  cp -a data/doc/fonts "$upstream/data/doc/"
   cp -a asc "$target/"
   cp -a asc docs scripts .agents AGENTS.asc.md AGENTS.md README.md .asc_extensions_ignore .gitignore Makefile "$upstream/"
   printf 'local settings\n' > "$target/.asc_extensions_ignore"
@@ -78,6 +86,9 @@ test_upgrade_copies_reference_files_and_preserves_local_configuration() {
   assertEquals 'local ignore preserved' 'local ignore' "$(cat "$target/.gitignore")"
   assertEquals 'local Makefile preserved' "$(printf 'fix-perms:\n\t@bash asc/instance/fix_perms.sh')" "$(cat "$target/Makefile")"
   assertEquals 'local instructions preserved' 'local instructions' "$(cat "$target/AGENTS.md")"
+  assertEquals 'local font preserved' 'local font' "$(cat "$target/data/doc/fonts/Spectral/Spectral-Bold.ttf")"
+  cmp -s "$upstream/data/doc/fonts/Spectral/Spectral-Regular.ttf" "$target/data/doc/fonts/Spectral/Spectral-Regular.ttf"
+  assertEquals 'missing PDF font installed on upgrade' 0 "$?"
   assertEquals 'test report preserved' 'saved report' "$(cat "$target/data/test/report/local/report.txt" 2>/dev/null)"
 
   for file in .asc_extensions_ignore .gitignore Makefile; do
