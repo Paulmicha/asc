@@ -50,6 +50,7 @@ dirs+=('.agents/skills/asc-actions-priority')
 dirs+=('.agents/skills/asc-author-code')
 dirs+=('.agents/skills/asc-author-docs')
 dirs+=('.agents/skills/asc-mother-guard')
+dirs+=('.agents/skills/asc-upstream-sync')
 
 # Ensure the parent folders of every path that needs replacing already exists.
 mkdir -p "$p_instance_path/docs/specs"
@@ -142,3 +143,9 @@ cp -f "README.md" "$p_instance_path/README.asc.md"
 
 echo "Copy ASC core files : done."
 echo
+
+# Do a final fix-perms over there.
+cd "$p_instance_path" && make fix-perms || throw \
+  "Error in $BASH_SOURCE line $LINENO: fix-perms failed."
+
+cd -
