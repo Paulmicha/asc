@@ -1,5 +1,9 @@
 # Shared ASC-related instructions
 
+Use [.agents/skills/asc-upstream-sync/SKILL.md](.agents/skills/asc-upstream-sync/SKILL.md)
+as a general source of truth about ASC implementations (documents how it works,
+when to use what, and what gaps remain.
+
 For project operations such as tests, builds, services, and deployments, read and
 follow [.agents/skills/asc-actions-priority/SKILL.md](.agents/skills/asc-actions-priority/SKILL.md).
 
