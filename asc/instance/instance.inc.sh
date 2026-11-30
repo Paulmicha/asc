@@ -278,6 +278,10 @@ f_instance_init() {
   # (Re)set file system permissions.
   f_instance_set_permissions
 
+  # Update local active tree data sidecar.
+  asc/instance/tree/write.sh || throw \
+    "Error in $BASH_SOURCE line $LINENO: tree-write failed."
+
   # Trigger post-init (optional) extra processes.
   hook -p 'post' -a 'init'
 }
