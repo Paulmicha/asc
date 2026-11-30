@@ -36,6 +36,8 @@ oneTimeTearDown() {
 test_archive_partial_merge_and_distinct_batches() {
   local first second
 
+  mkdir -p data/test/report/local
+  printf 'saved report\n' > data/test/report/local/report.txt
   f_test_results_batch_begin 'asc/test/core' 0
   first="$test_results_slug"
   assertTrue 'batch output directory exists' "[ -f 'data/test/result/$first/output.txt' ]"
@@ -55,6 +57,7 @@ test_archive_partial_merge_and_distinct_batches() {
   assertNotEquals 'same basename has independent key' "$first" "$second"
   assertEquals 'first batch remains unchanged' 'PASS' "$(f_test_results_case_status "$first" demo test_first)"
   assertEquals 'second batch has its own result' 'FAIL' "$(f_test_results_case_status "$second" demo test_first)"
+  assertEquals 'batch runs preserve reports' 'saved report' "$(cat data/test/report/local/report.txt 2>/dev/null)"
 }
 
 ##
@@ -73,7 +76,7 @@ test_archive_legacy_and_frozen_statuses_are_not_trusted() {
   f_test_results_batch_end 0
   assertNotEquals 'legacy PASS must not survive as trusted' 'PASS' "$(f_test_results_case_status "$slug" demo test_old)"
   assertEquals 'new result is trusted' 'PASS' "$(f_test_results_case_status "$slug" demo test_new)"
-  assertFalse 'regeneration removes frozen fallback' "[ -f 'data/test/frozen/$slug.txt' ]"
+  assertEquals 'regeneration preserves frozen evidence' 'demo.test_old PASS' "$(cat "data/test/frozen/$slug.txt" 2>/dev/null)"
 
   f_test_results_batch_begin 'fixtures/legacy' 1
   f_test_results_tree_put demo test_later FAIL

@@ -414,7 +414,7 @@ looks something like a loopable set of steps :
 1. Ideation (iterates on `docs/ideas/YYYY/MM/DD-$idea_filename.md` sidecars)
 1. Specification (iterates on `docs/specs/**/$spec_filename.md` sidecars)
 1. Specification Review
-1. Planning (iterates on `docs/plan/YYYY/MM/DD-$plan_filename.md` sidecars)
+1. Planning (iterates on `docs/plans/YYYY/MM/DD-$plan_filename.md` sidecars)
 1. Planning Review
 1. Execution (iterates on `data/test/result/$scope/$test_filename.md` and/or `data/test/frozen/$scope/$test_filename.md` sidecars)
 1. Execution Review
@@ -426,7 +426,7 @@ TODO there is a tight correlation between documentation and workflow. The idea i
 
 #### Quick mode (one-shots)
 
-1. Planning (iterates on `docs/plan/YYYY/MM/DD-<file_name>.md` sidecars)
+1. Planning (iterates on `docs/plans/YYYY/MM/DD-<file_name>.md` sidecars)
 1. Execution
 
 ### Git workflow
@@ -494,8 +494,8 @@ Here :
 |------|----------------------|------|----------|------------|
 | Ideation | ✔️ | `docs/ideas/YYYY/MM/DD-*.md` | `data/chat/**/*.md`, `data/prompt/**/*.md` |  |
 | Specification | ✔️ | `docs/specs/**/*.md` | `data/chat/**/*.md`, `data/prompt/**/*.md`  |  |
-| Planning | ✔️ | `docs/plan/YYYY/MM/DD-*.md` | `data/chat/**/*.md`, `data/prompt/**/*.md`  |  |
-| Execution | ✔️ | `docs/plan/YYYY/MM/DD-$file_name.md` | `data/$scope/review.md` + variants, `data/test/result/$scope/$test_filename.md` and/or `data/test/frozen/$scope/$test_filename.md` | mixed |
+| Planning | ✔️ | `docs/plans/YYYY/MM/DD-*.md` | `data/chat/**/*.md`, `data/prompt/**/*.md`  |  |
+| Execution | ✔️ | `docs/plans/YYYY/MM/DD-$file_name.md` | `data/$scope/review.md` + variants, `data/test/result/$scope/$test_filename.md` and/or `data/test/frozen/$scope/$test_filename.md` | mixed |
 | Issues sync | ❌ |  | `data/$scope/issues.md` + variants | ❌ |
 | Living docs/sidecars sync | ❌ | `docs/**/*.md` | `data/$scope/*.*` + variants | mixed |
 | Next steps sync | ❌ | TODO deprecate `NEXT_STEPS.md` + variants ? | TODO `data/next-steps/**/*.yml` + variants ? | ❌ |

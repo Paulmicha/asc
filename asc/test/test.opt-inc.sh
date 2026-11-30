@@ -383,8 +383,6 @@ f_test_results_batch_end() {
     return 1
   fi
 
-  rm -f "data/test/frozen/${test_results_slug}.txt" || return 1
-
   test_results_active=0
   return 0
 }

@@ -21,8 +21,12 @@ test_install_copies_upstream_to_instance_paths() {
 
   for target in "$test_dir/absolute target" "$relative_target"; do
     mkdir -p "$target/asc"
+    mkdir -p "$target/data/test/frozen/local" "$target/data/test-results/frozen" "$target/data/test/report/local"
     printf 'old\n' > "$target/asc/old"
     printf 'local\n' > "$target/AGENTS.md"
+    printf 'current frozen evidence\n' > "$target/data/test/frozen/local/result.txt"
+    printf 'legacy frozen evidence\n' > "$target/data/test-results/frozen/result.txt"
+    printf 'saved report\n' > "$target/data/test/report/local/report.txt"
     bash asc/core/install.sh "$target" > "$test_dir/output" 2>&1
     status=$?
     assertEquals "installation succeeds for $target: $(cat "$test_dir/output")" 0 "$status"
@@ -36,6 +40,9 @@ test_install_copies_upstream_to_instance_paths() {
 
     assertFalse 'old core is replaced' "[ -f '$target/asc/old' ]"
     assertEquals 'instance instructions are preserved' 'local' "$(cat "$target/AGENTS.md")"
+    assertEquals 'current frozen evidence is preserved' 'current frozen evidence' "$(cat "$target/data/test/frozen/local/result.txt" 2>/dev/null)"
+    assertEquals 'legacy frozen evidence is preserved' 'legacy frozen evidence' "$(cat "$target/data/test-results/frozen/result.txt" 2>/dev/null)"
+    assertEquals 'test report is preserved' 'saved report' "$(cat "$target/data/test/report/local/report.txt" 2>/dev/null)"
 
     if [[ "$target" == "$relative_target" ]]; then
       assertEquals 'existing extension settings are preserved' 'local settings' "$(cat "$target/.asc_extensions_ignore")"
@@ -55,12 +62,13 @@ test_upgrade_copies_reference_files_and_preserves_local_configuration() {
   test_dir="$(mktemp -d "$PWD/data/tmp/upgrade-test.XXXXXX")"
   target="$test_dir/instance"
   upstream="$target/data/tmp/upstream-asc"
-  mkdir -p "$upstream" "$target/asc"
+  mkdir -p "$upstream" "$target/asc" "$target/data/test/report/local"
+  printf 'saved report\n' > "$target/data/test/report/local/report.txt"
   cp -a asc "$target/"
   cp -a asc docs scripts .agents AGENTS.asc.md AGENTS.md README.md .asc_extensions_ignore .gitignore Makefile "$upstream/"
   printf 'local settings\n' > "$target/.asc_extensions_ignore"
   printf 'local ignore\n' > "$target/.gitignore"
-  printf 'local makefile\n' > "$target/Makefile"
+  printf 'fix-perms:\n\t@bash asc/instance/fix_perms.sh\n' > "$target/Makefile"
   printf 'local instructions\n' > "$target/AGENTS.md"
 
   (cd "$target" && bash asc/core/upgrade.sh n k) > "$test_dir/output" 2>&1
@@ -68,8 +76,9 @@ test_upgrade_copies_reference_files_and_preserves_local_configuration() {
   assertEquals "upgrade succeeds: $(cat "$test_dir/output")" 0 "$status"
   assertEquals 'local extension settings preserved' 'local settings' "$(cat "$target/.asc_extensions_ignore")"
   assertEquals 'local ignore preserved' 'local ignore' "$(cat "$target/.gitignore")"
-  assertEquals 'local Makefile preserved' 'local makefile' "$(cat "$target/Makefile")"
+  assertEquals 'local Makefile preserved' "$(printf 'fix-perms:\n\t@bash asc/instance/fix_perms.sh')" "$(cat "$target/Makefile")"
   assertEquals 'local instructions preserved' 'local instructions' "$(cat "$target/AGENTS.md")"
+  assertEquals 'test report preserved' 'saved report' "$(cat "$target/data/test/report/local/report.txt" 2>/dev/null)"
 
   for file in .asc_extensions_ignore .gitignore Makefile; do
     cmp -s "$upstream/$file" "$target/$file.asc-upstream-copy"
