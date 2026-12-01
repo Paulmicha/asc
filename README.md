@@ -759,27 +759,27 @@ and observed plural producers (e.g. `data/logs/`) may still differ. Full text:
 
 Examples :
 
-|  | Active dirs | Data pivots | Examples and status |
-|--|--|--|--|
-| Core cache files | `asc/core` | `data/asc/cache` | **Current:** `data/asc/cache/hook/s-asc.a-bootstrap.v-v1,compose.sh`; `data/asc/cache/core/active.sh` |
-| Doc fixtures | `asc/doc` | `data/doc/fixtures` | **Current:** `data/doc/fixtures/long-code.md` and `data/doc/fixtures/long-code.pdf` |
-| Doc fonts | `asc/doc` | `data/doc/fonts` | **Current:** `data/doc/fonts/Spectral/Spectral-Medium.ttf`; `data/doc/fonts/SHARED.manifest` |
-| Local test results | `asc/test` | `data/test/result` today; proposed `data/test/result/local` | **Current:** `data/test/result/$batch_slug/output.txt`, `summary.yml`, `${suite}.${case}.txt`. **Proposed:** `data/test/result/local/$scope/$test_suite_or_slug/*`. The `local` directory currently contains a README placeholder. |
-| Remote test results, e.g. `preprod` | `asc/test` | Proposed `data/test/result/$remote_id` | **Proposed:** `data/test/result/preprod/$scope/$test_suite_or_slug/summary.yml`. The current batch writer does not isolate results by remote ID. |
-| Local frozen test results | `asc/test` | `data/test/frozen` today; proposed `data/test/frozen/local` | **Current fallback:** `data/test/frozen/$batch_slug.txt`. **Proposed:** `data/test/frozen/local/$scope/$test_suite_or_slug/*`; the local directory currently contains a README placeholder. |
-| Remote frozen test results, e.g. `preprod` | `asc/test` | Proposed `data/test/frozen/$remote_id` | **Proposed:** `data/test/frozen/preprod/$scope/$test_suite_or_slug/summary.yml`. The current fallback is unscoped. |
-| Local test reports | `asc/test` | Proposed `data/test/report/local` | **Current:** `data/test/report/local/README.md`. The directory is reserved; batch output and summaries currently live under `data/test/result/`. |
-| Remote test reports | `asc/test` | Proposed `data/test/report/$remote_id` | **Proposed:** `data/test/report/preprod/…`; the report layout and writer remain to be defined. |
-| Browser test summaries | `asc/test` | `data/test/result/$kind` | **Current:** `data/test/result/$kind/$instance_id.txt`. This is separate from the batch archive layout. |
-| Local hosts | `asc/host` | `data/host/local` | **Current:** `data/host/local/README.md`. **Proposed example:** `data/host/local/foobar.local-domain.home.arpa.yml`. |
-| Remote hosts | `asc/extensions/remote/remote/host` | Proposed `data/host/remote` | **Proposed example:** `data/host/remote/foobar.remote-domain.com.yml`. |
-| Local project instances | `asc/instance` | `data/instance/local` | **Current:** `data/instance/local/README.md`. **Proposed example:** `data/instance/local/foobar.yml`. |
-| Remote project instances | `asc/extensions/remote` | `data/instance/remote` | **Current generated cache:** `data/instance/remote/$remote_id.sh`, e.g. `data/instance/remote/preprod.sh`. A nested `…/foobar.remote-domain.com/foobar.yml` layout is **proposed**. |
-| Local database dumps | `asc/extensions/db` | `data/db/dumps/local` by default | **Current convention:** `data/db/dumps/local/default/2024-08-08.17-25-29_local-default.paul.sql`. The dump root is configurable. |
-| Remote database dumps | `asc/extensions/remote_db` | `data/db/dumps/$remote_id` by default | **Current convention:** `data/db/dumps/prod/default/2023-10-12.10-09-12_site_foobar.com.sql.gz`. |
-| Logs | `asc/log` | `data/logs` today; intended `data/log` | **Current:** `data/logs/transcribe-all.txt` and `data/logs/transcribe-all.sidecar.txt`. |
-| Thread state | `asc/thread` | `data/threads` today; intended `data/thread` | **Current:** `data/threads/$entry.yml` and `data/threads/$entry.lock`. |
-| File registry | `asc/extensions/file_registry` | `data/asc/registry` | **Current:** registry files under `data/asc/registry/`. |
+|  | Active dirs | Data pivots | Path pattern | Example |
+|--|--|--|--|--|
+| Core cache files | `asc/core` | `data/asc/cache` | <ul><li>`data/asc/cache/$area/$entry`</li></ul> | <ul><li>`data/asc/cache/hook/s-asc.a-bootstrap.v-v1,compose.sh`</li><li>`data/asc/cache/core/active.sh`</li></ul> |
+| Doc fixtures | `asc/doc` | `data/doc/fixtures` | <ul><li>`data/doc/fixtures/$name.*`</li></ul> | <ul><li>`data/doc/fixtures/long-code.md`</li><li>`data/doc/fixtures/long-code.pdf`</li></ul> |
+| Doc fonts | `asc/doc` | `data/doc/fonts` | <ul><li>`data/doc/fonts/$family/$file`</li><li>`data/doc/fonts/SHARED.manifest`</li></ul> | <ul><li>`data/doc/fonts/Spectral/Spectral-Medium.ttf`</li><li>`data/doc/fonts/SHARED.manifest`</li></ul> |
+| Local test results | `asc/test` | `data/test/result/local` | <ul><li>`data/test/result/local/$scope/$slug/*.*`</li></ul> | <ul><li>`data/test/result/local/test/core/core-ab12cd/output.txt`</li><li>`…/summary.yml`</li><li>`…/utilities.test_archive_partial_merge_and_distinct_batches.txt`</li></ul> |
+| Remote test results | `asc/test` | `data/test/result/$remote_id` | <ul><li>`data/test/result/$remote_id/$scope/$slug/*.*`</li></ul> | <ul><li>`data/test/result/preprod/test/core/core-ab12cd/summary.yml`</li></ul> |
+| Local frozen test results | `asc/test` | `data/test/frozen/local` | <ul><li>`data/test/frozen/local/$scope/$slug/*.*`</li></ul> | <ul><li>`data/test/frozen/local/test/core/core-ab12cd/summary.yml`</li></ul> |
+| Remote frozen test results | `asc/test` | `data/test/frozen/$remote_id` | <ul><li>`data/test/frozen/$remote_id/$scope/$slug/*.*`</li></ul> | <ul><li>`data/test/frozen/preprod/test/core/core-ab12cd/summary.yml`</li></ul> |
+| Local test reports | `asc/test` | `data/test/report/local` | <ul><li>`data/test/report/local/$scope/$slug/*.*`</li></ul> | <ul><li>`data/test/report/local/test/core/core-ab12cd/report.md`</li></ul> |
+| Remote test reports | `asc/test` | `data/test/report/$remote_id` | <ul><li>`data/test/report/$remote_id/$scope/$slug/*.*`</li></ul> | <ul><li>`data/test/report/preprod/test/core/core-ab12cd/report.md`</li></ul> |
+| Browser test summaries | `asc/test` | `data/test/result/$kind` | <ul><li>`data/test/result/$kind/$instance_id.txt`</li></ul> | <ul><li>`data/test/result/chrome/local.txt`</li></ul> |
+| Local hosts | `asc/host` | `data/host/local` | <ul><li>`data/host/local/$host.yml`</li></ul> | <ul><li>`data/host/local/foobar.local-domain.home.arpa.yml`</li></ul> |
+| Remote hosts | `asc/extensions/remote/remote/host` | `data/host/remote` | <ul><li>`data/host/remote/$host.yml`</li></ul> | <ul><li>`data/host/remote/foobar.remote-domain.com.yml`</li></ul> |
+| Local project instances | `asc/instance` | `data/instance/local` | <ul><li>`data/instance/local/$instance.yml`</li></ul> | <ul><li>`data/instance/local/foobar.yml`</li></ul> |
+| Remote project instances | `asc/extensions/remote` | `data/instance/remote` | <ul><li>`data/instance/remote/$remote_domain/$instance.yml`</li></ul> | <ul><li>`data/instance/remote/foobar.remote-domain.com/foobar.yml`</li></ul> |
+| Local database dumps | `asc/extensions/db` | `data/db/dumps/local` | <ul><li>`data/db/dumps/local/$db/YYYY-MM-DD.HH-MM-SS_$label.sql`</li></ul> | <ul><li>`data/db/dumps/local/default/2024-08-08.17-25-29_local-default.paul.sql`</li></ul> |
+| Remote database dumps | `asc/extensions/remote_db` | `data/db/dumps/$remote_id` | <ul><li>`data/db/dumps/$remote_id/$db/YYYY-MM-DD.HH-MM-SS_$label.sql.gz`</li></ul> | <ul><li>`data/db/dumps/prod/default/2023-10-12.10-09-12_site_foobar.com.sql.gz`</li></ul> |
+| Logs | `asc/log` | `data/log` | <ul><li>`data/log/$name.txt`</li><li>`data/log/$name.sidecar.txt`</li></ul> | <ul><li>`data/log/transcribe-all.txt`</li><li>`data/log/transcribe-all.sidecar.txt`</li></ul> |
+| Thread state | `asc/thread` | `data/thread` | <ul><li>`data/thread/$entry.yml`</li><li>`data/thread/$entry.lock`</li></ul> | <ul><li>`data/thread/run-agent.yml`</li><li>`data/thread/run-agent.lock`</li></ul> |
+| File registry | `asc/extensions/file_registry` | `data/asc/registry` | <ul><li>`data/asc/registry/$key`</li></ul> | <ul><li>`data/asc/registry/host.software`</li></ul> |
 
 &lt;proposal-2026-11-30&gt;
 
