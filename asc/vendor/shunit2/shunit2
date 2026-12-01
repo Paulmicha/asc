@@ -874,6 +874,9 @@ _shunit_configureColor() {
 _shunit_execSuite() {
   for _shunit_test_ in ${__shunit_suite}; do
     __shunit_testSuccess=${SHUNIT_TRUE}
+    _asc_setup_rc_=0
+    _asc_test_rc_=0
+    _asc_teardown_rc_=0
 
     # Disable skipping.
     endSkipping
@@ -886,15 +889,51 @@ _shunit_execSuite() {
       printf '__ASC_CASE_BEGIN__ %s %s\n' "$$" "${_shunit_test_}"
     fi
 
-    # Execute the per-test setup function.
+    if [ "${ASC_TEST_RESULT_CAPTURE:-0}" = 1 ]; then
+      _asc_phase_='setup'
+      _asc_test_emit case_begin - "${_shunit_test_}" -
+      _asc_test_emit phase_begin setup "${_shunit_test_}" -
+    fi
+
+    # Execute the per-test setup function. Capture status without `if setUp`.
     setUp
+    _asc_setup_rc_=$?
+
+    if [ "${ASC_TEST_RESULT_CAPTURE:-0}" = 1 ]; then
+      _asc_test_emit phase_end setup "${_shunit_test_}" "${_asc_setup_rc_}"
+      if [ "${_asc_setup_rc_}" -ne 0 ]; then
+        __shunit_testSuccess=${SHUNIT_FALSE}
+      fi
+      _asc_phase_='test'
+      _asc_test_emit phase_begin test "${_shunit_test_}" -
+    fi
 
     # Execute the test.
     echo "${__SHUNIT_TEST_PREFIX}${_shunit_test_}"
     eval "${_shunit_test_}"
+    _asc_test_rc_=$?
+
+    if [ "${ASC_TEST_RESULT_CAPTURE:-0}" = 1 ]; then
+      _asc_test_emit phase_end test "${_shunit_test_}" "${_asc_test_rc_}"
+      if [ "${_asc_test_rc_}" -ne 0 ]; then
+        __shunit_testSuccess=${SHUNIT_FALSE}
+      fi
+      _asc_phase_='teardown'
+      _asc_test_emit phase_begin teardown "${_shunit_test_}" -
+    fi
 
     # Execute the per-test tear-down function.
     tearDown
+    _asc_teardown_rc_=$?
+
+    if [ "${ASC_TEST_RESULT_CAPTURE:-0}" = 1 ]; then
+      _asc_test_emit phase_end teardown "${_shunit_test_}" "${_asc_teardown_rc_}"
+      if [ "${_asc_teardown_rc_}" -ne 0 ]; then
+        __shunit_testSuccess=${SHUNIT_FALSE}
+      fi
+      _asc_test_emit case_end - "${_shunit_test_}" "${__shunit_testSuccess}"
+      _asc_phase_=''
+    fi
 
     if [ "${ASC_TEST_CASE_EVIDENCE:-0}" = 1 ]; then
       printf '__ASC_CASE_END__ %s %s %s %s %s\n' "$$" "${_shunit_test_}" \
@@ -980,6 +1019,9 @@ _shunit_shouldSkip() {
 _shunit_assertPass() {
   __shunit_assertsPassed=`expr ${__shunit_assertsPassed} + 1`
   __shunit_assertsTotal=`expr ${__shunit_assertsTotal} + 1`
+  if [ "${ASC_TEST_RESULT_CAPTURE:-0}" = 1 ]; then
+    _asc_test_emit assertion "${_asc_phase_:-test}" "${_shunit_test_:-}" PASS
+  fi
 }
 
 # Records a test failure.
@@ -993,6 +1035,9 @@ _shunit_assertFail() {
 
   \[ $# -gt 0 ] && ${__SHUNIT_CMD_ECHO_ESC} \
       "${__shunit_ansi_red}ASSERT:${__shunit_ansi_none}$*"
+  if [ "${ASC_TEST_RESULT_CAPTURE:-0}" = 1 ]; then
+    _asc_test_emit assertion "${_asc_phase_:-test}" "${_shunit_test_:-}" FAIL "$*"
+  fi
 }
 
 # Records a skipped test.
@@ -1002,6 +1047,9 @@ _shunit_assertFail() {
 _shunit_assertSkip() {
   __shunit_assertsSkipped=`expr "${__shunit_assertsSkipped}" + 1`
   __shunit_assertsTotal=`expr "${__shunit_assertsTotal}" + 1`
+  if [ "${ASC_TEST_RESULT_CAPTURE:-0}" = 1 ]; then
+    _asc_test_emit assertion "${_asc_phase_:-test}" "${_shunit_test_:-}" SKIP
+  fi
 }
 
 # Prepare a script filename for sourcing.
@@ -1129,8 +1177,31 @@ fi
 # Configure default output coloring behavior.
 _shunit_configureColor "${SHUNIT_COLOR}"
 
+# Optional ASC result adapter (no-op unless ASC_TEST_RESULT_CAPTURE=1).
+if [ "${ASC_TEST_RESULT_CAPTURE:-0}" = 1 ]; then
+  if [ -z "${ASC_TEST_ADAPTER:-}" ] || [ ! -f "${ASC_TEST_ADAPTER}" ]; then
+    echo "ASC test result capture enabled but ASC_TEST_ADAPTER is missing." >&2
+    exit 1
+  fi
+  # shellcheck disable=SC1090
+  . "${ASC_TEST_ADAPTER}"
+  if ! command -v _asc_test_emit >/dev/null 2>&1; then
+    echo "ASC test result adapter did not define _asc_test_emit." >&2
+    exit 1
+  fi
+fi
+
 # Execute the oneTimeSetUp function (if it exists).
+if [ "${ASC_TEST_RESULT_CAPTURE:-0}" = 1 ]; then
+  _asc_test_emit suite_begin - - -
+  _asc_phase_='suite_setup'
+  _asc_test_emit phase_begin suite_setup - -
+fi
 oneTimeSetUp
+_asc_suite_setup_rc_=$?
+if [ "${ASC_TEST_RESULT_CAPTURE:-0}" = 1 ]; then
+  _asc_test_emit phase_end suite_setup - "${_asc_suite_setup_rc_}"
+fi
 
 # Execute the suite function defined in the parent test script.
 # DEPRECATED as of 2.1.0.
@@ -1146,7 +1217,19 @@ fi
 unset shunit_func_ shunit_funcs_
 
 _shunit_execSuite
+if [ "${ASC_TEST_RESULT_CAPTURE:-0}" = 1 ]; then
+  _asc_phase_='suite_teardown'
+  _asc_test_emit phase_begin suite_teardown - -
+fi
 oneTimeTearDown
+_asc_suite_teardown_rc_=$?
+if [ "${ASC_TEST_RESULT_CAPTURE:-0}" = 1 ]; then
+  _asc_test_emit phase_end suite_teardown - "${_asc_suite_teardown_rc_}"
+  _asc_test_emit suite_end - - -
+  if [ "${_asc_capture_failed_:-0}" -ne 0 ]; then
+    _asc_test_emit_capture_fail
+  fi
+fi
 _shunit_generateReport
 
 # That's it folks.

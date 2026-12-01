@@ -1,6 +1,6 @@
 # Test-result instance + scope path contract
 
-Status: draft
+Status: ready (ratified with parent 2026-12-01)
 
 **Date:** 2026-11-30  
 **Revised:** 2026-12-01 (README hierarchy proposal; distributed spec reconciliation)
@@ -9,7 +9,7 @@ Status: draft
 and migration subplan; shared decisions and sequencing are coordinated there.
 
 **Scope:** mother (`asc/test/`, `.gitignore`, README proposals, shared skills/docs)  
-**Authorization:** draft only. Ratify open decisions before implementation. Execution needs a direct instruction or applicable gate.
+**Authorization:** implement with parent cutover.
 
 Separate follow-up from [30-core-doc-dump-stub-regressions.md](./30-core-doc-dump-stub-regressions.md).
 
@@ -46,19 +46,18 @@ resolve conflicting leaves using Git, then regenerate summaries from the
 working tree, including uncommitted additions, edits, and deletions. The
 current writer does not implement this hierarchy.
 
-### Instance qualifier (must ratify before coding)
+### Instance qualifier (ratified)
 
-The qualifier names the **system under test (SUT)**, not the host that runs the harness.
-The remote-owned archive rule below is an open proposal: the parent plan also
-records the alternative of interpreting the qualifier relative to the archive
-owner. Reconcile both before implementation.
+The qualifier names the **system under test (SUT)** relative to the **archive
+owner** (not the host that happens to run the harness).
 
 | Rule | Detail |
 | --- | --- |
 | Default | `local` when the SUT is the local project instance |
-| Remote SUT | Use that remote’s id, including when tests execute on a remote host against that SUT |
-| Reserved | `local` is reserved; a remote configured as id `local` must be **rejected or remapped** (no silent collision) |
-| Valid component | `^[a-zA-Z0-9][a-zA-Z0-9._-]*$` — reject empty, `/`, `\`, `..`, and other separators **before** any write |
+| Remote SUT | Use that remote’s id when the archive owner records a remote target |
+| Owner-relative | Archive stored on the remote while testing that instance uses `local` there; caller collection uses the caller’s id for that remote |
+| Reserved | `local` is reserved; a remote configured as id `local` is **rejected** |
+| Valid component | Remote ids: `^[a-zA-Z0-9_]+$` (inventory). Reject empty, `/`, `\`, `..` **before** any write |
 | Isolation | Two distinct remote ids → two distinct roots for the same scope and batch |
 
 **Fixtures required:** two distinct remotes; reserved/`local` remote id rejected; invalid IDs (`a/b`, `..`, empty); local SUT path; remote SUT path (including “run on remote host” scenario if the harness can express it).
@@ -102,17 +101,13 @@ Do **not** treat a mother-only `git check-ignore` as proof for upgraded instance
 - Browser helper cutover.
 - Doc/dump/stub slices (sibling plan), except dumps as pattern precedent and shared installer checks.
 
-## Open decisions (must close before coding)
+## Open decisions
 
-1. Reconcile the distributed spec and older README sketches with the newer hierarchy proposal; ratify batch, suite, case, and assertion identity and collision-safe encoding, and define evidence and summary formats.
-2. How `$scope` is supplied (stable for the same batch).
-3. Wire qualifier selection to the rules above (close the old “open selection” item).
-4. Legacy migration for flat result / unscoped frozen.
-5. Frozen fallback only under new-shape paths; marked case-v1 wrong-qualifier fixture.
-6. Attempt / resume ownership.
-7. Concurrency (lock vs run-id).
-8. Reports tree deferral (default: defer).
-9. Exact operator steps for merging `.gitignore` on upgrade.
+Closed in the parent plan and [test-archive.md](../../../specs/asc/test-archive.md):
+owner-relative SUT, `ASC_TEST_SCOPE`, basename+hash batch id, `event-v1` leaves,
+suite state/generation, reject concurrent writers, hierarchical frozen only,
+instance resume stays in extend, reports deferred, upgrade merge via
+`.gitignore.asc-upstream-copy`.
 
 ### Acceptance
 

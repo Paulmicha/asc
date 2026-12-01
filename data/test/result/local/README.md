@@ -1,14 +1,10 @@
-This tracked file reserves the `local/` path.
+This tracked file reserves the `local/` path for the local system under test.
 
-**Observed:** when archiving is enabled, the batch writer uses flat
-`data/test/result/$batch_slug/` (`output.txt`, `summary.yml`, case `*.txt`).
-The slug is the batch-directory basename plus a hash of that path. Generated
-results are Git-ignored. `local/` is not the live write root today.
-
-**Proposed:** see the distributed
+**Layout:** see the distributed
 [test archive specification](../../../../docs/specs/asc/test-archive.md)
-(`data/test/result/local|$remote_id/$scope/$test_suite_or_slug/*`).
+(`data/test/result/$sut/$scope/$batch/...`). Live results are Git-ignored aside
+from this README placeholder.
 
-Partial runs merge with a previous summary carrying `evidence: case-v1`.
-Case status is `UNKNOWN` when the available output cannot attribute the
-result to a particular case.
+Assertion leaves and lifecycle records (`event-v1`) are the source of truth;
+summaries are derived. Partial suite reruns replace the attempted suite’s
+generation; other suites stay untouched.

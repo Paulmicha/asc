@@ -1,6 +1,6 @@
 # Test partial reruns
 
-Status: draft
+Status: ready (ratified with parent 2026-12-01)
 
 **Date:** 2026-12-01  
 **Parent:** [Test refactor](01-test-refactor.md). This is its partial-rerun

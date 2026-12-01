@@ -125,22 +125,45 @@ test_asc_cache_clear_keeps_globals_and_rebuilds_core() {
 
 ##
 # make uninit must purge data/asc/active.sh (relocated outside data/asc/cache).
-# Exercises the uninit file-purge contract without wiping globals/.env.
+# Runs the real uninit action in an isolated disposable instance — not a
+# source-text check or a manual rm of active.sh in the live checkout.
 #
 test_asc_uninit_purges_active_sh() {
-  assertTrue 'uninit.sh lists data/asc/active.sh' \
-    "grep -F \"purge_list_arr+=('data/asc/active.sh')\" asc/instance/uninit.sh"
-  assertTrue 'active.sh present before uninit-style purge' '[ -f data/asc/active.sh ]'
+  local fixture status
+  mkdir -p data/tmp
+  fixture="$(mktemp -d "$PWD/data/tmp/uninit-active.XXXXXX")" || fail 'mktemp failed'
 
-  local entry='data/asc/active.sh'
-  [[ -f "$entry" ]] || fail "missing $entry before purge"
-  rm "$entry" || fail "unable to delete $entry"
-  assertFalse 'uninit contract removes data/asc/active.sh' '[ -e data/asc/active.sh ]'
-  assertTrue 'uninit-style purge keeps globals.sh' '[ -f data/asc/globals.sh ]'
-  assertTrue 'uninit-style purge keeps pivots.mk' '[ -f data/asc/pivots.mk ]'
+  mkdir -p "$fixture/data/asc/cache/core"
+  cp -a asc "$fixture/"
+  [[ -f .asc_extensions_ignore ]] && cp .asc_extensions_ignore "$fixture/"
+  printf '%s\n' '#!/usr/bin/env bash' '# fixture primitives cache' \
+    > "$fixture/data/asc/active.sh"
+  printf '%s\n' 'export STACK_VERSION=v1' > "$fixture/data/asc/globals.sh"
+  printf '%s\n' '# fixture pivots' > "$fixture/data/asc/pivots.mk"
+  printf '%s\n' 'FIXTURE=1' > "$fixture/.env"
+  printf '%s\n' 'fixture-stamp' > "$fixture/data/asc/cache/core/stamp"
 
-  f_asc_primitives_cache_ensure
-  assertTrue 'ensure recreates active.sh after uninit-style purge' '[ -f data/asc/active.sh ]'
+  assertTrue 'fixture starts with data/asc/active.sh' \
+    "[ -f \"$fixture/data/asc/active.sh\" ]"
+
+  (cd "$fixture" && bash asc/instance/uninit.sh) >"$fixture/uninit.out" 2>&1
+  status=$?
+  assertEquals "isolated uninit succeeds: $(cat "$fixture/uninit.out")" 0 "$status"
+  assertFalse 'isolated uninit removes data/asc/active.sh' \
+    "[ -e \"$fixture/data/asc/active.sh\" ]"
+  assertFalse 'isolated uninit removes data/asc/globals.sh' \
+    "[ -e \"$fixture/data/asc/globals.sh\" ]"
+  assertFalse 'isolated uninit removes data/asc/pivots.mk' \
+    "[ -e \"$fixture/data/asc/pivots.mk\" ]"
+  assertFalse 'isolated uninit removes .env' "[ -e \"$fixture/.env\" ]"
+  assertFalse 'isolated uninit clears data/asc/cache' \
+    "[ -e \"$fixture/data/asc/cache\" ]"
+
+  # Live checkout must still be warm for later cases in this file.
+  assertTrue 'live data/asc/active.sh untouched' '[ -f data/asc/active.sh ]'
+  assertTrue 'live data/asc/globals.sh untouched' '[ -f data/asc/globals.sh ]'
+
+  rm -rf "$fixture"
 }
 
 ##

@@ -16,4 +16,8 @@
 
 . asc/bootstrap.sh
 
+ASC_TEST_SCOPE='test/core'
+ASC_TEST_SUT="${ASC_TEST_SUT:-local}"
+export ASC_TEST_SCOPE ASC_TEST_SUT
+
 hook -s 'test' -a 'core' -v 'PROVISION_USING HOST_TYPE HOST_OS'

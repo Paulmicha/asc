@@ -68,10 +68,7 @@
 !/data/test
 /data/test/*
 !/data/test/frozen
-/data/test/frozen/*
-!/data/test/frozen/local
-/data/test/frozen/local/*
-!/data/test/frozen/local/README.md
+!/data/test/frozen/**
 !/data/test/report
 /data/test/report/*
 !/data/test/report/local

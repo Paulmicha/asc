@@ -203,11 +203,13 @@ f_make_list_entry_points() {
   # From our "entry point" scripts' path, we need to provide a unique task
   # name -> we use subject-action pairs while preventing potential collisions
   # in case different extensions implement the same subject-action pair.
-  # Important note : the arrays 'pivots_arr' and 'real_scripts_arr' must have the
-  # exact same order and size.
+  # Important note : the arrays 'pivots_arr', 'real_scripts_arr', and
+  # 'sp_pairs_arr' must have the exact same order and size.
   local task
   local sp_pair
   local ext_path
+
+  sp_pairs_arr=()
 
   for sp_pair in $ASC_ACTIONS; do
     task=''
@@ -261,6 +263,8 @@ f_make_list_entry_points() {
       done
     fi
   done
+
+  sp_pairs_arr=("${pivot_sp_pairs_arr[@]}")
 }
 
 ##

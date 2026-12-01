@@ -44,16 +44,20 @@ f_make_generate() {
 
   local pivots_arr=()
   local real_scripts_arr=()
+  local sp_pairs_arr=()
   local discovered_pivots_arr=()
   local discovered_scripts_arr=()
+  local discovered_sp_pairs_arr=()
 
   # Discover, then drop names reserved by hardcoded default.mk entries.
   f_make_list_entry_points
   discovered_pivots_arr=("${pivots_arr[@]}")
   discovered_scripts_arr=("${real_scripts_arr[@]}")
+  discovered_sp_pairs_arr=("${sp_pairs_arr[@]}")
 
   pivots_arr=()
   real_scripts_arr=()
+  sp_pairs_arr=()
 
   for i in "${!discovered_pivots_arr[@]}"; do
     make_entry_point="${discovered_pivots_arr[i]}"
@@ -65,6 +69,7 @@ f_make_generate() {
 
     pivots_arr+=("$make_entry_point")
     real_scripts_arr+=("$real_script")
+    sp_pairs_arr+=("${discovered_sp_pairs_arr[i]}")
   done
 
   if [[ -z "$real_scripts_arr" ]]; then
@@ -212,6 +217,8 @@ f_make_generate_test_cases() {
   local -a tc_modes_arr=()
   local -a tc_batch_dirs_arr=()
   local -a tc_batch_scripts_arr=()
+  local -a tc_scopes_arr=()
+  local entry_scope=''
 
   if [[ -z "$cache_file" ]]; then
     cache_file='data/asc/cache/test-cases.sh'
@@ -227,6 +234,7 @@ f_make_generate_test_cases() {
   for i in "${!pivots_arr[@]}"; do
     batch_task="${pivots_arr[i]}"
     batch_script="${real_scripts_arr[i]}"
+    entry_scope="${sp_pairs_arr[i]:-}"
 
     test_case_mode=''
     test_case_batch_dir=''
@@ -247,6 +255,7 @@ f_make_generate_test_cases() {
       tc_modes_arr+=("$test_case_mode")
       tc_batch_dirs_arr+=("$test_case_batch_dir")
       tc_batch_scripts_arr+=("$batch_script")
+      tc_scopes_arr+=("$entry_scope")
 
       echo ".PHONY: $case_target
 $case_target:
@@ -277,6 +286,7 @@ test_case_registry_stems_arr=()
 test_case_registry_modes_arr=()
 test_case_registry_batch_dirs_arr=()
 test_case_registry_batch_scripts_arr=()
+test_case_registry_scopes_arr=()
 
 EOF
 
@@ -288,6 +298,7 @@ EOF
       echo "test_case_registry_modes_arr+=('${tc_modes_arr[i]}')"
       echo "test_case_registry_batch_dirs_arr+=('${tc_batch_dirs_arr[i]}')"
       echo "test_case_registry_batch_scripts_arr+=('${tc_batch_scripts_arr[i]}')"
+      echo "test_case_registry_scopes_arr+=('${tc_scopes_arr[i]}')"
       echo ''
     done
   } >> "$cache_file" || return $?

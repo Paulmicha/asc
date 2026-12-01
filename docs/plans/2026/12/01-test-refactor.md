@@ -1,12 +1,12 @@
 # Test refactor
 
-Status: draft
+Status: implemented (2026-12-01 cutover; archive suite + install tests verified)
 
 **Date:** 2026-12-01
 
 ## Plan and scope
 
-This draft coordinates the test-result work in one place. It combines the
+This plan coordinates the test-result work in one place. It combines the
 event proposal below with three detailed subplans; their tasks, constraints and
 acceptance cases remain part of this plan:
 
@@ -19,37 +19,28 @@ acceptance cases remain part of this plan:
 The [test archive specification](../../../specs/asc/test-archive.md) remains
 the distributed contract; these plans are mother-only. Browser summaries and
 instance-specific resume remain outside this cutover, with browser alignment
-tracked as a follow-up. The current flat archive and case-level evidence are
-observed behavior; the hierarchy and event capture described here are proposed.
-This consolidation authorizes no implementation and does not make the plan ready.
+tracked as a follow-up.
 
-## Decisions and coordination before implementation
+## Ratified decisions (2026-12-01)
 
-Ratify the combined contract and reconcile the README proposal and distributed
-specification before marking this plan ready. In particular:
-
-- **Identity and remote ownership:** settle scope propagation, batch and leaf
-  encoding, accepted remote IDs, and whether a remote-owned archive uses
-  `local` relative to its owner or the caller's ID. The isolation subplan's
-  remote rule and the simplification subplan's owner-relative recommendation
-  are alternatives until reconciled; do not silently combine them.
-- **Evidence and outcomes:** assertion leaves need lifecycle and completeness
-  records as described below; reconcile that with the README's assertion-leaf
-  wording. Decide how lifecycle nonzero returns affect existing suites and how
-  incomplete evidence with an observed failure is reported.
-- **Reruns and concurrency:** agree on the executed suite as the replacement
-  boundary, generation/state protocol, lock and stale-lock recovery, reader
-  behavior, and required crash durability. A live invalidation must prevent an
-  older live or frozen PASS from resurfacing.
-- **Cutover:** settle legacy result and frozen migration, same-qualifier frozen
-  lookup, attempt ownership, summary regeneration from the working tree,
-  browser follow-up, and fresh-install versus upgrade ignore handling.
-
-The subplans contain recommendations, examples and historical task lists, not
-independently approved decisions. Resolve any differences here and update the
-affected subplans and distributed specification together before coding. In
-particular, prefer the smallest justified shared context and paths; the isolation
-subplan's provisional path-helper inventory is not a mandate for new helpers.
+- **Identity and remote ownership:** `ASC_TEST_SCOPE` is required at archive
+  init (action path). `ASC_TEST_SUT` defaults to `local` for local actions;
+  remote-targeting actions set it explicitly. Qualifiers are **owner-relative**
+  (simplification recommendation). Remote ids match inventory
+  `^[a-zA-Z0-9_]+$`; reserved `local` rejected as a remote id. Batch id stays
+  basename + hash. No new path-helper inventory.
+- **Evidence and outcomes:** assertion leaves + lifecycle/`case.yml` are source
+  of truth (`event-v1`). Outcome table and nonzero lifecycle-phase failures apply
+  whenever ASC result capture runs. Incomplete evidence with an established
+  failure reports `FAIL` with `complete: false`; otherwise `UNKNOWN`.
+- **Reruns and concurrency:** suite replacement boundary; `state/` +
+  `attempts/$run_id/`; persist `IN_PROGRESS` before run; concurrent second
+  writer rejected via batch lock; live invalidation blocks frozen PASS.
+- **Cutover:** hierarchical writer only; frozen lookup same `$sut/$scope/$batch`;
+  legacy flat/unscoped not trusted; fresh-install ignore tracks frozen;
+  upgrades preserve `.gitignore` and merge from `.gitignore.asc-upstream-copy`.
+  Browser and instance resume deferred. Remote collection remains a separate
+  unimplemented operation (generic remote-exec unchanged).
 
 ## Coordinated sequence and gates
 
