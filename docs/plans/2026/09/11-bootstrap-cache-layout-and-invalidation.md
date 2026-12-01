@@ -1,5 +1,12 @@
 # Bootstrap cache layout, `make cc` semantics, and stamp invalidation
 
+**Later README update (2026-12-01):** the README places discovery state at
+`data/asc/active.sh` and `data/asc/active.tree.txt`, outside the cache, with
+the stamp under `data/asc/cache/core/`. The layout and lifecycle descriptions
+below record the earlier plan; do not use its `cache/core/active.sh` path as
+the current README contract. Verify the implementation and `cc` behavior before
+using this historical plan for further work.
+
 | Field | Value |
 |-------|--------|
 | **Date** | 2026-09-11 |

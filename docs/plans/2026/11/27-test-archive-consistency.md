@@ -2,6 +2,11 @@
 
 Status: completed
 
+**Later proposal (2026-12-01):** the README proposes assertion-leaf evidence
+and derived summaries in a deeper, SUT-qualified hierarchy. This completed
+plan records the earlier flat-archive implementation; the proposed cutover and
+its unresolved decisions belong to [the isolation plan](30-test-result-env-isolation.md).
+
 Make full and partial test result archives consistent: one summary contract for
 every reader, create batch directories before writing `output.txt`, give batches
 distinct keys, keep archive self-tests inside their fixture directory, and

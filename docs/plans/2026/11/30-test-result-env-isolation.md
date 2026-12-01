@@ -3,7 +3,8 @@
 Status: draft
 
 **Date:** 2026-11-30  
-**Revised:** 2026-11-30 (distributed spec; ignore upgrade; qualifier rules)  
+**Revised:** 2026-12-01 (README hierarchy proposal; distributed spec reconciliation)
+
 **Scope:** mother (`asc/test/`, `.gitignore`, README proposals, shared skills/docs)  
 **Authorization:** draft only. Ratify open decisions before implementation. Execution needs a direct instruction or applicable gate.
 
@@ -15,7 +16,7 @@ Separate follow-up from [30-core-doc-dump-stub-regressions.md](./30-core-doc-dum
 
 ## Goal
 
-Ratify and implement the proposed layout in the distributed test-archive spec: keep singular pivots `data/test/result|frozen/`, add `local|$remote_id` then `$scope` then suite/slug, close unscoped frozen PASS leaks, migrate ignore rules for **fresh install and upgrade**, and define a safe instance qualifier. Not “align the writer to the old README `$scope/$test_filename.md` sketch.”
+Reconcile and ratify the proposed hierarchy in the README and distributed test-archive spec, then implement isolation: keep singular pivots `data/test/result|frozen/`, add `local|$remote_id` and `$scope`, close unscoped frozen PASS leaks, migrate ignore rules for **fresh install and upgrade**, and define a safe instance qualifier.
 
 ## Observed context (do not conflate)
 
@@ -27,12 +28,20 @@ Summarized in the [test archive specification](../../../specs/asc/test-archive.m
 
 ## Proposed path contract
 
-Authority: [test-archive.md](../../../specs/asc/test-archive.md). Shape:
+The [README's 2026-12-01 proposal](../../../../README.md#test-results-hierarchy-in-data-sidecars-paths) refines the older suite/slug sketch in the [distributed spec](../../../specs/asc/test-archive.md). Both are proposals; reconcile the spec before implementation. The proposed shape is:
 
 ```text
-data/test/result/local|$remote_id/$scope/$test_suite_or_slug/*
-data/test/frozen/local|$remote_id/$scope/$test_suite_or_slug/*
+data/test/result/local|$remote_id/$scope/$test_batch/$test_suite/$test_case/$assertion
+data/test/frozen/local|$remote_id/$scope/$test_batch/$test_suite/$test_case/$assertion
 ```
+
+The scope is the entry point; batch, suite, and case directories follow it.
+Assertion leaves are the proposed source of truth; summaries at case, suite,
+batch, and entry-point levels are derived from their descendants. Summary and
+leaf names and formats are illustrative, not settled. For frozen evidence,
+resolve conflicting leaves using Git, then regenerate summaries from the
+working tree, including uncommitted additions, edits, and deletions. The
+current writer does not implement this hierarchy.
 
 ### Instance qualifier (must ratify before coding)
 
@@ -44,7 +53,7 @@ The qualifier names the **system under test (SUT)**, not the host that runs the 
 | Remote SUT | Use that remote’s id, including when tests execute on a remote host against that SUT |
 | Reserved | `local` is reserved; a remote configured as id `local` must be **rejected or remapped** (no silent collision) |
 | Valid component | `^[a-zA-Z0-9][a-zA-Z0-9._-]*$` — reject empty, `/`, `\`, `..`, and other separators **before** any write |
-| Isolation | Two distinct remote ids → two distinct roots for the same scope+slug |
+| Isolation | Two distinct remote ids → two distinct roots for the same scope and batch |
 
 **Fixtures required:** two distinct remotes; reserved/`local` remote id rejected; invalid IDs (`a/b`, `..`, empty); local SUT path; remote SUT path (including “run on remote host” scenario if the harness can express it).
 
@@ -66,7 +75,7 @@ Do **not** treat a mother-only `git check-ignore` as proof for upgraded instance
 
 ### Browser summaries — out of this slice
 
-`f_test_results_write_browser_tree` stays on `data/test/result/${kind}/${p_env}.txt` until a follow-up.
+`f_test_results_write_browser_tree` stays on `data/test/result/${kind}/${p_env}.txt` until a follow-up. The README proposes scoped browser summaries in the same hierarchy; plan that alignment or document a permanent exception rather than claiming it is already implemented.
 
 ## Distributed guidance (P1)
 
@@ -89,7 +98,7 @@ Do **not** treat a mother-only `git check-ignore` as proof for upgraded instance
 
 ## Open decisions (must close before coding)
 
-1. Encode `$test_suite_or_slug` (basename+hash under new prefix; suite-only; or hybrid).
+1. Reconcile the distributed spec and older README sketches with the newer hierarchy proposal; ratify batch, suite, case, and assertion identity and collision-safe encoding, and define evidence and summary formats.
 2. How `$scope` is supplied (stable for the same batch).
 3. Wire qualifier selection to the rules above (close the old “open selection” item).
 4. Legacy migration for flat result / unscoped frozen.
@@ -103,7 +112,9 @@ Do **not** treat a mother-only `git check-ignore` as proof for upgraded instance
 
 | Case | Expected |
 | --- | --- |
-| Same scope+slug, `local` vs remote A vs remote B | Three distinct roots |
+| Same scope and batch, `local` vs remote A vs remote B | Three distinct roots |
+| Evidence hierarchy | Assertion leaves identify evidence; case, suite, batch, and entry-point summaries derive from their descendants |
+| Frozen working tree | After normal Git conflict resolution, regeneration includes uncommitted leaf additions, edits, and deletions |
 | Valid case-v1 PASS only under wrong qualifier / unscoped frozen | Other qualifier lookup is not PASS |
 | Invalid / reserved qualifier | Fail closed; no write outside intended root |
 | After cutover | No new writes under flat `data/test/result/${slug}/` |
@@ -135,18 +146,19 @@ Do **not** treat a mother-only `git check-ignore` as proof for upgraded instance
 
 ### Task 0: Ratify open decisions
 
-- [ ] Lock slug encoding, scope supply, qualifier wiring, legacy, frozen, attempt ownership, concurrency, reports, gitignore merge steps.
+- [ ] Reconcile the README proposal with the distributed spec; lock identity encoding, leaf and summary formats, scope supply, qualifier wiring, legacy, frozen, attempt ownership, concurrency, reports, and gitignore merge steps.
 - [ ] Status → `ready` only after that ratification.
 
 ### Task 1: Path helpers + qualifier fixtures
 
-- [ ] Helpers for `(qualifier, scope, test_suite_or_slug)`.
+- [ ] Helpers for qualifier, scope, batch, suite, case, and assertion paths using the ratified encoding.
 - [ ] Fixtures: two remotes; reserved `local` remote id; invalid IDs; local and remote SUT paths.
 
 ### Task 2: Batch writer cutover
 
 - [ ] `batch_begin`, `flush_case`, `batch_end`, `case_status` together; no flat-root writes.
 - [ ] Marked case-v1 frozen leak fixture; concurrency per decision 7.
+- [ ] Derive summaries from assertion evidence at each level; verify frozen regeneration after Git conflict resolution and uncommitted leaf additions, edits, and deletions.
 
 ### Task 3: Ignore rules — mother, fresh install, upgrade
 
@@ -185,6 +197,7 @@ Do **not** treat a mother-only `git check-ignore` as proof for upgraded instance
 - **Distributed guidance:** durable contract moved to `docs/specs/asc/test-archive.md`; installed skills/spec/READMEs retargeted off this plan.
 - **Ignore upgrade:** fresh vs upgrade verification and operator merge called out.
 - **Qualifier:** SUT-based rules, reserved `local`, valid path components, multi-remote fixtures required.
+- **2026-12-01:** captured the newer README hierarchy proposal and the need to reconcile the distributed spec before ratification.
 
 ## References
 
