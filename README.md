@@ -759,19 +759,45 @@ and observed plural producers (e.g. `data/logs/`) may still differ. Full text:
 
 Examples :
 
-|  | Extension point | Data pivot | Example |
-|--|-----------------|------------|------------|
-| Core cache files | `asc/core` | `data/asc/cache` | `data/asc/cache/hook/s-asc.a-bootstrap.v-v1,compose.sh` |
-| Doc fixtures | `asc/doc` | `data/doc/fixtures` | `data/doc/fixtures/long-code.pdf` |
-| Doc fonts | `asc/doc` | `data/doc/fonts` | `data/doc/fonts/Spectral/Spectral-Medium.ttf` |
-| Local Frozen test results | `asc/test` | `data/test/frozen` | `data/test/frozen/local/…` (**proposed** layout; dirs ship README placeholders, tests do not write these example files) |
-| Remote Frozen test results (ex: `preprod` remote) | `asc/test` | `data/test/frozen` | `data/test/frozen/preprod/…` (**proposed** host-qualified layout) |
-| Local Test reports | `asc/test` | `data/test/report` | `data/test/report/local/…` (**proposed** layout; README placeholders only today) |
-| Remote Test reports (ex: `preprod` remote) | `asc/test` | `data/test/report` | `data/test/report/preprod/…` (**proposed** host-qualified layout) |
-| Local host(s) | `asc/host` | `data/host/local` | `data/host/local/foobar.local-domain.home.arpa.yml` (**proposed** layout) |
-| Remote host(s) | `asc/extensions/remote/host` | `data/host/remote` | `data/host/remote/….yml` (**proposed** layout) |
-| Local project instances | `asc/instance` | `data/instance/local` | `data/instance/local/foobar.yml` (**proposed** layout) |
-| Remote project instances | `asc/extensions/remote` | `data/instance/remote` | Generated: `data/instance/remote/<id>.sh` (**current**). Nested `…/foobar.remote-domain.com/foobar.yml` is **proposed**, not the flat generated path. |
+|  | Active dirs | Data pivots | Examples and status |
+|--|--|--|--|
+| Core cache files | `asc/core` | `data/asc/cache` | **Current:** `data/asc/cache/hook/s-asc.a-bootstrap.v-v1,compose.sh`; `data/asc/cache/core/active.sh` |
+| Doc fixtures | `asc/doc` | `data/doc/fixtures` | **Current:** `data/doc/fixtures/long-code.md` and `data/doc/fixtures/long-code.pdf` |
+| Doc fonts | `asc/doc` | `data/doc/fonts` | **Current:** `data/doc/fonts/Spectral/Spectral-Medium.ttf`; `data/doc/fonts/SHARED.manifest` |
+| Local test results | `asc/test` | `data/test/result` today; proposed `data/test/result/local` | **Current:** `data/test/result/$batch_slug/output.txt`, `summary.yml`, `${suite}.${case}.txt`. **Proposed:** `data/test/result/local/$scope/$test_suite_or_slug/*`. The `local` directory currently contains a README placeholder. |
+| Remote test results, e.g. `preprod` | `asc/test` | Proposed `data/test/result/$remote_id` | **Proposed:** `data/test/result/preprod/$scope/$test_suite_or_slug/summary.yml`. The current batch writer does not isolate results by remote ID. |
+| Local frozen test results | `asc/test` | `data/test/frozen` today; proposed `data/test/frozen/local` | **Current fallback:** `data/test/frozen/$batch_slug.txt`. **Proposed:** `data/test/frozen/local/$scope/$test_suite_or_slug/*`; the local directory currently contains a README placeholder. |
+| Remote frozen test results, e.g. `preprod` | `asc/test` | Proposed `data/test/frozen/$remote_id` | **Proposed:** `data/test/frozen/preprod/$scope/$test_suite_or_slug/summary.yml`. The current fallback is unscoped. |
+| Local test reports | `asc/test` | Proposed `data/test/report/local` | **Current:** `data/test/report/local/README.md`. The directory is reserved; batch output and summaries currently live under `data/test/result/`. |
+| Remote test reports | `asc/test` | Proposed `data/test/report/$remote_id` | **Proposed:** `data/test/report/preprod/…`; the report layout and writer remain to be defined. |
+| Browser test summaries | `asc/test` | `data/test/result/$kind` | **Current:** `data/test/result/$kind/$instance_id.txt`. This is separate from the batch archive layout. |
+| Local hosts | `asc/host` | `data/host/local` | **Current:** `data/host/local/README.md`. **Proposed example:** `data/host/local/foobar.local-domain.home.arpa.yml`. |
+| Remote hosts | `asc/extensions/remote/remote/host` | Proposed `data/host/remote` | **Proposed example:** `data/host/remote/foobar.remote-domain.com.yml`. |
+| Local project instances | `asc/instance` | `data/instance/local` | **Current:** `data/instance/local/README.md`. **Proposed example:** `data/instance/local/foobar.yml`. |
+| Remote project instances | `asc/extensions/remote` | `data/instance/remote` | **Current generated cache:** `data/instance/remote/$remote_id.sh`, e.g. `data/instance/remote/preprod.sh`. A nested `…/foobar.remote-domain.com/foobar.yml` layout is **proposed**. |
+| Local database dumps | `asc/extensions/db` | `data/db/dumps/local` by default | **Current convention:** `data/db/dumps/local/default/2024-08-08.17-25-29_local-default.paul.sql`. The dump root is configurable. |
+| Remote database dumps | `asc/extensions/remote_db` | `data/db/dumps/$remote_id` by default | **Current convention:** `data/db/dumps/prod/default/2023-10-12.10-09-12_site_foobar.com.sql.gz`. |
+| Logs | `asc/log` | `data/logs` today; intended `data/log` | **Current:** `data/logs/transcribe-all.txt` and `data/logs/transcribe-all.sidecar.txt`. |
+| Thread state | `asc/thread` | `data/threads` today; intended `data/thread` | **Current:** `data/threads/$entry.yml` and `data/threads/$entry.lock`. |
+| File registry | `asc/extensions/file_registry` | `data/asc/registry` | **Current:** registry files under `data/asc/registry/`. |
+
+&lt;proposal-2026-11-30&gt;
+
+**Current** means verified in the checkout or its producer; **proposed** means a target layout, not a claim that a writer uses it.
+
+For proposed test paths, `$scope` is `$subject/$action` or `$subject/$object/$action`; the qualifier identifies the **system under test**, regardless of where the test runs. The contract and its status are documented in the [test archive specification](/home/paul/Documents/asc/docs/specs/asc/test-archive.md).
+
+**Gaps**
+
+1. **Test-result isolation and migration are still open.** The proposed local/remote layout needs writer and reader changes, a settled suite/slug encoding, migration handling, and collision checks. `local` is reserved, and remote IDs need validation before use as path components. See the [isolation plan](/home/paul/Documents/asc/docs/plans/2026/11/30-test-result-env-isolation.md).
+2. **Frozen evidence is not yet generally trackable under the proposed tree.** The active `.gitignore` currently ignores frozen contents except the local README. Fresh installs and upgrades need separate checks: upgrades preserve the instance’s existing ignore file, so receiving an upstream copy does not itself activate new rules.
+3. **Frozen fallback can mix systems under test.** Its current `$batch_slug.txt` path is unscoped. A frozen PASS is trusted only with `evidence: case-v1` and a matching case entry; that safeguard does not provide environment isolation.
+4. **Browser summaries are outside the batch cutover.** They need either a follow-up alignment or a documented permanent exception.
+5. **Report paths lack a defined producer and artifact contract.** The local README reserves a location, but it does not establish filenames, remote behavior, or generation.
+6. **Host and instance examples remain design sketches.** The placeholder READMEs do not establish that the proposed YAML files are generated or consumed. The existing remote instance cache is a separate, flat `.sh` layout.
+7. **Singular log and thread pivots differ from the live producers.** `data/log/` and `data/thread/` are intended placeholders; current code writes to `data/logs/` and `data/threads/`. Any migration needs to account for existing readers and retained data.
+
+&lt;/proposal-2026-11-30&gt;
 
 &lt;proposal-2026-11-27&gt;
 
