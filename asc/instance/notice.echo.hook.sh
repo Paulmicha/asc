@@ -11,4 +11,4 @@
 #   asc/instance/notice.sh
 #
 
-echo "$ARGS" >&2
+echo "$ARGS"

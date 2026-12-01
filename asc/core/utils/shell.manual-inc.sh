@@ -98,7 +98,7 @@ throw() {
 # @see asc/instance/notice.sh
 #
 # @example
-#   # Defaults to : echo "Hello world" >&2 ; exit 1
+#   # Defaults to : echo "Hello world"
 #   # @see asc/instance/notice.echo.hook.sh
 #   notice "Hello world"
 #
