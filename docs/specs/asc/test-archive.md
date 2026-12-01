@@ -88,7 +88,7 @@ Summaries are derived caches.
 | Record | Role |
 |---|---|
 | `assertion-NNNNNN.yml` | One assertion: phase, sequence, outcome, optional diagnostic, run id, protocol. |
-| `case.yml` | Case begin/end, per-phase completion and return status, expected assertion count, capture status, `lifecycle_failed`, derived outcome, `complete` flag. Stored `outcome` is a cache; readers re-derive from assertion leaves plus lifecycle/completeness fields, and require leaf count to match `assertion_count` with required leaf metadata (`protocol`, `run_id`, `phase`, `seq`, `outcome`) before trusting `PASS`. |
+| `case.yml` | **Intended evidence contract:** case begin/end, per-phase completion and return status, expected assertion count, capture status, `lifecycle_failed`, derived outcome, `complete` flag. **Persisted today** (`f_test_results_write_case_yml`): aggregate `complete`, optional `reason`, `assertion_count`, `capture_ok`, `lifecycle_failed`, and derived `outcome` — not individual begin/end or per-phase completion/return records. Stored `outcome` is a cache; readers re-derive from assertion leaves plus lifecycle/completeness fields, and require leaf count to match `assertion_count` with required leaf metadata (`protocol`, `run_id`, `phase`, `seq`, `outcome`) before trusting `PASS`. |
 | `state/$suite` | Suite attempt state: `IN_PROGRESS`, `COMPLETE`, or `INCOMPLETE`, plus generation (`$run_id`). |
 | `batch.yml` / `summary.yml` | Batch metadata and derived suite/case rollups. |
 

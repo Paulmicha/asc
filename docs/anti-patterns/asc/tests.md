@@ -75,7 +75,11 @@ Any extension, including ASC core's, declares tests like for example `scripts/as
 . asc/bootstrap.sh
 
 ASC_TEST_SCOPE='test/foobar'
-ASC_TEST_SUT="${ASC_TEST_SUT:-local}"
+# Default only when unset. Explicit empty must not become local
+# (archive init rejects empty SUT; see docs/specs/asc/test-archive.md).
+if ! [[ -v ASC_TEST_SUT ]]; then
+  ASC_TEST_SUT='local'
+fi
 export ASC_TEST_SCOPE ASC_TEST_SUT
 
 f_test_batch_exec 'scripts/asc/extend/test/foobar' || exit $?

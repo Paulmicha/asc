@@ -256,7 +256,7 @@ Keep pivot names discoverable; each stub **fails closed** (nonzero exit, short s
 
 - [ ] Re-ratify this revision (Status → `ready`) then execute under a direct instruction
 - [ ] Update Status / What was done when slices land
-- [ ] Continue [30-test-result-env-isolation.md](./30-test-result-env-isolation.md) as a separate draft
+- [ ] Track remaining acceptance on the ratified sibling [30-test-result-env-isolation.md](./30-test-result-env-isolation.md) (ratified with parent 2026-12-01; cutover/implementation followed — do not treat unchecked tasks there as passed)
 
 ## What was done
 

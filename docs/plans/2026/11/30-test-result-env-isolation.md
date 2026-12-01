@@ -1,9 +1,9 @@
 # Test-result instance + scope path contract
 
-Status: ready (ratified with parent 2026-12-01)
+Status: in-progress (hierarchy cutover landed; ignore-policy acceptance incomplete)
 
 **Date:** 2026-11-30  
-**Revised:** 2026-12-01 (README hierarchy proposal; distributed spec reconciliation)
+**Revised:** 2026-12-01 (README hierarchy; distributed spec; post-cutover status/evidence)
 
 **Parent:** [Test refactor](../12/01-test-refactor.md). This is its isolation
 and migration subplan; shared decisions and sequencing are coordinated there.
@@ -17,21 +17,40 @@ Separate follow-up from [30-core-doc-dump-stub-regressions.md](./30-core-doc-dum
 
 **Privacy:** inspired by a private instance review of writer/reader layout drift. No client names, hostnames, or instance paths.
 
+## Status vs evidence (2026-12-01)
+
+| Layer | State at `b0c0c622` |
+| --- | --- |
+| **(a) Implementation** | Hierarchical writer/reader under `data/test/{result\|frozen}/$sut/$scope/$batch/`; mother `.gitignore` tracks frozen, ignores result payloads; distributed guidance points at the spec. |
+| **(b) Recorded tests** | Focused archive suite covers qualifier isolation, missing scope, legacy flat / wrong-qualifier frozen not trusted, concurrency. Install suite: evidence preserved, distributed-link check for archive guidance, upgrade preserves instance `.gitignore` and writes `.gitignore.asc-upstream-copy`. Prior sessions: archive focused **13/13 → 19/19 → 23/23** (agent-reported); install **3/3**. |
+| **(c) Acceptance still open** | Fresh-install **active** ignore policy via `git check-ignore -v`; upgrade **post-merge** intended frozen-trackable policy; frozen regeneration after Git conflict + uncommitted leaf edits; remote-host SUT scenario; browser helper. Four latest trust fixes **not** re-verified in this docs pass. |
+
 ## Goal
 
-Reconcile and ratify the proposed hierarchy in the README and distributed test-archive spec, then implement isolation: keep singular pivots `data/test/result|frozen/`, add `local|$remote_id` and `$scope`, close unscoped frozen PASS leaks, migrate ignore rules for **fresh install and upgrade**, and define a safe instance qualifier.
+Reconcile and ratify the hierarchy in the README and distributed test-archive
+spec, then isolate archives: keep singular pivots `data/test/result|frozen/`,
+add `local|$remote_id` and `$scope`, close unscoped frozen PASS leaks, migrate
+ignore rules for **fresh install and upgrade**, and define a safe instance
+qualifier.
 
-## Observed context (do not conflate)
+## Observed context (post-cutover)
 
-Summarized in the [test archive specification](../../../specs/asc/test-archive.md). In short: flat batch-slug writer; `local/` placeholder; unscoped frozen fallback with case-v1 gate; browser `kind`-first helper out of this cutover; dumps show the `local|$remote_id` pattern.
+Summarized in the [test archive specification](../../../specs/asc/test-archive.md)
+(status: ratified). **Observed now:** hierarchical batch writer under
+`$sut/$scope/$batch` with `state/`, `attempts/`, and event-v1 leaves; frozen
+lookup same shape; legacy flat/unscoped evidence not trusted for PASS. Browser
+`kind`-first helper remains out of this cutover. Dumps still illustrate the
+`local|$remote_id` pattern.
+
+Do not describe the pre-cutover flat batch-slug writer as current behavior.
 
 ## Naming guideline
 
 [Path naming](../../../specs/asc/documentation.md#path-naming-for-docs-and-data) supports keeping singular `data/test/result|frozen/` while making instance and batch segments explicit. It does not settle segment order or require Markdown leaves.
 
-## Proposed path contract
+## Path contract (ratified / implemented)
 
-The [README's 2026-12-01 proposal](../../../../README.md#test-results-hierarchy-in-data-sidecars-paths) refines the older suite/slug sketch in the [distributed spec](../../../specs/asc/test-archive.md). Both are proposals; reconcile the spec before implementation. The proposed shape is:
+The [README's 2026-12-01 proposal](../../../../README.md#test-results-hierarchy-in-data-sidecars-paths) and the [distributed spec](../../../specs/asc/test-archive.md) agree on:
 
 ```text
 data/test/result/local|$remote_id/$scope/$test_batch/$test_suite/$test_case/$assertion
@@ -39,12 +58,9 @@ data/test/frozen/local|$remote_id/$scope/$test_batch/$test_suite/$test_case/$ass
 ```
 
 The scope is the entry point; batch, suite, and case directories follow it.
-Assertion leaves are the proposed source of truth; summaries at case, suite,
-batch, and entry-point levels are derived from their descendants. Summary and
-leaf names and formats are illustrative, not settled. For frozen evidence,
-resolve conflicting leaves using Git, then regenerate summaries from the
-working tree, including uncommitted additions, edits, and deletions. The
-current writer does not implement this hierarchy.
+Assertion leaves are the source of truth; summaries derive from descendants.
+On-disk layout uses `state/` + `attempts/$run_id/` rather than only nested
+published suite dirs (see partial-reruns subplan).
 
 ### Instance qualifier (ratified)
 
@@ -60,21 +76,18 @@ owner** (not the host that happens to run the harness).
 | Valid component | Remote ids: `^[a-zA-Z0-9_]+$` (inventory). Reject empty, `/`, `\`, `..` **before** any write |
 | Isolation | Two distinct remote ids → two distinct roots for the same scope and batch |
 
-**Fixtures required:** two distinct remotes; reserved/`local` remote id rejected; invalid IDs (`a/b`, `..`, empty); local SUT path; remote SUT path (including “run on remote host” scenario if the harness can express it).
+**Fixtures:** focused suite covers distinct remote roots, reserved/`local`
+rejection, and invalid IDs. **Unchecked:** “run on remote host” / collection
+scenario (remote collection deferred).
 
 ### Ignore policy — fresh install vs upgrade (P1)
 
-| Case | Behavior |
-| --- | --- |
-| Mother `.gitignore` | Result ignored; frozen under the new shape trackable (after cutover edits) |
-| **Fresh install** | Instance receives mother `.gitignore` when none exists → verify active rules with `git check-ignore -v` |
-| **Upgrade** | Existing `.gitignore` is **preserved**; only `.gitignore.asc-upstream-copy` is written ([install.sh](../../../../asc/core/install.sh) ~L136). Frozen can remain ignored until the instance merges upstream rules |
-
-**Required verification:**
-
-1. Fresh-install fixture: active ignore matches the intended result/frozen policy.
-2. Upgrade fixture: instance keeps an old ignore that still ignores frozen; assert frozen stays ignored under the **active** file; assert upstream copy contains the new rules; document operator merge steps (what to copy from `.gitignore.asc-upstream-copy`).
-3. Upgrade fixture after simulated merge: frozen trackable, result still ignored.
+| Case | Behavior | Evidence |
+| --- | --- | --- |
+| Mother `.gitignore` | Result ignored; frozen under the new shape trackable | **Code present** (mother rules updated) |
+| **Fresh install** | Instance receives mother `.gitignore` when none exists → verify with `git check-ignore -v` | **Unchecked** — no demonstrated `check-ignore` fixture |
+| **Upgrade** | Existing `.gitignore` **preserved**; `.gitignore.asc-upstream-copy` written | **Partially demonstrated** — install upgrade test asserts preserve + upstream copy bytes; **not** intended-policy `check-ignore` |
+| Upgrade after merge | Frozen trackable, result still ignored | **Unchecked** — no post-merge fixture |
 
 Do **not** treat a mother-only `git check-ignore` as proof for upgraded instances.
 
@@ -92,7 +105,10 @@ Do **not** treat a mother-only `git check-ignore` as proof for upgraded instance
 | `data/test/result|frozen/local/README.md` | Spec, not this plan |
 | `README.asc.md` proposals | Spec (README is copied as `README.asc.md`) |
 
-**Installation check:** after `core-install` into a disposable instance, fail if distributed guidance under those trees contains relative links to `docs/plans/` (or missing targets for required relative links). Owned with [30-core-doc-dump-stub-regressions.md](./30-core-doc-dump-stub-regressions.md) installer tasks / `install.test.sh`.
+**Installation check:** install suite asserts distributed test-archive guidance
+and local result/frozen READMEs are installed without `docs/plans/` links for
+those owned paths. Broader “any installed guidance under those trees” remains
+tied to the sibling install plan.
 
 ## Out of scope
 
@@ -111,19 +127,19 @@ instance resume stays in extend, reports deferred, upgrade merge via
 
 ### Acceptance
 
-| Case | Expected |
-| --- | --- |
-| Same scope and batch, `local` vs remote A vs remote B | Three distinct roots |
-| Evidence hierarchy | Assertion leaves identify evidence; case, suite, batch, and entry-point summaries derive from their descendants |
-| Frozen working tree | After normal Git conflict resolution, regeneration includes uncommitted leaf additions, edits, and deletions |
-| Valid case-v1 PASS only under wrong qualifier / unscoped frozen | Other qualifier lookup is not PASS |
-| Invalid / reserved qualifier | Fail closed; no write outside intended root |
-| After cutover | No new writes under flat `data/test/result/${slug}/` |
-| Concurrent second writer | Rejected or isolated per decision 7 |
-| Fresh install ignore | Active rules: result ignored, frozen trackable |
-| Upgrade before merge | Active old ignore may still ignore frozen; upstream copy has new rules |
-| Upgrade after merge | Active rules match intended policy |
-| Installed guidance | No broken `docs/plans/` links in distributed files |
+| Case | Expected | Evidence |
+| --- | --- | --- |
+| Same scope and batch, `local` vs remote A vs remote B | Three distinct roots | Focused SUT isolation case (code+test) |
+| Evidence hierarchy | Assertion leaves identify evidence; summaries derive | Implemented; reader leaf-derivation tests present (**latest trust fixes unreverified**) |
+| Frozen working tree regen after Git conflict + uncommitted leaf edits | Regeneration includes working-tree truth | **Unchecked** (code may exist; no demonstrated test found) |
+| Valid case-v1 PASS only under wrong qualifier / unscoped frozen | Other qualifier / flat lookup is not PASS | Focused legacy/frozen case |
+| Invalid / reserved qualifier | Fail closed; no write outside intended root | Focused validation case |
+| After cutover | No new writes under flat `data/test/result/${slug}/` | Hierarchical roots asserted in focused suite |
+| Concurrent second writer | Rejected | Focused lock case |
+| Fresh install ignore | Active rules: result ignored, frozen trackable | **Unchecked** |
+| Upgrade before merge | Active old ignore may still ignore frozen; upstream copy has new rules | Preserve + upstream copy **demonstrated**; policy `check-ignore` **unchecked** |
+| Upgrade after merge | Active rules match intended policy | **Unchecked** |
+| Installed guidance | No broken `docs/plans/` links in owned distributed files | Install suite coverage for archive guidance paths |
 
 ## Architecture
 
@@ -131,65 +147,66 @@ instance resume stays in extend, reports deferred, upgrade merge via
 - One writer cutover for batch begin / flush_case / end / case_status.
 - Instance resume stays in extend.
 
-## File map (provisional)
+## File map
 
 | Path | Role |
 | --- | --- |
 | `docs/specs/asc/test-archive.md` | Distributed contract |
-| `asc/test/test.opt-inc.sh` | Writer/lookup cutover |
+| `asc/test/test.opt-inc.sh` / `test_results.opt-inc.sh` | Writer/lookup cutover |
 | `asc/test/core/test_results*.test.sh` | Isolation, qualifier, frozen, concurrency |
 | `.gitignore` | Mother rules |
 | Result/frozen local READMEs | Point at spec |
 | Skills + documentation.md | Point at spec |
-| `asc/test/core/install.test.sh` | Distributed-link check; ignore upgrade cases (with sibling plan) |
+| `asc/test/core/install.test.sh` | Distributed-link check; ignore upgrade preserve/copy |
 
-## Implementation tasks (after decisions)
+## Implementation tasks
 
 ### Task 0: Ratify open decisions
 
-- [ ] Reconcile the README proposal with the distributed spec; lock identity encoding, leaf and summary formats, scope supply, qualifier wiring, legacy, frozen, attempt ownership, concurrency, reports, and gitignore merge steps.
-- [ ] Status → `ready` only after that ratification.
+- [x] Reconcile the README proposal with the distributed spec; lock identity encoding, leaf and summary formats, scope supply, qualifier wiring, legacy, frozen, attempt ownership, concurrency, reports, and gitignore merge steps.
+- [x] Status left `ready` only after that ratification (historical); now `in-progress` for remaining acceptance.
 
 ### Task 1: Path helpers + qualifier fixtures
 
-- [ ] Helpers for qualifier, scope, batch, suite, case, and assertion paths using the ratified encoding.
-- [ ] Fixtures: two remotes; reserved `local` remote id; invalid IDs; local and remote SUT paths.
+- [x] Helpers for qualifier, scope, batch, suite, case, and assertion paths using the ratified encoding. *(code exists)*
+- [x] Fixtures: two remotes; reserved `local` remote id; invalid IDs; local and remote SUT path roots. *(focused suite)*
+- [ ] Remote-host / collection SUT scenario if the harness can express it. *(deferred with remote collection)*
 
 ### Task 2: Batch writer cutover
 
-- [ ] `batch_begin`, `flush_case`, `batch_end`, `case_status` together; no flat-root writes.
-- [ ] Marked case-v1 frozen leak fixture; concurrency per decision 7.
-- [ ] Derive summaries from assertion evidence at each level; verify frozen regeneration after Git conflict resolution and uncommitted leaf additions, edits, and deletions.
+- [x] `batch_begin`, `flush_case`, `batch_end`, `case_status` together; no flat-root writes. *(code + focused hierarchy asserts)*
+- [x] Marked case-v1 frozen leak fixture; concurrency per decision 7.
+- [ ] Derive/verify frozen regeneration after Git conflict resolution and uncommitted leaf additions, edits, and deletions. *(not demonstrated)*
 
 ### Task 3: Ignore rules — mother, fresh install, upgrade
 
-- [ ] Mother `.gitignore` cutover.
-- [ ] Fresh-install `git check-ignore -v` on active rules.
-- [ ] Upgrade: preserved ignore still ignores frozen; upstream copy differs; post-merge fixture passes intended policy.
-- [ ] Document operator merge in What was done / spec ignore section.
+- [x] Mother `.gitignore` cutover. *(code)*
+- [ ] Fresh-install `git check-ignore -v` on active rules. *(unchecked)*
+- [ ] Upgrade: preserved ignore still ignores frozen under **active** file; upstream copy differs; post-merge fixture passes intended policy. *(preserve + upstream copy tested; policy/`check-ignore`/post-merge unchecked)*
+- [ ] Document operator merge in What was done / spec ignore section if still incomplete.
 
 ### Task 4: Docs (mother) + keep distributed links valid
 
-- [ ] README proposals already point at the spec; keep them updated.
-- [ ] Re-run install distributed-link check after any guidance edit.
+- [x] README / distributed guidance point at the spec for owned paths.
+- [x] Install distributed-link check covers archive guidance paths (re-run after guidance edits).
 
 ### Task 5: Privacy gate
 
-- [ ] Search mother diff for client-identifying strings. Exclude `asc/vendor/**`.
+- [ ] Search mother diff for client-identifying strings before publish. Exclude `asc/vendor/**`. *(process gate; not claimed done here)*
 
 ## Safety notes
 
-- Do not claim the batch writer already matches the README Markdown sketch.
+- Do not claim ignore-policy acceptance from mother rules or preserve/copy tests alone.
 - Do not claim attempt-accurate resume from path isolation alone.
-- Closing unscoped frozen PASS (with real case-v1 evidence) is mandatory before ratification.
-- Upgrade ignore preservation means mother-only ignore tests are insufficient.
+- Closing unscoped frozen PASS (with real case-v1 evidence) remains mandatory for trust; focused coverage exists, latest related trust fixes unreverified this pass.
 - Invalid qualifiers must not escape the intended directory tree.
 
 ## Open tasks
 
-- [ ] Ratify Task 0
-- [ ] Implement Tasks 1–4
+- [ ] Fresh-install and post-merge upgrade ignore-policy fixtures (`git check-ignore`)
+- [ ] Frozen working-tree regeneration acceptance
 - [ ] Browser helper follow-up
+- [ ] Re-verify latest trust-fix focused suite; optional full `make test-core` soak
 
 ## What was done
 
@@ -198,7 +215,8 @@ instance resume stays in extend, reports deferred, upgrade merge via
 - **Distributed guidance:** durable contract moved to `docs/specs/asc/test-archive.md`; installed skills/spec/READMEs retargeted off this plan.
 - **Ignore upgrade:** fresh vs upgrade verification and operator merge called out.
 - **Qualifier:** SUT-based rules, reserved `local`, valid path components, multi-remote fixtures required.
-- **2026-12-01:** captured the newer README hierarchy proposal and the need to reconcile the distributed spec before ratification.
+- **2026-12-01 cutover:** hierarchical writer landed; mother ignore cutover landed; this pass records evidence gaps without claiming full acceptance.
+- **2026-12-01 docs pass:** status/evidence reconciled; checklists updated; undemonstrated ignore/regen cases left unchecked.
 
 ## References
 

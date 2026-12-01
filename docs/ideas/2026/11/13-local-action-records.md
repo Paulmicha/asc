@@ -248,6 +248,10 @@ slice. The rewrite does not authorize a real long-running `agent-plan` loop.
 - `data/test/result/` contains tracked frozen fixtures and has a separate
   history. Do not apply a blanket `data/` ignore or change test-result policy
   as a side effect.
+  **Clarification (2026-12-01):** after the test-archive cutover, trackable
+  frozen fixtures live under `data/test/frozen/`; `data/test/result/` is the
+  live (gitignored) batch root. The bullet above reflects the pre-cutover
+  layout.
 - Decide separately whether `.txt` logs need completion metadata and how long
   local logs and chat archives are kept. Thread files are active claims, not
   retained thread history; logs and chat archives need not share their lifetime.
