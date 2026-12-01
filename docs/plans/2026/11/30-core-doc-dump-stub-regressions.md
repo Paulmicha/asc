@@ -268,9 +268,10 @@ Keep pivot names discoverable; each stub **fails closed** (nonzero exit, short s
 - **2026-12-01 Task 4 (dump-path alias) — independent of doc/stub slices:**
   - `f_instance_yaml_alias_db_dumps_paths` at end of `f_instance_yaml_config_load` rewrites `yaml_parsed_globals` using last effective nonempty `dir`/`dir_c`, else aliases from `base_path`/`base_path_c`; drops empty/malformed dir declarations (empty quoted YAML can produce a non-evalable `NAME=(…)` form).
   - Help text on `ASC_DB_DUMPS_DIR` / `DIR_C` documents operative DIR keys (not BASE_PATH).
-  - Fixtures: `asc/test/core/db_dumps_alias.test.sh` — 7/7 OK (defaults, legacy-only, dir wins, cross-file keep dir, empty dir does not block, init arg wins, disposable init writes `.env` + `globals.sh`).
+  - Fixtures: `asc/test/core/db_dumps_alias.test.sh` — initially 7/7 OK (defaults, legacy-only, dir wins, cross-file keep dir, empty dir does not block, init arg wins, disposable init writes `.env` + `globals.sh`).
   - **Compose-mount scope:** mother compose sources still do not define an `ASC_DB_DUMPS_*` bind; mounts remain instance-supplied. Migration: no dump files move; after upgrade + env regen, legacy-only nonempty `base_path` makes DIR consumers look in that directory.
   - File boundaries: no shared hooks with doc dispatch (`asc/doc/`, `hook()` status) or empty-action stubs (`cache`/`data` sync).
+  - **2026-12-01 follow-up:** alias no longer splits on semicolons inside quoted values (quote-aware ` ; ` separator). Extra fixture covers an unrelated semicolon-bearing URL through the YAML load path. See [01-yaml-semicolon-and-notice-scope.md](../12/01-yaml-semicolon-and-notice-scope.md).
 
 ## References
 

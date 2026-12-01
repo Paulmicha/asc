@@ -71,13 +71,14 @@ throw() {
 ##
 # Same as throw() but does not exit.
 #
-# Mutable scoped env vars :
+# Call-local env vars (do not leak to the caller after return). Caller values
+# still override defaults for the duration of this call :
 #
 # @var ARGS : String : all arguments passed (as string).
-#   Defaults to "$@".
+#   Defaults to "$*".
 #
 # @var LV : String : log level.
-#   Defaults to 'info'.
+#   Defaults to 'v'.
 #
 # @var HANDLER : String : arbitrary hook variant variable to differenciate how
 #   to record (or not) the "exception".
@@ -103,11 +104,13 @@ throw() {
 #   notice "Hello world"
 #
 notice() {
-  export ARGS="$@"
+  local ARGS
+  local LV="${LV:-v}"
+  local HANDLER="${HANDLER:-echo}"
+  local VARIANTS="${VARIANTS:-LV HANDLER HOST_TYPE}"
 
-  export LV="${LV:-v}"
-  export HANDLER="${HANDLER:-echo}"
-  export VARIANTS="${VARIANTS:-LV HANDLER HOST_TYPE}"
+  ARGS="$*"
+  export ARGS LV HANDLER VARIANTS
 
   hook -s 'instance' -p 'pre' -a 'notice' -v "$VARIANTS"
   hook -s 'instance' -a 'notice' -v "$VARIANTS"

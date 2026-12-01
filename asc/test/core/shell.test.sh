@@ -84,5 +84,52 @@ test_throw_default_variants_are_bare() {
     "[[ \"$err\" == *'status:1'* ]]"
 }
 
+##
+# notice must not leave default LV/HANDLER/VARIANTS/ARGS in the caller when
+# those names were unset on entry (later throw would inherit LV=v).
+#
+test_notice_does_not_leak_defaults_when_unset() {
+  local out=''
+  local out_file
+
+  out_file="$(mktemp "$PWD/data/tmp/notice-scope.XXXXXX")"
+  unset LV HANDLER VARIANTS ARGS
+  # Run in the current shell (not a subshell) so leakage would be visible.
+  notice 'notice-scope-unset' >"$out_file" 2>&1
+  out="$(cat "$out_file")"
+  rm -f -- "$out_file"
+  assertTrue 'notice echo hook should print ARGS' \
+    "[[ \"$out\" == *'notice-scope-unset'* ]]"
+  assertFalse 'LV must remain unset after notice' '[[ -v LV ]]'
+  assertFalse 'HANDLER must remain unset after notice' '[[ -v HANDLER ]]'
+  assertFalse 'VARIANTS must remain unset after notice' '[[ -v VARIANTS ]]'
+  assertFalse 'ARGS must remain unset after notice' '[[ -v ARGS ]]'
+}
+
+##
+# notice must restore caller-provided LV/HANDLER/VARIANTS/ARGS after return.
+#
+test_notice_preserves_existing_caller_values() {
+  local out=''
+  local out_file
+
+  out_file="$(mktemp "$PWD/data/tmp/notice-scope.XXXXXX")"
+  LV='caller-lv'
+  HANDLER='echo'
+  VARIANTS='LV HANDLER HOST_TYPE'
+  ARGS='caller-args'
+  # Run in the current shell (not a subshell) so caller values are checked.
+  notice 'notice-scope-keep' >"$out_file" 2>&1
+  out="$(cat "$out_file")"
+  rm -f -- "$out_file"
+  assertTrue 'notice echo hook should print ARGS' \
+    "[[ \"$out\" == *'notice-scope-keep'* ]]"
+  assertEquals 'caller LV preserved' 'caller-lv' "$LV"
+  assertEquals 'caller HANDLER preserved' 'echo' "$HANDLER"
+  assertEquals 'caller VARIANTS preserved' 'LV HANDLER HOST_TYPE' "$VARIANTS"
+  assertEquals 'caller ARGS preserved' 'caller-args' "$ARGS"
+  unset LV HANDLER VARIANTS ARGS
+}
+
 # Load and run shUnit2.
 . asc/vendor/shunit2/shunit2

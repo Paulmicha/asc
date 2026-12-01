@@ -387,6 +387,41 @@ f_instance_yaml_alias_db_dumps_paths() {
   local eff_dir_c=''
   local eff_base=''
   local eff_base_c=''
+  local decls=''
+  local chunk=''
+  local buf="$yaml_parsed_globals"
+  local len=${#buf}
+  local i
+  local c
+  local in_squote=0
+  local in_dquote=0
+
+  # Split on the declaration separator " ; " only outside quotes so values
+  # that contain bare semicolons (URLs, credentials, etc.) stay intact.
+  for (( i = 0; i < len; i++ )); do
+    c="${buf:i:1}"
+
+    if (( !in_squote && !in_dquote )) && [[ "${buf:i:3}" == ' ; ' ]]; then
+      decls+="$chunk"$'\n'
+      chunk=''
+      i=$((i + 2))
+      continue
+    fi
+
+    if [[ "$c" == '"' && $in_squote -eq 0 ]]; then
+      if [[ $in_dquote -eq 1 && i -gt 0 && "${buf:i-1:1}" == '\' ]]; then
+        :
+      else
+        in_dquote=$((1 - in_dquote))
+      fi
+    elif [[ "$c" == "'" && $in_dquote -eq 0 ]]; then
+      in_squote=$((1 - in_squote))
+    fi
+
+    chunk+="$c"
+  done
+
+  [[ -n "$chunk" ]] && decls+="$chunk"$'\n'
 
   while IFS= read -r part; do
     part="${part#"${part%%[![:space:]]*}"}"
@@ -443,7 +478,7 @@ f_instance_yaml_alias_db_dumps_paths() {
         rebuilt+="$part ; "
         ;;
     esac
-  done <<< "$(printf '%s\n' "${yaml_parsed_globals//;/$'\n'}")"
+  done <<< "$decls"
 
   [[ -z "$eff_dir" && -n "$eff_base" ]] && eff_dir="$eff_base"
   [[ -z "$eff_dir_c" && -n "$eff_base_c" ]] && eff_dir_c="$eff_base_c"

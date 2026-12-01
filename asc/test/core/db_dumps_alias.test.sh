@@ -227,6 +227,30 @@ EOF
 }
 
 ##
+# Unrelated quoted values keep bare semicolons through the YAML load + alias path.
+#
+test_db_dumps_alias_preserves_semicolon_in_unrelated_value() {
+  local dir="$PWD/data/tmp/db-dumps-alias"
+  mkdir -p "$dir"
+  cat > "$dir/semi.yml" <<'EOF'
+asc:
+  db:
+    dumps:
+      base_path: data/db-dumps
+custom:
+  url: "https://example.test/a;b=c"
+EOF
+
+  _db_dumps_alias_from_files "$dir/semi.yml"
+  assertEquals 'DIR aliases from base_path' \
+    'data/db-dumps' "$(_db_dumps_alias_eff "$yaml_parsed_globals" ASC_DB_DUMPS_DIR)"
+  assertTrue 'unrelated URL keeps bare semicolon' \
+    "[[ \"\$yaml_parsed_globals\" == *'https://example.test/a;b=c'* ]]"
+  assertFalse 'alias must not inject spaces around semicolon in URL' \
+    "[[ \"\$yaml_parsed_globals\" == *'https://example.test/a ; b=c'* ]]"
+}
+
+##
 # Disposable init writes DIR / DIR_C into .env and globals.sh (legacy-only YAML).
 #
 test_db_dumps_alias_fixture_init_writes_env() {
