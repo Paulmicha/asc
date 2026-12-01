@@ -1,11 +1,11 @@
 # Core doc dispatch, dump-path alias, and empty-action stubs
 
-Status: draft
+Status: in-progress (Task 4 dump-path alias delivered 2026-12-01; Tasks 1–3 doc/hook and Task 5 stubs still open; plan not fully ratified)
 
 **Date:** 2026-11-30  
-**Revised:** 2026-11-30 (post-review)  
+**Revised:** 2026-12-01 (dump-alias slice executed independently)  
 **Scope:** mother (`asc/`, shared docs)  
-**Authorization:** revised draft. Re-ratify before execution. Execution needs a direct instruction or applicable gate.
+**Authorization:** dump-alias slice executed under Wave A direct instruction. Remaining slices (doc dispatch, empty-action stubs) still need ratification before execution.
 
 Generic remediation for three core regressions: `doc` format dispatch and argv/status forwarding; YAML dump `base_path` vs operative `ASC_DB_DUMPS_DIR`; discoverable empty actions that exit 0. Derived from a private instance review; client names, hostnames, and instance paths stay out of this tree.
 
@@ -212,11 +212,11 @@ Keep pivot names discoverable; each stub **fails closed** (nonzero exit, short s
 
 **Files:** globals/YAML path; `asc/extensions/db/global.vars.sh`; fixtures.
 
-- [ ] **4.1** Failing fixtures for Design B rows, including **empty later `dir` + nonempty `base_path` → alias**.
-- [ ] **4.2** Implement using **effective nonempty** values after all layers (not key presence alone).
-- [ ] **4.3** Read back `data/asc/globals.sh` and `.env` for host and container keys.
-- [ ] **4.4** Record compose-mount scope in What was done.
-- [ ] **4.5** Migration note when implementing.
+- [x] **4.1** Failing fixtures for Design B rows, including **empty later `dir` + nonempty `base_path` → alias**.
+- [x] **4.2** Implement using **effective nonempty** values after all layers (not key presence alone).
+- [x] **4.3** Read back `data/asc/globals.sh` and `.env` for host and container keys.
+- [x] **4.4** Record compose-mount scope in What was done.
+- [x] **4.5** Migration note when implementing.
 
 ### Task 5: Fail-closed stubs + `core-sync`
 
@@ -254,15 +254,23 @@ Keep pivot names discoverable; each stub **fails closed** (nonzero exit, short s
 
 ## Open tasks
 
-- [ ] Re-ratify this revision (Status → `ready`) then execute under a direct instruction
-- [ ] Update Status / What was done when slices land
+- [ ] Re-ratify remaining slices (doc dispatch / hook status / empty-action stubs) before executing Tasks 1–3 and 5
+- [x] Dump-path alias (Task 4) landed independently under Wave A instruction (2026-12-01)
+- [ ] Update Status → complete only when remaining slices land
 - [ ] Track remaining acceptance on the ratified sibling [30-test-result-env-isolation.md](./30-test-result-env-isolation.md) (ratified with parent 2026-12-01; cutover/implementation followed — do not treat unchecked tasks there as passed)
+- [ ] Task 7 privacy gate before mother commit/publication of this slice
 
 ## What was done
 
 - Captured design after scope **B** selection; scrubbed client identifiers.
 - **2026-11-30 review revision:** hook cold/warm multi-body status change in scope; sticky EXT restore; dump empty-vs-declared clarified to effective nonempty; stubs + `core-sync` final-status decision and integration fixture; Status returned to `draft` pending re-ratify.
 - **Install gaps:** Task 6 — shared font manifest (no recursive font dump); post-install scan so distributed guidance does not link mother-only `docs/plans/`.
+- **2026-12-01 Task 4 (dump-path alias) — independent of doc/stub slices:**
+  - `f_instance_yaml_alias_db_dumps_paths` at end of `f_instance_yaml_config_load` rewrites `yaml_parsed_globals` using last effective nonempty `dir`/`dir_c`, else aliases from `base_path`/`base_path_c`; drops empty/malformed dir declarations (empty quoted YAML can produce a non-evalable `NAME=(…)` form).
+  - Help text on `ASC_DB_DUMPS_DIR` / `DIR_C` documents operative DIR keys (not BASE_PATH).
+  - Fixtures: `asc/test/core/db_dumps_alias.test.sh` — 7/7 OK (defaults, legacy-only, dir wins, cross-file keep dir, empty dir does not block, init arg wins, disposable init writes `.env` + `globals.sh`).
+  - **Compose-mount scope:** mother compose sources still do not define an `ASC_DB_DUMPS_*` bind; mounts remain instance-supplied. Migration: no dump files move; after upgrade + env regen, legacy-only nonempty `base_path` makes DIR consumers look in that directory.
+  - File boundaries: no shared hooks with doc dispatch (`asc/doc/`, `hook()` status) or empty-action stubs (`cache`/`data` sync).
 
 ## References
 
