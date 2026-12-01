@@ -768,6 +768,10 @@ The general guideline is this :
 - In the same way actions are scoped by subjects (i.e. `$subject` / `$action`), all data read from and written to the local project instance filesystem must be also scoped by the same "by subject" organizing principle (i.e. `data/$subject`).
 - For cases like `$subject` / `$object` / `$action`, it follows : `data/$subject/$object`
 
+We must strive to consolidate as much as possible data sidecars with the patterns below - notably $scope.
+
+The ultimate goal is **the ability to reuse almost the same paths with different relative roots**, virtually everywhere - extension points, data sidecars, docs (where appropriate), DSL.
+
 &lt;proposal-2026-11-30&gt;
 
 Path naming: plural collection names for document categories under `docs/`
