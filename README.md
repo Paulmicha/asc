@@ -782,9 +782,12 @@ The table below describes the **desired layout**. Test result and frozen-result 
 | Remote project instances | `asc/extensions/remote` | `data/instance/remote` | `data/instance/remote/$remote_domain/$instance.yml` | `data/instance/remote/foobar.remote-domain.com/foobar.yml` |
 | Local database dumps | `asc/extensions/db` | `data/db/dumps/local` | `data/db/dumps/local/$db/$dump_file` | `data/db/dumps/local/default/2024-08-08.17-25-29_local-default.paul.sql` |
 | Remote database dumps | `asc/extensions/remote_db` | `data/db/dumps/$remote_id` | `data/db/dumps/$remote_id/$db/$dump_file` | `data/db/dumps/prod/default/2023-10-12.10-09-12_site_foobar.com.sql.gz` |
-| Logs | `asc/log` | `data/log` | `data/log/$name.txt`<br>`data/log/$name.sidecar.txt` | `data/log/transcribe-all.txt`<br>`data/log/transcribe-all.sidecar.txt` |
+| Logs | `asc/log` | `data/log` | `data/log/$scope/YYYY/MM/DD/HH.MM.SS.MS.$log_name.txt`<br>`data/log/$scope/$log_name.yml` | todo |
 | Thread state | `asc/thread` | `data/thread` | `data/thread/$entry.yml`<br>`data/thread/$entry.lock` | `data/thread/run-agent.yml`<br>`data/thread/run-agent.lock` |
 | Instance file registry | `asc/extensions/file_registry` | `data/asc/registry` | `data/asc/registry/.$slug.reg` | `data/asc/registry/.software.reg` |
+| Host file registry* | `asc/extensions/file_registry` | `$HOME/.local/state/asc/registry` | todo |
+
+* : exception : host-level file registry data dir lives outside the local project instance tree *by design*.
 
 #### Test results hierarchy in data sidecars paths
 
