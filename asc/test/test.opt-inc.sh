@@ -318,6 +318,7 @@ f_test_file_exec() {
     if [[ ! -s "$event_file" ]]; then
       # Fall back to legacy stdout markers when the adapter produced nothing.
       f_test_results_parse_shunit_suite "$suite_stem" "$tmp" || {
+        test_results_capture_failed=1
         rm -f "$tmp" "$event_file"
         return 1
       }
@@ -326,15 +327,35 @@ f_test_file_exec() {
         test_results_capture_failed=1
         f_test_results_suite_publish "$suite_stem" 1 || true
         rm -f "$tmp" "$event_file"
-        return 1
+        # Capture failure is fatal even when the test process exited zero.
+        [[ "$exit_code" -ne 0 ]] || exit_code=1
+        echo >&2
+        echo "The test case '$test_name' did not pass" >&2
+        echo "-> aborting (evidence capture failed)." >&2
+        echo >&2
+        echo "# Executing ${test_file} : done."
+        echo
+        return "$exit_code"
       }
       f_test_results_suite_publish "$suite_stem" || {
+        test_results_capture_failed=1
         rm -f "$tmp" "$event_file"
-        return 1
+        [[ "$exit_code" -ne 0 ]] || exit_code=1
+        echo >&2
+        echo "The test case '$test_name' did not pass" >&2
+        echo "-> aborting (suite publication failed)." >&2
+        echo >&2
+        echo "# Executing ${test_file} : done."
+        echo
+        return "$exit_code"
       }
     fi
 
     rm -f "$tmp" "$event_file"
+
+    if [[ "${test_results_capture_failed:-0}" -eq 1 && "$exit_code" -eq 0 ]]; then
+      exit_code=1
+    fi
   else
     "$test_file"
     exit_code=$?
@@ -516,6 +537,8 @@ f_test_run_case() {
     fi
   fi
 
+  local archive_dir="$batch_dir"
+
   if f_test_results_enabled; then
     if [[ -z "${ASC_TEST_SCOPE:-}" && -n "$discovered_scope" ]]; then
       ASC_TEST_SCOPE="$discovered_scope"
@@ -525,44 +548,64 @@ f_test_run_case() {
     if [[ -z "${ASC_TEST_SCOPE:-}" ]]; then
       f_test_scope_ensure_from_caller || return $?
     fi
+  fi
 
-    # Unset defaults to local in batch_begin; explicit empty must fail validation.
-    if ! [[ -v ASC_TEST_SUT ]]; then
+  # Instance extension may validate/resolve SUT and propagate suite env.
+  # Fail closed for unresolved remote cases before archive initialization.
+  # Callers without u_test_case_resolve_sut may still establish identity by
+  # exporting ASC_TEST_SUT to the non-local $p_env before this runs.
+  if [[ "$(type -t u_test_case_resolve_sut)" == function ]]; then
+    u_test_case_resolve_sut "$batch_task" "$p_env" || return $?
+  elif f_test_results_enabled; then
+    if [[ "$p_env" != 'local' ]]; then
+      if ! [[ -v ASC_TEST_SUT ]] || [[ -z "$ASC_TEST_SUT" ]]; then
+        echo >&2
+        echo "Error in f_test_run_case() - remote env '${p_env}' requires ASC_TEST_SUT or u_test_case_resolve_sut before archive init." >&2
+        echo >&2
+        return 1
+      fi
+    elif ! [[ -v ASC_TEST_SUT ]]; then
       ASC_TEST_SUT='local'
       export ASC_TEST_SUT
     fi
   fi
 
+  # Remote filter must not archive under a mismatched/local SUT.
+  if f_test_results_enabled && [[ "$p_env" != 'local' ]]; then
+    if ! [[ -v ASC_TEST_SUT ]] || [[ -z "$ASC_TEST_SUT" ]] || [[ "$ASC_TEST_SUT" != "$p_env" ]]; then
+      echo >&2
+      echo "Error in f_test_run_case() - ASC_TEST_SUT='${ASC_TEST_SUT-}' mismatches remote env '${p_env}'." >&2
+      echo >&2
+      return 1
+    fi
+  fi
+
   f_test_case_runner_path "$batch_dir" 'runner'
 
+  # A custom runner executes in a separate shell and owns its archive. Opening
+  # the same batch here would hold its lock while that shell tries to acquire it.
+  if [[ ( "$mode" == 'manifest' || "$mode" == 'env_subdir' ) && -f "$runner" ]]; then
+    bash "$runner" "$p_env" "$case_stem"
+    return $?
+  fi
+
+  # env_subdir canonical archive dir includes $p_env (batch ≡ individual).
+  if [[ "$mode" == 'env_subdir' ]]; then
+    archive_dir="${batch_dir}/${p_env}"
+  fi
+
   if f_test_results_enabled; then
-    f_test_results_batch_begin "$batch_dir" 1 || return $?
+    f_test_results_batch_begin "$archive_dir" 1 || return $?
   fi
 
   case "$mode" in
     manifest)
-      if [[ -x "$runner" || -f "$runner" ]]; then
-        bash "$runner" "$p_env" "$case_stem"
-        exit_code=$?
-        if f_test_results_enabled && [[ "${test_results_active:-0}" -eq 1 ]]; then
-          f_test_results_batch_end "$exit_code" || return $?
-        fi
-        return "$exit_code"
-      fi
       echo >&2
       echo "Error in f_test_run_case() - manifest batch requires case runner: ${runner}" >&2
       echo >&2
       return 1
       ;;
     env_subdir)
-      if [[ -f "$runner" ]]; then
-        bash "$runner" "$p_env" "$case_stem"
-        exit_code=$?
-        if f_test_results_enabled && [[ "${test_results_active:-0}" -eq 1 ]]; then
-          f_test_results_batch_end "$exit_code" || return $?
-        fi
-        return "$exit_code"
-      fi
       test_file="${batch_dir}/${p_env}/${case_stem}.test.sh"
       f_test_file_exec "$test_file"
       exit_code=$?
@@ -661,6 +704,15 @@ f_test_batch_exec() {
 
   f_fs_file_list "$p_dir" '*.test.sh'
 
+  # Full batches clear live suite state. Invalidate every suite that will run
+  # before the first execution so an interrupted / fail-fast stop cannot revive
+  # frozen PASS for suites that never started.
+  if f_test_results_enabled && [[ "${test_results_active:-0}" -eq 1 ]]; then
+    for test_script in "${file_list_arr[@]}"; do
+      f_test_results_suite_invalidate "${test_script%.test.sh}" || return $?
+    done
+  fi
+
   for test_script in "${file_list_arr[@]}"; do
     f_test_file_exec "$p_dir/$test_script" || batch_exit=$?
 
@@ -668,6 +720,10 @@ f_test_batch_exec() {
       break
     fi
   done
+
+  if [[ "${test_results_capture_failed:-0}" -eq 1 && "$batch_exit" -eq 0 ]]; then
+    batch_exit=1
+  fi
 
   f_test_results_batch_end "$batch_exit" || return $?
 

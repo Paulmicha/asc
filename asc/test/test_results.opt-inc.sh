@@ -683,6 +683,10 @@ f_test_results_consume_event_file() {
     || "$suite_lifecycle_failed" -eq 1 || "$stream_invalid" -eq 1 ]]; then
     test_results_capture_failed=1
   fi
+
+  # Incomplete / invalid streams must fail the capturing command, not only
+  # mark archive state. Callers treat a zero return as trusted success.
+  [[ "${test_results_capture_failed:-0}" -eq 0 ]] || return 1
 }
 
 ##

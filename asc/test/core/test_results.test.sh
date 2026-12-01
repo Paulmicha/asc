@@ -759,4 +759,175 @@ ENTRY
   assertTrue 'non-zero exit reported' "[[ '$out' == *'RC='* && '$out' != *'RC=0'* ]]"
 }
 
+##
+# Invalid event streams fail the capturing command even when assertions passed.
+#
+test_archive_capture_failure_fails_file_exec() {
+  local root events status suite
+
+  f_test_results_batch_begin fixtures/capture_rc 0
+  root="$test_results_root"
+  f_test_results_suite_invalidate truncated
+  events="$(mktemp)"
+  cat > "$events" <<'EVENTS'
+v1 1 suite_begin - - - 4242
+v1 2 phase_end suite_setup - 0 4242
+v1 3 case_begin - test_ok - 4242
+v1 4 phase_end setup test_ok 0 4242
+v1 5 assertion test test_ok PASS 4242
+v1 6 phase_end test test_ok 0 4242
+v1 7 phase_end teardown test_ok 0 4242
+v1 8 case_end - test_ok 1 4242
+EVENTS
+  f_test_results_consume_event_file truncated "$events"
+  status=$?
+  rm -f "$events"
+  f_test_results_suite_publish truncated 1 || true
+  f_test_results_batch_end 1
+  assertNotEquals 'invalid stream fails consume' 0 "$status"
+  assertNotEquals 'invalid stream cannot yield trusted PASS' 'PASS' \
+    "$(f_test_results_case_status "$root" truncated test_ok)"
+
+  suite="$test_results_self_tmp/truncated.test.sh"
+  cat > "$suite" <<'SUITE'
+#!/usr/bin/env bash
+printf 'v1 1 suite_begin - - - %s\n' "$$" > "$ASC_TEST_EVENT_FILE"
+exit 0
+SUITE
+  chmod +x "$suite"
+  f_test_results_batch_begin fixtures/capture_command 0
+  f_test_file_exec "$suite" >/dev/null 2>&1
+  status=$?
+  f_test_results_batch_end "$status"
+  assertNotEquals 'incomplete capture fails a successful test process' 0 "$status"
+}
+
+##
+# Fail-fast full batch must not revive frozen PASS for suites that never ran.
+#
+test_archive_full_batch_fail_fast_blocks_later_suite_frozen() {
+  local batch_dir root frozen suite_test="test_" status later_state
+
+  batch_dir="$test_results_self_tmp/fail_fast_batch"
+  mkdir -p "$batch_dir"
+  cat > "$batch_dir/first.test.sh" <<SUITE
+#!/usr/bin/env bash
+${suite_test}boom() { assertEquals 1 2; }
+. '$test_results_self_root/asc/vendor/shunit2/shunit2'
+SUITE
+  cat > "$batch_dir/later.test.sh" <<SUITE
+#!/usr/bin/env bash
+${suite_test}ok() { assertEquals 1 1; }
+. '$test_results_self_root/asc/vendor/shunit2/shunit2'
+SUITE
+  chmod +x "$batch_dir/first.test.sh" "$batch_dir/later.test.sh"
+
+  f_test_results_batch_begin "$batch_dir" 0
+  root="$test_results_root"
+  f_test_results_tree_put later test_ok PASS
+  f_test_results_batch_end 0
+
+  frozen="${root/data\/test\/result/data\/test\/frozen}"
+  mkdir -p "${frozen}/state" "${frozen}/attempts/frozen1/later/test_ok"
+  printf 'protocol: event-v1\nsuite: later\nstatus: COMPLETE\ngeneration: frozen1\n' \
+    > "${frozen}/state/later"
+  printf 'protocol: event-v1\noutcome: PASS\ncomplete: 1\nassertion_count: 1\ncapture_ok: 1\n' \
+    > "${frozen}/attempts/frozen1/later/test_ok/case.yml"
+  printf 'protocol: event-v1\nrun_id: frozen1\nphase: test\nseq: 1\noutcome: PASS\n' \
+    > "${frozen}/attempts/frozen1/later/test_ok/assertion-000001.yml"
+
+  f_test_batch_exec "$batch_dir" >/dev/null 2>&1
+  status=$?
+  assertNotEquals 'fail-fast batch is non-zero' 0 "$status"
+  f_test_results_state_field "${root}/state/later" 'status' 'later_state'
+  assertNotEquals 'unrun suite must keep live state' '' "$later_state"
+  assertNotEquals 'unrun suite must not stay COMPLETE from a prior run' 'COMPLETE' "$later_state"
+  assertNotEquals 'unrun suite must not revive frozen PASS' 'PASS' \
+    "$(f_test_results_case_status "$root" later test_ok)"
+}
+
+##
+# Generic ASC must fail closed for remote individual cases without a resolver.
+#
+test_archive_run_case_remote_without_resolver_fail_closed() {
+  local batch_dir status before after out suite_test="test_"
+  batch_dir='fixtures/remote_case_batch'
+  mkdir -p "${batch_dir}/preprod"
+  cat > "${batch_dir}/preprod/example.test.sh" <<SUITE
+#!/usr/bin/env bash
+${suite_test}ok() { assertEquals 0 0; }
+. '$test_results_self_root/asc/vendor/shunit2/shunit2'
+SUITE
+  chmod +x "${batch_dir}/preprod/example.test.sh"
+  before="$(find data/test/result -type f 2>/dev/null | sort | sha256sum)"
+  test_case_registry_loaded=1
+  test_case_registry_targets_arr=('browser-lighthouse-example')
+  test_case_registry_batch_tasks_arr=('browser-lighthouse')
+  test_case_registry_stems_arr=('example')
+  test_case_registry_modes_arr=('env_subdir')
+  test_case_registry_batch_dirs_arr=("$batch_dir")
+  test_case_registry_batch_scripts_arr=('fixtures/remote_case_batch.sh')
+  test_case_registry_scopes_arr=('browser/lighthouse')
+  unset -f u_test_case_resolve_sut 2>/dev/null || true
+  unset ASC_TEST_SUT
+  ASC_TEST_SCOPE='browser/lighthouse'
+  export ASC_TEST_SCOPE
+  out="$(f_test_run_case 'browser-lighthouse' 'example' 'preprod' 2>&1)"
+  status=$?
+  after="$(find data/test/result -type f 2>/dev/null | sort | sha256sum)"
+  assertNotEquals 'unresolved remote must fail closed' 0 "$status"
+  assertEquals 'unresolved remote must not write archive files' "$before" "$after"
+  assertTrue 'unresolved remote names the gap' \
+    "[[ '$out' == *'requires ASC_TEST_SUT'* || '$out' == *'mismatches remote env'* ]]"
+
+  ASC_TEST_SUT='local'
+  export ASC_TEST_SUT
+  out="$(f_test_run_case 'browser-lighthouse' 'example' 'preprod' 2>&1)"
+  status=$?
+  assertNotEquals 'local SUT vs remote env must fail' 0 "$status"
+  assertTrue 'mismatch diagnostic' "[[ '$out' == *'mismatches remote env'* ]]"
+
+  # Caller-established matching SUT is the generic identity path.
+  ASC_TEST_SUT='preprod'
+  export ASC_TEST_SUT
+  f_test_run_case 'browser-lighthouse' 'example' 'preprod' >/dev/null 2>&1
+  status=$?
+  assertEquals 'matching caller SUT allows remote individual archive' 0 "$status"
+  test_case_registry_loaded=0
+  export ASC_TEST_SUT='local'
+  export ASC_TEST_SCOPE='test/core'
+}
+
+##
+# A separate case runner must be able to acquire the batch archive lock.
+#
+test_archive_custom_runner_owns_batch_lock() {
+  local batch_dir runner slug lock_path status
+  batch_dir='fixtures/browser'
+  runner="${batch_dir}.case.sh"
+  mkdir -p "$batch_dir/local"
+  slug="browser-$(printf '%s' "$batch_dir" | sha256sum | cut -d' ' -f1)"
+  lock_path="$PWD/data/test/result/local/browser/lighthouse/$slug/lock"
+  export TEST_CASE_LOCK_PATH="$lock_path"
+  cat > "$runner" <<'RUNNER'
+#!/usr/bin/env bash
+mkdir -p "${TEST_CASE_LOCK_PATH%/*}"
+flock -n "$TEST_CASE_LOCK_PATH" -c true
+RUNNER
+  chmod +x "$runner"
+  test_case_registry_loaded=1
+  test_case_registry_targets_arr=('browser-lighthouse-example')
+  test_case_registry_batch_tasks_arr=('browser-lighthouse')
+  test_case_registry_stems_arr=('example')
+  test_case_registry_modes_arr=('env_subdir')
+  test_case_registry_batch_dirs_arr=("$batch_dir")
+  test_case_registry_batch_scripts_arr=('fixtures/browser.sh')
+  test_case_registry_scopes_arr=('browser/lighthouse')
+  f_test_run_case 'browser-lighthouse' 'example' 'local'
+  status=$?
+  assertEquals 'runner can acquire its archive lock' 0 "$status"
+  unset TEST_CASE_LOCK_PATH
+  test_case_registry_loaded=0
+}
+
 . asc/vendor/shunit2/shunit2

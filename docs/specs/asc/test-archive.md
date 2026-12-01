@@ -141,7 +141,12 @@ replaces the suite’s entire case set; absent cases are removed, not merged.
 Event streams must include consecutive sequence numbers (next expected integer,
 no gaps), a stable producer PID, `suite_begin` / `suite_end`, and ordered
 suite/case phases; truncated, gapped, or invalid streams publish `INCOMPLETE`
-only.
+only. Capture or publication failure must make the capturing command fail even
+when the test process exited zero.
+
+A full batch marks every suite that will run as `IN_PROGRESS` before executing
+the first suite. This prevents a stopped batch from reviving a frozen PASS for
+a suite it has not yet run.
 
 ### Frozen fallback
 
