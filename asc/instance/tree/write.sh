@@ -7,6 +7,10 @@
 # files and root editor settings, and includes existing Git hooks under a
 # logical .git/hooks branch. Git-tracked files remain visible when ignored.
 #
+# Writes :
+# - data/asc/active.tree.txt
+# - data/asc/execution.tree.txt
+#
 # @example
 #   make tree-write
 #   # Or :
@@ -122,3 +126,6 @@ done
 # </extract>
 # -> We could implement a minimal parser to extract "LV" from the docblock's use
 # of substrings like "@var LV".
+
+# TODO This is to be written in a separate, filtered out copy of data/asc/active.tree.txt :
+# data/asc/execution.tree.txt

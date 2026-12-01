@@ -657,6 +657,12 @@ Derived from docblocks excerpts in shell scripts or functions themselves, e.g. :
 #   Defaults to "$@".
 ```
 
+Written in a separate, filtered out copy of `data/asc/active.tree.txt` (where only the entry points and hook implementations remain) :
+
+```txt
+data/asc/execution.tree.txt
+```
+
 This, combined with gitignored rules, leads to a minimalist "sync" system, able to tell if some generated files in the data/asc folder needs rebuilding. The diff source can come from either the ASC "mother" upstream repo or from *any* other project "dev stack" repo, tailored to their own ASC project instances (like the [Projet Complexe ASC stack repo](https://github.com/Paulmicha/projet-complexe-asc) example).
 
 #### Gradual synchronization
