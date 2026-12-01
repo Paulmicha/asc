@@ -445,6 +445,14 @@ dump trees under `local` / `$remote_id`. See the
 
 &lt;/proposal-2026-11-30&gt;
 
+&lt;proposal-2026-12-01&gt;
+
+The batch writer now uses `data/test/result/$sut/$scope/$batch/`; the earlier
+flat-path description above is historical. See the
+[test archive specification](docs/specs/asc/test-archive.md).
+
+&lt;/proposal-2026-12-01&gt;
+
 TODO there is a tight correlation between documentation and workflow. The idea is to express state using  "snapshots" as filesystem *sidecars* and/or any combination of storage and/or streams etc. of all kinds, all guided by the same underlying (pivots' and hooks') naming convention.
 
 #### Quick mode (one-shots)
@@ -544,6 +552,15 @@ and the same under `data/test/frozen/` (trackable). Pattern matches
 [test-archive.md](docs/specs/asc/test-archive.md).
 
 &lt;/proposal-2026-11-30&gt;
+
+&lt;proposal-2026-12-01&gt;
+
+The Execution cell is a workflow sketch. The batch writer now uses
+`data/test/result/$sut/$scope/$batch/`, and frozen evidence uses the matching
+path under `data/test/frozen/`. This supersedes the flat-writer description
+above; see the [test archive specification](docs/specs/asc/test-archive.md).
+
+&lt;/proposal-2026-12-01&gt;
 
 ### Synchronization
 
@@ -797,6 +814,11 @@ The table below describes the **desired layout**. Test result and frozen-result 
 
 #### Test results hierarchy in data sidecars paths
 
+The hierarchy and examples below describe a desired layout; the implemented
+batch archive and its browser-summary exception are described in the
+[test archive specification](docs/specs/asc/test-archive.md) and the later
+2026-12-01 proposal in this section.
+
 ASC test results are organized by level. Let `$root` stand for either `data/test/result/local` or `data/test/result/$remote_id`; the same hierarchy also applies under `data/test/frozen/local` and `data/test/frozen/$remote_id`.
 
 | Level | Name | Directory | Summary covers |
@@ -850,6 +872,18 @@ For proposed test paths, `$scope` is `$subject/$action` or `$subject/$object/$ac
 
 &lt;/proposal-2026-11-30&gt;
 
+&lt;proposal-2026-12-01&gt;
+
+The preceding test-archive gap descriptions predate the batch archive cutover.
+The writer now uses a SUT-qualified root and a basename-plus-hash batch id;
+the mother `.gitignore` makes the frozen tree trackable. Existing instances
+must merge their own ignore rules on upgrade. Browser summaries and report
+paths remain separate from the batch layout. See the
+[test archive specification](docs/specs/asc/test-archive.md) for the current
+contract and limitations.
+
+&lt;/proposal-2026-12-01&gt;
+
 &lt;proposal-2026-11-27&gt;
 
 Active producers still use plural paths such as `data/logs/` and `data/threads/`
@@ -873,6 +907,14 @@ ships. Browser summaries (`data/test/result/$kind/$instance_id.txt`) are a
 separate layout outside that cutover.
 
 &lt;/proposal-2026-11-30&gt;
+
+&lt;proposal-2026-12-01&gt;
+
+The preceding flat-writer statement is historical: batch archives now use
+`data/test/result/$sut/$scope/$batch/`. Browser summaries remain separate.
+See [Test results](#test-results) for the current layout.
+
+&lt;/proposal-2026-12-01&gt;
 
 ### ASC state files
 
@@ -973,6 +1015,37 @@ merge the instance `.gitignore`). Not the same as the workflow table’s older
 [test-archive.md](docs/specs/asc/test-archive.md).
 
 &lt;/proposal-2026-11-30&gt;
+
+&lt;proposal-2026-12-01&gt;
+
+The batch writer now stores live results under
+`data/test/result/$sut/$scope/$batch/`, with a matching frozen lookup under
+`data/test/frozen/`. `$sut` identifies the system under test relative to the
+archive owner; `$scope` identifies the entry point; `$batch` combines the batch
+directory basename and a hash of its path. A batch contains its output,
+summary, suite states, and per-run case and assertion evidence. Partial reruns
+replace the executed suite's generation while retaining other suites.
+
+For example, the core batch has this shape (`$run_id` identifies an attempt):
+
+```text
+data/test/result/local/test/core/$batch/
+├── output.txt
+├── summary.yml
+├── state/$suite
+└── attempts/$run_id/$suite/$case/
+    ├── case.yml
+    └── assertion-NNNNNN.yml
+```
+
+Live results are ignored by the mother `.gitignore`; frozen evidence is
+trackable there. Existing instances must merge the upstream ignore rules into
+their own `.gitignore`. Browser summaries still use their separate
+`data/test/result/$kind/$instance_id.txt` layout. The earlier flat-path
+description above is historical. See the
+[test archive specification](docs/specs/asc/test-archive.md) for the contract.
+
+&lt;/proposal-2026-12-01&gt;
 
 - Results `data/test/result`
 - "Frozen" results `data/test/frozen`

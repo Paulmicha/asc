@@ -306,6 +306,15 @@ f_test_results_write_assertion_leaf() {
 ##
 # Write case.yml for a captured case.
 #
+# @param $1 suite
+# @param $2 case
+# @param $3 outcome
+# @param $4 complete 0|1
+# @param $5 reason
+# @param $6 assertion_count
+# @param $7 capture_ok 0|1
+# @param $8 [optional] lifecycle_failed 0|1
+#
 f_test_results_write_case_yml() {
   local suite="$1"
   local case_name="$2"
@@ -314,6 +323,7 @@ f_test_results_write_case_yml() {
   local reason="$5"
   local assertion_count="$6"
   local capture_ok="$7"
+  local lifecycle_failed="${8:-0}"
   local case_dir
 
   case_dir="${test_results_root}/attempts/${test_results_run_id}/${suite}/${case_name}"
@@ -331,6 +341,7 @@ f_test_results_write_case_yml() {
     fi
     echo "assertion_count: ${assertion_count}"
     echo "capture_ok: ${capture_ok}"
+    echo "lifecycle_failed: ${lifecycle_failed}"
   } > "${case_dir}/case.yml" || return $?
 }
 
@@ -456,22 +467,35 @@ f_test_result_event() {
 ##
 # Consume a capture event stream file into archive leaves + case.yml.
 #
+# Validates consecutive sequence numbers, process identity, suite_begin/suite_end,
+# and phase ordering. Incomplete or invalid streams fail closed (no trusted PASS).
+#
 # @param $1 suite stem
 # @param $2 event file
 #
 f_test_results_consume_event_file() {
   local suite="$1"
   local event_file="$2"
-  local line version seq type phase case_name outcome pid message
+  local line version seq type phase case_name outcome pid message rest
   local current='' begin=0 end=0
   local failed=0 skipped=0 passed=0
   local lifecycle_failed=0 complete=1 capture_ok=1
   local setup_done=0 test_done=0 teardown_done=0
   local case_outcome case_complete case_reason
+  local expected_seq=0 stream_pid='' suite_begin_seen=0 suite_end_seen=0
+  local suite_setup_done=0 suite_teardown_done=0 suite_lifecycle_failed=0
+  local last_case_phase='' stream_invalid=0
 
   [[ -f "$event_file" ]] || {
     test_results_capture_failed=1
     return 1
+  }
+
+  mark_stream_invalid() {
+    stream_invalid=1
+    test_results_capture_failed=1
+    complete=0
+    capture_ok=0
   }
 
   flush_case() {
@@ -480,7 +504,7 @@ f_test_results_consume_event_file() {
     if [[ "$begin" -ne 1 || "$end" -ne 1 || "$setup_done" -ne 1 || "$test_done" -ne 1 || "$teardown_done" -ne 1 ]]; then
       complete=0
     fi
-    if [[ "${test_results_capture_failed:-0}" -eq 1 ]]; then
+    if [[ "${test_results_capture_failed:-0}" -eq 1 || "$stream_invalid" -eq 1 ]]; then
       capture_ok=0
       complete=0
     fi
@@ -489,7 +513,7 @@ f_test_results_consume_event_file() {
       "$failed" "$skipped" "$passed" "$complete" "$lifecycle_failed"
     f_test_results_write_case_yml \
       "$suite" "$current" "$case_outcome" "$case_complete" "$case_reason" \
-      "$((failed + skipped + passed))" "$capture_ok" || return $?
+      "$((failed + skipped + passed))" "$capture_ok" "$lifecycle_failed" || return $?
 
     current=''
     begin=0
@@ -503,6 +527,7 @@ f_test_results_consume_event_file() {
     setup_done=0
     test_done=0
     teardown_done=0
+    last_case_phase=''
   }
 
   while IFS= read -r line || [[ -n "$line" ]]; do
@@ -511,8 +536,7 @@ f_test_results_consume_event_file() {
     version="${line%% *}"
     rest="${line#* }"
     [[ "$version" == 'v1' ]] || {
-      test_results_capture_failed=1
-      complete=0
+      mark_stream_invalid
       continue
     }
 
@@ -530,6 +554,18 @@ f_test_results_consume_event_file() {
     message="${rest#* }"
     [[ "$message" == "$pid" ]] && message=''
 
+    if [[ ! "$seq" =~ ^[1-9][0-9]*$ ]] || [[ "$seq" -ne $((expected_seq + 1)) ]]; then
+      mark_stream_invalid
+    else
+      expected_seq="$seq"
+    fi
+
+    if [[ -z "$stream_pid" ]]; then
+      stream_pid="$pid"
+    elif [[ "$pid" != "$stream_pid" ]]; then
+      mark_stream_invalid
+    fi
+
     ASC_TEST_EVENT_TYPE="$type"
     ASC_TEST_EVENT_SUITE="$suite"
     ASC_TEST_EVENT_CASE="$case_name"
@@ -540,24 +576,84 @@ f_test_results_consume_event_file() {
     f_test_result_event || test_results_capture_failed=1
 
     case "$type" in
+      suite_begin)
+        if [[ "$suite_begin_seen" -eq 1 || "$suite_end_seen" -eq 1 || -n "$current" ]]; then
+          mark_stream_invalid
+        fi
+        suite_begin_seen=1
+        ;;
+      suite_end)
+        if [[ "$suite_begin_seen" -ne 1 || "$suite_end_seen" -eq 1 || -n "$current" ]]; then
+          mark_stream_invalid
+        fi
+        suite_end_seen=1
+        ;;
       case_begin)
+        if [[ "$suite_begin_seen" -ne 1 || "$suite_end_seen" -eq 1 || "$suite_teardown_done" -eq 1 ]]; then
+          mark_stream_invalid
+        fi
         flush_case || return $?
         current="$case_name"
         begin=1
+        last_case_phase=''
+        ;;
+      phase_begin)
+        if [[ "$phase" == 'suite_setup' || "$phase" == 'suite_teardown' ]]; then
+          if [[ "$suite_begin_seen" -ne 1 || -n "$current" ]]; then
+            mark_stream_invalid
+          fi
+        elif [[ -n "$current" && ( "$case_name" == "$current" || "$case_name" == '-' ) ]]; then
+          :
+        fi
         ;;
       phase_end)
-        # Ignore suite-level / unmatched phase events; do not poison completeness.
+        if [[ "$phase" == 'suite_setup' || "$phase" == 'suite_teardown' ]]; then
+          if [[ "$suite_begin_seen" -ne 1 || -n "$current" ]]; then
+            mark_stream_invalid
+          fi
+          if [[ "$phase" == 'suite_setup' ]]; then
+            suite_setup_done=1
+          else
+            suite_teardown_done=1
+          fi
+          if [[ "$outcome" != '0' && -n "$outcome" && "$outcome" != '-' ]]; then
+            suite_lifecycle_failed=1
+            mark_stream_invalid
+          fi
+          continue
+        fi
+
         [[ -n "$current" && "$current" == "$case_name" ]] || continue
+
         case "$phase" in
-          setup) setup_done=1 ;;
-          test) test_done=1 ;;
-          teardown) teardown_done=1 ;;
+          setup)
+            [[ -z "$last_case_phase" ]] || mark_stream_invalid
+            setup_done=1
+            last_case_phase='setup'
+            ;;
+          test)
+            [[ "$last_case_phase" == 'setup' ]] || mark_stream_invalid
+            test_done=1
+            last_case_phase='test'
+            ;;
+          teardown)
+            [[ "$last_case_phase" == 'test' ]] || mark_stream_invalid
+            teardown_done=1
+            last_case_phase='teardown'
+            ;;
         esac
         if [[ "$outcome" != '0' && -n "$outcome" && "$outcome" != '-' ]]; then
           lifecycle_failed=1
         fi
         ;;
       assertion)
+        if [[ "$case_name" == '-' || -z "$case_name" ]]; then
+          if [[ "$outcome" == 'FAIL' ]]; then
+            suite_lifecycle_failed=1
+            mark_stream_invalid
+          fi
+          continue
+        fi
         [[ -n "$current" && "$current" == "$case_name" ]] || continue
         case "$outcome" in
           FAIL) failed=$((failed + 1)) ;;
@@ -570,17 +666,23 @@ f_test_results_consume_event_file() {
           end=1
         else
           complete=0
+          mark_stream_invalid
         fi
         flush_case || return $?
         ;;
       capture_fail)
-        test_results_capture_failed=1
-        complete=0
+        mark_stream_invalid
         ;;
     esac
   done <"$event_file"
 
   flush_case || return $?
+
+  if [[ "$suite_begin_seen" -ne 1 || "$suite_end_seen" -ne 1 \
+    || "$suite_setup_done" -ne 1 || "$suite_teardown_done" -ne 1 \
+    || "$suite_lifecycle_failed" -eq 1 || "$stream_invalid" -eq 1 ]]; then
+    test_results_capture_failed=1
+  fi
 }
 
 ##
@@ -612,6 +714,99 @@ f_test_results_suite_publish() {
 }
 
 ##
+# Derive a case outcome from assertion leaves + case.yml lifecycle fields.
+#
+# Sets: case_outcome case_complete case_reason
+#
+# @param $1 case directory containing case.yml and assertion-*.yml
+#
+f_test_results_derive_case_from_dir() {
+  local case_dir="$1"
+  local case_file="${case_dir}/case.yml"
+  local line leaf outcome='' complete='0' capture_ok='1' lifecycle_failed=0
+  local failed=0 skipped=0 passed=0 leaf_count=0 assertion_count=''
+  local leaf_protocol='' leaf_phase='' leaf_seq='' leaf_run_id=''
+
+  case_outcome='UNKNOWN'
+  case_complete=0
+  case_reason='missing_case'
+
+  [[ -f "$case_file" ]] || return 1
+
+  if ! grep -qx 'protocol: event-v1' "$case_file"; then
+    case_reason='invalid_protocol'
+    return 0
+  fi
+
+  while IFS= read -r line || [[ -n "$line" ]]; do
+    [[ "$line" == complete:* ]] && complete="${line#*: }"
+    [[ "$line" == capture_ok:* ]] && capture_ok="${line#*: }"
+    [[ "$line" == lifecycle_failed:* ]] && lifecycle_failed="${line#*: }"
+    [[ "$line" == assertion_count:* ]] && assertion_count="${line#*: }"
+    [[ "$line" == reason:* ]] && case_reason="${line#*: }"
+  done <"$case_file"
+
+  for leaf in "$case_dir"/assertion-*.yml; do
+    [[ -f "$leaf" ]] || continue
+    outcome=''
+    leaf_protocol=''
+    leaf_phase=''
+    leaf_seq=''
+    leaf_run_id=''
+    while IFS= read -r line || [[ -n "$line" ]]; do
+      [[ "$line" == protocol:* ]] && leaf_protocol="${line#*: }"
+      [[ "$line" == run_id:* ]] && leaf_run_id="${line#*: }"
+      [[ "$line" == phase:* ]] && leaf_phase="${line#*: }"
+      [[ "$line" == seq:* ]] && leaf_seq="${line#*: }"
+      [[ "$line" == outcome:* ]] && outcome="${line#*: }"
+    done <"$leaf"
+    if [[ "$leaf_protocol" != 'event-v1' \
+      || -z "$leaf_run_id" \
+      || -z "$leaf_phase" \
+      || ! "$leaf_seq" =~ ^[1-9][0-9]*$ ]]; then
+      case_outcome='UNKNOWN'
+      case_complete=0
+      case_reason='invalid_assertion'
+      return 0
+    fi
+    case "$outcome" in
+      FAIL) failed=$((failed + 1)) ;;
+      SKIP) skipped=$((skipped + 1)) ;;
+      PASS) passed=$((passed + 1)) ;;
+      *)
+        case_outcome='UNKNOWN'
+        case_complete=0
+        case_reason='invalid_assertion'
+        return 0
+        ;;
+    esac
+    leaf_count=$((leaf_count + 1))
+  done
+
+  if [[ "$capture_ok" == '0' || "$capture_ok" == 'false' ]]; then
+    complete=0
+  fi
+  if [[ "$complete" == '1' || "$complete" == 'true' ]]; then
+    complete=1
+  else
+    complete=0
+  fi
+  if [[ "$lifecycle_failed" == '1' || "$lifecycle_failed" == 'true' ]]; then
+    lifecycle_failed=1
+  else
+    lifecycle_failed=0
+  fi
+
+  if [[ ! "$assertion_count" =~ ^[0-9]+$ || "$leaf_count" -ne "$assertion_count" ]]; then
+    complete=0
+    case_reason='assertion_count_mismatch'
+  fi
+
+  f_test_results_derive_case_outcome \
+    "$failed" "$skipped" "$passed" "$complete" "$lifecycle_failed"
+}
+
+##
 # Read case outcome from a published generation under a batch root.
 #
 # @param $1 batch root (result or frozen)
@@ -622,7 +817,8 @@ f_test_results_case_status_from_root() {
   local root="$1"
   local suite="$2"
   local case_name="$3"
-  local state_file status generation case_file line outcome='' complete='true'
+  local state_file status generation case_dir
+  local case_outcome case_complete case_reason
 
   state_file="${root}/state/${suite}"
   if [[ ! -f "$state_file" ]]; then
@@ -639,13 +835,9 @@ f_test_results_case_status_from_root() {
       return 0
       ;;
     INCOMPLETE)
-      case_file="${root}/attempts/${generation}/${suite}/${case_name}/case.yml"
-      if [[ -f "$case_file" ]]; then
-        while IFS= read -r line || [[ -n "$line" ]]; do
-          [[ "$line" == outcome:* ]] && outcome="${line#*: }"
-          [[ "$line" == complete:* ]] && complete="${line#*: }"
-        done <"$case_file"
-        if [[ "$outcome" == 'FAIL' ]]; then
+      case_dir="${root}/attempts/${generation}/${suite}/${case_name}"
+      if [[ -d "$case_dir" ]] && f_test_results_derive_case_from_dir "$case_dir"; then
+        if [[ "$case_outcome" == 'FAIL' ]]; then
           echo 'FAIL'
           return 0
         fi
@@ -654,31 +846,20 @@ f_test_results_case_status_from_root() {
       return 0
       ;;
     COMPLETE)
-      case_file="${root}/attempts/${generation}/${suite}/${case_name}/case.yml"
-      if [[ ! -f "$case_file" ]]; then
+      case_dir="${root}/attempts/${generation}/${suite}/${case_name}"
+      if [[ ! -f "${case_dir}/case.yml" ]]; then
         echo 'MISSING'
         return 0
       fi
-      while IFS= read -r line || [[ -n "$line" ]]; do
-        [[ "$line" == protocol:* ]] || continue
-      done <"$case_file"
-      if ! grep -qx 'protocol: event-v1' "$case_file"; then
+      f_test_results_derive_case_from_dir "$case_dir" || {
+        echo 'UNKNOWN'
+        return 0
+      }
+      if [[ "$case_complete" -ne 1 && "$case_outcome" != 'FAIL' ]]; then
         echo 'UNKNOWN'
         return 0
       fi
-      while IFS= read -r line || [[ -n "$line" ]]; do
-        [[ "$line" == outcome:* ]] && outcome="${line#*: }"
-        [[ "$line" == complete:* ]] && complete="${line#*: }"
-      done <"$case_file"
-      if [[ "$complete" == '0' || "$complete" == 'false' ]]; then
-        if [[ "$outcome" == 'FAIL' ]]; then
-          echo 'FAIL'
-        else
-          echo 'UNKNOWN'
-        fi
-        return 0
-      fi
-      echo "${outcome:-UNKNOWN}"
+      echo "${case_outcome:-UNKNOWN}"
       return 0
       ;;
     *)
@@ -719,16 +900,24 @@ f_test_results_case_status() {
     return 0
   fi
 
+  # A completed live suite replaces the entire case set. Missing cases stay
+  # absent — do not revive them from frozen. Frozen applies only when there is
+  # no live suite evidence for this batch/attempt boundary.
+  if [[ -f "${root}/state/${suite}" ]]; then
+    local live_status=''
+    f_test_results_state_field "${root}/state/${suite}" 'status' 'live_status'
+    if [[ "$live_status" == 'COMPLETE' ]]; then
+      echo 'MISSING'
+      return 0
+    fi
+    if [[ "$live_status" == 'IN_PROGRESS' || "$live_status" == 'INCOMPLETE' ]]; then
+      echo 'UNKNOWN'
+      return 0
+    fi
+  fi
+
   frozen="${root/data\/test\/result/data\/test\/frozen}"
   if [[ "$frozen" != "$root" && -d "$frozen" ]]; then
-    local live_status=''
-    if [[ -f "${root}/state/${suite}" ]]; then
-      f_test_results_state_field "${root}/state/${suite}" 'status' 'live_status'
-      if [[ "$live_status" == 'IN_PROGRESS' || "$live_status" == 'INCOMPLETE' ]]; then
-        echo 'UNKNOWN'
-        return 0
-      fi
-    fi
     f_test_results_case_status_from_root "$frozen" "$suite" "$case_name"
     return 0
   fi
@@ -737,13 +926,14 @@ f_test_results_case_status() {
 }
 
 ##
-# Regenerate batch summary.yml from suite states + case.yml files.
+# Regenerate batch summary.yml from suite states + assertion leaves.
 #
 f_test_results_regenerate_summary() {
   local root="${1:-$test_results_root}"
   local batch_exit="${2:-0}"
   local state_file suite generation status case_dir case_name outcome line
   local temp_file
+  local case_outcome case_complete case_reason
   local -a lines_arr=()
 
   [[ -d "$root/state" ]] || return 0
@@ -764,9 +954,12 @@ f_test_results_regenerate_summary() {
       case_name="${case_dir##*/}"
       [[ -f "${case_dir}/case.yml" ]] || continue
       outcome='UNKNOWN'
-      while IFS= read -r line || [[ -n "$line" ]]; do
-        [[ "$line" == outcome:* ]] && outcome="${line#*: }"
-      done <"${case_dir}/case.yml"
+      if f_test_results_derive_case_from_dir "$case_dir"; then
+        outcome="$case_outcome"
+        if [[ "$case_complete" -ne 1 && "$outcome" != 'FAIL' ]]; then
+          outcome='UNKNOWN'
+        fi
+      fi
       if [[ "$status" == 'INCOMPLETE' && "$outcome" != 'FAIL' ]]; then
         outcome='UNKNOWN'
       fi

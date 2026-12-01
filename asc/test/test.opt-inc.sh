@@ -404,6 +404,52 @@ f_test_case_registry_index() {
 }
 
 ##
+# Resolve ASC_TEST_SCOPE from the calling entry-point script when unset.
+#
+# Walks BASH_SOURCE against discovered entry points (sp_pairs_arr). Public test
+# actions should still set ASC_TEST_SCOPE explicitly; this keeps pre-cutover
+# entry points that call f_test_batch_exec directly from failing closed at
+# archive init.
+#
+# @return 0 when scope is set; 1 when it cannot be resolved
+#
+f_test_scope_ensure_from_caller() {
+  local frame script normalized j
+
+  if [[ -n "${ASC_TEST_SCOPE:-}" ]]; then
+    return 0
+  fi
+
+  local pivots_arr=() real_scripts_arr=() sp_pairs_arr=()
+
+  f_make_list_entry_points
+
+  for frame in "${BASH_SOURCE[@]}"; do
+    [[ -n "$frame" ]] || continue
+    script="${frame#./}"
+    for j in "${!real_scripts_arr[@]}"; do
+      normalized="${real_scripts_arr[j]#./}"
+      if [[ "$script" == "$normalized" || "$script" == */"$normalized" || "$normalized" == "$script" ]]; then
+        ASC_TEST_SCOPE="${sp_pairs_arr[j]}"
+        export ASC_TEST_SCOPE
+        return 0
+      fi
+      # Absolute vs project-relative match.
+      if [[ "$script" == *"/${normalized}" && -n "$normalized" ]]; then
+        ASC_TEST_SCOPE="${sp_pairs_arr[j]}"
+        export ASC_TEST_SCOPE
+        return 0
+      fi
+    done
+  done
+
+  echo "Error in f_test_scope_ensure_from_caller(): ASC_TEST_SCOPE is unset and no calling entry point was found." >&2
+  echo "-> Public test actions must export ASC_TEST_SCOPE (subject/action path), or call f_test_batch_exec from a discovered entry-point script." >&2
+
+  return 1
+}
+
+##
 # Run a single discovered test case for a batch.
 #
 # @param $1 batch make task
@@ -417,6 +463,8 @@ f_test_run_case() {
   local i='' mode='' batch_dir='' batch_script='' runner='' test_file=''
   local exit_code=0
   local registry_scope=''
+  local pivots_arr=() real_scripts_arr=() sp_pairs_arr=()
+  local j='' discovered_scope=''
 
   f_test_case_cache_load || true
 
@@ -435,21 +483,19 @@ f_test_run_case() {
     ASC_TEST_SCOPE="$registry_scope"
     export ASC_TEST_SCOPE
   fi
-  ASC_TEST_SUT="${ASC_TEST_SUT:-local}"
-  export ASC_TEST_SUT
 
-  if [[ -z "$mode" ]]; then
-    local pivots_arr=() real_scripts_arr=()
-    local j=''
-
+  if [[ -z "$mode" || -z "${ASC_TEST_SCOPE:-}" ]]; then
     f_make_list_entry_points
     for j in "${!pivots_arr[@]}"; do
       if [[ "${pivots_arr[j]}" == "$batch_task" ]]; then
-        batch_script="${real_scripts_arr[j]}"
+        [[ -z "$batch_script" ]] && batch_script="${real_scripts_arr[j]}"
+        discovered_scope="${sp_pairs_arr[j]:-}"
         break
       fi
     done
+  fi
 
+  if [[ -z "$mode" ]]; then
     if [[ -z "$batch_script" ]]; then
       echo >&2
       echo "Error in f_test_run_case() - unknown batch task '$batch_task'." >&2
@@ -467,6 +513,23 @@ f_test_run_case() {
       echo "Error in f_test_run_case() - unknown case '$case_stem' for batch '$batch_task'." >&2
       echo >&2
       return 1
+    fi
+  fi
+
+  if f_test_results_enabled; then
+    if [[ -z "${ASC_TEST_SCOPE:-}" && -n "$discovered_scope" ]]; then
+      ASC_TEST_SCOPE="$discovered_scope"
+      export ASC_TEST_SCOPE
+    fi
+
+    if [[ -z "${ASC_TEST_SCOPE:-}" ]]; then
+      f_test_scope_ensure_from_caller || return $?
+    fi
+
+    # Unset defaults to local in batch_begin; explicit empty must fail validation.
+    if ! [[ -v ASC_TEST_SUT ]]; then
+      ASC_TEST_SUT='local'
+      export ASC_TEST_SUT
     fi
   fi
 
@@ -583,6 +646,15 @@ f_test_batch_exec() {
     echo "-> Aborting." >&2
     echo >&2
     exit 1
+  fi
+
+  if f_test_results_enabled; then
+    f_test_scope_ensure_from_caller || return $?
+    # Unset defaults to local in batch_begin; explicit empty must fail validation.
+    if ! [[ -v ASC_TEST_SUT ]]; then
+      ASC_TEST_SUT='local'
+      export ASC_TEST_SUT
+    fi
   fi
 
   f_test_results_batch_begin "$p_dir" 0 || return $?

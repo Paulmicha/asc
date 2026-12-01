@@ -46,7 +46,8 @@ data/test/frozen/$sut/$scope/$batch/
 ### Instance qualifier (SUT)
 
 1. Unset `ASC_TEST_SUT` means `local` only when the action is invoked without an
-   explicit remote target.
+   explicit remote target. An explicitly empty value must not be coerced to
+   `local` before archive initialization; reject it.
 2. A remote-targeting action must set `ASC_TEST_SUT` to the configured remote id
    before archive initialization. Fail closed if it cannot determine the id.
 3. Qualifiers are interpreted **relative to the archive owner**. A harness that
@@ -66,6 +67,19 @@ initialization requires a non-empty scope. The generated individual-case
 registry stores the same scope for that entry point. Do not reconstruct scope
 by splitting Make target hyphens.
 
+**Migration / compatibility:** Prefer an explicit `ASC_TEST_SCOPE` on every
+public test action (see the builder `test_group` template). When archiving is
+enabled and scope is unset, `f_test_batch_exec` and individual-case fallback
+resolve it from the calling discovered entry-point script’s subject/action
+pair (`sp_pair`). That keeps pre-cutover actions that call `f_test_batch_exec`
+directly working without inventing a scope from the batch directory basename.
+If no calling entry point can be matched, archive init still fails closed.
+When `ASC_TEST_RESULTS=0`, scope discovery is skipped so plain test execution
+does not depend on archive context. Hook implementations should inherit scope
+from their entry point rather than overriding it. After upgrade, regenerate
+the test-case registry (`make reinit`) so cached rows include scopes; stale
+pre-scope caches fall back to the same entry-point discovery.
+
 ### Evidence protocol (`event-v1`)
 
 Assertion leaves plus lifecycle / completeness records are the source of truth.
@@ -74,7 +88,7 @@ Summaries are derived caches.
 | Record | Role |
 |---|---|
 | `assertion-NNNNNN.yml` | One assertion: phase, sequence, outcome, optional diagnostic, run id, protocol. |
-| `case.yml` | Case begin/end, per-phase completion and return status, expected assertion count, capture status, derived outcome, `complete` flag. |
+| `case.yml` | Case begin/end, per-phase completion and return status, expected assertion count, capture status, `lifecycle_failed`, derived outcome, `complete` flag. Stored `outcome` is a cache; readers re-derive from assertion leaves plus lifecycle/completeness fields, and require leaf count to match `assertion_count` with required leaf metadata (`protocol`, `run_id`, `phase`, `seq`, `outcome`) before trusting `PASS`. |
 | `state/$suite` | Suite attempt state: `IN_PROGRESS`, `COMPLETE`, or `INCOMPLETE`, plus generation (`$run_id`). |
 | `batch.yml` / `summary.yml` | Batch metadata and derived suite/case rollups. |
 
@@ -124,13 +138,20 @@ The replacement boundary is the **executed suite** (one `*.test.sh` file).
 Incomplete attempts never yield trusted `PASS`. An in-progress or incomplete
 live attempt also blocks frozen PASS fallback for that suite. A completed rerun
 replaces the suite’s entire case set; absent cases are removed, not merged.
+Event streams must include consecutive sequence numbers (next expected integer,
+no gaps), a stable producer PID, `suite_begin` / `suite_end`, and ordered
+suite/case phases; truncated, gapped, or invalid streams publish `INCOMPLETE`
+only.
 
 ### Frozen fallback
 
 Lookup uses the same `$sut/$scope/$batch` under `data/test/frozen/`. Unscoped
 legacy `data/test/frozen/$batch_slug.txt` and wrong-qualifier trees are not
-trusted. After Git conflict resolution, regenerate summaries from the working
-tree including uncommitted leaf edits.
+trusted. Frozen applies only when there is **no** live suite state for that
+batch boundary. A live `COMPLETE` suite that lacks a case must not revive that
+case from frozen; live `IN_PROGRESS` / `INCOMPLETE` blocks frozen PASS.
+After Git conflict resolution, regenerate summaries from the working tree
+including uncommitted leaf edits.
 
 ### Ignore policy
 
