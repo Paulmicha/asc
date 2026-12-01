@@ -775,7 +775,7 @@ The table below describes the **desired layout**. Test result and frozen-result 
 | Remote frozen test results | `asc/test` | `data/test/frozen/$remote_id` | `data/test/frozen/$remote_id/$scope/$artifact`<br>`data/test/frozen/$remote_id/$scope/$test_batch/$test_suite/$test_case/$artifact` | `data/test/frozen/preprod/test/core/summary.yml`<br>`data/test/frozen/preprod/test/core/core/utilities/test_archive_partial_merge/assertion-001.txt` |
 | Local test reports | `asc/test` | `data/test/report/local` | `data/test/report/local/$scope/$test_batch/$artifact` | `data/test/report/local/test/core/core/report.md` |
 | Remote test reports | `asc/test` | `data/test/report/$remote_id` | `data/test/report/$remote_id/$scope/$test_batch/$artifact` | `data/test/report/preprod/test/core/core/report.md` |
-| Browser test summaries | `asc/test` | `data/test/browser-summary` | `data/test/browser-summary/$kind/$instance_id.txt` | `data/test/browser-summary/browser/local.txt` |
+| Browser test summaries | `asc/test` | `data/test/result/local`<br>`data/test/result/$remote_id` | `data/test/result/local/$scope/$artifact`<br>`data/test/result/$remote_id/$scope/$artifact` | `data/test/result/local/test/browser/summary.yml`<br>`data/test/result/preprod/test/browser/summary.yml` |
 | Local hosts | `asc/host` | `data/host/local` | `data/host/local/$host.yml` | `data/host/local/foobar.local-domain.home.arpa.yml` |
 | Remote hosts | `asc/extensions/remote/remote/host` | `data/host/remote` | `data/host/remote/$host.yml` | `data/host/remote/foobar.remote-domain.com.yml` |
 | Local project instances | `asc/instance` | `data/instance/local` | `data/instance/local/$instance.yml` | `data/instance/local/foobar.yml` |
@@ -817,9 +817,9 @@ The assertion leaf files are the **source of truth**. Each higher-level summary 
 
 For frozen results, Git tracks the evidence and its history. When local and upstream leaf changes conflict, they are resolved through Git’s normal merge process. Summaries are then regenerated from the resulting local working tree, including uncommitted additions, edits, and deletions.
 
-`$scope` is `$subject/$action` or `$subject/$object/$action`; `test/core` illustrates the `test-core` entry point. For test archives, `local` and `$remote_id` identify the **system under test**, regardless of where the test runs.
+`$scope` is `$subject/$action` or `$subject/$object/$action`; `test/core` illustrates the `test-core` entry point. Browser summaries follow the same scoped hierarchy; `test/browser` is an illustrative entry-point scope, not a claim that the action exists. For test archives, `local` and `$remote_id` identify the **system under test**, regardless of where the test runs.
 
-The report-per-batch layout and separate browser-summary pivot remain proposed choices. The remote-instance row retains the domain-based layout from your version; its relationship to `$remote_id` and generated remote definitions remains to be settled.
+The report-per-batch layout remains a proposed choice. The remote-instance row retains the domain-based layout from your version; its relationship to `$remote_id` and generated remote definitions remains to be settled.
 
 &lt;/proposal-2026-12-01&gt;
 
