@@ -9,6 +9,12 @@
 #
 # Convention : functions names are all prefixed by "f".
 #
+# Exceptions :
+# - throw
+# - notice
+# - i_am_su
+# - wait_for
+#
 
 ##
 # ASC "exceptions" handling. Exits immediately.
@@ -60,6 +66,52 @@ throw() {
   hook -s 'instance' -p 'post' -a 'throw' -v "$VARIANTS"
 
   exit $CODE
+}
+
+##
+# Same as throw() but does not exit.
+#
+# Mutable scoped env vars :
+#
+# @var ARGS : String : all arguments passed (as string).
+#   Defaults to "$@".
+#
+# @var LV : String : log level.
+#   Defaults to 'info'.
+#
+# @var HANDLER : String : arbitrary hook variant variable to differenciate how
+#   to record (or not) the "exception".
+#   Defaults to 'echo'.
+#
+# @var VARIANTS : String : space-separated hooks variants' variable names.
+#   Defaults to 'LV HANDLER HOST_TYPE'.
+#
+# The 'notice' action triggers a 'pre'-prefixed hook before triggering the
+# normal (unprefixed) hook. Same after ('post'-prefixed hook).
+#
+# To list all the possible paths that can be used among which existing files_arr
+# will be sourced when the hook is triggered, run (in this order) :
+# $ make hook-debug s:instance p:pre a:notice v:LV HANDLER HOST_TYPE
+# $ make hook-debug s:instance a:notice v:LV HANDLER HOST_TYPE
+# $ make hook-debug s:instance p:post a:notice v:LV HANDLER HOST_TYPE
+#
+# @see asc/instance/notice.sh
+#
+# @example
+#   # Defaults to : echo "Hello world" >&2 ; exit 1
+#   # @see asc/instance/notice.echo.hook.sh
+#   notice "Hello world"
+#
+notice() {
+  export ARGS="$@"
+
+  export LV="${LV:-v}"
+  export HANDLER="${HANDLER:-echo}"
+  export VARIANTS="${VARIANTS:-LV HANDLER HOST_TYPE}"
+
+  hook -s 'instance' -p 'pre' -a 'notice' -v "$VARIANTS"
+  hook -s 'instance' -a 'notice' -v "$VARIANTS"
+  hook -s 'instance' -p 'post' -a 'notice' -v "$VARIANTS"
 }
 
 ##
