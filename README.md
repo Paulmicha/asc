@@ -785,7 +785,7 @@ The table below describes the **desired layout**. Test result and frozen-result 
 | Logs | `asc/log` | `data/log` | `data/log/$scope/YYYY/MM/DD/HH.MM.SS.MS.$log_name.txt`<br>`data/log/$scope/$log_name.yml` | todo |
 | Thread state | `asc/thread` | `data/thread` | `data/thread/$entry.yml`<br>`data/thread/$entry.lock` | `data/thread/run-agent.yml`<br>`data/thread/run-agent.lock` |
 | Instance file registry | `asc/extensions/file_registry` | `data/asc/registry` | `data/asc/registry/.$slug.reg` | `data/asc/registry/.software.reg` |
-| Host file registry* | `asc/extensions/file_registry` | `$HOME/.local/state/asc/registry` | todo |
+| Host file registry* | `asc/extensions/file_registry` | `$HOME/.local/state/asc/registry`<br>`FILE_REGISTRY_HOST_LEVEL_PATH` allows to override this path. | todo |
 
 * : exception : host-level file registry data dir lives outside the local project instance tree *by design*.
 
