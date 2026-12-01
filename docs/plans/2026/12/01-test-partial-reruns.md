@@ -3,7 +3,8 @@
 Status: draft
 
 **Date:** 2026-12-01  
-**Prerequisite:** docs/plans/2026/12/01-test-refactor.md
+**Parent:** [Test refactor](01-test-refactor.md). This is its partial-rerun
+subplan; shared decisions and sequencing are coordinated there.
 
 ## Goal
 
@@ -75,4 +76,5 @@ Extend the existing [partial-rerun tests](/home/paul/Documents/asc/asc/test/core
 7. Run two writers against the same batch: the second is rejected or serialized as specified, and cannot mix generations.
 8. Verify that a stale summary and an old frozen PASS cannot override a newer `IN_PROGRESS` or incomplete live attempt.
 
-This closes the preservation and invalidation decision for the leaf-based design, while leaving the existing plan’s qualifier, scope and frozen migration decisions to be settled alongside it.
+This proposes preservation and invalidation for the leaf-based design; the
+parent plan tracks their ratification alongside qualifier, scope and migration.

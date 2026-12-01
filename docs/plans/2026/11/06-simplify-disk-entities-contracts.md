@@ -83,7 +83,7 @@ Core subjects are always scanned: `git`, `host`, `instance`, `thread`, `log`, `m
 
 ## 3. Everything ASC writes
 
-Paths are relative to `$PROJECT_DOCROOT` unless they start with `$HOME`. `make cc` deletes `data/asc/cache/` only. `make uninit` also deletes `.env`, `data/asc/globals.sh`, `data/asc/pivots.mk`, a leftover `data/asc/generated.mk`, and generated Compose YAML when that hook runs. Logs, threads, the registry, software state, cron scripts, and `data/entities/` survive both.
+Paths are relative to `$PROJECT_DOCROOT` unless they start with `$HOME`. `make cc` deletes `data/asc/cache/` only (keeps `data/asc/active.sh`). `make uninit` also deletes `.env`, `data/asc/globals.sh`, `data/asc/pivots.mk`, `data/asc/active.sh`, a leftover `data/asc/generated.mk`, and generated Compose YAML when that hook runs. Logs, threads, the registry, software state, cron scripts, and `data/entities/` survive both.
 
 ### 3.1 Bootstrap and init, in this checkout
 

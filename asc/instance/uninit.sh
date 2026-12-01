@@ -31,6 +31,9 @@ purge_list_arr+=('data/asc/globals.sh')
 purge_list_arr+=('data/asc/pivots.mk')
 purge_list_arr+=('data/asc/generated.mk')
 
+# Primitives discovery cache (outside data/asc/cache after relocation).
+purge_list_arr+=('data/asc/active.sh')
+
 # Let extensions clean up their own generated files and/or alter the purge_list_arr.
 hook -s 'instance' -a 'uninit' -v 'STACK_VERSION PROVISION_USING HOST_TYPE INSTANCE_TYPE'
 

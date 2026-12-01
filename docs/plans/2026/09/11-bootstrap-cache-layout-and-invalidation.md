@@ -176,14 +176,15 @@ Unchanged policy, restated so layout changes do not silently expand `cc`:
 
 | Artifact | `make cc` | `make reinit` / init | `make uninit` |
 |---|---|---|---|
-| `cache/core/active.sh`, `cache/core/stamp` | wipe | rewrite | wipe (via cache dir) |
+| `data/asc/active.sh` | **keep** | rewrite on stamp miss | wipe (`purge_list_arr`) |
+| `cache/core/stamp` | wipe | rewrite | wipe (via cache dir) |
 | `cache/hook/` | wipe | refill on next hook miss / warmup | wipe |
 | `cache/pivots.sh`, `cache/test-cases.sh`, `cache/entities/` | wipe | rewrite at init | wipe |
 | `data/asc/globals.sh` | **keep** | rewrite | wipe |
 | `data/asc/pivots.mk` | **keep** | rewrite | wipe |
 | `.env` | **keep** | rewrite | wipe |
 
-After `cc`, next bootstrap is a **stamp miss** (no `active.sh`): `f_asc_extend` once, then hook lookups refill. Make targets and env remain.
+After `cc`, next bootstrap is a **stamp miss** (`active.sh` may still exist, stamp does not): `f_asc_extend` once, rewrite `active.sh`, then hook lookups refill. Make targets and env remain. `make uninit` must remove `data/asc/active.sh` explicitly because it no longer lives under `data/asc/cache/`.
 
 ### 6. What not to do (on purpose)
 

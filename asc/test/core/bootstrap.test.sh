@@ -114,12 +114,33 @@ test_asc_cache_clear_keeps_globals_and_rebuilds_core() {
 
   assertTrue 'cc must keep global.vars.sh' '[ -f data/asc/globals.sh ]'
   assertTrue 'cc must keep pivots.mk' '[ -f data/asc/pivots.mk ]'
+  assertTrue 'cc must keep data/asc/active.sh (outside cache)' '[ -f data/asc/active.sh ]'
   assertFalse 'cc must remove data/asc/cache' '[ -e data/asc/cache ]'
 
   f_asc_primitives_cache_ensure
 
   assertTrue 'next ensure writes core/active.sh' '[ -f data/asc/active.sh ]'
   assertTrue 'next ensure writes core/stamp' '[ -f data/asc/cache/core/stamp ]'
+}
+
+##
+# make uninit must purge data/asc/active.sh (relocated outside data/asc/cache).
+# Exercises the uninit file-purge contract without wiping globals/.env.
+#
+test_asc_uninit_purges_active_sh() {
+  assertTrue 'uninit.sh lists data/asc/active.sh' \
+    "grep -F \"purge_list_arr+=('data/asc/active.sh')\" asc/instance/uninit.sh"
+  assertTrue 'active.sh present before uninit-style purge' '[ -f data/asc/active.sh ]'
+
+  local entry='data/asc/active.sh'
+  [[ -f "$entry" ]] || fail "missing $entry before purge"
+  rm "$entry" || fail "unable to delete $entry"
+  assertFalse 'uninit contract removes data/asc/active.sh' '[ -e data/asc/active.sh ]'
+  assertTrue 'uninit-style purge keeps globals.sh' '[ -f data/asc/globals.sh ]'
+  assertTrue 'uninit-style purge keeps pivots.mk' '[ -f data/asc/pivots.mk ]'
+
+  f_asc_primitives_cache_ensure
+  assertTrue 'ensure recreates active.sh after uninit-style purge' '[ -f data/asc/active.sh ]'
 }
 
 ##

@@ -5,6 +5,9 @@ Status: draft
 **Date:** 2026-11-30  
 **Revised:** 2026-12-01 (README hierarchy proposal; distributed spec reconciliation)
 
+**Parent:** [Test refactor](../12/01-test-refactor.md). This is its isolation
+and migration subplan; shared decisions and sequencing are coordinated there.
+
 **Scope:** mother (`asc/test/`, `.gitignore`, README proposals, shared skills/docs)  
 **Authorization:** draft only. Ratify open decisions before implementation. Execution needs a direct instruction or applicable gate.
 
@@ -46,6 +49,9 @@ current writer does not implement this hierarchy.
 ### Instance qualifier (must ratify before coding)
 
 The qualifier names the **system under test (SUT)**, not the host that runs the harness.
+The remote-owned archive rule below is an open proposal: the parent plan also
+records the alternative of interpreting the qualifier relative to the archive
+owner. Reconcile both before implementation.
 
 | Rule | Detail |
 | --- | --- |

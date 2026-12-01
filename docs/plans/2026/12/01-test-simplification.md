@@ -3,7 +3,8 @@
 Status: draft
 
 **Date:** 2026-12-01  
-**Prerequisite:** docs/plans/2026/12/01-test-refactor.md
+**Parent:** [Test refactor](01-test-refactor.md). This is its entry-point
+simplification subplan; shared decisions and sequencing are coordinated there.
 
 ## Goal
 
@@ -89,4 +90,7 @@ Use isolated fixture instances and exercise the public actions and generated tar
 6. Test invalid and reserved IDs, missing scope, and remote-target-without-identity: each fails before any archive write.
 7. Check failed test and archive-write exit statuses through both entry points. Isolate fixture output so running the tests does not overwrite the archive of the enclosing test run.
 
-This resolves the interface issue while leaving the larger decisions—assertion leaf format, summary regeneration, concurrency, migration and browser summaries—to the existing plan. The README’s assertion-leaf hierarchy is still a proposal; the current writer produces case-level evidence and does not yet implement that hierarchy. No files were changed or runtime tests run for this suggestion.
+This proposes an interface for the parent plan to reconcile with assertion
+evidence, summary regeneration, concurrency, migration and browser summaries.
+The README’s assertion-leaf hierarchy is still a proposal; the current writer
+produces case-level evidence and does not yet implement that hierarchy.

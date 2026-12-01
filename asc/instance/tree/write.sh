@@ -9,6 +9,9 @@
 #
 # Writes :
 # - data/asc/active.tree.txt
+# - data/asc/cache/not-gitignored.tree.txt
+#
+# Planned (not written yet — see TODO at end of this file) :
 # - data/asc/execution.tree.txt
 #
 # @example

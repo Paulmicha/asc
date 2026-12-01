@@ -1,8 +1,73 @@
-# Test result as an event with pluggable handlers
+# Test refactor
 
 Status: draft
 
 **Date:** 2026-12-01
+
+## Plan and scope
+
+This draft coordinates the test-result work in one place. It combines the
+event proposal below with three detailed subplans; their tasks, constraints and
+acceptance cases remain part of this plan:
+
+| Work | Detailed subplan | Contribution |
+| --- | --- | --- |
+| Archive isolation and migration | [Test-result instance and scope](../11/30-test-result-env-isolation.md) | Path contract, frozen fallback, migration, ignore rules and distributed guidance |
+| Entry-point simplification | [Test simplification](01-test-simplification.md) | Shared scope and SUT context, batch identity and remote ownership |
+| Partial reruns | [Test partial reruns](01-test-partial-reruns.md) | Suite replacement, durable invalidation, generation publication and recovery |
+
+The [test archive specification](../../../specs/asc/test-archive.md) remains
+the distributed contract; these plans are mother-only. Browser summaries and
+instance-specific resume remain outside this cutover, with browser alignment
+tracked as a follow-up. The current flat archive and case-level evidence are
+observed behavior; the hierarchy and event capture described here are proposed.
+This consolidation authorizes no implementation and does not make the plan ready.
+
+## Decisions and coordination before implementation
+
+Ratify the combined contract and reconcile the README proposal and distributed
+specification before marking this plan ready. In particular:
+
+- **Identity and remote ownership:** settle scope propagation, batch and leaf
+  encoding, accepted remote IDs, and whether a remote-owned archive uses
+  `local` relative to its owner or the caller's ID. The isolation subplan's
+  remote rule and the simplification subplan's owner-relative recommendation
+  are alternatives until reconciled; do not silently combine them.
+- **Evidence and outcomes:** assertion leaves need lifecycle and completeness
+  records as described below; reconcile that with the README's assertion-leaf
+  wording. Decide how lifecycle nonzero returns affect existing suites and how
+  incomplete evidence with an observed failure is reported.
+- **Reruns and concurrency:** agree on the executed suite as the replacement
+  boundary, generation/state protocol, lock and stale-lock recovery, reader
+  behavior, and required crash durability. A live invalidation must prevent an
+  older live or frozen PASS from resurfacing.
+- **Cutover:** settle legacy result and frozen migration, same-qualifier frozen
+  lookup, attempt ownership, summary regeneration from the working tree,
+  browser follow-up, and fresh-install versus upgrade ignore handling.
+
+The subplans contain recommendations, examples and historical task lists, not
+independently approved decisions. Resolve any differences here and update the
+affected subplans and distributed specification together before coding. In
+particular, prefer the smallest justified shared context and paths; the isolation
+subplan's provisional path-helper inventory is not a mandate for new helpers.
+
+## Coordinated sequence and gates
+
+1. Close the decisions above, check actual action discovery and remote callers,
+   and reconcile the distributed contract with the README proposals.
+2. Specify capture, lifecycle, evidence and publication protocols; determine
+   compatibility and migration before replacing the current archive.
+3. Implement the adapter, handlers, shared entry-point context, isolated
+   reader/writer and rerun publication as one coordinated cutover. Include
+   frozen lookup and install/upgrade ignore and guidance changes.
+4. Exercise the full action and registered individual target, multiple batch
+   contributors and SUTs, capture/lifecycle failures, interrupted and concurrent
+   reruns, frozen fallback, migration, and fresh-install/upgrade fixtures. Meet
+   the detailed acceptance cases in all three subplans as well as those below.
+
+Until these gates pass, distinguish a draft or static review from implemented
+and runtime-verified behavior. Keep fixture archives isolated from the enclosing
+test run.
 
 ## Goal
 
@@ -103,7 +168,7 @@ This is a behavior change from merely observing shUnit2’s current aggregate re
 
 ### 4. Store assertion leaves plus lifecycle evidence
 
-For the hierarchy proposed in the [isolation plan](/home/paul/Documents/asc/docs/plans/2026/11/30-test-result-env-isolation.md:26), a case could contain:
+For the hierarchy proposed in the [isolation subplan](../11/30-test-result-env-isolation.md), a case could contain:
 
 ```text
 test_example/
