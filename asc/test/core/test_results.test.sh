@@ -899,6 +899,79 @@ SUITE
 }
 
 ##
+# After Git conflict markers and uncommitted leaf add/edit/delete, regenerating
+# the summary from a frozen working tree reflects leaf truth (not the conflicted
+# summary bytes).
+#
+test_archive_frozen_regenerate_summary_after_conflict_and_leaf_edits() {
+  local root frozen case_dir generation keep_dir edit_dir delete_dir add_dir
+
+  f_test_results_batch_begin fixtures/frozen_regen 0
+  root="$test_results_root"
+  f_test_results_tree_put demo test_keep PASS
+  f_test_results_tree_put demo test_edit PASS
+  f_test_results_tree_put demo test_delete PASS
+  f_test_results_batch_end 0
+
+  frozen="${root/data\/test\/result/data\/test\/frozen}"
+  mkdir -p "$(dirname "$frozen")"
+  rm -rf "$frozen"
+  cp -a "$root" "$frozen"
+
+  printf '%s\n' \
+    '<<<<<<< HEAD' \
+    'demo:' \
+    '  test_keep: FAIL' \
+    '=======' \
+    'demo:' \
+    '  test_keep: PASS' \
+    '>>>>>>> other' \
+    > "$frozen/summary.yml"
+
+  keep_dir="$(find "$frozen/attempts" -type d -name test_keep | head -n 1)"
+  edit_dir="$(find "$frozen/attempts" -type d -name test_edit | head -n 1)"
+  delete_dir="$(find "$frozen/attempts" -type d -name test_delete | head -n 1)"
+  assertTrue 'frozen keep case exists' "[[ -d '$keep_dir' ]]"
+  assertTrue 'frozen edit case exists' "[[ -d '$edit_dir' ]]"
+  assertTrue 'frozen delete case exists' "[[ -d '$delete_dir' ]]"
+  generation="$(basename "$(dirname "$(dirname "$keep_dir")")")"
+
+  rm -f "$edit_dir"/assertion-*.yml
+  printf 'protocol: event-v1\nrun_id: edit\noutcome: FAIL\nphase: test\nseq: 1\n' \
+    > "$edit_dir/assertion-000001.yml"
+  printf 'protocol: event-v1\noutcome: FAIL\ncomplete: 1\nassertion_count: 1\ncapture_ok: 1\nlifecycle_failed: 0\n' \
+    > "$edit_dir/case.yml"
+
+  rm -rf "$delete_dir"
+
+  add_dir="$frozen/attempts/${generation}/demo/test_added"
+  mkdir -p "$add_dir"
+  printf 'protocol: event-v1\nrun_id: add\noutcome: PASS\nphase: test\nseq: 1\n' \
+    > "$add_dir/assertion-000001.yml"
+  printf 'protocol: event-v1\noutcome: PASS\ncomplete: 1\nassertion_count: 1\ncapture_ok: 1\nlifecycle_failed: 0\n' \
+    > "$add_dir/case.yml"
+
+  f_test_results_regenerate_summary "$frozen" 0
+
+  assertFalse 'conflict markers removed from summary' \
+    "grep -q '<<<<<<' '$frozen/summary.yml'"
+  assertTrue 'kept PASS remains in regenerated summary' \
+    "grep -q 'test_keep: PASS' '$frozen/summary.yml'"
+  assertTrue 'edited FAIL leaf is reflected' \
+    "grep -q 'test_edit: FAIL' '$frozen/summary.yml'"
+  assertFalse 'deleted case absent from summary' \
+    "grep -q 'test_delete:' '$frozen/summary.yml'"
+  assertTrue 'added leaf appears in summary' \
+    "grep -q 'test_added: PASS' '$frozen/summary.yml'"
+  assertEquals 'reader sees edited FAIL on frozen root' 'FAIL' \
+    "$(f_test_results_case_status "$frozen" demo test_edit)"
+  assertEquals 'reader sees added PASS on frozen root' 'PASS' \
+    "$(f_test_results_case_status "$frozen" demo test_added)"
+  assertEquals 'reader misses deleted case on frozen root' 'MISSING' \
+    "$(f_test_results_case_status "$frozen" demo test_delete)"
+}
+
+##
 # A separate case runner must be able to acquire the batch archive lock.
 #
 test_archive_custom_runner_owns_batch_lock() {

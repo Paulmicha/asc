@@ -178,4 +178,121 @@ test_upgrade_copies_reference_files_and_preserves_local_configuration() {
   rm -rf "$test_dir"
 }
 
+##
+# Fresh install receives mother ignore rules that ignore result payloads and
+# leave hierarchical frozen trees trackable (git check-ignore -q).
+#
+test_install_gitignore_fresh_install_intended_ignore_policy() {
+  local test_dir target status probe
+  test_dir="$(mktemp -d "$PWD/data/tmp/install-ignore-fresh.XXXXXX")"
+  target="$test_dir/instance"
+  mkdir -p "$target"
+
+  bash asc/core/install.sh "$target" > "$test_dir/output" 2>&1
+  status=$?
+  assertEquals "fresh install succeeds: $(cat "$test_dir/output")" 0 "$status"
+  assertTrue 'fresh install writes .gitignore' "[ -f '$target/.gitignore' ]"
+  cmp -s .gitignore "$target/.gitignore"
+  assertEquals 'fresh install copies mother .gitignore' 0 "$?"
+
+  git -C "$target" init -q
+  mkdir -p \
+    "$target/data/test/result/local/batch/demo" \
+    "$target/data/test/result/preprod/batch/demo" \
+    "$target/data/test/frozen/local/batch/demo"
+  touch \
+    "$target/data/test/result/local/README.md" \
+    "$target/data/test/result/local/batch/demo/case.yml" \
+    "$target/data/test/result/preprod/batch/demo/case.yml" \
+    "$target/data/test/frozen/local/batch/demo/case.yml" \
+    "$target/data/test/frozen/local/README.md"
+
+  for probe in \
+    data/test/result/local/batch/demo/case.yml \
+    data/test/result/preprod/batch/demo/case.yml; do
+    git -C "$target" check-ignore -q "$probe"
+    assertEquals "fresh install ignores result payload: $probe" 0 "$?"
+  done
+
+  for probe in \
+    data/test/result/local/README.md \
+    data/test/frozen/local/README.md \
+    data/test/frozen/local/batch/demo/case.yml; do
+    git -C "$target" check-ignore -q "$probe"
+    assertNotEquals "fresh install keeps trackable: $probe" 0 "$?"
+  done
+
+  rm -rf "$test_dir"
+}
+
+##
+# Upgrade preserves a stale ignore file; after merging the upstream copy into
+# the active .gitignore, check-ignore matches the intended frozen policy.
+#
+test_upgrade_gitignore_post_merge_intended_ignore_policy() {
+  local test_dir target upstream status probe
+  test_dir="$(mktemp -d "$PWD/data/tmp/install-ignore-upgrade.XXXXXX")"
+  target="$test_dir/instance"
+  upstream="$target/data/tmp/upstream-asc"
+  mkdir -p "$upstream" "$target/asc"
+  mkdir -p "$upstream/data/doc" "$upstream/data/test/result/local" "$upstream/data/log"
+  cp -a data/doc/fonts data/doc/fixtures "$upstream/data/doc/"
+  cp data/test/result/local/README.md "$upstream/data/test/result/local/README.md"
+  cp data/log/README.md "$upstream/data/log/README.md"
+  cp -a asc "$target/"
+  cp -a asc docs scripts .agents AGENTS.asc.md AGENTS.md README.md \
+    .asc_extensions_ignore .gitignore Makefile "$upstream/"
+  printf 'local settings\n' > "$target/.asc_extensions_ignore"
+  # Pre-cutover-style ignore: entire data/test tree ignored (frozen not trackable).
+  printf '/data/test/\n' > "$target/.gitignore"
+  printf 'fix-perms:\n\t@bash asc/instance/fix_perms.sh\n' > "$target/Makefile"
+  printf 'local instructions\n' > "$target/AGENTS.md"
+
+  (cd "$target" && bash asc/core/upgrade.sh n k) > "$test_dir/output" 2>&1
+  status=$?
+  assertEquals "upgrade succeeds: $(cat "$test_dir/output")" 0 "$status"
+  assertEquals 'stale ignore preserved before merge' '/data/test/' "$(cat "$target/.gitignore")"
+  cmp -s "$upstream/.gitignore" "$target/.gitignore.asc-upstream-copy"
+  assertEquals 'upstream ignore copy written' 0 "$?"
+
+  git -C "$target" init -q
+  mkdir -p \
+    "$target/data/test/frozen/local/batch/demo" \
+    "$target/data/test/result/local/batch/demo"
+  touch \
+    "$target/data/test/frozen/local/batch/demo/case.yml" \
+    "$target/data/test/result/local/batch/demo/case.yml"
+  git -C "$target" check-ignore -q data/test/frozen/local/batch/demo/case.yml
+  assertEquals 'before merge, stale ignore still ignores frozen' 0 "$?"
+
+  # Operator merge: activate upstream ignore rules.
+  cp -f "$target/.gitignore.asc-upstream-copy" "$target/.gitignore"
+
+  mkdir -p \
+    "$target/data/test/result/local/batch/demo" \
+    "$target/data/test/result/preprod/batch/demo" \
+    "$target/data/test/frozen/local/batch/demo"
+  touch \
+    "$target/data/test/result/local/README.md" \
+    "$target/data/test/result/local/batch/demo/case.yml" \
+    "$target/data/test/result/preprod/batch/demo/case.yml" \
+    "$target/data/test/frozen/local/batch/demo/case.yml"
+
+  for probe in \
+    data/test/result/local/batch/demo/case.yml \
+    data/test/result/preprod/batch/demo/case.yml; do
+    git -C "$target" check-ignore -q "$probe"
+    assertEquals "post-merge ignores result payload: $probe" 0 "$?"
+  done
+
+  for probe in \
+    data/test/result/local/README.md \
+    data/test/frozen/local/batch/demo/case.yml; do
+    git -C "$target" check-ignore -q "$probe"
+    assertNotEquals "post-merge keeps trackable: $probe" 0 "$?"
+  done
+
+  rm -rf "$test_dir"
+}
+
 . asc/vendor/shunit2/shunit2
