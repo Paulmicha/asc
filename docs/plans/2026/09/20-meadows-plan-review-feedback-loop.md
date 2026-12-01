@@ -389,7 +389,7 @@ The **four plans** are good enough to review, not good enough to implement as wr
 | Fs | Right split (explicit `.` from `utils/`). Unresolved: gzip-of-SQL vs `tar czf *.gz`; `f_fs_watch_poll` should likely **drop**, not move. |
 | Db | Right pick (one subject-wide opt-inc, creds eager). **Collides with the mirror rule:** it calls `$extension/$extension.opt-inc.sh` wrong and puts the cluster in `db/db/db.opt-inc.sh`. Test claim sources `dump.sh` without running dump — wrappers always run `f_db_dump`. |
 | Mysql | Correct **skip** unless grep shows sharing. Least need of a dedicated review agent. |
-| Remaining | A pointer at the parent, not a slice. Status “wait for fs+db” vs “yaml anytime” is unresolved. Yaml dual-source is still true (`bootstrap.sh` **and** `ASC_INC` via gitignored `data/asc/cache/core/active.sh`). |
+| Remaining | A pointer at the parent, not a slice. Status “wait for fs+db” vs “yaml anytime” is unresolved. Yaml dual-source is still true (`bootstrap.sh` **and** `ASC_INC` via gitignored `data/asc/active.sh`). |
 
 **Biggest unresolved design fact:** opt-inc must mirror eager, but caller opt-inc derives from `BASH_SOURCE[1]`’s directory, so `make db-dump` does not load `asc/extensions/db/db.opt-inc.sh` today. Apply must pick: change what the loader looks at, explicit `.` of the eager twin, or drop the “everywhere” claim for nested `$extension/$subject/$action.sh`. Do not invent a third loader (`ASC_OPT_INC`).
 

@@ -73,11 +73,11 @@ test_asc_primitives_cache_stamp_match_skips_extend() {
   local after
 
   f_asc_primitives_cache_ensure
-  touch -d '2 seconds ago' data/asc/cache/core/active.sh
-  before=$(stat -c '%Y' data/asc/cache/core/active.sh)
+  touch -d '2 seconds ago' data/asc/active.sh
+  before=$(stat -c '%Y' data/asc/active.sh)
 
   f_asc_primitives_cache_ensure
-  after=$(stat -c '%Y' data/asc/cache/core/active.sh)
+  after=$(stat -c '%Y' data/asc/active.sh)
 
   assertEquals 'warm stamp must not rewrite core/active.sh' "$before" "$after"
 }
@@ -92,12 +92,12 @@ test_asc_primitives_cache_ignore_touch_rebuilds_and_wipes_hooks() {
   f_asc_primitives_cache_ensure
   mkdir -p data/asc/cache/hook
   echo 'dummy' > data/asc/cache/hook/nftascstmpwipe.sh
-  touch -d '2 seconds ago' data/asc/cache/core/active.sh
-  before=$(stat -c '%Y' data/asc/cache/core/active.sh)
+  touch -d '2 seconds ago' data/asc/active.sh
+  before=$(stat -c '%Y' data/asc/active.sh)
 
   touch .asc_extensions_ignore
   f_asc_primitives_cache_ensure
-  after=$(stat -c '%Y' data/asc/cache/core/active.sh)
+  after=$(stat -c '%Y' data/asc/active.sh)
 
   assertTrue 'ignore touch must rewrite core/active.sh' "[ '$after' -gt '$before' ]"
   assertFalse 'stamp mismatch must wipe cache/hook lookup files' '[ -f data/asc/cache/hook/nftascstmpwipe.sh ]'
@@ -118,7 +118,7 @@ test_asc_cache_clear_keeps_globals_and_rebuilds_core() {
 
   f_asc_primitives_cache_ensure
 
-  assertTrue 'next ensure writes core/active.sh' '[ -f data/asc/cache/core/active.sh ]'
+  assertTrue 'next ensure writes core/active.sh' '[ -f data/asc/active.sh ]'
   assertTrue 'next ensure writes core/stamp' '[ -f data/asc/cache/core/stamp ]'
 }
 

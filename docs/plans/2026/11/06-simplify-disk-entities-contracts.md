@@ -89,7 +89,7 @@ Paths are relative to `$PROJECT_DOCROOT` unless they start with `$HOME`. `make c
 
 | Artifact | Path | Writer | Disposition |
 |----------|------|--------|-------------|
-| Primitives cache | `data/asc/cache/core/active.sh` | `f_asc_primitives_cache_write` in `asc/core/core.manual-inc.sh`, from `asc/bootstrap.sh` when the stamp misses | Keep. Load-bearing. |
+| Primitives cache | `data/asc/active.sh` | `f_asc_primitives_cache_write` in `asc/core/core.manual-inc.sh`, from `asc/bootstrap.sh` when the stamp misses | Keep. Load-bearing. |
 | Discovery stamp | `data/asc/cache/core/stamp` | `f_asc_primitives_cache_ensure` | Keep. |
 | Hook lookup | `data/asc/cache/hook/$key.sh` | `hook` in `asc/core/hook.manual-inc.sh` | Keep. Key order is `s`, `a`, `p`, `v`, `e`, `c`, then `t` / `r`. |
 | Globals | `data/asc/globals.sh` | `f_global_write` in `asc/core/global_write.sh`, from `f_instance_init` | Keep. |

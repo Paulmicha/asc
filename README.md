@@ -74,10 +74,11 @@ The main README (this file) is authoritative on the meaning associated with ASC 
     - [Gradual synchronization](#gradual-synchronization)
 - [Data dirs = "data pivots"](#data-dirs--data-pivots)
   - [ASC data convention](#asc-data-convention)
+    - [Test results hierarchy in data sidecars paths](#test-results-hierarchy-in-data-sidecars-paths)
+  - [ASC state files](#asc-state-files)
   - [ASC cache : `data/asc/cache`](#asc-cache--dataasccache)
   - [Logs : `data/log`](#logs--datalog)
   - [Temporary files : `data/tmp`](#temporary-files--datatmp)
-  - [Host copies and storage](#host-copies-and-storage)
 - [Tests](#tests)
     - [ASC core tests](#asc-core-tests)
     - [Pre and post test suite execution (shunit2) functions](#pre-and-post-test-suite-execution-shunit2-functions)
@@ -759,27 +760,68 @@ and observed plural producers (e.g. `data/logs/`) may still differ. Full text:
 
 Examples :
 
+&lt;proposal-2026-12-01&gt;
+
+The table below describes the **desired layout**. Test result and frozen-result examples use the hierarchy defined after the table.
+
 |  | Active dirs | Data pivots | Path pattern | Example |
 |--|--|--|--|--|
-| Core cache files | `asc/core` | `data/asc/cache` | <ul><li>`data/asc/cache/$area/$entry`</li></ul> | <ul><li>`data/asc/cache/hook/s-asc.a-bootstrap.v-v1,compose.sh`</li><li>`data/asc/cache/core/active.sh`</li></ul> |
-| Doc fixtures | `asc/doc` | `data/doc/fixtures` | <ul><li>`data/doc/fixtures/$name.*`</li></ul> | <ul><li>`data/doc/fixtures/long-code.md`</li><li>`data/doc/fixtures/long-code.pdf`</li></ul> |
-| Doc fonts | `asc/doc` | `data/doc/fonts` | <ul><li>`data/doc/fonts/$family/$file`</li><li>`data/doc/fonts/SHARED.manifest`</li></ul> | <ul><li>`data/doc/fonts/Spectral/Spectral-Medium.ttf`</li><li>`data/doc/fonts/SHARED.manifest`</li></ul> |
-| Local test results | `asc/test` | `data/test/result/local` | <ul><li>`data/test/result/local/$scope/$slug/*.*`</li></ul> | <ul><li>`data/test/result/local/test/core/core-ab12cd/output.txt`</li><li>`…/summary.yml`</li><li>`…/utilities.test_archive_partial_merge_and_distinct_batches.txt`</li></ul> |
-| Remote test results | `asc/test` | `data/test/result/$remote_id` | <ul><li>`data/test/result/$remote_id/$scope/$slug/*.*`</li></ul> | <ul><li>`data/test/result/preprod/test/core/core-ab12cd/summary.yml`</li></ul> |
-| Local frozen test results | `asc/test` | `data/test/frozen/local` | <ul><li>`data/test/frozen/local/$scope/$slug/*.*`</li></ul> | <ul><li>`data/test/frozen/local/test/core/core-ab12cd/summary.yml`</li></ul> |
-| Remote frozen test results | `asc/test` | `data/test/frozen/$remote_id` | <ul><li>`data/test/frozen/$remote_id/$scope/$slug/*.*`</li></ul> | <ul><li>`data/test/frozen/preprod/test/core/core-ab12cd/summary.yml`</li></ul> |
-| Local test reports | `asc/test` | `data/test/report/local` | <ul><li>`data/test/report/local/$scope/$slug/*.*`</li></ul> | <ul><li>`data/test/report/local/test/core/core-ab12cd/report.md`</li></ul> |
-| Remote test reports | `asc/test` | `data/test/report/$remote_id` | <ul><li>`data/test/report/$remote_id/$scope/$slug/*.*`</li></ul> | <ul><li>`data/test/report/preprod/test/core/core-ab12cd/report.md`</li></ul> |
-| Browser test summaries | `asc/test` | `data/test/result/$kind` | <ul><li>`data/test/result/$kind/$instance_id.txt`</li></ul> | <ul><li>`data/test/result/chrome/local.txt`</li></ul> |
-| Local hosts | `asc/host` | `data/host/local` | <ul><li>`data/host/local/$host.yml`</li></ul> | <ul><li>`data/host/local/foobar.local-domain.home.arpa.yml`</li></ul> |
-| Remote hosts | `asc/extensions/remote/remote/host` | `data/host/remote` | <ul><li>`data/host/remote/$host.yml`</li></ul> | <ul><li>`data/host/remote/foobar.remote-domain.com.yml`</li></ul> |
-| Local project instances | `asc/instance` | `data/instance/local` | <ul><li>`data/instance/local/$instance.yml`</li></ul> | <ul><li>`data/instance/local/foobar.yml`</li></ul> |
-| Remote project instances | `asc/extensions/remote` | `data/instance/remote` | <ul><li>`data/instance/remote/$remote_domain/$instance.yml`</li></ul> | <ul><li>`data/instance/remote/foobar.remote-domain.com/foobar.yml`</li></ul> |
-| Local database dumps | `asc/extensions/db` | `data/db/dumps/local` | <ul><li>`data/db/dumps/local/$db/YYYY-MM-DD.HH-MM-SS_$label.sql`</li></ul> | <ul><li>`data/db/dumps/local/default/2024-08-08.17-25-29_local-default.paul.sql`</li></ul> |
-| Remote database dumps | `asc/extensions/remote_db` | `data/db/dumps/$remote_id` | <ul><li>`data/db/dumps/$remote_id/$db/YYYY-MM-DD.HH-MM-SS_$label.sql.gz`</li></ul> | <ul><li>`data/db/dumps/prod/default/2023-10-12.10-09-12_site_foobar.com.sql.gz`</li></ul> |
-| Logs | `asc/log` | `data/log` | <ul><li>`data/log/$name.txt`</li><li>`data/log/$name.sidecar.txt`</li></ul> | <ul><li>`data/log/transcribe-all.txt`</li><li>`data/log/transcribe-all.sidecar.txt`</li></ul> |
-| Thread state | `asc/thread` | `data/thread` | <ul><li>`data/thread/$entry.yml`</li><li>`data/thread/$entry.lock`</li></ul> | <ul><li>`data/thread/run-agent.yml`</li><li>`data/thread/run-agent.lock`</li></ul> |
-| File registry | `asc/extensions/file_registry` | `data/asc/registry` | <ul><li>`data/asc/registry/$key`</li></ul> | <ul><li>`data/asc/registry/host.software`</li></ul> |
+| Core cache files | `asc/core` | `data/asc/cache` | `data/asc/cache/$area/$entry` | `data/asc/cache/hook/s-asc.a-bootstrap.v-v1,compose.sh`<br>`data/asc/cache/core/active.sh` |
+| Doc fixtures | `asc/doc` | `data/doc/fixtures` | `data/doc/fixtures/$file` | `data/doc/fixtures/long-code.md`<br>`data/doc/fixtures/long-code.pdf` |
+| Doc fonts | `asc/doc` | `data/doc/fonts` | `data/doc/fonts/$family/$file`<br>`data/doc/fonts/$file` | `data/doc/fonts/Spectral/Spectral-Medium.ttf`<br>`data/doc/fonts/SHARED.manifest` |
+| Local test results | `asc/test` | `data/test/result/local` | `data/test/result/local/$scope/$artifact`<br>`data/test/result/local/$scope/$test_batch/$test_suite/$test_case/$artifact` | `data/test/result/local/test/core/summary.yml`<br>`data/test/result/local/test/core/core/utilities/test_archive_partial_merge/assertion-001.txt` |
+| Remote test results | `asc/test` | `data/test/result/$remote_id` | `data/test/result/$remote_id/$scope/$artifact`<br>`data/test/result/$remote_id/$scope/$test_batch/$test_suite/$test_case/$artifact` | `data/test/result/preprod/test/core/summary.yml`<br>`data/test/result/preprod/test/core/core/utilities/test_archive_partial_merge/assertion-001.txt` |
+| Local frozen test results | `asc/test` | `data/test/frozen/local` | `data/test/frozen/local/$scope/$artifact`<br>`data/test/frozen/local/$scope/$test_batch/$test_suite/$test_case/$artifact` | `data/test/frozen/local/test/core/summary.yml`<br>`data/test/frozen/local/test/core/core/utilities/test_archive_partial_merge/assertion-001.txt` |
+| Remote frozen test results | `asc/test` | `data/test/frozen/$remote_id` | `data/test/frozen/$remote_id/$scope/$artifact`<br>`data/test/frozen/$remote_id/$scope/$test_batch/$test_suite/$test_case/$artifact` | `data/test/frozen/preprod/test/core/summary.yml`<br>`data/test/frozen/preprod/test/core/core/utilities/test_archive_partial_merge/assertion-001.txt` |
+| Local test reports | `asc/test` | `data/test/report/local` | `data/test/report/local/$scope/$test_batch/$artifact` | `data/test/report/local/test/core/core/report.md` |
+| Remote test reports | `asc/test` | `data/test/report/$remote_id` | `data/test/report/$remote_id/$scope/$test_batch/$artifact` | `data/test/report/preprod/test/core/core/report.md` |
+| Browser test summaries | `asc/test` | `data/test/browser-summary` | `data/test/browser-summary/$kind/$instance_id.txt` | `data/test/browser-summary/browser/local.txt` |
+| Local hosts | `asc/host` | `data/host/local` | `data/host/local/$host.yml` | `data/host/local/foobar.local-domain.home.arpa.yml` |
+| Remote hosts | `asc/extensions/remote/remote/host` | `data/host/remote` | `data/host/remote/$host.yml` | `data/host/remote/foobar.remote-domain.com.yml` |
+| Local project instances | `asc/instance` | `data/instance/local` | `data/instance/local/$instance.yml` | `data/instance/local/foobar.yml` |
+| Remote project instances | `asc/extensions/remote` | `data/instance/remote` | `data/instance/remote/$remote_domain/$instance.yml` | `data/instance/remote/foobar.remote-domain.com/foobar.yml` |
+| Local database dumps | `asc/extensions/db` | `data/db/dumps/local` | `data/db/dumps/local/$db/$dump_file` | `data/db/dumps/local/default/2024-08-08.17-25-29_local-default.paul.sql` |
+| Remote database dumps | `asc/extensions/remote_db` | `data/db/dumps/$remote_id` | `data/db/dumps/$remote_id/$db/$dump_file` | `data/db/dumps/prod/default/2023-10-12.10-09-12_site_foobar.com.sql.gz` |
+| Logs | `asc/log` | `data/log` | `data/log/$name.txt`<br>`data/log/$name.sidecar.txt` | `data/log/transcribe-all.txt`<br>`data/log/transcribe-all.sidecar.txt` |
+| Thread state | `asc/thread` | `data/thread` | `data/thread/$entry.yml`<br>`data/thread/$entry.lock` | `data/thread/run-agent.yml`<br>`data/thread/run-agent.lock` |
+| Instance file registry | `asc/extensions/file_registry` | `data/asc/registry` | `data/asc/registry/.$slug.reg` | `data/asc/registry/.software.reg` |
+
+#### Test results hierarchy in data sidecars paths
+
+ASC test results are organized by level. Let `$root` stand for either `data/test/result/local` or `data/test/result/$remote_id`; the same hierarchy also applies under `data/test/frozen/local` and `data/test/frozen/$remote_id`.
+
+| Level | Name | Directory | Summary covers |
+|--|--|--|--|
+| 0 | Entry point | `$root/$scope/` | Its test batches |
+| 1 | Test batch | `$root/$scope/$test_batch/` | Its test suites |
+| 2 | Test suite | `$root/$scope/$test_batch/$test_suite/` | Its test cases |
+| 3 | Test case | `$root/$scope/$test_batch/$test_suite/$test_case/` | Its assertions |
+| 4 | Assertion | A leaf file in the test-case directory | One assertion’s evidence |
+
+For example:
+
+```text
+data/test/result/local/test/core/                  # entry point: test-core
+├── summary.yml
+└── core/                                         # batch
+    ├── summary.yml
+    └── utilities/                                # suite
+        ├── summary.yml
+        └── test_archive_partial_merge/           # case
+            ├── summary.yml
+            ├── assertion-001.txt
+            └── assertion-002.txt
+```
+
+The assertion leaf files are the **source of truth**. Each higher-level summary is derived from the evidence below it, allowing the whole tree to be aggregated from case to entry point. The names `summary.yml` and `assertion-001.txt` illustrate the structure; their exact formats and naming rules remain to be specified.
+
+For frozen results, Git tracks the evidence and its history. When local and upstream leaf changes conflict, they are resolved through Git’s normal merge process. Summaries are then regenerated from the resulting local working tree, including uncommitted additions, edits, and deletions.
+
+`$scope` is `$subject/$action` or `$subject/$object/$action`; `test/core` illustrates the `test-core` entry point. For test archives, `local` and `$remote_id` identify the **system under test**, regardless of where the test runs.
+
+The report-per-batch layout and separate browser-summary pivot remain proposed choices. The remote-instance row retains the domain-based layout from your version; its relationship to `$remote_id` and generated remote definitions remains to be settled.
+
+&lt;/proposal-2026-12-01&gt;
 
 &lt;proposal-2026-11-30&gt;
 
@@ -823,28 +865,32 @@ separate layout outside that cutover.
 
 &lt;/proposal-2026-11-30&gt;
 
-### ASC cache : `data/asc/cache`
-
-Lookup artifacts only. `make cc` (`asc/core/cache_clear.sh`) deletes `data/asc/cache/` and **must not** delete `data/asc/globals.sh`, `data/asc/pivots.mk`, or `.env`. Those are instance state: `make reinit` rewrites them; `make uninit` wipes them (and the cache).
+### ASC state files
 
 ```text
 data/
   asc/
+    active.sh                   ← discovery lists + ASC_INC (stamp-gated)
+    active.tree.txt             ← Active files tree snapshot
     global.sh                   ← instance env (reinit / uninit)
     pivots.mk                   ← Make include (reinit / uninit)
+```
+
+### ASC cache : `data/asc/cache`
+
+TODO rewrite this : lookup artifacts only. `make cc` (`asc/core/cache_clear.sh`) deletes `data/asc/cache/` and **must not** delete `data/asc/globals.sh`, `data/asc/pivots.mk`, or `.env`. Those are instance state: `make reinit` rewrites them; `make uninit` wipes them (and the cache).
+
+```text
+data/
+  asc/
     cache/
-      tree/
-        graph.txt               ← filtered cached copy of instance filesystem
       core/
-        active.sh               ← discovery lists + ASC_INC (stamp-gated)
         stamp                   ← discovery inputs (not hook file bodies)
       hook/
         <canonical-key>.sh      ← hook lookup (bodies still sourced from disk)
       pivots.sh
       test-cases.sh
 ```
-
-TODO rewrite cache explanations.
 
 ### Logs : `data/log`
 
@@ -856,18 +902,6 @@ TODO
 ### Temporary files : `data/tmp`
 
 TODO
-
-&lt;proposal-2026-09-24&gt;
-
-### Host copies and storage
-
-One host may hold two checkouts of the same repository. The buffer branch is the parent (`debian-<major>` in the home-directory example). A machine branch appends a suffix. Git commits move up through that buffer, then into the ASC mother when every instance should share them. A second pass mirrors named directories between the two work trees, both directions. That pass is not `make core-upgrade`, and it is not written yet.
-
-`asc/host/asc_core_sync.sh` is the entry point aimed at ASC core files (`asc/` and `scripts/asc/contrib/asc/`) between the mother work tree and each instance `asc/instance/discover.sh` lists. The script is still a stub. `docs/plans/2026/09/23-host-asc-core-sync.md` specifies a report and a forward mirror only, and its gates row is not a go. The bidirectional contract needs its own row. Discover is specified in `docs/plans/2026/09/20-host-scan-project-instances.md` and is not on disk. The catalog it will write uses the host registry path above.
-
-Storage is several mechanisms at once. A sidecar contract stores volatile instances as YAML under `data/entities/<type>/`. A store names a backend (directory, registry, or a database). The registry stays one string per key. Entity types, instances, and the planned rules extension share one YAML shape for DSL combinations. Secrets stay in `.env-local.yml` or git-crypt. `docs/plans/2026/09/10-begin-entity-system-with-remote-instances.md` is the entity vocabulary. `docs/plans/2026/09/22-xdg-state-store.md` records the accepted host registry path. Memory stays disabled.
-
-&lt;/proposal-2026-09-24&gt;
 
 ## Tests
 
@@ -1131,7 +1165,7 @@ This describes what happens during the (instance) **init** = `make init` action 
 
 The "warming" process runs the following operations in that order :
 
-1. generate `data/asc/cache/core/active.sh` and `data/asc/cache/core/stamp` : discovered **enabled** *extensions* and *active dirs* (before `globals.sh` exists),
+1. generate `data/asc/active.sh` and `data/asc/cache/core/stamp` : discovered **enabled** *extensions* and *active dirs* (before `globals.sh` exists),
 1. generate `data/asc/globals.sh` : discovered readonly global env vars (declared in files like `env.yml` and `global.vars.sh`),
 1. generate `data/asc/pivots.mk` and `data/asc/cache/pivots.sh` : discovered entry points (= actions) mapped as `make` entries,
 1. call `hook -p 'pre' -a 'init'` (*any* subject can implement that hook)

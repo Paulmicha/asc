@@ -335,12 +335,12 @@ f_asc_cache_hook_wipe() {
 }
 
 ##
-# Writes data/asc/cache/core/active.sh from $asc_primitives_cache_str.
+# Writes data/asc/active.sh from $asc_primitives_cache_str.
 #
 f_asc_primitives_cache_write() {
   mkdir -p data/asc/cache/core
 
-  cat > data/asc/cache/core/active.sh <<CACHE
+  cat > data/asc/active.sh <<CACHE
 #!/usr/bin/env bash
 
 ##
@@ -365,10 +365,10 @@ f_asc_primitives_cache_ensure() {
   mkdir -p data/asc/cache/core
   f_asc_cache_stamp_compute 'expected'
 
-  if [[ -f data/asc/cache/core/active.sh && -f data/asc/cache/core/stamp ]]; then
+  if [[ -f data/asc/active.sh && -f data/asc/cache/core/stamp ]]; then
     IFS= read -r -d '' actual < data/asc/cache/core/stamp || true
     if [[ "$actual" == "$expected" ]]; then
-      . data/asc/cache/core/active.sh
+      . data/asc/active.sh
       return
     fi
     f_asc_cache_hook_wipe

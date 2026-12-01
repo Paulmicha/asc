@@ -29,7 +29,7 @@ The opt-in is a global the mother still executes. The replacement opt-in is a fi
 
 ## Cold init, before the clone
 
-`asc/instance/init.sh` sets `ASC_BS_SKIP_GLOBALS=1` and sources `asc/bootstrap.sh` before `f_instance_init`. On a cold tree (or a stamp miss) that bootstrap already runs `f_asc_extend`, writes `data/asc/cache/core/active.sh` and the stamp, and wipes `data/asc/cache/hook/`. `extend` is discovered when `scripts/asc/extend` exists, and it is never ignore-listed. Subject names are the directories on disk at that moment.
+`asc/instance/init.sh` sets `ASC_BS_SKIP_GLOBALS=1` and sources `asc/bootstrap.sh` before `f_instance_init`. On a cold tree (or a stamp miss) that bootstrap already runs `f_asc_extend`, writes `data/asc/active.sh` and the stamp, and wipes `data/asc/cache/hook/`. `extend` is discovered when `scripts/asc/extend` exists, and it is never ignore-listed. Subject names are the directories on disk at that moment.
 
 `f_instance_init` then assigns `ASC_APPS`, `INSTANCE_TYPE`, `HOST_TYPE`, `STACK_VERSION`, and `PROVISION_USING` from arguments and `env.yml`, aggregates globals into the current shell, writes `globals.sh` and `.env`, and generates `pivots.mk`. The order below is after that, and after `hook -p 'pre' -a 'init'`.
 

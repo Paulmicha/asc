@@ -172,7 +172,7 @@ Unrun stays unverified. After `git mv`:
 - `make reinit` then `make test-core`.
 - `make make-list-entry-points` (or `make list-actions`) prints `builder-prototype-build` and `builder-template-hydrate`. Does **not** print `code-var-is` / `code-function-is`. Does **not** discover `template/core/[subject]/…`.
 - `make test-core` still runs the relocated `builder_template.test.sh` via [`asc/test/core.hook.sh`](../../../../asc/test/core.hook.sh) only. No second `*/test/core.hook.sh` under `asc/builder/`.
-- `data/asc/cache/core/active.sh` / `ASC_INC` does **not** gain `builder.inc.sh`.
+- `data/asc/active.sh` / `ASC_INC` does **not** gain `builder.inc.sh`.
 - `asc/builder/template.able.yml` and `asc/builder/literal.able.yml` exist (stubs from the sketches). `asc/builder/template/template.able.yml` does **not**. No `asc/builder/literal/` object dir.
 - Existing kernel subjects (`host`, `instance`, `test`, …) unchanged.
 

@@ -104,7 +104,7 @@ When `data/asc/globals.sh` is missing (`make uninit` then `make init`), those th
 
 | Option | Pros | Cons |
 |---|---|---|
-| **A — `data/asc/cache/core/active.sh` (picked)** | Groups “core lookup” next to planned `cache/entities/`. Name says “this instance’s active primitives”. | Path churn: bootstrap, tests, docs, `make cc` messages. |
+| **A — `data/asc/active.sh` (picked)** | Groups “core lookup” next to planned `cache/entities/`. Name says “this instance’s active primitives”. | Path churn: bootstrap, tests, docs, `make cc` messages. |
 | **B — Keep `data/asc/cache/asc.sh`** | Zero rename cost. | Opaque; `cache/` root stays a junk drawer. |
 | **C — Also move `pivots.mk` → `cache/core/pivots.mk` and globals → `cache/core/global.vars.sh`** | One “generated” tree. | **Conflicts with cc = lookup only** unless clear is rewritten with exceptions. Makefile `-include` path change. **Rejected.** |
 

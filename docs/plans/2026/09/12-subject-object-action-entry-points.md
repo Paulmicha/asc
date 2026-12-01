@@ -97,7 +97,7 @@ Do not treat “current folder name ∈ `*_SUBJECTS`” as object-ness (`…/hos
 
 ### 5. Optional `ASC_OBJECTS`
 
-Export `${NS}_OBJECTS` as `subject/object` pairs (only objects that actually yielded ≥1 action). Cache it next to `*_SUBJECTS` / `*_ACTIONS` in `data/asc/cache/core/active.sh`. Introspection + tests. Not used by `hook()`.
+Export `${NS}_OBJECTS` as `subject/object` pairs (only objects that actually yielded ≥1 action). Cache it next to `*_SUBJECTS` / `*_ACTIONS` in `data/asc/active.sh`. Introspection + tests. Not used by `hook()`.
 
 ### 6. Synonyms run **inside** `f_make_task_name`, **then** `instance-` is stripped
 
