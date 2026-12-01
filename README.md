@@ -680,6 +680,11 @@ Written in a separate, filtered out copy of `data/asc/active.tree.txt` (where on
 data/asc/execution.tree.txt
 ```
 
+Another separate, filtered out copy of `data/asc/active.tree.txt` :  
+`data/asc/core.tree.txt`
+
+It will be used to determine wether some changes need to be made upstream or in local project instances. It controls what really travels both ways.
+
 This, combined with gitignored rules, leads to a minimalist "sync" system, able to tell if some generated files in the data/asc folder needs rebuilding. The diff source can come from either the ASC "mother" upstream repo or from *any* other project "dev stack" repo, tailored to their own ASC project instances (like the [Projet Complexe ASC stack repo](https://github.com/Paulmicha/projet-complexe-asc) example).
 
 #### Gradual synchronization
@@ -927,6 +932,8 @@ data/
   asc/
     active.sh                   ← discovery lists + ASC_INC (stamp-gated)
     active.tree.txt             ← Active files tree snapshot
+    core.tree.txt               ← Active ASC core files tree snapshot
+    execution.tree.txt          ← Includes mutable env vars, only actions and hooks implementations
     global.sh                   ← instance env (reinit / uninit)
     pivots.mk                   ← Make include (reinit / uninit)
 ```

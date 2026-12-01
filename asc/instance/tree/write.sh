@@ -132,3 +132,8 @@ done
 
 # TODO This is to be written in a separate, filtered out copy of data/asc/active.tree.txt :
 # data/asc/execution.tree.txt
+
+# TODO Another separate, filtered out copy of data/asc/active.tree.txt :
+# data/asc/core.tree.txt
+# It will be used to determine wether some changes need to be made upstream or
+# in local project instances.

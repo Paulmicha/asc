@@ -8,10 +8,12 @@
 #   @see asc/extensions/drush/db/exec.drush.compose.hook.sh
 #
 
-# TODO document the dir used by default. It is meant to be bind mounted, e.g. :
+# Meant to be bind-mounted with the host DIR, e.g. :
 # volumes:
 #   - ./$ASC_DB_DUMPS_DIR:$ASC_DB_DUMPS_DIR_C
-global ASC_DB_DUMPS_DIR_C "[default]=/asc/data/db/dumps [help]='Same as ASC_DB_DUMPS_DIR but within containers.'"
+# Operative container key is DIR_C (not BASE_PATH_C). YAML legacy base_path_c
+# aliases into dir_c when dir_c is unset or empty.
+global ASC_DB_DUMPS_DIR_C "[default]=/asc/data/db/dumps [help]='Same as ASC_DB_DUMPS_DIR but within containers. Compose mounts and dump consumers use DIR_C, not ASC_DB_DUMPS_BASE_PATH_C.'"
 
 for db_id in $ASC_DB_IDS; do
   f_str_uppercase "$db_id" 'DB_ID'

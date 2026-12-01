@@ -352,6 +352,106 @@ env.$STACK_VERSION.$HOST_TYPE.$INSTANCE_TYPE.yml
       f_instance_yaml_config_parse "$instance_yaml_config_file"
     fi
   done
+
+  # Legacy dump base_path → operative dir before globals assign/write.
+  f_instance_yaml_alias_db_dumps_paths
+}
+
+##
+# Alias YAML dump base_path keys into operative dir keys.
+#
+# After all YAML layers are loaded into yaml_parsed_globals, rewrite so that
+# ASC_DB_DUMPS_DIR / DIR_C use the last effective nonempty dir / dir_c value;
+# when those are absent or empty, nonempty base_path / base_path_c are aliased
+# in. Empty or malformed dir declarations are dropped so they do not block the
+# alias or core defaults (and so empty quoted YAML cannot leave a non-evalable
+# declaration in the aggregate string).
+#
+# Operative precedence remains: nonempty init argument (see
+# f_global_assign_value), then this YAML effective value, else the core default
+# from asc/extensions/db/global.vars.sh.
+#
+# @requires yaml_parsed_globals in calling scope (may be empty)
+#
+# @see f_instance_yaml_config_load()
+# @see f_global_assign_value() in asc/core/global.manual-inc.sh
+#
+f_instance_yaml_alias_db_dumps_paths() {
+  [[ -z "$yaml_parsed_globals" ]] && return 0
+
+  local rebuilt=''
+  local part
+  local rest
+  local bare
+  local eff_dir=''
+  local eff_dir_c=''
+  local eff_base=''
+  local eff_base_c=''
+
+  while IFS= read -r part; do
+    part="${part#"${part%%[![:space:]]*}"}"
+    part="${part%"${part##*[![:space:]]}"}"
+    [[ -z "$part" ]] && continue
+
+    # Match longer key names before their prefixes (DIR_C before DIR, etc.).
+    # Also drop the malformed "NAME=(" form produced by empty quoted YAML.
+    case "$part" in
+      'global ASC_DB_DUMPS_DIR_C='*)
+        # Empty/malformed YAML leaf — treat as absent.
+        ;;
+      'global ASC_DB_DUMPS_DIR_C '*)
+        rest="${part#global ASC_DB_DUMPS_DIR_C }"
+        bare="${rest#\"}"; bare="${bare%\"}"
+        bare="${bare#\'}"; bare="${bare%\'}"
+        if [[ -n "$bare" && "$bare" != '""' && "$rest" != *'('* ]]; then
+          eff_dir_c="$rest"
+        fi
+        ;;
+      'global ASC_DB_DUMPS_DIR='*)
+        ;;
+      'global ASC_DB_DUMPS_DIR '*)
+        rest="${part#global ASC_DB_DUMPS_DIR }"
+        bare="${rest#\"}"; bare="${bare%\"}"
+        bare="${bare#\'}"; bare="${bare%\'}"
+        if [[ -n "$bare" && "$bare" != '""' && "$rest" != *'('* ]]; then
+          eff_dir="$rest"
+        fi
+        ;;
+      'global ASC_DB_DUMPS_BASE_PATH_C='*)
+        ;;
+      'global ASC_DB_DUMPS_BASE_PATH_C '*)
+        rest="${part#global ASC_DB_DUMPS_BASE_PATH_C }"
+        bare="${rest#\"}"; bare="${bare%\"}"
+        bare="${bare#\'}"; bare="${bare%\'}"
+        if [[ -n "$bare" && "$bare" != '""' && "$rest" != *'('* ]]; then
+          eff_base_c="$rest"
+        fi
+        rebuilt+="$part ; "
+        ;;
+      'global ASC_DB_DUMPS_BASE_PATH='*)
+        ;;
+      'global ASC_DB_DUMPS_BASE_PATH '*)
+        rest="${part#global ASC_DB_DUMPS_BASE_PATH }"
+        bare="${rest#\"}"; bare="${bare%\"}"
+        bare="${bare#\'}"; bare="${bare%\'}"
+        if [[ -n "$bare" && "$bare" != '""' && "$rest" != *'('* ]]; then
+          eff_base="$rest"
+        fi
+        rebuilt+="$part ; "
+        ;;
+      *)
+        rebuilt+="$part ; "
+        ;;
+    esac
+  done <<< "$(printf '%s\n' "${yaml_parsed_globals//;/$'\n'}")"
+
+  [[ -z "$eff_dir" && -n "$eff_base" ]] && eff_dir="$eff_base"
+  [[ -z "$eff_dir_c" && -n "$eff_base_c" ]] && eff_dir_c="$eff_base_c"
+
+  [[ -n "$eff_dir" ]] && rebuilt+="global ASC_DB_DUMPS_DIR $eff_dir ; "
+  [[ -n "$eff_dir_c" ]] && rebuilt+="global ASC_DB_DUMPS_DIR_C $eff_dir_c ; "
+
+  yaml_parsed_globals="$rebuilt"
 }
 
 ##
