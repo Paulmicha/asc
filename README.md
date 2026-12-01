@@ -97,7 +97,7 @@ The main README (this file) is authoritative on the meaning associated with ASC 
     - [Always (= eager) VS conditionally (= lazy) sourced includes](#always--eager-vs-conditionally--lazy-sourced-includes)
       - [Exceptions](#exceptions)
       - [Recap](#recap)
-  - [Project instance (re)initialization process](#project-instance-reinitialization-process)
+  - [State](#state)
     - [Cold → Warm : the initialization process](#cold--warm--the-initialization-process)
     - [Stale → Warm : drift re-alignment](#stale--warm--drift-re-alignment)
     - [(any state) → Cold](#any-state--cold)
@@ -1154,7 +1154,7 @@ from this wiring. See the
 
 &lt;/proposal-2026-11-28&gt;
 
-### Project instance (re)initialization process
+### State
 
 This is the detailed overview of the transitions between the following states that determine the bootstrap context discussed above :
 
