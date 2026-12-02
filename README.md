@@ -1830,13 +1830,14 @@ Generated (do not hand-edit):
 
 ASC gives humans and agents a stable shell vocabulary. A Make pivot names
 the operation, an action script dispatches it, and a project or extension
-can supply the implementation appropriate to the host and instance. ASC
-delegates the work to existing tools wherever possible. See [Scope](#scope)
+can supply the implementation appropriate to the host and instance. Use
+plain English for shared labels. ASC delegates the work to existing tools
+wherever possible. See [Scope](#scope)
 and the [case study](#example-project-demo--case-study).
 
 The tree below uses the layout of `data/asc/active.tree.txt`. Paths are
 relative to `$PROJECT_DOCROOT`, two spaces indent each level, and `/` marks
-a directory. The `$variable_name` patterns describe layouts that can vary
+a directory. Dollar-prefixed patterns describe layouts that can vary
 by instance, including optional paths, generated state, and working files.
 For the current checkout's inventory, see [Write active tree snapshots](docs/how-to/asc/write-active-tree-snapshots.md).
 
@@ -1860,6 +1861,7 @@ Makefile
 Makefile.asc-upstream-copy
 NEXT_STEPS.$variant.md
 NEXT_STEPS.agent.$variant.md
+NEXT_STEPS.agent.md
 NEXT_STEPS.md
 README.asc.md
 README.md
@@ -2073,7 +2075,8 @@ $app_dir/
   instance can hold machine-private declarations in `.env-local.yml` variants.
   `init` warms generated state, `reinit` refreshes it, and `uninit` clears it.
   `setup` also starts services and runs later hooks where implemented. Run
-  project actions from `$PROJECT_DOCROOT`. See [Getting started](#usage--getting-started)
+  project actions from `$PROJECT_DOCROOT`. The base tools are Bash 4+ and
+  Git, with GNU Make for pivots. See [Getting started](#usage--getting-started)
   and the [generated state reference](data/asc/README.md).
 - **Install and sync.** `core-install` uses a local source and `core-upgrade`
   uses an upstream checkout. The installer ships `README.asc.md`, shared
@@ -2108,8 +2111,9 @@ $app_dir/
   shUnit2 suites. The batch archive records the system under test, action
   scope, batch, attempt, suite, case, and assertion. Live results are
   Git-ignored and frozen evidence is trackable in the mother checkout.
-  Browser summaries use their own path. `data/test/report/` is reserved
-  for reports. See [Tests](#tests) and the [test archive specification](docs/specs/asc/test-archive.md).
+  Batch summaries are derived from archived evidence. Browser summaries
+  use their own path, and `data/test/report/` is reserved for reports.
+  See [Tests](#tests) and the [test archive specification](docs/specs/asc/test-archive.md).
 - **Docs and workflow.** The mother README defines ASC concepts.
   `AGENTS.md` and skills point agents to instructions and anti-patterns.
   Keep how-tos focused on one operation, specs on lasting contracts, and
@@ -2133,7 +2137,7 @@ $app_dir/
 | `$git_hook`, `$git_operation` | Native Git event such as `pre-commit` and ASC workflow operation such as `commit`. |
 | `$skill_name`, `$domain`, `$topic` | Skill directory, anti-pattern category, and document or record basename. |
 | `$year`, `$month`, `$day`, `$time` | Date and time components in `YYYY/MM/DD` and `HH.MM.SS.MS` formats. |
-| `$app_dir`, `$ASC_APPS` | Application checkout path, such as `site/`, and the global listing the app identifiers. |
+| `$app_dir`, `$ASC_APPS` | Application checkout path, such as `site`, and the global listing the app identifiers. |
 | `$DNA`, `$E` | Instance role label and expression or program-file input to `make dsl`. |
 | `$remote_id`, `$dump_source`, `$db_id`, `$dump_file` | Remote instance identifier, dump origin (`local` or a remote identifier), database identifier, and dump filename. |
 | `$archive`, `$sut`, `$batch` | `result` or `frozen`, the system under test relative to the archive owner, and the batch directory basename combined with a path hash. |
