@@ -3,6 +3,11 @@ description: Tests must follow the expected filesystem structure and handle exit
 globs: '*.sh'
 ---
 
+The `test/...` examples below illustrate the existing test harness layout and
+exit-code forwarding; they do not prescribe a broad `test` subject for every
+new domain-specific entry point. See `abstract_subject_names.md` when choosing
+a new scoped name.
+
 # Anti-pattern example (don't)
 
 ## Non-standard test scripts and paths

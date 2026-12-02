@@ -29,6 +29,25 @@ When describing test archives, follow the distributed
 workflow table’s older `$scope/$test_filename.md` sketch as the batch writer’s
 layout. Do not link installed guidance to mother-only `docs/plans/` paths.
 
+## Names and upstream-synced documents
+
+For new scoped names, prefer a specific subject over a broad category: for
+example, `a11y-test` rather than `test-a11y`, and `a11y-review` rather than
+`review-a11y`. Apply the same reasoning to broad terms such as `sync`, `gap`,
+`goal`, and `issue`. Preserve the `$subject-$action` /
+`$subject-$object-$action` grammar and established names; do not rename them solely for this preference.
+
+For instance-specific changes to upstream-synced documents, prefer a separate
+local counterpart rather than editing a file that an upgrade replaces. The
+README illustrates `scripts/asc/override/docs/`, but verify the current
+installer and reader before treating that path as an automatic override: this
+ASC source tree's installer does not reapply documentation counterparts, and
+an upgrade uses the selected upstream tree's installer, which may differ.
+Preserve local guidance in an instance-owned location and make its use explicit
+when no supported mechanism exists. See
+`docs/anti-patterns/general/upstream_synced_edits.md`. Reusable upstream
+changes belong in the mother when authorized.
+
 ## Source of truth
 
 - `README.md` is written by a human (agent edits are wrapped in `<proposal...>`tags, see "README proposals" below), and **it is the most authoritative source of truth describing how things should be, and how they should work**. This is true in the ASC upstream ("mother") repo **and** in other projects using ASC.

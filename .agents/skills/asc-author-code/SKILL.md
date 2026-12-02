@@ -17,6 +17,25 @@ not to this skill directory. Run ASC commands from that project root.
 - `README.md` **is the most authoritative source of truth describing how things should be, and how they should work**. This is true in the ASC upstream ("mother") repo **and** in other projects using ASC.
 - `README.asc.md` is the copy of the main `README.md` from ASC upstream ("mother") repo meant to travel to every ASC project instances (projects using ASC). It will be copied *as is* in each project's "dev stack" repo.
 
+## Naming and upstream changes
+
+For a new scoped name, choose the subject at the useful level of specificity:
+prefer `a11y-test` to `test-a11y` and `a11y-review` to `review-a11y`.
+Apply the same reasoning to broad terms such as `sync`, `gap`, `goal`, and
+`issue`, while retaining ASC's `$subject-$action` / `$subject-$object-$action` grammar.
+Existing names such as `test-core` need not be renamed solely for this
+preference. See
+`docs/anti-patterns/asc/abstract_subject_names.md`.
+
+In a project instance, prefer a supported local override for a project-specific
+change to an upstream-synced file; make a reusable upstream change in the
+mother when that is the task. Inspect the selected caller and current resolver
+before choosing a counterpart: `hook` and autoload / `hook_ms` do not all
+necessarily use the same root. An override is a replacement, not an additional
+lookup candidate. Verify the selected behavior and upgrade persistence. See
+`docs/anti-patterns/general/upstream_synced_edits.md` and the instance's
+`scripts/asc/override/README.md` when available.
+
 ## Shell files
 
 README holds bootstrap, Bash 4, `$PROJECT_DOCROOT`, the naming prefixes
