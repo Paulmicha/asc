@@ -48,6 +48,7 @@ The main README (this file) is authoritative on the meaning associated with ASC 
 - [Example project (demo / case study)](#example-project-demo--case-study)
 - [Current status of the ASC project](#current-status-of-the-asc-project)
 - [Documentation](#documentation)
+  - [Main `README.md` and `README.asc.md`](#main-readmemd-and-readmeascmd)
   - [Agnostic "namespaces"](#agnostic-namespaces)
   - [Skills, Instructions, Capabilities (`AGENTS.md` & `SKILL.md`)](#skills-instructions-capabilities-agentsmd--skillmd)
   - [Design patterns vs. Anti-patterns](#design-patterns-vs-anti-patterns)
@@ -216,6 +217,13 @@ The [Diátaxis compass](https://diataxis.fr/compass/#compass) is a useful refere
 In projects using ASC, we aim to follow this Diátaxis categorization for reader
 intent (tutorial / how-to / reference / explanation) whenever a documentation
 file under `docs/` is created.
+
+### Main `README.md` and `README.asc.md`
+
+During ASC v1 alpha current cycle, everything is being (re)written, but the goal is :
+
+- `README.md` is written by a human (agent edits are wrapped in `<proposal...>` tags), and **it is the most authoritative source of truth describing how things should be, and how they should work**.
+- `README.asc.md` is the copy of the main `README.md` meant to travel to every ASC project instances. It will be copied as is in each project's "dev stack" repo.
 
 ### Agnostic "namespaces"
 

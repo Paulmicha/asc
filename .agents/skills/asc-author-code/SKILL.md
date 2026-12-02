@@ -12,6 +12,11 @@ convenient neighboring implementation for reading these sources.
 All paths below are relative to the project root containing `asc/bootstrap.sh`,
 not to this skill directory. Run ASC commands from that project root.
 
+## Source of truth
+
+- `README.md` **is the most authoritative source of truth describing how things should be, and how they should work**. This is true in the ASC upstream ("mother") repo **and** in other projects using ASC.
+- `README.asc.md` is the copy of the main `README.md` from ASC upstream ("mother") repo meant to travel to every ASC project instances (projects using ASC). It will be copied *as is* in each project's "dev stack" repo.
+
 ## Shell files
 
 README holds bootstrap, Bash 4, `$PROJECT_DOCROOT`, the naming prefixes
