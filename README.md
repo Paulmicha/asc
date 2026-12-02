@@ -222,8 +222,8 @@ file under `docs/` is created.
 
 During ASC v1 alpha current cycle, everything is being (re)written, but the goal is :
 
-- `README.md` is written by a human (agent edits are wrapped in `<proposal...>` tags), and **it is the most authoritative source of truth describing how things should be, and how they should work**.
-- `README.asc.md` is the copy of the main `README.md` meant to travel to every ASC project instances. It will be copied as is in each project's "dev stack" repo.
+- `README.md` is written by a human (agent edits are wrapped in `<proposal...>` tags), and **it is the most authoritative source of truth describing how things should be, and how they should work**. This is true in the ASC upstream ("mother") repo **and** in other projects using ASC.
+- `README.asc.md` is the copy of the main `README.md` from ASC upstream ("mother") repo meant to travel to every ASC project instances (projects using ASC). It will be copied *as is* in each project's "dev stack" repo.
 
 ### Agnostic "namespaces"
 

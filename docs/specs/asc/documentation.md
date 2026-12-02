@@ -13,6 +13,9 @@ explanation). Directory names such as `docs/tutorials/` and `docs/howtos/`
 are optional. Use the document homes below for shared ASC conventions.
 See the [README's documentation guidance](../../../README.md#agnostic-namespaces).
 
+Use the [README.asc.md](../../../README.asc.md) "recap" as a reference for
+general ASC guidance.
+
 ## Document homes
 
 | Path | Purpose |
