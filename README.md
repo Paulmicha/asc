@@ -50,6 +50,9 @@ The main README (this file) is authoritative on the meaning associated with ASC 
 - [Documentation](#documentation)
   - [Main `README.md` and `README.asc.md`](#main-readmemd-and-readmeascmd)
   - [Agnostic "namespaces"](#agnostic-namespaces)
+  - [Things to avoid](#things-to-avoid)
+    - [Over-concentration in too abstract choices of words](#over-concentration-in-too-abstract-choices-of-words)
+    - [Editing core ASC ("mother") upstream-synced files directly](#editing-core-asc-mother-upstream-synced-files-directly)
   - [Skills, Instructions, Capabilities (`AGENTS.md` & `SKILL.md`)](#skills-instructions-capabilities-agentsmd--skillmd)
   - [Design patterns vs. Anti-patterns](#design-patterns-vs-anti-patterns)
     - [Design patterns : DOS / HOWTOS, tutorials](#design-patterns--dos--howtos-tutorials)
@@ -255,6 +258,49 @@ to choose the reader intent; use that specification to choose the path. Strict
 Diátaxis directory names remain optional and undecided.
 
 &lt;/proposal-2026-11-27&gt;
+
+### Things to avoid
+
+#### Over-concentration in too abstract choices of words
+
+Example of things to avoid :
+
+- `test-a11y`
+- `test-lighthouse`
+- `test-html`
+- `test-https`
+- `test-ssh`
+- `test-remote`
+- `test-scale`
+- `test-software`
+- `test-hardware`
+- `test-perf`
+
+Prefer instead :
+
+- `a11y-test`
+- `lighthouse-test`
+- `html-test`
+- `https-test`
+- `ssh-test`
+- `remote-test`
+- `scale-test`
+- `software-test`
+- `hardware-test`
+- `perf-test`
+
+#### Editing core ASC ("mother") upstream-synced files directly
+
+Whenever possible, prefer the override mechanism to cleanly separate upstream changes to be backported from local project instance. Ex :
+
+| ASC upstream synced path | Overridden path |
+|--------------------------|-----------------|
+| `asc/git/init.hook.sh` | `scripts/asc/override/git/init.hook.sh` |
+| `docs/anti-patterns/python/dependencies.md` | `scripts/asc/override/docs/anti-patterns/python/dependencies.md` |
+
+Etc.
+
+See the *Overrides* section for details.
 
 ### Skills, Instructions, Capabilities (`AGENTS.md` & `SKILL.md`)
 
