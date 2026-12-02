@@ -176,7 +176,7 @@ else
 fi
 
 # Maintain a local copy of ASC upstream README in each synced instance.
-cp -f "README.md" "$p_instance_path/README.asc.md"
+cp -f "README.asc.md" "$p_instance_path/README.asc.md"
 
 echo "Copy ASC core files : done."
 echo
