@@ -358,7 +358,7 @@ TODO Introduction paragraph. Skills need to be aware of such docs (markdown pros
 
 #### Design patterns : DOS / HOWTOS, tutorials
 
-Browse [atomic how-to entries](docs/how-to/) for individual ASC operations.
+Browse [atomic how-to entries](docs/how-to/asc/) for individual ASC operations.
 
 TODO see `asc/extensions/builder` + decide if we need a more "controlled" vocabulary like [Atomic Design](https://atomicdesign.bradfrost.com/chapter-2/).
 
@@ -626,14 +626,14 @@ The `data` and `docs` dirs can be used to sync things like configurations, defau
 
 #### Full ASC "mother" (re)install
 
-- [Install ASC from a local checkout](docs/how-to/install-asc-from-local-checkout.md)
-- [Upgrade ASC from upstream](docs/how-to/upgrade-asc-from-upstream.md)
+- [Install ASC from a local checkout](docs/how-to/asc/install-asc-from-local-checkout.md)
+- [Upgrade ASC from upstream](docs/how-to/asc/upgrade-asc-from-upstream.md)
 
 #### Incremental updates (based on tree snapshots)
 
 TODO the idea is to avoid doing a full `make reinit` for little specific changes. The active tree could be used for that (in case of ASC upstream mother repo upgrades or any upstream change to be merged into project instances).
 
-[Write active tree snapshots](docs/how-to/write-active-tree-snapshots.md).
+[Write active tree snapshots](docs/how-to/asc/write-active-tree-snapshots.md).
 
 &lt;proposal-2026-11-28&gt;
 
@@ -979,7 +979,7 @@ data/
 
 ### ASC cache : `data/asc/cache`
 
-[Clear the ASC lookup cache](docs/how-to/clear-asc-cache.md).
+[Clear the ASC lookup cache](docs/how-to/asc/clear-asc-cache.md).
 
 ```text
 data/
@@ -1026,7 +1026,7 @@ ASC core provides its own coverage, see :
 
 #### Pre and post test suite execution (shunit2) functions
 
-[Set up a shared test suite fixture](docs/how-to/set-up-test-suite-fixture.md).
+[Set up a shared test suite fixture](docs/how-to/asc/set-up-test-suite-fixture.md).
 
 #### Test results
 
@@ -1150,8 +1150,8 @@ The default extensions provided by the main ASC repo are all *disabled* by defau
 
 ##### Enabling and disabling extensions
 
-- [Enable or disable an ASC extension](docs/how-to/enable-or-disable-extension.md)
-- [List ASC extensions](docs/how-to/list-extensions.md)
+- [Enable or disable an ASC extension](docs/how-to/asc/enable-or-disable-extension.md)
+- [List ASC extensions](docs/how-to/asc/list-extensions.md)
 
 #### Overrides
 
@@ -1161,7 +1161,7 @@ If the "counterpart" of a given file exists in the folder `scripts/asc/override`
 
 The matching is done by replacing the leading `asc/` or `scripts/asc/contrib/` in filepaths with `scripts/asc/override/`.
 
-[Override a regular ASC hook](docs/how-to/override-asc-hook.md).
+[Override a regular ASC hook](docs/how-to/asc/override-asc-hook.md).
 
 This overriding mechanism is not to be confused with :
 
@@ -1265,7 +1265,7 @@ The "warming" process runs the following operations in that order :
 
 #### Stale → Warm : drift re-alignment
 
-[Reinitialize the ASC instance](docs/how-to/reinitialize-instance.md).
+[Reinitialize the ASC instance](docs/how-to/asc/reinitialize-instance.md).
 
 Specific individual steps may be separately run :
 
@@ -1276,7 +1276,7 @@ Some convenience entry points exist for tasks that usually run together, like `m
 
 #### (any state) → Cold
 
-[Uninitialize the ASC instance](docs/how-to/uninitialize-instance.md).
+[Uninitialize the ASC instance](docs/how-to/asc/uninitialize-instance.md).
 
 #### Interdependence
 
@@ -1367,7 +1367,7 @@ Mutables (`DB_*`, `REMOTE_INSTANCE_*`, …) are **not** written by `u_global_wri
 
 #### Declaring globals (= constants)
 
-[Declare an ASC global](docs/how-to/declare-global.md).
+[Declare an ASC global](docs/how-to/asc/declare-global.md).
 
 Here's the list of `env.yml` variants lookup paths available for later files to replace values if needed :
 
@@ -1387,19 +1387,19 @@ In the list above, in case of collision, the last file "wins". Ex :
 
 Result : any "local dev" project instance gets the `foobar-2026` stack. The rest (e.g. `remote` instances, or `prod` local instances, etc.) still stay on the `foobar-2025` stack.
 
-[Switch the active stack version](docs/how-to/switch-stack-version.md).
+[Switch the active stack version](docs/how-to/asc/switch-stack-version.md).
 
 #### Interactive terminal prompts during (instance) init
 
-- [Control initialization prompts](docs/how-to/declare-global.md#control-initialization-prompts)
-- [Append values to an ASC global](docs/how-to/append-global-values.md)
-- [List global lookup paths](docs/how-to/list-global-lookup-paths.md)
+- [Control initialization prompts](docs/how-to/asc/declare-global.md#control-initialization-prompts)
+- [Append values to an ASC global](docs/how-to/asc/append-global-values.md)
+- [List global lookup paths](docs/how-to/asc/list-global-lookup-paths.md)
 
 The declarations found in `env.yml` take precedence over `global.vars.sh`, as they get loaded last during the aggregation process.
 
 #### Git-ignored, "private" _globals_
 
-[Set private globals for a local instance](docs/how-to/set-private-globals.md).
+[Set private globals for a local instance](docs/how-to/asc/set-private-globals.md).
 
 If needed, additional lookup paths are available in order to replace values in the same way as for the `env.yml` file :
 
@@ -1501,7 +1501,7 @@ hook -s 'instance' -a 'env' -c 'yml' -v 'HOST_TYPE INSTANCE_TYPE' -t -r
 # - env.dev.yml
 ```
 
-[Preview hook lookup paths for a semver variant](docs/how-to/preview-hook-lookup.md).
+[Preview hook lookup paths for a semver variant](docs/how-to/asc/preview-hook-lookup.md).
 
 #### Most specific hooks (`hook_ms()`) lookup and collisions
 
@@ -1686,8 +1686,8 @@ make setup prod remote myproject-2026 compose
 
 This applies to projects using ASC with Docker compose (or any tool(s) sharing the same kind of mechanics).
 
-- [Apply changes to a running Compose stack](docs/how-to/apply-compose-stack-changes.md)
-- [Rebuild a Compose stack after editing a Dockerfile](docs/how-to/rebuild-compose-stack.md)
+- [Apply changes to a running Compose stack](docs/how-to/asc/apply-compose-stack-changes.md)
+- [Rebuild a Compose stack after editing a Dockerfile](docs/how-to/asc/rebuild-compose-stack.md)
 
 ## File structure
 
@@ -1825,6 +1825,323 @@ Generated (do not hand-edit):
 - `data/asc/globals.sh`
 - `data/asc/pivots.mk`
 - `data/asc/cache/*`
+
+&lt;proposal-2026-12-02&gt;
+
+ASC gives humans and agents a stable shell vocabulary. A Make pivot names
+the operation, an action script dispatches it, and a project or extension
+can supply the implementation appropriate to the host and instance. ASC
+delegates the work to existing tools wherever possible. See [Scope](#scope)
+and the [case study](#example-project-demo--case-study).
+
+The tree below uses the layout of `data/asc/active.tree.txt`. Paths are
+relative to `$PROJECT_DOCROOT`, two spaces indent each level, and `/` marks
+a directory. The `$variable_name` patterns describe layouts that can vary
+by instance, including optional paths, generated state, and working files.
+For the current checkout's inventory, see [Write active tree snapshots](docs/how-to/asc/write-active-tree-snapshots.md).
+
+```txt
+.$variant.asc_extensions_ignore
+.agents/
+  skills/
+    $skill_name/
+      SKILL.md
+.asc_extensions_ignore
+.asc_extensions_ignore.asc-upstream-copy
+.editorconfig
+.env
+.env-local.$variant.yml
+.env-local.yml
+.gitignore
+.gitignore.asc-upstream-copy
+AGENTS.asc.md
+AGENTS.md
+Makefile
+Makefile.asc-upstream-copy
+NEXT_STEPS.$variant.md
+NEXT_STEPS.agent.$variant.md
+NEXT_STEPS.md
+README.asc.md
+README.md
+SPECIMEN.env.yml
+SPECIMEN.gates.yml
+asc/
+  .asc_subjects_ignore
+  $subject/
+    $action.$variant.hook.sh
+    $action.hook.sh
+    $action.sh
+    $object/
+      $action.sh
+    $subject.inc.sh
+    $subject.opt-inc.sh
+    global.vars.sh
+  bootstrap.sh
+  core/
+    autoload.manual-inc.sh
+    cache_clear.sh
+    dsl.manual-inc.sh
+    global.vars.sh
+    hook.manual-inc.sh
+    install.sh
+    sync.sh
+    uninstall.sh
+    upgrade.sh
+  doc/
+  dsl.sh
+  escape.sh
+  extensions/
+    $extension/
+      .asc_subjects_ignore
+      $subject/
+      global.vars.sh
+    agent/
+    compose/
+    cron/
+    db/
+    file_registry/
+    remote/
+    remote_asc/
+    remote_db/
+  git/
+    $git_operation.hook.sh
+    pre-commit-hook.hook.sh
+    pre-commit.hook.sh
+    write_hooks.sh
+  host/
+  instance/
+    $git_operation.sh
+    init.sh
+    list_extensions.sh
+    notice.echo.hook.sh
+    notice.sh
+    rebuild.sh
+    reinit.sh
+    rere.sh
+    setup.sh
+    throw.sh
+    tree/
+      write.sh
+    uninit.sh
+  log/
+  make/
+    call_wrap.make.sh
+    default.mk
+    dsl.make.sh
+    generate.sh
+  test/
+    core/
+      $suite.test.sh
+    core.hook.sh
+    core.sh
+    result.archive.hook.sh
+    test_results.opt-inc.sh
+  thread/
+  vendor/
+compose.override.yml
+compose.yml
+data/
+  $scope/
+    $year/
+      $month/
+        $day/
+          $time.$topic.md
+  asc/
+    active.sh
+    active.tree.txt
+    cache/
+      core/
+        stamp
+      hook/
+        $hook_key.sh
+      not-gitignored.tree.txt
+      pivots.sh
+      test-cases.sh
+    globals.sh
+    pivots.mk
+    registry/
+  cron/
+  db/
+    dumps/
+      $dump_source/
+        $db_id/
+          $dump_file
+  doc/
+    fixtures/
+    fonts/
+      SHARED.manifest
+  host/
+    local/
+  instance/
+    local/
+    remote/
+      $remote_id.sh
+    remote_ids.sh
+    remote_refresh_failed
+  log/
+  logs/
+    $pivot.sidecar.txt
+    $pivot.txt
+  private/
+  test/
+    $archive/
+      $sut/
+        $scope/
+          $batch/
+            attempts/
+              $run_id/
+                $suite/
+                  $case/
+                    assertion-$assertion_number.yml
+                    case.yml
+            batch.yml
+            lock
+            output.txt
+            state/
+              $suite
+            summary.yml
+    report/
+    result/
+      $kind/
+        $instance_id.txt
+  thread/
+  threads/
+    $pivot.lock
+    $pivot.yml
+  tmp/
+docs/
+  anti-patterns/
+    $domain/
+      $topic.md
+  asc/
+    dsl.md
+  how-to/
+    asc/
+      $topic.md
+  ideas/
+    $year/
+      $month/
+        $day-$topic.md
+  plans/
+    $year/
+      $month/
+        $day-$topic.md
+  specs/
+    $topic.md
+    asc/
+      agent-work.md
+      documentation.md
+      dsl.md
+      test-archive.md
+env.$variant.yml
+env.yml
+gates.$variant.yml
+gates.yml
+remote_instances.$variant.yml
+remote_instances.yml
+scripts/
+  asc/
+    contrib/
+      $vendor/
+        $extension/
+          $subject/
+    extend/
+      $subject/
+    local/
+    override/
+      $source_path
+  overrides/
+    $source_path
+$app_dir/
+.git/
+  hooks/
+    $git_hook
+```
+
+- **Discovery and dispatch.** ASC discovers active subjects in core, enabled
+  extensions, and project implementations. A subject can group actions under
+  an object. Make names use `$subject-$action` or `$subject-$object-$action`.
+  `hook` sources matching implementations. `hook_ms` selects one implementation.
+  Hook and include overrides follow the resolver used by the caller. In the
+  current core paths, regular hook overrides use `scripts/asc/override/` and
+  autoload uses `scripts/overrides/`. See [ASC discovery recap](#asc-discovery-recap)
+  and [Override a regular ASC hook](docs/how-to/asc/override-asc-hook.md).
+- **Bootstrap and lifecycle.** Bash bootstrap loads core and eager includes.
+  Actions and hooks can load optional includes. Manual includes are sourced
+  explicitly by their callers. `env.yml` variants and `global.vars.sh` feed
+  instance globals, including `$DNA`, which defaults to `instance`. The
+  instance can hold machine-private declarations in `.env-local.yml` variants.
+  `init` warms generated state, `reinit` refreshes it, and `uninit` clears it.
+  `setup` also starts services and runs later hooks where implemented. Run
+  project actions from `$PROJECT_DOCROOT`. See [Getting started](#usage--getting-started)
+  and the [generated state reference](data/asc/README.md).
+- **Install and sync.** `core-install` uses a local source and `core-upgrade`
+  uses an upstream checkout. The installer ships `README.asc.md`, shared
+  skills, specs, and anti-patterns. Existing project Make and ignore files
+  receive `.asc-upstream-copy` counterparts for review. `tree-write` writes
+  both text snapshots. The uninstall script is a stub. Snapshot-driven
+  incremental sync remains design work. See [Synchronization](#synchronization)
+  and [the shared instance recap](README.asc.md).
+- **Git and diagnostics.** ASC's native Git hook scripts dispatch by event name.
+  The README table-of-contents implementation now lives in
+  `pre-commit-hook.hook.sh` and needs wiring from the generated `pre-commit`
+  event. The Git workflow action and hook files are stubs. For shell
+  diagnostics, `notice()` dispatches its hooks and returns control to the
+  caller. `throw()` dispatches its hooks and exits. See [Git workflow](#git-workflow)
+  and the [native hook design note](docs/ideas/2026/12/02-git-workflow-and-native-hooks.md).
+- **DSL and stack operations.** The Bash DSL accepts pivot calls and
+  newline-separated programs, including `.dsl.txt` files. The Make carrier
+  is `make dsl` with input in `$E`. The DSL gate is still under discussion.
+  For Compose projects using generation, stack YAML implementations feed the
+  root Compose files, and an application can live in a separate checkout
+  declared through `$ASC_APPS`. See the [DSL spec](docs/specs/asc/dsl.md)
+  and [stack lifecycle](#project-stack-lifecycle-entry-points).
+- **Hosts, remotes, and sidecars.** Remote YAML declarations feed the
+  generated `data/instance/remote/` definitions. The default database dump
+  root is `data/db/dumps/`, with local and remote source folders. The host
+  file registry defaults to `$HOME/.local/state/asc/registry` and can be
+  configured through `$FILE_REGISTRY_HOST_LEVEL_PATH`. The intended singular
+  `data/log/` and `data/thread/` pivots coexist with current wrapper output in
+  `data/logs/` and `data/threads/`. See [Data dirs](#data-dirs--data-pivots),
+  [Instances](#projet-instances), and the [thread spec](docs/specs/asc/agent-threads.md).
+- **Tests and retained evidence.** Core and enabled extensions can supply
+  shUnit2 suites. The batch archive records the system under test, action
+  scope, batch, attempt, suite, case, and assertion. Live results are
+  Git-ignored and frozen evidence is trackable in the mother checkout.
+  Browser summaries use their own path. `data/test/report/` is reserved
+  for reports. See [Tests](#tests) and the [test archive specification](docs/specs/asc/test-archive.md).
+- **Docs and workflow.** The mother README defines ASC concepts.
+  `AGENTS.md` and skills point agents to instructions and anti-patterns.
+  Keep how-tos focused on one operation, specs on lasting contracts, and
+  dated ideas and plans on changes. The workflow connects ideation,
+  specification, planning, execution and review with sidecars, issues,
+  living docs, gates, and next steps. Builder templates supply authoring
+  examples. Workflow automation and agent permissions continue to evolve.
+  See [Documentation](#documentation), [Typical steps](#typical-steps),
+  [Naming convention](#naming-convention), and the [agent work spec](docs/specs/asc/agent-work.md).
+
+**Variable legend**
+
+| Variable | Meaning |
+|---|---|
+| `$PROJECT_DOCROOT` | Project instance root, the base for the tree and ASC actions. |
+| `$subject`, `$object`, `$action` | Active subject directory, optional action subgroup, and script basename. |
+| `$scope`, `$pivot` | Slash-delimited action path and its Make entry-point name. For example, `test/core` maps to `test-core`. |
+| `$vendor`, `$extension` | Contribution namespace and extension directory name. |
+| `$variant` | A selected variant or dot-separated sequence of variant values. Valid values and ordering depend on the lookup. |
+| `$source_path`, `$hook_key` | Resolver-specific path below an override root, such as `git/init.hook.sh` for a core hook, and the generated cache key for a hook lookup. |
+| `$git_hook`, `$git_operation` | Native Git event such as `pre-commit` and ASC workflow operation such as `commit`. |
+| `$skill_name`, `$domain`, `$topic` | Skill directory, anti-pattern category, and document or record basename. |
+| `$year`, `$month`, `$day`, `$time` | Date and time components in `YYYY/MM/DD` and `HH.MM.SS.MS` formats. |
+| `$app_dir`, `$ASC_APPS` | Application checkout path, such as `site/`, and the global listing the app identifiers. |
+| `$DNA`, `$E` | Instance role label and expression or program-file input to `make dsl`. |
+| `$remote_id`, `$dump_source`, `$db_id`, `$dump_file` | Remote instance identifier, dump origin (`local` or a remote identifier), database identifier, and dump filename. |
+| `$archive`, `$sut`, `$batch` | `result` or `frozen`, the system under test relative to the archive owner, and the batch directory basename combined with a path hash. |
+| `$run_id`, `$suite`, `$case`, `$assertion_number` | Suite attempt identifier, suite stem, test function name, and six-digit assertion sequence. |
+| `$kind`, `$instance_id` | Browser summary kind and the instance identifier used for its filename. |
+| `$HOME`, `$FILE_REGISTRY_HOST_LEVEL_PATH` | Host home directory and the configurable host registry root. |
+
+&lt;/proposal-2026-12-02&gt;
 
 ## Contributors
 

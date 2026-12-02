@@ -18,4 +18,4 @@ oneTimeTearDown() {
 }
 ```
 
-See the embedded vendor [shunit2 README](../../asc/vendor/shunit2/README.md) for additional details.
+See the embedded vendor [shunit2 README](../../../asc/vendor/shunit2/README.md) for additional details.
