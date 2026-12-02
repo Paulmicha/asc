@@ -1,13 +1,13 @@
-# `make ds` and the DSL interpreter
+# `make dsl` and the DSL interpreter
 
 | Field | Value |
 |---|---|
 | Date | 2026-09-22, revised 2026-11-18 / 2026-11-19 (commas + `~`; raw `=` ban; newline-first child) |
 | Status | Draft (plan / review) — first slice in progress; **not accepted** |
-| Scope | Deliver an executable DSL interpreter through `f_asc_dsl` and `asc/dsl.sh`, and verify the supported `make ds` carrier. |
+| Scope | Deliver an executable DSL interpreter through `f_asc_dsl` and `asc/dsl.sh`, and verify the supported `make dsl` carrier. |
 | Contract | [ASC custom DSL](../../../specs/asc/dsl.md) |
-| Gate | [`gates.core.yml`](../../../../gates.core.yml), `make ds` row, currently `lane: discuss`, `approved: "no"`, `go: "no"`. |
-| Children / related | [19-dsl-line-breaks-and-dsl-txt.md](../11/19-dsl-line-breaks-and-dsl-txt.md) — multi-line programs, `*.dsl.txt`, **top-level newlines** (`;` later), file-or-inline `ASC_DS_EXPR` (draft; not go-ahead). **Argument separators / attached values (2026-11-19):** commas separate DSL argument expressions; required `~` for `oe-`/`ooe-`; program-text raw `=` ban after file-versus-inline — contract in [dsl.md](../../../specs/asc/dsl.md); smallest options slice can ship `~` + that ban without `ba`/`oa`; not the line-break child and not assumed done. |
+| Gate | [`gates.core.yml`](../../../../gates.core.yml), `make dsl` row, currently `lane: discuss`, `approved: "no"`, `go: "no"`. |
+| Children / related | [19-dsl-line-breaks-and-dsl-txt.md](../11/19-dsl-line-breaks-and-dsl-txt.md) — multi-line programs, `*.dsl.txt`, **top-level newlines** (`;` later), file-or-inline `E` (draft; not go-ahead). **Argument separators / attached values (2026-11-19):** commas separate DSL argument expressions; required `~` for `oe-`/`ooe-`; program-text raw `=` ban after file-versus-inline — contract in [dsl.md](../../../specs/asc/dsl.md); smallest options slice can ship `~` + that ban without `ba`/`oa`; not the line-break child and not assumed done. |
 
 The gate's go-ahead accepts the reviewed contract for the implementation
 slice. Its lane and approval must satisfy the registry's rules. Items
@@ -61,16 +61,16 @@ supported forms in the usage text.
 
 - [x] Define a supported invocation that delivers one expression to
   `asc/dsl.sh` **without placing the expression among Make goals**:
-  `ASC_DS_EXPR='…' make ds` via `asc/make/ds.make.sh`. Makefile parse
+  `E='…' make dsl` via `asc/make/dsl.make.sh`. Makefile parse
   refuses stray goals when `ds` is requested. Bound argv and general
   strings use `asc/dsl.sh` / `f_asc_dsl`. Spaces in the expression are
-  carried through `ASC_DS_EXPR`. `$` / `=` as Make goal text remain out of
+  carried through `E`. `$` / `=` as Make goal text remain out of
   scope for this carrier (expression is not a goal).
 - [x] **Shell-syntax safety.** Expression is not interpolated into other
   recipes' `MAKECMDGOALS`. Marker tests cover `;`, `+`, and `;;` (markers
   that would run if shell-interpreted), plus `make -k` with colliding
   `debug` in **both goal orders**. Unsupported combinators delivered via
-  `ASC_DS_EXPR` are rejected by the interpreter with the expression visible
+  `E` are rejected by the interpreter with the expression visible
   in the diagnostic. `call_wrap` does not apply `f_make_unescape` on the
   DSL path; `ds.make.sh` calls `asc/dsl.sh` directly.
 - [x] Test the function, direct script and Make separately. For Make,

@@ -6,7 +6,7 @@
 | Status | draft |
 | Scope | Inventory current behavior, define the action dispatch boundary, and prepare a runner trial. |
 | Related | [Rust action runner idea](../../../ideas/2026/11/28-rust-action-runner.md), [DSL specification](../../../specs/asc/dsl.md), [interpreter delivery plan](../09/22-make-ds.md), [newline and file-input slice](19-dsl-line-breaks-and-dsl-txt.md) |
-| Authorization | This draft records proposed work. The existing `make ds` gate remains in `discuss` with `approved: "no"` and `go: "no"`. [Gate registry](../../../../gates.core.yml) |
+| Authorization | This draft records proposed work. The existing `make dsl` gate remains in `discuss` with `approved: "no"` and `go: "no"`. [Gate registry](../../../../gates.core.yml) |
 
 ## Goal
 
@@ -23,7 +23,7 @@ trial can proceed independently of a parser port.
 | Parsing and binding | The parser supports bare pivot names, parenthesized calls, comma-separated arguments, single-quoted literals, unquoted `%` and `%%`, and `pN`, `a`, and `sN` caller-argv bindings. Top-level LF or CRLF sequences calls. Blank lines are ignored and quoted line breaks are data. [Call parser](../../../../asc/core/dsl.manual-inc.sh#L237), [program splitter](../../../../asc/core/dsl.manual-inc.sh#L675) |
 | Discovery and resolution | ASC bootstrap loads or rebuilds the active primitives cache. `f_make_list_entry_points` applies pivot naming, synonyms, extension precedence, and collision rules. `f_asc_dsl_resolve` checks hardcoded Make names first, matches discovered final names exactly, and checks the script is executable. The eligible hardcoded set is `init`, `setup`, `hook`, and `globals-lp`. [Bootstrap](../../../../asc/bootstrap.sh#L39), [entry points](../../../../asc/make/make.inc.sh#L194), [DSL resolver](../../../../asc/core/dsl.manual-inc.sh#L24) |
 | Execution and diagnostics | `f_asc_dsl` parses, binds, and resolves every call before launching any action. It passes argv to each executable, continues after a nonzero action exit, and returns the last action's status. Preparation errors invoke `throw()`, which exits the current shell or process. [Execution loop](../../../../asc/core/dsl.manual-inc.sh#L842), [diagnostics](../../../../asc/core/utils/shell.manual-inc.sh#L50) |
-| Public entry points | A bootstrapped caller can invoke `f_asc_dsl` in-process. `asc/dsl.sh` bootstraps and forwards argv. Both accept bound caller arguments after `--`. `make ds` requires `ds` as the sole Make goal and passes `ASC_DS_EXPR` as one program argument. GNU Make owns its recipe-failure exit status. [Direct script](../../../../asc/dsl.sh), [Make target](../../../../asc/make/default.mk#L46), [Make carrier](../../../../asc/make/ds.make.sh), [status notes](../../../specs/asc/dsl.md#observed-make-carrier) |
+| Public entry points | A bootstrapped caller can invoke `f_asc_dsl` in-process. `asc/dsl.sh` bootstraps and forwards argv. Both accept bound caller arguments after `--`. `make dsl` requires `ds` as the sole Make goal and passes `E` as one program argument. GNU Make owns its recipe-failure exit status. [Direct script](../../../../asc/dsl.sh), [Make target](../../../../asc/make/default.mk#L46), [Make carrier](../../../../asc/make/dsl.make.sh), [status notes](../../../specs/asc/dsl.md#observed-make-carrier) |
 | Ordinary Make dispatch | Instance init calls `f_make_generate` to emit `pivots.mk`, the pivot cache, and generated single-test targets. The Make wrapper handles goal collisions and legacy argument decoding. Generated single-test recipes use a registry and pass the target name to the single-case script. [Instance init](../../../../asc/instance/instance.inc.sh#L258), [generation](../../../../asc/make/generate.sh#L36), [Make wrapper](../../../../asc/make/call_wrap.make.sh#L114), [single-case script](../../../../asc/test/single_case.make.sh) |
 
 The generated `test-core-dsl` target was present in this checkout's Make
@@ -90,7 +90,7 @@ actions with the caller's privileges.
    existing behavior for inline and file input and exact argv binding. Check
    that a preparation error in a later call prevents every dispatch, that an
    action's nonzero exit allows the next call to run, and that the last call
-   determines the program status. Verify `make ds` separately from
+   determines the program status. Verify `make dsl` separately from
    the direct CLI and in-process function. [DSL suite](../../../../asc/test/core/dsl.test.sh)
 
 ## Baseline evidence

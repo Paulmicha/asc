@@ -6,7 +6,7 @@ Working interface (in this tree; gate acceptance is separate — see
 [DSL spec](docs/specs/asc/dsl.md)):
 
 - Direct: `asc/dsl.sh '<expression>'` (in-process: `f_asc_dsl`)
-- Make: `ASC_DS_EXPR='<expression>' make ds` — the expression is never a Make goal
+- Make: `E='<expression>' make dsl` — the expression is never a Make goal
 
 Pivot entry points remain ordinary Make actions (not the DSL carrier), e.g.
 `start` → `make start` → `asc/instance/start.sh`. Open DSL grammar and
@@ -19,14 +19,14 @@ working newline-sequenced pivot/`pN` slice described in the DSL spec.
 
 &lt;proposal-2026-11-18&gt;
 
-Older note: `asc/dsl.sh` / `make ds` wiring and Make quoting verification.
+Older note: `asc/dsl.sh` / `make dsl` wiring and Make quoting verification.
 Superseded for the lead paragraph by `proposal-2026-11-27`; kept for history.
 
 &lt;/proposal-2026-11-18&gt;
 
 &lt;proposal-2026-11-19&gt;
 
-Older note: same working interface as above (`asc/dsl.sh`, `ASC_DS_EXPR`).
+Older note: same working interface as above (`asc/dsl.sh`, `E`).
 Superseded for section lead by `proposal-2026-11-27`; kept for history.
 
 &lt;/proposal-2026-11-19&gt;

@@ -24,7 +24,7 @@ A runnable approval covers only the `workflow-next` queue printer.
 
 ---
 
-## The September lap, using the `make ds` plan
+## The September lap, using the `make dsl` plan
 
 That changelog is the case study because it already walked the manual lap:
 

@@ -9,7 +9,7 @@
 # The default hardcoded Make entry points can be called before the local
 # instance is initialized and the generated cache file does not exist yet.
 #
-# The preferred `make ds` carrier is ASC_DS_EXPR via asc/make/ds.make.sh
+# The preferred `make dsl` carrier is E via asc/make/dsl.make.sh
 # (expression is not a Make goal); that path does not use this wrapper.
 # Entry points here keep the historical eval + single-quote rewrite used with
 # the "'spaced arg'" Make convention.

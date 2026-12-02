@@ -40,7 +40,7 @@ gates:
   - changelog: docs/plans/2026/09/22-make-ds.md
     lane: discuss
     order: 1
-    task: "Plan review for make ds. Interpreter against docs/specs/asc/dsl.md."
+    task: "Plan review for make dsl. Interpreter against docs/specs/asc/dsl.md."
     summary: "Review direct execution, caller argv, return status and pivot resolution for the first DSL interpreter slice. A runnable approval covers the reviewed slice described in the plan."
     approved: "no"
     go: "no"
@@ -57,7 +57,7 @@ gates:
     lane: discuss
     order: 4
     task: "Plan review for workflow-next. Print runnable gates rows only."
-    summary: "Add workflow-next to print gates rows that are sequential or parallel with go yes. The make ds changelog is the case study. Setting go authorizes that printer only; no model call and no host copy."
+    summary: "Add workflow-next to print gates rows that are sequential or parallel with go yes. The make dsl changelog is the case study. Setting go authorizes that printer only; no model call and no host copy."
     approved: "no"
     go: "no"
 
@@ -72,8 +72,8 @@ gates:
   - changelog: docs/plans/2026/09/22-make-ds-literal.md
     lane: discuss
     order: 6
-    task: "Abandoned. Print-only slice cancelled; see make ds plan."
-    summary: "Historical print-only child. Abandoned 2026-11-17 when f_asc_dsl was framed as an interpreter. Setting go here authorizes nothing; use the make ds row."
+    task: "Abandoned. Print-only slice cancelled; see make dsl plan."
+    summary: "Historical print-only child. Abandoned 2026-11-17 when f_asc_dsl was framed as an interpreter. Setting go here authorizes nothing; use the make dsl row."
     approved: "no"
     go: "no"
 

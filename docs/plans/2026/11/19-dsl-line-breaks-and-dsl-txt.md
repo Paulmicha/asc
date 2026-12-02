@@ -4,9 +4,9 @@
 |---|---|
 | Date | 2026-11-19 (revised same day: plan-review; commas + `~` pointer; NUL/CRLF; sequencing log; newline-first / `;` later) |
 | Status | **completed** (implemented 2026-11-19; gap fixes same day: single-snapshot load, bare-CR non-sequencing, exact `.dsl.txt` suffix; gates untouched) |
-| Parent | [`22-make-ds.md`](../09/22-make-ds.md) (first interpreter + `ASC_DS_EXPR` carrier) |
+| Parent | [`22-make-ds.md`](../09/22-make-ds.md) (first interpreter + `E` carrier) |
 | Contract | [ASC custom DSL](../../../specs/asc/dsl.md) — living notes; this plan owns the slice detail |
-| Gate | Parent row in [`gates.core.yml`](../../../../gates.core.yml) (`make ds`, `approved: "no"`, `go: "no"`). A **new child row may be needed later**; leave gates untouched until a human adds one. |
+| Gate | Parent row in [`gates.core.yml`](../../../../gates.core.yml) (`make dsl`, `approved: "no"`, `go: "no"`). A **new child row may be needed later**; leave gates untouched until a human adds one. |
 | Authorization | Direct human go-ahead or an applicable gate flip. Status `draft` / plan-review grants neither. |
 
 Child / next-slice plan under the Make `ds` delivery work. Implemented
@@ -30,8 +30,8 @@ Make multi-line DSL first-class:
    [`asc/instance/replay.sh`](../../../../asc/instance/replay.sh) and the
    preparse notes in the DSL spec. **`make replay` wiring is out of this
    slice** (see Proposed defaults).
-6. **`make ds` / carrier** accepts either an **inline expression** or a **path**
-   to a `*.dsl.txt` file through the observed **`ASC_DS_EXPR`** contract.
+6. **`make dsl` / carrier** accepts either an **inline expression** or a **path**
+   to a `*.dsl.txt` file through the observed **`E`** contract.
 
 ## Baseline (observed 2026-11-19)
 
@@ -46,14 +46,14 @@ Mother checkout on branch `dsl-interpreter`. Parser facts below are from
 | Empty / whitespace-only input | After trim, empty → error (`expression is empty`). |
 | Empty list with newline | `name()` is valid. `name(` + only whitespace/newline + `)` is **rejected** today (`)` after skipped whitespace is treated as an empty-argument error, not as close-of-empty-list). |
 | [`asc/dsl.sh`](../../../../asc/dsl.sh) | Bootstraps and forwards argv to `f_asc_dsl`. |
-| [`asc/make/ds.make.sh`](../../../../asc/make/ds.make.sh) | Requires `ASC_DS_EXPR`; calls `asc/dsl.sh "$ASC_DS_EXPR"`. No file-path branch. Bound argv not carried by Make. |
-| [`default.mk`](../../../../asc/make/default.mk) | `make ds` sole goal; expression never a Make goal. |
+| [`asc/make/dsl.make.sh`](../../../../asc/make/dsl.make.sh) | Requires `E`; calls `asc/dsl.sh "$E"`. No file-path branch. Bound argv not carried by Make. |
+| [`default.mk`](../../../../asc/make/default.mk) | `make dsl` sole goal; expression never a Make goal. |
 | Probe | Fixture [`dsl_probe.fixture.sh`](../../../../asc/test/core/dsl_probe.fixture.sh) installed as `asc/instance/dsl_probe.sh`; discovered pivot name **`dsl-probe`**. Argv capture is **NUL-delimited** (`ASC_DSL_PROBE_ARGV`). |
 | [`replay.sh`](../../../../asc/instance/replay.sh) | Stub; examples name `path/to/foobar.dsl.txt`. |
 | Combinators in [`dsl.md`](../../../specs/asc/dsl.md) | Draft table only. `;` / top-level newline sequencing **not** implemented. |
 
 Unsupported today: top-level multi-expression input (newline or `;`), treating
-`ASC_DS_EXPR` as a path to load, and making whitespace-only empty lists valid.
+`E` as a path to load, and making whitespace-only empty lists valid.
 
 ## Scope
 
@@ -68,7 +68,7 @@ Unsupported today: top-level multi-expression input (newline or `;`), treating
 - Newlines preserved inside single-quoted arguments (already mostly observed;
   lock + test).
 - Loading a `*.dsl.txt` file as one program via suffix detection on
-  `ASC_DS_EXPR` / first argv.
+  `E` / first argv.
 - File byte handling: reject embedded **NUL** before parse; CRLF line-ending
   rules outside quotes; preserve CRLF inside quotes byte for byte (see
   Proposed defaults + acceptance).
@@ -102,7 +102,7 @@ attached-value implementation slice.
 
 This line-break plan does **not** implement `~`, space-separated forms, or
 `ba`/`oa` completion. Keep scope to top-level newlines, empty-list layout,
-`*.dsl.txt`, and file-or-inline `ASC_DS_EXPR`. The `;` token is a later
+`*.dsl.txt`, and file-or-inline `E`. The `;` token is a later
 combinator landing with the same sequencing intent.
 
 ## Proposed defaults (locked for review)
@@ -118,14 +118,14 @@ below is wrong.
 | Empty / blank-only program | **Error** (same family as empty expression). |
 | Empty list with only whitespace/newlines | **Valid** — same as `name()`. Proposed layout fix over today’s rejection. |
 | File detection | If the program argument **ends with exact `.dsl.txt`** (case-sensitive; independent of `nocasematch`), enter **file mode**. In file mode, missing, non-regular, and unreadable paths are **file errors** (nonzero diagnostic). **No** silent fallback to treating the string as inline DSL. If the argument does **not** end with `.dsl.txt`, treat it as inline DSL (do not open the filesystem for bare pivot names). |
-| Where detection lives | Shared in **`f_asc_dsl`** (so `asc/dsl.sh` and `ASC_DS_EXPR` → `ds.make.sh` share one rule). |
+| Where detection lives | Shared in **`f_asc_dsl`** (so `asc/dsl.sh` and `E` → `ds.make.sh` share one rule). |
 | Embedded NUL | In file mode, if the loaded bytes contain a **NUL** (`\0`), **reject before parsing** (nonzero diagnostic, no dispatch). Bash command-substitution reads can discard NUL and join surrounding text; do not parse a silently corrupted program. |
 | CRLF | Sequence on **LF only**. CRLF works because the CR is trimmed as trailing whitespace from the preceding expression. **Bare CR does not sequence** (fails closed at parse; no dispatch). Inside `(...)`, CR is layout whitespace. **Inside single-quoted arguments: preserve CR and LF byte for byte**. |
 | File load snapshot | Record source size, copy **once** into a snapshot, then validate that buffer only (checked `tr` / `stat` statuses — failed tools are file errors, not empty-equal success). Reject when snapshot size ≠ pre-copy size (in-place truncate/extend during capture). Incomplete load → file error, no dispatch. **Writers:** prefer atomic rename into place; in-place truncate during read is unsupported and fail-closed when it changes length mid-capture. |
 | Preparse-all | **Required** for this slice (no streaming run-until-error). |
 | Bindings on unconditional sequence | Expand **all** `pN` / `a` / `sN` (and fail closed on any binding error) **before** any call dispatches — same fail-before-run family as unknown pivots / bad syntax. |
 | Sequencing evidence | Prefer **one append-only log** with distinct call IDs (exact contents asserted) over separate marker files that only prove both calls ran. |
-| Replay | This slice: interpreter + `make ds` / `asc/dsl.sh` file-path support. **`make replay` not in scope**; leave `replay.sh` stub until a later plan. |
+| Replay | This slice: interpreter + `make dsl` / `asc/dsl.sh` file-path support. **`make replay` not in scope**; leave `replay.sh` stub until a later plan. |
 | Gates | Untouched in this docs pass. Human decides later whether to add a child `gates.core.yml` row. |
 
 ## Proposed contract (draft)
@@ -146,8 +146,8 @@ Trailing newline after the last expression is insignificant.
 ### File vs inline
 
 ```text
-ASC_DS_EXPR='slug(foobar)' make ds
-ASC_DS_EXPR='path/to/prog.dsl.txt' make ds
+E='slug(foobar)' make dsl
+E='path/to/prog.dsl.txt' make dsl
 asc/dsl.sh 'slug(foobar)'
 asc/dsl.sh path/to/prog.dsl.txt
 f_asc_dsl 'dsl-probe'
@@ -155,7 +155,7 @@ f_asc_dsl path/to/prog.dsl.txt
 asc/dsl.sh path/to/prog.dsl.txt -- 'bound arg'
 ```
 
-`ds.make.sh` keeps passing `"$ASC_DS_EXPR"` unchanged; file mode is decided
+`ds.make.sh` keeps passing `"$E"` unchanged; file mode is decided
 inside `f_asc_dsl`.
 
 ### Preparse then run
@@ -262,10 +262,10 @@ marker files that only show both paths exist do **not** suffice.
 
 - [x] `asc/dsl.sh "$fixture.dsl.txt"` multi-line program matches inline
       equivalent (exact sequencing log + status).
-- [x] `ASC_DS_EXPR="$fixture.dsl.txt" make ds` (sole goal) same for a
+- [x] `E="$fixture.dsl.txt" make dsl` (sole goal) same for a
       successful multi-line fixture.
-- [x] `ASC_DS_EXPR='slug(foobar)' make ds` regression still works.
-- [x] Missing `ASC_DS_EXPR` still fails closed (existing diagnostic family).
+- [x] `E='slug(foobar)' make dsl` regression still works.
+- [x] Missing `E` still fails closed (existing diagnostic family).
 - [x] **File errors (suffix `.dsl.txt`, file mode):** missing path, non-regular
       path, and unreadable path each → nonzero, diagnostic, empty sequencing
       log; **not** parsed as inline DSL.
@@ -299,7 +299,7 @@ marker files that only show both paths exist do **not** suffice.
 
 Most former questions are locked under Proposed defaults. Still human-owned:
 
-1. **New `gates.core.yml` row?** Keep under the parent `make ds` discuss row,
+1. **New `gates.core.yml` row?** Keep under the parent `make dsl` discuss row,
    or add a child changelog row when this plan leaves draft — this plan does
    not flip gates.
 2. **Later options slice (parent §3 / spec):** implement commas-only + `~`

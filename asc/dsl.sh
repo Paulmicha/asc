@@ -7,8 +7,8 @@
 #   asc/dsl.sh 'slug(foobar)'
 #   asc/dsl.sh 'slug(p1)' -- 'Foo Bar'
 #   asc/dsl.sh path/to/prog.dsl.txt
-#   ASC_DS_EXPR='slug(foobar)' make ds
-#   ASC_DS_EXPR='path/to/prog.dsl.txt' make ds
+#   E='slug(foobar)' make dsl
+#   E='path/to/prog.dsl.txt' make dsl
 #
 
 . asc/bootstrap.sh

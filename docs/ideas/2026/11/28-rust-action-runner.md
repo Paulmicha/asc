@@ -118,7 +118,7 @@ with it, or exposes a smaller restricted language is undecided.
   prerequisites, variables, recipes, or command-line options. Decide how each
   supported use migrates or continues to use Make.
 - **Callers and DSL:** inventory documentation, scripts, CI, and other callers
-  of `make`, including the current `make ds` interface. Decide whether the
+  of `make`, including the current `make dsl` interface. Decide whether the
   runner offers a direct DSL interface and how existing callers transition.
 - **Process behavior:** preserve interactive input and output, exit status,
   signals, environment, working directory, and argument boundaries; establish

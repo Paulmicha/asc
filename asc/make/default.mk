@@ -38,24 +38,12 @@
 #   # Run low-level ASC base-stack tests (core + enabled extensions) :
 #   make test-core
 #
-#   # DSL (expression / *.dsl.txt path is never a Make goal — see ASC_DS_EXPR) :
-#   ASC_DS_EXPR='slug(foobar)' make ds
-#   ASC_DS_EXPR='path/to/prog.dsl.txt' make ds
+#   # DSL (expression / *.dsl.txt path) is a Make goal :
+#   E='slug(foobar)' make dsl
+#   E='path/to/prog.dsl.txt' make dsl
 #
 
 .PHONY: init init-debug setup hook hook-debug globals-lp debug ds
-
-# `make ds` must be the only goal. Companion goals (including `debug`) still run
-# their own recipes and would see `ds` as a reserved MAKECMDGOALS value. Stray
-# expression goals are refused here so they cannot be interpolated as shell.
-# @see docs/specs/asc/dsl.md
-# @see docs/plans/2026/09/22-make-ds.md
-ifneq ($(filter ds,$(MAKECMDGOALS)),)
-  asc_ds_other_goals := $(filter-out ds,$(MAKECMDGOALS))
-  ifneq ($(asc_ds_other_goals),)
-    $(error make ds: do not combine with other Make goals (refusing: $(asc_ds_other_goals)). Use: ASC_DS_EXPR='<expression>' make ds)
-  endif
-endif
 
 init:
 	@ asc/make/call_wrap.make.sh asc/instance/init.sh $(MAKECMDGOALS)
@@ -66,9 +54,9 @@ init-debug:
 setup:
 	@ asc/make/call_wrap.make.sh asc/instance/setup.sh $(MAKECMDGOALS)
 
-# Expression from ASC_DS_EXPR only (not MAKECMDGOALS). @see asc/make/ds.make.sh
-ds:
-	@ asc/make/ds.make.sh
+# Expression from E only (not MAKECMDGOALS). @see asc/make/dsl.make.sh
+dsl:
+	@ asc/make/dsl.make.sh
 
 hook:
 	@ asc/make/call_wrap.make.sh asc/make/hook.make.sh $(MAKECMDGOALS)

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 
 ##
-# ASC DSL interpreter and make ds carrier tests.
+# ASC DSL interpreter and make dsl carrier tests.
 #
 # @requires asc/vendor/shunit2
 # @see docs/specs/asc/dsl.md
@@ -107,8 +107,8 @@ oneTimeSetUp() {
   # f_make_task_name sanitizes '_' to '-'.
   DSL_PROBE_PIVOT='dsl-probe'
   # Drop inherited Make command-line assignments so a parent
-  # `make … ASC_DS_EXPR=…` cannot override expressions this suite sets.
-  # (Do not `env -u ASC_DS_EXPR` here — that would wipe per-invocation exports.)
+  # `make … E=…` cannot override expressions this suite sets.
+  # (Do not `env -u E` here — that would wipe per-invocation exports.)
   DSL_MAKE=(env -u MAKEFLAGS make --no-print-directory)
 
   if ! dsl_test_root_prepare; then
@@ -406,15 +406,15 @@ test_make_list_hardcoded_hygiene() {
 }
 
 ##
-# §2 — ASC_DS_EXPR carrier: deliver expression; shell ops do not run; spaces.
+# §2 — E carrier: deliver expression; shell ops do not run; spaces.
 #
 test_make_ds_expr_carrier_safety() {
   local marker out rc=0 argv_file lines='' make_err='' err=''
 
   rc=0
-  out="$(ASC_DS_EXPR='slug(foobar)' "${DSL_MAKE[@]}" ds 2>/dev/null)" || rc=$?
-  assertEquals 'ASC_DS_EXPR slug exits 0' 0 "$rc"
-  assertEquals 'ASC_DS_EXPR slug stdout' 'foobar' "$out"
+  out="$(E='slug(foobar)' "${DSL_MAKE[@]}" ds 2>/dev/null)" || rc=$?
+  assertEquals 'E slug exits 0' 0 "$rc"
+  assertEquals 'E slug stdout' 'foobar' "$out"
 
   # Spaces in expression via env (claimed Make carrier path).
   argv_file="$DSL_TEST_TMP/make_space_argv"
@@ -422,7 +422,7 @@ test_make_ds_expr_carrier_safety() {
   rm -f "$argv_file" "$marker"
   rc=0
   ASC_DSL_PROBE_ARGV="$argv_file" ASC_DSL_PROBE_MARKER="$marker" \
-    ASC_DS_EXPR="${DSL_PROBE_PIVOT}('a b')" "${DSL_MAKE[@]}" ds 2>/dev/null || rc=$?
+    E="${DSL_PROBE_PIVOT}('a b')" "${DSL_MAKE[@]}" ds 2>/dev/null || rc=$?
   assertEquals 'Make space expression exits 0' 0 "$rc"
   lines="$(tr '\0' '\n' < "$argv_file")"
   assertEquals 'Make delivers spaced argv' 'a b' "$(printf '%s\n' "$lines" | sed -n '1p')"
@@ -431,7 +431,7 @@ test_make_ds_expr_carrier_safety() {
   marker="$DSL_TEST_TMP/make_semi_marker"
   rm -f "$marker"
   rc=0
-  err="$(ASC_DS_EXPR="true;touch $marker" "${DSL_MAKE[@]}" ds 2>&1 >/dev/null)" || rc=$?
+  err="$(E="true;touch $marker" "${DSL_MAKE[@]}" ds 2>&1 >/dev/null)" || rc=$?
   assertTrue 'semicolon marker absent' "[[ ! -f '$marker' ]]"
   assertFalse 'semicolon expression not success' "[[ $rc -eq 0 ]]"
   assertTrue 'semicolon expression reached interpreter' \
@@ -441,7 +441,7 @@ test_make_ds_expr_carrier_safety() {
   marker="$DSL_TEST_TMP/make_plus_marker"
   rm -f "$marker"
   rc=0
-  ASC_DS_EXPR="true+touch $marker" "${DSL_MAKE[@]}" ds 2>/dev/null || rc=$?
+  E="true+touch $marker" "${DSL_MAKE[@]}" ds 2>/dev/null || rc=$?
   assertTrue 'plus marker absent' "[[ ! -f '$marker' ]]"
   assertFalse 'plus expression not success' "[[ $rc -eq 0 ]]"
 
@@ -449,7 +449,7 @@ test_make_ds_expr_carrier_safety() {
   marker="$DSL_TEST_TMP/make_dsemi_marker"
   rm -f "$marker"
   rc=0
-  err="$(ASC_DS_EXPR="slug(x);;touch ${marker}" "${DSL_MAKE[@]}" ds 2>&1 >/dev/null)" || rc=$?
+  err="$(E="slug(x);;touch ${marker}" "${DSL_MAKE[@]}" ds 2>&1 >/dev/null)" || rc=$?
   assertTrue ';; marker absent' "[[ ! -f '$marker' ]]"
   assertFalse ';; failed recipe' "[[ $rc -eq 0 ]]"
   assertTrue ';; exact expression reached interpreter' \
@@ -460,22 +460,22 @@ test_make_ds_expr_carrier_safety() {
   rm -f "$argv_file" "$marker"
   rc=0
   ASC_DSL_PROBE_ARGV="$argv_file" ASC_DSL_PROBE_MARKER="$marker" \
-    ASC_DS_EXPR="${DSL_PROBE_PIVOT}(hello)" "${DSL_MAKE[@]}" ds 2>/dev/null || rc=$?
-  assertEquals 'make ds probe exits 0' 0 "$rc"
+    E="${DSL_PROBE_PIVOT}(hello)" "${DSL_MAKE[@]}" ds 2>/dev/null || rc=$?
+  assertEquals 'make dsl probe exits 0' 0 "$rc"
   lines="$(tr '\0' '\n' < "$argv_file")"
-  assertEquals 'make ds delivers probe argv' 'hello' "$(printf '%s\n' "$lines" | sed -n '1p')"
+  assertEquals 'make dsl delivers probe argv' 'hello' "$(printf '%s\n' "$lines" | sed -n '1p')"
 
   rc=0
-  make_err="$(ASC_DSL_PROBE_STATUS=9 ASC_DS_EXPR="${DSL_PROBE_PIVOT}()" \
+  make_err="$(ASC_DSL_PROBE_STATUS=9 E="${DSL_PROBE_PIVOT}()" \
     "${DSL_MAKE[@]}" ds 2>&1 >/dev/null)" || rc=$?
-  assertFalse 'make ds surfaces probe failure' "[[ $rc -eq 0 ]]"
+  assertFalse 'make dsl surfaces probe failure' "[[ $rc -eq 0 ]]"
   assertTrue 'make mentions recipe Error 9' "[[ \"$make_err\" == *'Error 9'* ]]"
 
-  # Missing ASC_DS_EXPR fails closed (do not inherit env or MAKEFLAGS values).
+  # Missing E fails closed (do not inherit env or MAKEFLAGS values).
   rc=0
-  err="$(env -u ASC_DS_EXPR -u MAKEFLAGS make --no-print-directory ds 2>&1 >/dev/null)" || rc=$?
-  assertFalse 'make ds without ASC_DS_EXPR fails' "[[ $rc -eq 0 ]]"
-  assertTrue 'missing ASC_DS_EXPR diagnostic' "[[ \"$err\" == *'ASC_DS_EXPR'* ]]"
+  err="$(env -u E -u MAKEFLAGS make --no-print-directory ds 2>&1 >/dev/null)" || rc=$?
+  assertFalse 'make dsl without E fails' "[[ $rc -eq 0 ]]"
+  assertTrue 'missing E diagnostic' "[[ \"$err\" == *'E'* ]]"
 }
 
 ##
@@ -503,7 +503,7 @@ test_make_ds_collision_goals_no_shell() {
   # otherwise treat ds as a reserved MAKECMDGOALS value).
   rm -f "$marker"
   rc=0
-  err="$(ASC_DS_EXPR="true;touch $marker" "${DSL_MAKE[@]}" -k ds debug 2>&1)" || rc=$?
+  err="$(E="true;touch $marker" "${DSL_MAKE[@]}" -k ds debug 2>&1)" || rc=$?
   assertTrue 'ds+debug: shell marker absent' "[[ ! -f '$marker' ]]"
   assertTrue 'ds+debug refused at parse time' \
     "[[ \"$err\" == *'do not combine with other Make goals'* || \"$err\" == *'refusing'* ]]"
@@ -530,7 +530,7 @@ test_make_ds_no_legacy_unescape() {
   rm -f "$argv_file"
   rc=0
   ASC_DSL_PROBE_ARGV="$argv_file" \
-    ASC_DS_EXPR="${DSL_PROBE_PIVOT}('a∓b','a=b','a\$b')" "${DSL_MAKE[@]}" ds 2>/dev/null || rc=$?
+    E="${DSL_PROBE_PIVOT}('a∓b','a=b','a\$b')" "${DSL_MAKE[@]}" ds 2>/dev/null || rc=$?
   assertEquals 'make literals exit 0' 0 "$rc"
   lines="$(tr '\0' '\n' < "$argv_file")"
   assertEquals 'make keeps ∓' 'a∓b' "$(printf '%s\n' "$lines" | sed -n '1p')"
@@ -795,21 +795,21 @@ test_dsl_file_mode_and_make_carrier() {
   rm -f "$log"
   rc=0
   ASC_DSL_PROBE_LOG="$log" ASC_DSL_PROBE_STATUS_ARGV=2 \
-    ASC_DS_EXPR="$prog" "${DSL_MAKE[@]}" ds 2>/dev/null || rc=$?
-  assertEquals 'make ds file program exits 0' 0 "$rc"
-  assertEquals 'make ds file exact log' $'call-a\ncall-b' "$(cat "$log")"
+    E="$prog" "${DSL_MAKE[@]}" ds 2>/dev/null || rc=$?
+  assertEquals 'make dsl file program exits 0' 0 "$rc"
+  assertEquals 'make dsl file exact log' $'call-a\ncall-b' "$(cat "$log")"
 
   # Inline regression via Make still works.
   rc=0
-  out="$(ASC_DS_EXPR='slug(foobar)' "${DSL_MAKE[@]}" ds 2>/dev/null)" || rc=$?
-  assertEquals 'ASC_DS_EXPR inline slug exits 0' 0 "$rc"
-  assertEquals 'ASC_DS_EXPR inline slug stdout' 'foobar' "$out"
+  out="$(E='slug(foobar)' "${DSL_MAKE[@]}" ds 2>/dev/null)" || rc=$?
+  assertEquals 'E inline slug exits 0' 0 "$rc"
+  assertEquals 'E inline slug stdout' 'foobar' "$out"
 
-  # Missing ASC_DS_EXPR still fails closed.
+  # Missing E still fails closed.
   rc=0
-  err="$(env -u ASC_DS_EXPR -u MAKEFLAGS make --no-print-directory ds 2>&1 >/dev/null)" || rc=$?
-  assertFalse 'make ds without ASC_DS_EXPR fails' "[[ $rc -eq 0 ]]"
-  assertTrue 'missing ASC_DS_EXPR diagnostic' "[[ \"$err\" == *'ASC_DS_EXPR'* ]]"
+  err="$(env -u E -u MAKEFLAGS make --no-print-directory ds 2>&1 >/dev/null)" || rc=$?
+  assertFalse 'make dsl without E fails' "[[ $rc -eq 0 ]]"
+  assertTrue 'missing E diagnostic' "[[ \"$err\" == *'E'* ]]"
 
   # File errors : missing / non-regular / unreadable.
   missing="$DSL_TEST_TMP/missing-no-such.dsl.txt"

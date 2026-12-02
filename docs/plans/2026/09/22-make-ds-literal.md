@@ -1,4 +1,4 @@
-# `make ds` literal print
+# `make dsl` literal print
 
 | Field | Value |
 |-------|--------|
@@ -14,7 +14,7 @@
 
 On 2026-11-17 the mother locked a different product shape:
 
-- Entry is `asc/dsl.sh` + hardcoded `make ds` + `f_asc_dsl` (not `asc/core/dsl.sh` / synonym print pipeline).
+- Entry is `asc/dsl.sh` + hardcoded `make dsl` + `f_asc_dsl` (not `asc/core/dsl.sh` / synonym print pipeline).
 - **`f_asc_dsl` is an interpreter from the start**, targeting the full README grammar (with proposed resolutions in the DSL spec).
 - A print-only first slice is cancelled. Coverage waves under the parent plan may still start with literal calls, but they **run** them.
 

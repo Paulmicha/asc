@@ -358,6 +358,8 @@ TODO Introduction paragraph. Skills need to be aware of such docs (markdown pros
 
 #### Design patterns : DOS / HOWTOS, tutorials
 
+Browse [atomic how-to entries](docs/how-to/) for individual ASC operations.
+
 TODO see `asc/extensions/builder` + decide if we need a more "controlled" vocabulary like [Atomic Design](https://atomicdesign.bradfrost.com/chapter-2/).
 
 The builder's job is to implement something like, with `$scope` (variable name as used below) = `"$subject/$action"` or `"$subject/$object/$action"` :
@@ -624,33 +626,14 @@ The `data` and `docs` dirs can be used to sync things like configurations, defau
 
 #### Full ASC "mother" (re)install
 
-This can run from any ASC project instance, and it will use the local state of ASC core files in the git work tree as a source to overwrite a manually hardcoded list of dirs and files in the given path to any other ASC project instance.
-
-```sh
-# Synchronize (replace) another project instance files from the current local
-# instance ASC "mother" paths only.
-make core-install path/to/folder
-# Or :
-asc/core/install.sh path/to/folder
-```
-
-The alternative is to create a temporary git shallow clone of the ASC "mother" repo from the [public github repo](https://github.com/Paulmicha/asc) as a source for the same result, in which case, use the `upgrade` action :
-
-```sh
-make core-upgrade
-# Or :
-asc/core/upgrade.sh
-```
+- [Install ASC from a local checkout](docs/how-to/install-asc-from-local-checkout.md)
+- [Upgrade ASC from upstream](docs/how-to/upgrade-asc-from-upstream.md)
 
 #### Incremental updates (based on tree snapshots)
 
 TODO the idea is to avoid doing a full `make reinit` for little specific changes. The active tree could be used for that (in case of ASC upstream mother repo upgrades or any upstream change to be merged into project instances).
 
-See `data/asc/active.tree.txt` - currently :
-
-```sh
-make tree-write
-```
+[Write active tree snapshots](docs/how-to/write-active-tree-snapshots.md).
 
 &lt;proposal-2026-11-28&gt;
 
@@ -996,7 +979,7 @@ data/
 
 ### ASC cache : `data/asc/cache`
 
-TODO rewrite this : lookup artifacts only. `make cc` (`asc/core/cache_clear.sh`) deletes `data/asc/cache/` and **must not** delete `data/asc/globals.sh`, `data/asc/pivots.mk`, or `.env`. Those are instance state: `make reinit` rewrites them; `make uninit` wipes them (and the cache).
+[Clear the ASC lookup cache](docs/how-to/clear-asc-cache.md).
 
 ```text
 data/
@@ -1043,21 +1026,7 @@ ASC core provides its own coverage, see :
 
 #### Pre and post test suite execution (shunit2) functions
 
-Test suites can implement the following special functions picked up by shunit2 :
-
-```sh
-oneTimeSetUp() {
-  # This runs ONCE before any test starts.
-}
-```
-
-```sh
-oneTimeTearDown() {
-  # Only when teardown is needed (purge, cleanup). Omit if empty.
-}
-```
-
-See the embedded vendor [shunit2 README](asc/vendor/shunit2/README.md) for additional details.
+[Set up a shared test suite fixture](docs/how-to/set-up-test-suite-fixture.md).
 
 #### Test results
 
@@ -1181,33 +1150,8 @@ The default extensions provided by the main ASC repo are all *disabled* by defau
 
 ##### Enabling and disabling extensions
 
-Edit `.asc_extensions_ignore` : like `.gitignore` files, it lists *disabled extensions* (extensions *not* listed in there are *enabled*). Each line must be either :
-
-- an extension dir name in `asc/extensions` (e.g. `db`, `workflow`, `rules`, etc.),
-- or a namespace-prefixed contrib extension dir name in `scripts/asc/contrib` (e.g. `asc/arcadedb`, `asc/docling`, `asc/ollama`, etc. - where the prefix is the `$vendor/` name).
-
-The `make list-extensions` allows to inspect what's in current project instance :
-
-```yml
-# List enabled extensions only (default) :
-make list-extensions
-# Or :
-asc/instance/list_extensions.sh
-
-# List all extensions (enabled + disabled) :
-make list-extensions 'a'
-make list-extensions 'all'
-# Or :
-asc/instance/list_extensions.sh 'a'
-asc/instance/list_extensions.sh 'all'
-
-# List disabled extensions only :
-make list-extensions 'd'
-make list-extensions 'disabled'
-# Or :
-asc/instance/list_extensions.sh 'd'
-asc/instance/list_extensions.sh 'disabled'
-```
+- [Enable or disable an ASC extension](docs/how-to/enable-or-disable-extension.md)
+- [List ASC extensions](docs/how-to/list-extensions.md)
 
 #### Overrides
 
@@ -1217,11 +1161,7 @@ If the "counterpart" of a given file exists in the folder `scripts/asc/override`
 
 The matching is done by replacing the leading `asc/` or `scripts/asc/contrib/` in filepaths with `scripts/asc/override/`.
 
-Examples :
-
-- if we want to *override* `asc/git/init.hook.sh` = **swap** it with our own copy of that file, we'll place it at that path : `scripts/asc/override/git/init.hook.sh` ;
-- `asc/extensions/compose/docker-compose.inc.sh` → `scripts/asc/override/extensions/compose/docker-compose.inc.sh` ;
-- etc.
+[Override a regular ASC hook](docs/how-to/override-asc-hook.md).
 
 This overriding mechanism is not to be confused with :
 
@@ -1325,7 +1265,7 @@ The "warming" process runs the following operations in that order :
 
 #### Stale → Warm : drift re-alignment
 
-Short answer : run `make reinit`.
+[Reinitialize the ASC instance](docs/how-to/reinitialize-instance.md).
 
 Specific individual steps may be separately run :
 
@@ -1336,7 +1276,7 @@ Some convenience entry points exist for tasks that usually run together, like `m
 
 #### (any state) → Cold
 
-This one is the easiest : just run `make uninit` and all the volatile (generated) files and dirs are gone.
+[Uninitialize the ASC instance](docs/how-to/uninitialize-instance.md).
 
 #### Interdependence
 
@@ -1427,12 +1367,7 @@ Mutables (`DB_*`, `REMOTE_INSTANCE_*`, …) are **not** written by `u_global_wri
 
 #### Declaring globals (= constants)
 
-There are 2 ways to customize or add globals :
-
-1. by editing `env.yml` configuration files. Various names can be used so later lookup files **replace** values between instance types, and the YAML syntax is then transformed into globals declarations (and/or `f_instance_init()` arguments). You can see an example file in this repo's docroot : `SPECIMEN.env.yml`, which you can rename to `env.yml` (or `.env-local.yml`) to quickly get started.
-1. by providing `global.vars.sh` file(s) in active dirs.
-
-The `env.yml` method is meant for simple declarations, while `global.vars.sh` allow things like deferred and/or conditional assignments, dynamic values, and plain bash scripting.
+[Declare an ASC global](docs/how-to/declare-global.md).
 
 Here's the list of `env.yml` variants lookup paths available for later files to replace values if needed :
 
@@ -1452,78 +1387,19 @@ In the list above, in case of collision, the last file "wins". Ex :
 
 Result : any "local dev" project instance gets the `foobar-2026` stack. The rest (e.g. `remote` instances, or `prod` local instances, etc.) still stay on the `foobar-2025` stack.
 
-Switching between stack versions has its own little convenience script, usually followed by an "instance rebuild" action :
-
-```sh
-make switch-stack-version 'foobar-2025'
-make rebuild
-# Or :
-asc/instance/switch_stack_version.sh 'foobar-2025'
-asc/instance/rebuild.sh
-```
+[Switch the active stack version](docs/how-to/switch-stack-version.md).
 
 #### Interactive terminal prompts during (instance) init
 
-By default, when "instance init" runs (= `make init` = `asc/instance/init.sh`, also called during `reinit`), if the `-y` flag is not used, every global will trigger a terminal prompt (i.e. `read`) in order to manually input or confirm the default value.
-
-If all you need is a constant, the following syntax will not prompt for user input in terminal during *instance init* :
-
-```sh
-global MY_CONSTANT_VALUE "the value"
-```
-
-The same declaration using the `env.yml` method can be done in the following *strictly equivalent* ways :
-
-```yaml
-my:
-  constant:
-    value: the value
-```
-
-```yaml
-my_constant:
-  value: the value
-```
-
-```yaml
-my_constant_value: the value
-```
-
-And if you need to always prompt for input during *instance init* (when the `-y` flag is not set), use only the 1st argument :
-
-```sh
-global MUST_INPUT_ON_INIT
-```
-
-See `asc/core/global.manual-inc.sh` for details about the `global()` function, but we'll mention here one of its most commonly useful feature : the ability to append values on each call with the same var name, which will be separated by a space (and can be placed in different files because they will share the same namespace during *instance init*), e.g. :
-
-```sh
-global VALUES_WILL_CONCAT "[append]=path/to/file-1.txt"
-global VALUES_WILL_CONCAT "[append]=path/to/file-2.txt"
-global VALUES_WILL_CONCAT "[append]=path/to/file-3.txt"
-global VALUES_WILL_CONCAT "[append]='(if value has space or special characters, use enclosing single quotes)'"
-
-# Example usage elsewhere, once "instance init" has run :
-for value in $VALUES_WILL_CONCAT; do
-  echo "$value"
-done
-```
-
-To show where the declarations can be placed in order to get picked up for aggregation - and in which order - during *instance init* in current project instance, you can use the following convenience command :
-
-```sh
-make globals-lp
-# Or :
-asc/core/global_lookup_paths.make.sh
-```
-
-Note that if the above helper is run **after** *instance init*, more variants will appear for `env.yml` files, as the lookup paths themselves may depend on things like enabled extensions and env vars values.
+- [Control initialization prompts](docs/how-to/declare-global.md#control-initialization-prompts)
+- [Append values to an ASC global](docs/how-to/append-global-values.md)
+- [List global lookup paths](docs/how-to/list-global-lookup-paths.md)
 
 The declarations found in `env.yml` take precedence over `global.vars.sh`, as they get loaded last during the aggregation process.
 
 #### Git-ignored, "private" _globals_
 
-If you need local, "private" *readonly* values that must NOT be checked out in any git repo, the following file can be used : `.env-local.yml` (same as `env.yml` but with a single dot prefix).
+[Set private globals for a local instance](docs/how-to/set-private-globals.md).
 
 If needed, additional lookup paths are available in order to replace values in the same way as for the `env.yml` file :
 
@@ -1625,20 +1501,7 @@ hook -s 'instance' -a 'env' -c 'yml' -v 'HOST_TYPE INSTANCE_TYPE' -t -r
 # - env.dev.yml
 ```
 
-Finally, **semver** suffixes will automatically produce "regressive" lookup paths, for example :
-
-```sh
-toto=foobar-1.2.3
-make hook-debug s:stack a:service_add v:toto
-```
-
-Yields (from fewer to more variant tokens = from least to most "specific") :
-
-- `*/stack/service_add.hook.sh`
-- `*/stack/service_add.foobar.hook.sh`
-- `*/stack/service_add.foobar-1.hook.sh`
-- `*/stack/service_add.foobar-1.2.hook.sh`
-- `*/stack/service_add.foobar-1.2.3.hook.sh`
+[Preview hook lookup paths for a semver variant](docs/how-to/preview-hook-lookup.md).
 
 #### Most specific hooks (`hook_ms()`) lookup and collisions
 
@@ -1735,7 +1598,7 @@ hook_ms 'dry-run' -s 'stack' -a 'compose.override' -c 'yml' -v 'DC_YML_VARIANTS'
 
 TODO refactor in progress, see :
 
-- [`docs/asc-dsl/initial-desription.md`](docs/asc-dsl/initial-desription.md)
+- [`docs/asc/dsl.md`](docs/asc/dsl.md)
 - [`docs/ideas/2026/11/28-rust-action-runner.md`](docs/ideas/2026/11/28-rust-action-runner.md)
 
 ## Naming convention
@@ -1823,42 +1686,8 @@ make setup prod remote myproject-2026 compose
 
 This applies to projects using ASC with Docker compose (or any tool(s) sharing the same kind of mechanics).
 
-When we modify anything in the project stack declaration in the currently active STACK_VERSION with services already running, e.g. typically :
-
-- `scripts/asc/extend/stack/compose.foobar-2026.yml`
-- `scripts/asc/extend/stack/compose.override.foobar-2026.local.dev.yml`
-
-... then we have to :
-
-```sh
-# Shortcut for Reinit + Restart :
-make rere
-# Or :
-asc/instance/rere.sh
-```
-
-If we did **not** touch any *env var* value, this will suffice :
-
-```sh
-make compose-update
-# Or :
-asc/extensions/compose/compose/update.sh
-```
-
-In both cases, this will re-generate the (git-ignored) files in PROJECT_DOCROOT that `docker compose` will use :
-
-- `compose.yml`
-- `compose.override.yml`
-
-... and restart the whole stack immediately.
-
-Finally, if on or more custom `Dockerfile` was modified, then the `rebuild` action is required for those changes to take effect (to be run *after* `reinit` if some env var(s) were modified as well) :
-
-```sh
-make rebuild
-# Or :
-asc/instance/rebuild.sh
-```
+- [Apply changes to a running Compose stack](docs/how-to/apply-compose-stack-changes.md)
+- [Rebuild a Compose stack after editing a Dockerfile](docs/how-to/rebuild-compose-stack.md)
 
 ## File structure
 

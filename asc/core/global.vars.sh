@@ -122,7 +122,7 @@ global ASC_APPS "[default]='site' [help]='ASC apps allow for example to provide 
 global ASC_HOST_SHELL_ALIASES "[default]='ds gu gmp gacp ssk' [help]='Space-separated opt-in list of host-level global shell aliases (mapped to given ASC entry points).'"
 
 # Space-separated project-relative paths that fix-perms must keep executable.
-# Core seeds asc/dsl.sh (make ds). Extensions append custom scripts the same way.
+# Core seeds asc/dsl.sh (make dsl). Extensions append custom scripts the same way.
 # @see asc/instance/fs_perms_set.hook.sh
 # @see f_instance_set_permissions() in asc/instance/instance.inc.sh
 global EXECUTABLE_FILES "[append]='asc/dsl.sh'"

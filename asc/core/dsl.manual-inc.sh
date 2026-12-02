@@ -44,7 +44,7 @@ f_asc_dsl_usage() {
   echo "ASC DSL :" >&2
   echo "  f_asc_dsl <expression|*.dsl.txt> [-- <caller-arg>...]" >&2
   echo "  asc/dsl.sh <expression|*.dsl.txt> [-- <caller-arg>...]" >&2
-  echo "  ASC_DS_EXPR='<expression|*.dsl.txt>' make ds" >&2
+  echo "  E='<expression|*.dsl.txt>' make dsl" >&2
   echo >&2
   echo "Program : one or more pivot calls. A top-level newline sequences calls" >&2
   echo "(continue on nonzero; status is the last call). Blank lines are ignored." >&2

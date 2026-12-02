@@ -23,7 +23,7 @@ YAML, DSL, TOC, and Git ignore.
 ## Changes in tree
 
 - Working remote `remote_instances` YAML example under Instance(s).
-- DSL section leads with `asc/dsl.sh` / `ASC_DS_EXPR`.
+- DSL section leads with `asc/dsl.sh` / `E`.
 - Filename embedding marked proposed.
 - Overrides = file swap; branching/forking under Workflow.
 - TOC hrefs use GitHub slugs; `u_md_slug` strips Markdown emphasis, keeps

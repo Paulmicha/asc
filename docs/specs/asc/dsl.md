@@ -9,14 +9,14 @@ The [README DSL section](../../../README.md#asc-domain-specific-language--dsl-sy
 describes the language's purpose and sketches its syntax. This draft records
 the proposed interpreter contract and the decisions still open. The
 [delivery plan](../../plans/2026/09/22-make-ds.md) owns sequencing and acceptance
-checks. The [make ds gate](../../../gates.core.yml) remains in discussion with
+checks. The [make dsl gate](../../../gates.core.yml) remains in discussion with
 `approved: "no"` and `go: "no"`.
 
 **Observed (line-break / `*.dsl.txt` slice, 2026-11-19):** top-level newline
 sequencing (continue-on-nonzero, last-status), blank-line ignore,
 whitespace-only empty lists as valid layout, `*.dsl.txt` whole-file load with
 NUL reject / CRLF rules, preparse-all (bindings + resolve before any dispatch),
-and `ASC_DS_EXPR` / first argv as either inline DSL or a `.dsl.txt` path — see
+and `E` / first argv as either inline DSL or a `.dsl.txt` path — see
 [19-dsl-line-breaks-and-dsl-txt.md](../../plans/2026/11/19-dsl-line-breaks-and-dsl-txt.md).
 The **`;` token**, other combinators, options / `~`, and `make replay` remain
 deferred.
@@ -36,7 +36,7 @@ Status: **implemented in-tree, not gate-accepted** (`approved: "no"`, `go: "no"`
 |---|---|
 | [`f_asc_dsl`](../../../asc/core/dsl.manual-inc.sh) | Program (inline or `*.dsl.txt`): top-level newline sequencing, literals, exact `pN` / `a` / `sN` bindings expanded and pivots resolved for **every** call before any dispatch, last-status return after a successful preparse. Diagnostics use [`throw()`](../../../asc/core/utils/shell.manual-inc.sh) (exit; no `f_asc_dsl_err`). Requires a closing `)` before each call dispatches. |
 | [`asc/dsl.sh`](../../../asc/dsl.sh) | Bootstraps ASC and passes its argv to `f_asc_dsl`; process exit status is the function status. |
-| [`make ds`](../../../asc/make/default.mk) | Hardcoded target runs [`asc/make/ds.make.sh`](../../../asc/make/ds.make.sh). Expression or `*.dsl.txt` path comes from **`ASC_DS_EXPR`** (not Make goals). Stray goals with `ds` are refused at makefile parse time. |
+| [`make dsl`](../../../asc/make/default.mk) | Hardcoded target runs [`asc/make/dsl.make.sh`](../../../asc/make/dsl.make.sh). Expression or `*.dsl.txt` path comes from **`E`** (not Make goals). Stray goals with `ds` are refused at makefile parse time. |
 | Former `asc/instance/ds.sh` | Removed in `65de058`. `f_make_generate` skips hardcoded reserved names and drops cached paths to the removed script. |
 | Probe fixture | [`asc/test/core/dsl_probe.fixture.sh`](../../../asc/test/core/dsl_probe.fixture.sh) (not a Make action). `dsl.test.sh` installs it as `asc/instance/dsl_probe.sh`; discovered pivot name is **`dsl-probe`**. Argv capture is NUL-delimited. |
 
@@ -67,12 +67,12 @@ Status: **implemented in-tree, not gate-accepted** (`approved: "no"`, `go: "no"`
 Supported:
 
 ```text
-ASC_DS_EXPR='slug(foobar)' make ds
-ASC_DS_EXPR="slug('a b')" make ds
-ASC_DS_EXPR='path/to/prog.dsl.txt' make ds
+E='slug(foobar)' make dsl
+E="slug('a b')" make dsl
+E='path/to/prog.dsl.txt' make dsl
 ```
 
-The expression or `*.dsl.txt` path is **not** a Make goal. `make ds` must be
+The expression or `*.dsl.txt` path is **not** a Make goal. `make dsl` must be
 the only goal; companions such as `debug` and stray expression goals are
 refused at makefile parse time so they cannot be interpolated as unquoted
 shell. `ds.make.sh` calls `asc/dsl.sh` directly and does not run
@@ -212,7 +212,7 @@ Do not treat `oo-max-4` as ambiguous with `ooe-` / `~` forms.
 single-quoted arguments. Example: `pivot('a=b')` is **invalid source**
 under this rule.
 
-`ASC_DS_EXPR` (and the first argv to `asc/dsl.sh` / `f_asc_dsl`) may be
+`E` (and the first argv to `asc/dsl.sh` / `f_asc_dsl`) may be
 either a **file path** or **inline DSL**. Decide file versus inline
 **first** (see the child plan’s `.dsl.txt` suffix rule). Apply the raw
 `=` ban **after** that decision, to the **loaded program bytes** (file
@@ -413,7 +413,7 @@ and failure behavior need review before loop support.
 | Functions | Name the initial list and document allowed side effects for each entry. |
 | Combinators | Define mixed-operator precedence and associativity, whitespace and token boundaries, pipeline status, and how parallel failures are reported. Line-break ≈ `;` defaults live in the child plan above. |
 | Loops | Specify producer syntax, line handling and iterator scope, and status on producer or body failure. |
-| Make | `ASC_DS_EXPR` carrier is observed above (inline expression or `.dsl.txt` path; not a Make goal). Still open: host `ds` alias migration; whether Make should carry bound argv; README proposal merge. |
+| Make | `E` carrier is observed above (inline expression or `.dsl.txt` path; not a Make goal). Still open: host `ds` alias migration; whether Make should carry bound argv; README proposal merge. |
 | Embeddings | Define how YAML validates a field and supplies `p1` and `dN`. Define a filename-safe subset and its hook integration separately. Prompt dispatch and replay require their own consumers. Replay Make wiring remains deferred. |
 
 The README's YAML example expresses the intent to test a value against its
