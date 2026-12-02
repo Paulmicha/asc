@@ -26,6 +26,8 @@
 # 1. Mandatory ASC "core" globals.
 global PROJECT_DOCROOT "[default]='$PWD' [help]='Absolute path to project instance. All scripts using ASC *must* be run from this dir. No trailing slash.'"
 
+global DNA "[default]='instance' [help]='A string that is used to distinguish ASC project instances - e.g. between 'instance' (generic default pivot) and 'mother' (when working on ASC upstream core files locally). Wether it accepts DSL syntax is still debated."
+
 global STACK_VERSION "[default]=v1 [help]='A string that is used for example when we upgrade one or more services (or the whole stack_arr). See asc/extensions/compose/stack/switch.sh'"
 
 global INSTANCE_TYPE "[default]=dev [help]='E.g. dev, stage, prod... It is used as the default variant for hook calls that do not pass any in args.'"
