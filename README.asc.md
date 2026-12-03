@@ -17,7 +17,8 @@ repositories.
 - [Which README to use](#which-readme-to-use)
 - [Actions, extensions, and hooks](#actions-extensions-and-hooks)
 - [Initialize and inspect an instance](#initialize-and-inspect-an-instance)
-- [Documentation and data sidecars](#documentation-and-data-sidecars)
+- [Documentation](#documentation)
+- [File structure](#file-structure)
 - [Tests and retained evidence](#tests-and-retained-evidence)
 - [Install or upgrade ASC](#install-or-upgrade-asc)
 - [Bring a reusable change back to the mother repository](#bring-a-reusable-change-back-to-the-mother-repository)
@@ -143,52 +144,198 @@ breaking ties. Applying incremental upgrades from inventory diffs remains a
 proposal. The Bash [DSL](docs/specs/asc/dsl.md) has a working subset and a
 draft broader contract. It is currently a work in progress.
 
-## Documentation and data sidecars
+## Documentation
 
-Keep durable requirements in living specifications, exploratory work in
-`docs/ideas/`, decisions in `docs/decisions/`, and dated work and verification in
-`docs/plans/`. A substantial change may iterate through those records and
-reviews. A small change can use a shorter path. Read status and evidence before
-relying on a proposal or plan. Keep shared contracts usable with the files
-installed into an instance. Put project-specific instructions, plans, and
-operational details in the owning project. See the
-[documentation specification](docs/specs/asc/documentation.md).
+Answers agents usually need when working in any ASC instance. The shared
+contract is the [documentation specification](docs/specs/asc/documentation.md).
 
-Agents use the same actions, scopes, and instance instructions as people. Put
-durable decisions and verification in the relevant Markdown record. Keep raw
-client transcripts and run output in the owning instance's permitted storage.
-Consult the shared [agent work](docs/specs/asc/agent-work.md) and
-[agent plans](docs/specs/asc/agent-plans.md) specifications when working on
-those interfaces. Their proposals and gate statuses describe the maturity of
-the workflows. A plan marked `ready` still needs the applicable authorization.
+**Which document is authoritative here?**
+The instance `README.md` owns this project's purpose and local decisions. This
+`README.asc.md` is the portable ASC recap for the installed version. The mother
+`README.md` remains the concept source for ASC itself. When behavior differs,
+inspect the active configuration and the scripts in this checkout.
 
-Use plural document collections under `docs/` and singular subject namespaces
-for new top-level `data/` pivots. Deeper segments describe their role, as in
-`data/test/result/` and `data/doc/fonts/`. Follow the action's subject and any
-relevant object or scope when laying out sidecars. Add a host, instance, or
-system-under-test qualifier where the action's contract needs one.
+**Where do I start as an agent?**
+Read the instance `AGENTS.md`, then the shared [AGENTS.asc.md](AGENTS.asc.md).
+Follow the skills those files name for the task: actions priority, ASC code,
+ASC docs, and mother guard when contributing upstream. Direct user instructions
+override skills.
 
-One action can read tracked source configuration and write ignored data. With
-the Compose extension in generate mode, `compose-write` uses the `stack/compose`
-lookup. The default `DC_YML_VARIANTS` qualifies it by stack version, host type,
-and instance type. The selected source YAML supplies the generated root
-`compose.yml`. With the remote extension, `remote-definitions-update` selects
-`remote_instances*.yml` using host and instance types, and writes generated
-`data/instance/remote/$remote_id.sh` definitions. Loaders use them to set
-`REMOTE_INSTANCE_*` values. Refresh validates ownership before replacing
-existing definitions. Resolve the configured target before using a remote
-action. A host can run several instances and the same project can have local
-and remote instances.
+**Where should this writing go?**
 
-Check the active producers, consumers, ignore rules, and files on disk before
-moving data. Some installed versions still use older paths. For database dumps,
-`ASC_DB_DUMPS_DIR` and, where applicable, `ASC_DB_DUMPS_DIR_C` are the operative
-host and container paths. Current YAML loading accepts older `base_path` and
-`base_path_c` keys as fallbacks when their corresponding `dir` or `dir_c` keys
-are unset or empty. The alias supplies configuration values. Moving dumps
-requires reconciling the files, mounts, readers, writers, and runbooks. Check
-that all of them resolve the intended path and database before relying on a
-backup or restore.
+| If the work is… | Put it in… |
+| --- | --- |
+| Project introduction and local decisions | Instance `README.md` |
+| Agent entry instructions | `AGENTS.md` (shared ASC pointer: `AGENTS.asc.md`) |
+| Exploration or rough proposal | `docs/ideas/YYYY/MM/DD-subject.md` |
+| Task plan, progress, and verification | `docs/plans/YYYY/MM/DD-subject.md` |
+| Significant decision and consequences | `docs/decisions/YYYY/MM/DD-subject.md` |
+| Living contract or technical reference | `docs/specs/` (`docs/specs/asc/` for shared ASC) |
+| Task-oriented how-to | `docs/guides/` or `how-to-subject.md` (existing `docs/how-to/` may stay) |
+| Shared "do not do this" record | `docs/anti-patterns/` |
+| Durable conclusion worth keeping | The matching Markdown home above |
+| Raw transcript, run output, generated evidence | Instance `data/` (respect ignore rules) |
+
+A small change can stay in one plan. Create a separate spec or decision when the
+knowledge needs a longer home. Keep shared contracts usable with the files
+installed into an instance. Put project-specific detail in the owning project.
+
+**How do tutorial / how-to / reference / explanation fit?**
+Use [Diátaxis](https://diataxis.fr/compass/#compass) to choose the reader's
+intent. Use the documentation specification to choose the path. Strict Diátaxis
+directory names under `docs/` are optional; ASC document homes are not a second
+taxonomy to invent beside them.
+
+**What does a status label mean?**
+Plans: `draft`, `ready`, `in-progress`, `completed`, `abandoned`, `superseded`.
+Specs: `draft`, `current`, `superseded`, `retired`. Decisions: `proposed`,
+`accepted`, `superseded`, `rejected`. `ready` means prepared for review or
+execution; it does not grant authorization. Read status and evidence before
+treating a proposal as current behavior. Agent workflow maturity lives in the
+[agent work](docs/specs/asc/agent-work.md) and
+[agent plans](docs/specs/asc/agent-plans.md) specs.
+
+**May I edit an upstream-synced file in this instance?**
+Prefer an instance-owned counterpart or override over patching a path the next
+upgrade replaces. Reusable ASC fixes belong in the mother when authorized. See
+[upstream_synced_edits](docs/anti-patterns/general/upstream_synced_edits.md).
+
+**Where do generated sidecars and dumps land?**
+New shared paths prefer plural collections under `docs/` and singular subject
+pivots under `data/`, with deeper segments named for their role. Follow the
+action's subject, object, and scope; add a host, instance, or system-under-test
+qualifier when the contract needs one. Compose generate mode writes root
+`compose.yml` from the selected `stack/compose` YAML. Remote definitions land
+in `data/instance/remote/$remote_id.sh`. Database dumps use `ASC_DB_DUMPS_DIR`
+(and `ASC_DB_DUMPS_DIR_C` in-container); older YAML `base_path` keys remain
+fallbacks when `dir` keys are empty. Check producers, consumers, mounts, and
+ignore rules before moving data.
+
+## File structure
+
+North-pole map for traveling across ASC instances. Paths are relative to
+`$PROJECT_DOCROOT` (the checkout that contains `asc/bootstrap.sh`). Two spaces
+indent each level; `/` marks a directory. At each level, directories come
+before files, and dot-prefixed names come first within each group. Dollar
+placeholders mark layouts that vary by instance. This sketch is orientation,
+not a claim that every path exists in every checkout. `make tree-write` writes
+a filtered inventory in `data/asc/active.tree.txt`: existing Git-visible paths
+after the selected extension ignore filter, plus existing standard Git hooks
+under `.git/hooks/`. It is not a full filesystem listing and not a view of
+action discovery. Discovery reads the filesystem and applies subject, action,
+and object selection rules, so a Git-ignored action can still be discovered
+while absent here, and a path dropped only by `.asc_subjects_ignore` can still
+appear in the snapshot. The inventory also omits many generated data and
+configuration paths shown in this map. Inspect the filesystem when you need
+the files that are actually present.
+
+```txt
+.agents/                                  ← shared ASC agent skills shipped into instances
+  skills/
+    $skill_name/
+      SKILL.md
+.git/
+  hooks/                                  ← native Git events wired to ASC when enabled
+    $git_hook
+$app_dir/                                 ← [optional] application checkouts listed by ASC_APPS
+asc/                                      ← [$subject/$action ext.point] shared core (install replaces)
+  $subject/                               ← subject actions, hooks, includes, globals
+    $object/
+      $action.sh
+    $action.$variant.hook.sh
+    $action.hook.sh
+    $action.sh
+    $subject.inc.sh
+    $subject.opt-inc.sh
+    global.vars.sh
+  core/                                   ← install, upgrade, hook/autoload helpers
+  extensions/                             ← opt-in core extensions
+    $extension/                           ← [$subject/$action ext.point]
+      $subject/
+      .asc_subjects_ignore
+      global.vars.sh
+  bootstrap.sh                            ← source this to load ASC in a shell
+data/                                     ← runtime / generated (mostly git-ignored)
+  asc/                                    ← generated discovery, globals, pivots, cache
+    cache/
+      not-gitignored.tree.txt
+    active.sh
+    active.tree.txt
+    globals.sh
+    pivots.mk
+  db/dumps/                               ← dumps by source and database
+    $dump_source/
+      $db_id/
+        $dump_file
+  instance/remote/                        ← generated remote definitions
+    $remote_id.sh
+  test/
+    $archive/                             ← result (live) or frozen (retained)
+      $sut/
+        $scope/
+          $batch/
+  tmp/
+docs/                                     ← durable prose; see Documentation
+  anti-patterns/
+    $domain/
+      $topic.md
+  guides/                                 ← preferred home for new task-oriented guides
+  how-to/                                 ← [existing] older how-to collection; may remain
+  ideas/
+    $year/
+      $month/
+        $day-$topic.md
+  plans/
+    $year/
+      $month/
+        $day-$topic.md
+  specs/
+    asc/                                  ← contracts shared across ASC instances
+scripts/
+  asc/
+    contrib/
+      $vendor/                            ← third-party or other-vendor contrib
+        $extension/                       ← [$subject/$action ext.point]
+      asc/                                ← ASC-maintained contrib backends
+    extend/                               ← [$subject/$action ext.point] instance-owned
+      $subject/
+    override/                             ← substitutes regular hook implementations
+      $source_path
+  overrides/                              ← substitutes autoload includes
+    $source_path
+.asc_extensions_ignore                    ← disabled core and contrib extensions
+.env                                      ← [git-ignored] generated instance env
+.env-local.yml                            ← [optional, git-ignored] private locals
+.gitignore
+AGENTS.asc.md                             ← shared ASC agent guidance
+AGENTS.md                                 ← instance agent entry point
+env.yml                                   ← instance globals source
+Makefile                                  ← Make entry point (pivots from pivots.mk)
+README.asc.md                             ← this portable ASC recap
+README.md                                 ← this project's introduction
+SPECIMEN.env.yml                          ← copy toward env.yml when bootstrapping
+```
+
+**Variable legend**
+
+| Variable | Meaning |
+| --- | --- |
+| `$PROJECT_DOCROOT` | Instance root; base for the tree and ASC actions. |
+| `$subject`, `$object`, `$action` | Active subject directory, optional object subgroup, and script basename. |
+| `$scope`, `$pivot` | Slash path such as `test/core` and its Make name `test-core`. |
+| `$vendor`, `$extension` | Contrib namespace and extension directory name. |
+| `$variant` | Selected lookup variant, or a dotted sequence of them. |
+| `$source_path`, `$hook_key` | Path under an override root, and a generated hook cache key. |
+| `$git_hook` | Native Git event name such as `pre-commit`. |
+| `$skill_name`, `$domain`, `$topic` | Skill directory, anti-pattern group, and document basename. |
+| `$year`, `$month`, `$day` | Dated-record path components. |
+| `$app_dir`, `$ASC_APPS` | Nested application checkout and the global listing app ids. |
+| `$remote_id`, `$dump_source`, `$db_id`, `$dump_file` | Remote id, dump origin, database id, and dump filename. |
+| `$archive`, `$sut`, `$batch` | `result` or `frozen`, system under test relative to the archive owner, and batch directory. |
+
+Generated state (do not hand-edit): `.env`, `data/asc/globals.sh`,
+`data/asc/pivots.mk`, and `data/asc/cache/*`. Change sources, then `make reinit`
+or the relevant writer.
 
 ## Tests and retained evidence
 

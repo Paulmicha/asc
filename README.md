@@ -289,7 +289,7 @@ Prefer instead :
 - `hardware-test`
 - `perf-test`
 
-Substitute `test` with things like `review`, `sync`, `gap`, `goal`, `issue`, etc. You get the idea.
+Substitute `test` with things like `review`, `sync`, `gap`, `goal`, `issue`, `recap`, `report`, `scan`, `anti-pattern`, etc. You get the idea.
 
 #### Editing core ASC ("mother") upstream-synced files directly
 
