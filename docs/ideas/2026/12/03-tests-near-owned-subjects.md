@@ -30,8 +30,12 @@ and active paths, alongside the implementations they exercise. These tests
 need their own discoverable entry points and suitable data sidecar paths, so
 they can be run and inspected independently. A separate broader aggregate may
 be useful, but running all substantial suites through the heartbeat would
-defeat its quick-check goal. Preserve their coverage even when they no longer
-run as part of `test-core`.
+defeat its quick-check goal.
+
+**Preserve complete coverage** means: keep a coverage ledger of ownership and
+disposition, and keep reachable opt-in entry points for suites that leave the
+default run. It does **not** mean every suite must remain in default
+`test-core` or in a broader aggregate’s default selection.
 
 Follow the owning action's scope and the applicable data conventions for its
 sidecars. For batch archives, the current contract remains
@@ -41,6 +45,55 @@ not automatically from the test file's new directory. Other sidecars should
 follow their own producer and data-path conventions. Any new or changed path
 is a proposal until its producer, readers, ignore rules, and existing evidence
 have been reconciled.
+
+## Measurements (disposable only)
+
+Timing and similar measurements must run in a **disposable checkout or
+fixture**, not against the live mother work tree as the system under mutation.
+Current `test-core` includes suites that modify checkout files and generated
+state; those side effects make live-tree timings unreliable and unsafe for
+planning numbers.
+
+Every recorded measurement should note at least: instance/configuration
+identity, enabled extensions, archive setting (on/off/default), and warm vs
+cold startup. Do not invent timings. Use numbers only after a disposable
+measurement pass records them with those conditions.
+
+## Broader aggregate defined by selection
+
+A provisional broader aggregate (working name **`asc-test`**) should be defined
+by its **selected configuration**: which public test actions it invokes, and
+how enabled or explicitly selected extensions participate. Discovery should
+establish which public actions can be invoked and under what selection rules.
+
+Do **not** assume that every extension’s tests belong in the aggregate by
+default. Ignored-extension suites may remain intentional opt-in absences from
+both the heartbeat and a broader default selection, as long as the ledger
+records owner, how to run, and selection conditions.
+
+## Coverage ledger
+
+A coverage ledger should distinguish at least:
+
+1. **Where a test is owned** (proposed or verified owner / path)
+2. **How to run it** (public action, hook path, or other entry)
+3. **Whether it runs by default** (heartbeat / broader default / opt-in)
+
+Moving a suite to an opt-in extension entry is an **intentional selection
+change**, not missing coverage.
+
+## Stage 0 direction (given)
+
+Recorded direction for planning, without waiting for every implementation
+choice:
+
+- Lighter core defaults; more opt-in tests
+- Leave the builder placeholder and its current heartbeat contribution
+  untouched
+- Read-only discovery and ledger work may proceed now
+- Pilot names (for example `yml-test`), aggregate mechanics (for example
+  `asc-test`), and other design choices remain **proposals until verified or
+  chosen**
 
 ## Why explore this
 
@@ -123,11 +176,12 @@ a new registration mechanism.
 ## What a later change should demonstrate
 
 Inventory and classify the current suites before moving them, including enabled
-extension contributions. Account for the complete pre-refactor coverage across
-the new heartbeat and subject-owned actions, rather than requiring every suite
-to remain in `make test-core`. Measure the heartbeat against its agreed budget,
-and exercise representative individual targets, duplicate stems, missing
-suites, failures, sidecar paths, and archive/partial-rerun behavior. Verify
-direct suite invocation and fixtures after relocation. Document any intentional
-target or evidence migration separately; this idea authorizes no file moves or
-implementation changes.
+extension contributions. Account for pre-refactor coverage via the ledger and
+reachable entry points (default and opt-in), rather than requiring every suite
+to remain in `make test-core` or in a broader aggregate’s default selection.
+Measure the heartbeat in a disposable checkout against its agreed budget with
+configuration conditions recorded, and exercise representative individual
+targets, duplicate stems, missing suites, failures, sidecar paths, and
+archive/partial-rerun behavior. Verify direct suite invocation and fixtures
+after relocation. Document any intentional target or evidence migration
+separately; this idea authorizes no file moves or implementation changes.
