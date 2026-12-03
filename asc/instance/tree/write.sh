@@ -6,6 +6,9 @@
 # The active tree uses the selected extension ignore file, omits subject-ignore
 # files and root editor settings, and includes existing Git hooks under a
 # logical .git/hooks branch. Git-tracked files remain visible when ignored.
+# Within each directory, dot-prefixed directories come first, then other
+# directories, then dot-prefixed files and other files. Names are sorted
+# case-insensitively within each group, with byte order breaking ties.
 #
 # Writes :
 # - data/asc/active.tree.txt
@@ -110,6 +113,63 @@ for name in "${hooks[@]}"; do
     printf '    %s\n' "$name" >> data/asc/active.tree.txt || throw \
       "Error in $BASH_SOURCE line $LINENO: failed to append the $name hook."
   fi
+done
+
+# Sort the complete trees after adding the logical Git hooks branch. The
+# indentation already identifies each entry's parent, including escaped names.
+for tree in data/asc/active.tree.txt data/asc/cache/not-gitignored.tree.txt; do
+  sorted_tree=$(mktemp "${tree}.XXXXXX") || throw \
+    "Error in $BASH_SOURCE line $LINENO: failed to create sorted tree."
+
+  if ! LC_ALL=C awk '
+    function render(parent, depth,    i, j, current, previous, indent) {
+      for (i = 2; i <= count[parent]; i++) {
+        current = child[parent, i]
+        j = i - 1
+        while (j > 0) {
+          previous = child[parent, j]
+          if (group[previous] < group[current] ||
+              (group[previous] == group[current] && key[previous] < key[current]) ||
+              (group[previous] == group[current] && key[previous] == key[current] && name[previous] <= name[current])) {
+            break
+          }
+          child[parent, j + 1] = previous
+          j--
+        }
+        child[parent, j + 1] = current
+      }
+      indent = ""
+      for (i = 0; i < depth; i++) indent = indent "  "
+      for (i = 1; i <= count[parent]; i++) {
+        current = child[parent, i]
+        print indent name[current]
+        render(current, depth + 1)
+      }
+    }
+    {
+      match($0, /^ */)
+      depth = RLENGTH / 2
+      entry = substr($0, RLENGTH + 1)
+      id = NR
+      parent = depth ? stack[depth - 1] : 0
+      stack[depth] = id
+      name[id] = entry
+      key[id] = tolower(entry)
+      directory = entry ~ /\/$/
+      hidden = substr(entry, 1, 1) == "."
+      group[id] = (directory ? 0 : 2) + (hidden ? 0 : 1)
+      child[parent, ++count[parent]] = id
+    }
+    END { render(0, 0) }
+  ' "$tree" > "$sorted_tree"; then
+    rm -f "$sorted_tree"
+    throw "Error in $BASH_SOURCE line $LINENO: failed to sort $tree."
+  fi
+
+  chmod --reference="$tree" "$sorted_tree" || throw \
+    "Error in $BASH_SOURCE line $LINENO: failed to preserve permissions for $tree."
+  mv "$sorted_tree" "$tree" || throw \
+    "Error in $BASH_SOURCE line $LINENO: failed to replace $tree."
 done
 
 # TODO complete with mutable env vars detection.

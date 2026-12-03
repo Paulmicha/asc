@@ -25,9 +25,11 @@ From an initialized instance, run `make tree-write`. The direct action is
   files visible to Git under its standard exclusions.
 - `active.tree.txt` starts from the same inventory, applies the selected
   ASC extension ignore file, drops `.asc_subjects_ignore` files and root
-  `.vscode/`, and appends existing standard Git hooks under `.git/hooks/`.
+  `.vscode/`, and includes existing standard Git hooks under `.git/hooks/`.
 
-These are indented text snapshots of paths. The active snapshot uses
+These are indented text snapshots of paths. At each level, directories come
+before files, and dot-prefixed names come first within each group. Names are
+sorted case-insensitively, with byte order breaking ties. The active snapshot uses
 extension-level filtering and is distinct from the bootstrap's discovered
 actions and hooks. YAML encoding, tree diffs, and synchronization remain
 proposals in the [README](../../README.md#yaml-codec-for-state--tree-cache-diff).

@@ -1691,108 +1691,232 @@ This applies to projects using ASC with Docker compose (or any tool(s) sharing t
 
 ## File structure
 
+Paths are relative to `$PROJECT_DOCROOT`; two spaces indent each level and `/`
+marks a directory. At each level, directories precede files; dot-prefixed names
+come first in each group, followed by case-insensitive alphabetical order.
+Dollar-prefixed patterns describe layouts that can vary by instance, including
+optional paths, generated state, and working files. See the
+variable legend below and the [active tree snapshots](docs/how-to/asc/write-active-tree-snapshots.md) for the current checkout.
+
 ```txt
-/path/to/my-project/          ← $PROJECT_DOCROOT
-  ├── .agents/
-  │   └── skills/             ← default, generic ASC rules for agents
-  │       ├── asc-author-code/
-  │       │   └── SKILL.md
-  │       └── ...
-  ├── .git
-  │   ├── hooks/
-  │   │   ├── pre-commit      ← [optional] local instance git ↔ ASC hooks wiring
-  │   │   └── ...
-  │   └── ...
-  ├── app,site,api/ …         ← [optional, nested git repos] application trees (per ASC_APPS / env.yml)
-  ├── asc/                    ← [$subject/$action ext.point] ASC core (update = replace folder)
-  │   ├── core/               ← low-level, "kernel" functions & utilities
-  │   ├── doc/                ← markdown-related functions & markdown to pdf generation
-  │   ├── extensions/         ← bundled extensions (opt-in via ignore file)
-  │   │   ├── $ext/           ← [$subject/$action ext.point] core asc extension
-  │   │   │   ├── .asc_subjects_ignore  ← [$subject/$action ext.point] blacklisted subfolder(s)
-  │   │   │   └── ...
-  │   │   └── ...
-  │   ├── git/                ← git hooks integration + utilities
-  │   ├── host/               ← host provision, registry, vitals
-  │   ├── instance/           ← core unprefixed entry points (generic init, setup, etc)
-  │   ├── log/                ← [wip] TODO refactor in progress
-  │   ├── make/               ← default.mk + call_wrap
-  │   ├── test/               ← shunit2 low-level tests suite
-  │   ├── thread/             ← [wip] TODO refactor in progress
-  │   ├── vendor/             ← shunit2, bash-yaml, katex, mermaid js + licenses
-  │   ├── .asc_subjects_ignore  ← [$subject/$action ext.point] blacklisted subfolder(s)
-  │   ├── escape.sh           ← custom script that escapes args for use in make shortcuts
-  │   └── bootstrap.sh        ← sourced in all entry points: loads bash functions and globals
-  ├── data/                   ← runtime / generated (mostly gitignored)
-  │   ├── asc/                ← [git-ignored] Generated files for this instance
-  │   │   ├── cache/          ← core ASC cache files (hooks & autoload-related)
-  │   │   ├── registry/       ← [optional] contains keyed "file-based store" values
-  │   │   ├── pivots.mk       ← current local instance generated make entry points
-  │   │   └── globals.sh      ← current local instance generated (readonly) ENV vars
-  │   ├── cron/
-  │   ├── db/
-  │   │   ├── dump/
-  │   │   │   ├── local/
-  │   │   │   └── ...
-  │   │   └── ...
-  │   ├── log/                ← [optional, git-ignored] default place for logs (see also log-rotate)
-  │   ├── private/            ← [optional, git-ignored] default place for private files
-  │   ├── test/
-  │   │   ├── frozen/
-  │   │   │   ├── local/
-  │   │   │   └── ...
-  │   │   ├── report/
-  │   │   │   ├── local/
-  │   │   │   └── ...
-  │   │   └── result/
-  │   │   │   ├── local/
-  │   │   │   └── ...
-  │   ├── thread/             ← [optional, git-ignored] default place for storing threads info
-  │   ├── tmp/                ← [optional, git-ignored] default place for temporary files
-  │   └── ...
-  ├── docs/                   ← Used by .agents/skills and humans
-  │   ├── anti-patterns/      ← Synced from ASC upstream repo
-  │   ├── howtos/
-  │   ├── ideas/
-  │   ├── plans/
-  │   ├── specs/
-  │   │   ├── asc/
-  │   │   └── ...
-  │   ├── tutorials/
-  │   └── ...
-  ├── scripts/
-  │   └── asc/
-  │       ├── contrib/
-  │       │   ├── asc/            ← ASC ships its own "contrib" extensions
-  │       │   │   └── ...
-  │       │   ├── $vendor/        ← yields : $vendor.$ext exclusions patterns in .asc_extensions_ignore
-  │       │   │   ├── $ext/       ← [$subject/$action ext.point] contrib asc extension
-  │       │   │   │   └── ...
-  │       │   │   └── ...
-  │       │   └── ...
-  │       ├── extend/             ← [$subject/$action ext.point] project-specific implementations
-  │       │   ├── instance        ← [optional] active dir allowing unprefixed entry points
-  │       │   └── ...
-  │       ├── local/              ← [git-ignored] manual debug scripts
-  │       └── override/           ← allows to swap "autoloaded" core + contrib includes and/or hooks implementations
-  ├── .asc_extensions_ignore      ← lists disabled core and contrib extensions
-  ├── .editorconfig               ← coding styles standardization
-  ├── .gitignore
-  ├── .env                    ← [git-ignored] generated current local instance ENV vars
-  ├── .env-local.yml          ← [optional, git-ignored] secret ENV vars (hardcoded)
-  ├── .env-local.foobar.yml   ← [optional, git-ignored] conditional (hook-based) secret ENV vars (hardcoded)
-  ├── env.yml                 ← this project instance global env vars declaration
-  ├── env.foobar.yml          ← [optional] conditional (hook-based) global env vars declaration
-  ├── gates.yml               ← [optional, agent-related] this project instance human changelog approvals
-  ├── gates.foobar.yml        ← [optional, agent-related] conditional (hook-based) human changelog approvals
-  ├── Makefile
-  ├── NEXT_STEPS.md
-  ├── NEXT_STEPS.foobar.md
-  ├── NEXT_STEPS.agent.md
-  ├── NEXT_STEPS.agent.foobar.md
-  ├── SPECIMEN.env.yml        ← copy to env.yml (and/or more specific variants)
-  ├── SPECIMEN.gates.yml      ← [optional] copy to gates.yml (or and/or more specific variants)
-  └── ...
+.agents/                                  ← default, generic ASC rules for agents
+  skills/
+    $skill_name/
+      SKILL.md
+.git/                                     ← project git repository
+  hooks/                                  ← local instance git ↔ ASC hooks wiring
+    $git_hook
+$app_dir/                                 ← [optional, nested git repos] application trees (per ASC_APPS / env.yml)
+asc/                                      ← [$subject/$action ext.point] ASC core (update = replace folder)
+  $subject/                               ← active subject and its actions, hooks and includes
+    $object/
+      $action.sh
+    $action.$variant.hook.sh
+    $action.hook.sh
+    $action.sh
+    $subject.inc.sh
+    $subject.opt-inc.sh
+    global.vars.sh
+  core/                                   ← low-level, "kernel" functions & utilities
+    autoload.manual-inc.sh
+    cache_clear.sh
+    dsl.manual-inc.sh
+    global.vars.sh
+    hook.manual-inc.sh
+    install.sh
+    sync.sh
+    uninstall.sh
+    upgrade.sh
+  doc/                                    ← markdown-related functions & markdown to pdf generation
+  extensions/                             ← bundled extensions (opt-in via ignore file)
+    $extension/                           ← [$subject/$action ext.point] core asc extension
+      $subject/
+      .asc_subjects_ignore                ← [$subject/$action ext.point] blacklisted subfolder(s)
+      global.vars.sh
+    agent/
+    compose/
+    cron/
+    db/
+    file_registry/
+    remote/
+    remote_asc/
+    remote_db/
+  git/                                    ← git hooks integration + utilities
+    $git_operation.hook.sh
+    pre-commit-hook.hook.sh
+    pre-commit.hook.sh
+    write_hooks.sh
+  host/                                   ← host provision, registry, vitals
+  instance/                               ← core unprefixed entry points (generic init, setup, etc)
+    tree/
+      write.sh
+    $git_operation.sh
+    init.sh
+    list_extensions.sh
+    notice.echo.hook.sh
+    notice.sh
+    rebuild.sh
+    reinit.sh
+    rere.sh
+    setup.sh
+    throw.sh
+    uninit.sh
+  log/                                    ← [wip] TODO refactor in progress
+  make/                                   ← default.mk + call_wrap
+    call_wrap.make.sh
+    default.mk
+    dsl.make.sh
+    generate.sh
+  test/                                   ← shunit2 low-level tests suite
+    core/
+      $suite.test.sh
+    core.hook.sh
+    core.sh
+    result.archive.hook.sh
+    test_results.opt-inc.sh
+  thread/                                 ← [wip] TODO refactor in progress
+  vendor/                                 ← shunit2, bash-yaml, katex, mermaid js + licenses
+  .asc_subjects_ignore                    ← [$subject/$action ext.point] blacklisted subfolder(s)
+  bootstrap.sh                            ← sourced in all entry points: loads bash functions and globals
+  dsl.sh                                  ← DSL entry point
+  escape.sh                               ← custom script that escapes args for use in make shortcuts
+data/                                     ← runtime / generated (mostly gitignored)
+  $scope/                                 ← time-recurrent or long-process files by action scope
+    $year/
+      $month/
+        $day/
+          $time.$topic.md
+  asc/                                    ← [git-ignored] generated files for this instance
+    cache/                                ← core ASC cache files (hooks & autoload-related)
+      core/
+        stamp
+      hook/
+        $hook_key.sh
+      not-gitignored.tree.txt
+      pivots.sh
+      test-cases.sh
+    registry/                             ← [optional] contains keyed "file-based store" values
+    active.sh                             ← generated active discovery state
+    active.tree.txt                       ← generated active tree snapshot
+    globals.sh                            ← current local instance generated (readonly) ENV vars
+    pivots.mk                             ← current local instance generated make entry points
+  cron/                                   ← cron-related runtime data
+  db/                                     ← database-related runtime data
+    dumps/                                ← database dumps by source and database (git-ignored except local README.md)
+      $dump_source/
+        $db_id/
+          $dump_file
+  doc/                                    ← document generation data
+    fixtures/
+    fonts/
+      SHARED.manifest
+  host/                                   ← host-related runtime data
+    local/
+  instance/                               ← local and generated remote instance data
+    local/
+    remote/                               ← generated definitions (git-ignored except README.md)
+      $remote_id.sh
+    remote_ids.sh                         ← [git-ignored] generated remote instance IDs
+    remote_refresh_failed                 ← [git-ignored] remote refresh failure marker
+  log/                                    ← [optional] intended default place for logs (git-ignored except README.md; see also log-rotate)
+  logs/                                   ← [git-ignored] current wrapper log output
+    $pivot.sidecar.txt
+    $pivot.txt
+  private/                                ← [optional, git-ignored] default place for private files
+  test/                                   ← test results, frozen evidence and reports
+    $archive/                             ← result (git-ignored) or frozen (trackable) batch archives, grouped by system under test and scope
+      $sut/
+        $scope/
+          $batch/
+            attempts/
+              $run_id/
+                $suite/
+                  $case/
+                    assertion-$assertion_number.yml
+                    case.yml
+            state/
+              $suite
+            batch.yml
+            lock
+            output.txt
+            summary.yml
+    report/                               ← reserved for reports (git-ignored except local README.md)
+    result/                               ← also contains browser summaries by kind and instance (git-ignored except local README.md)
+      $kind/
+        $instance_id.txt
+  thread/                                 ← [optional] intended default place for storing threads info (git-ignored except README.md)
+  threads/                                ← [git-ignored] current wrapper thread state
+    $pivot.lock
+    $pivot.yml
+  tmp/                                    ← [optional] default place for temporary files (git-ignored except README.md)
+docs/                                     ← Used by .agents/skills and humans
+  anti-patterns/                          ← Synced from ASC upstream repo
+    $domain/
+      $topic.md
+  asc/                                    ← ASC reference material
+    dsl.md
+  how-to/                                 ← task-oriented guidance
+    asc/
+      $topic.md
+  ideas/                                  ← dated exploration and proposals
+    $year/
+      $month/
+        $day-$topic.md
+  plans/                                  ← dated work plans and records
+    $year/
+      $month/
+        $day-$topic.md
+  specs/                                  ← living specifications and technical reference
+    asc/                                  ← shared ASC specifications
+      agent-work.md
+      documentation.md
+      dsl.md
+      test-archive.md
+    $topic.md
+scripts/                                  ← project scripts and overrides
+  asc/                                    ← ASC contribution and project extension roots
+    contrib/                              ← contributed extensions by vendor
+      $vendor/                            ← yields : $vendor.$ext exclusions patterns in .asc_extensions_ignore
+        $extension/                       ← [$subject/$action ext.point] contrib asc extension
+          $subject/
+      asc/                                ← ASC ships its own "contrib" extensions
+    extend/                               ← [$subject/$action ext.point] project-specific implementations
+      $subject/
+      instance/                           ← [optional] active dir allowing unprefixed entry points
+    local/                                ← manual debug scripts (git-ignored except README.md)
+    override/                             ← allows to swap regular hook implementations
+      $source_path
+  overrides/                              ← allows to swap autoloaded includes
+    $source_path
+.$variant.asc_extensions_ignore           ← [optional] conditional disabled extensions
+.asc_extensions_ignore                    ← lists disabled core and contrib extensions
+.asc_extensions_ignore.asc-upstream-copy  ← [git-ignored] upstream copy for review
+.editorconfig                             ← coding styles standardization
+.env                                      ← [git-ignored] generated current local instance ENV vars
+.env-local.$variant.yml                   ← [optional, git-ignored] conditional (hook-based) secret ENV vars (hardcoded)
+.env-local.yml                            ← [optional, git-ignored] secret ENV vars (hardcoded)
+.gitignore                                ← files excluded from Git tracking
+.gitignore.asc-upstream-copy              ← [git-ignored] upstream copy for review
+AGENTS.asc.md                             ← shared ASC guidance for agents
+AGENTS.md                                 ← local instance instructions for agents
+compose.override.yml                      ← [git-ignored, optional] project Compose overrides
+compose.yml                               ← [git-ignored, optional] project Compose configuration
+env.$variant.yml                          ← [optional] conditional (hook-based) global env vars declaration
+env.yml                                   ← this project instance global env vars declaration
+gates.$variant.yml                        ← [optional, agent-related] conditional (hook-based) human changelog approvals
+gates.yml                                 ← [optional, agent-related] this project instance human changelog approvals
+Makefile                                  ← project Make entry point
+Makefile.asc-upstream-copy                ← [git-ignored] upstream copy for review
+NEXT_STEPS.$variant.md                    ← [optional] conditional instance next steps
+NEXT_STEPS.agent.$variant.md              ← [optional, agent-related] conditional agent next steps
+NEXT_STEPS.agent.md                       ← [optional, agent-related] agent next steps
+NEXT_STEPS.md                             ← [optional] instance next steps
+README.asc.md                             ← shared ASC recap for project instances
+README.md                                 ← project introduction and ASC concepts
+remote_instances.$variant.yml             ← [optional] conditional remote instance declarations
+remote_instances.yml                      ← [optional] remote instance declarations
+SPECIMEN.env.yml                          ← copy to env.yml (and/or more specific variants)
+SPECIMEN.gates.yml                        ← [optional] copy to gates.yml (or more specific variants)
 ```
 
 &lt;proposal-2026-09-22&gt;
@@ -1800,8 +1924,6 @@ This applies to projects using ASC with Docker compose (or any tool(s) sharing t
 This checkout's next-steps files are `NEXT_STEPS.core.md` and `NEXT_STEPS.agent.core.md` (`INSTANCE_TYPE` `core`), same variant lookup as `env.yml`.
 
 &lt;/proposal-2026-09-22&gt;
-
-TODO update missing one-liner explanations in project docroot-level files newly added above.
 
 The canonical path for writing files related to time-recurrent or long processes is :
 
@@ -1842,43 +1964,24 @@ by instance, including optional paths, generated state, and working files.
 For the current checkout's inventory, see [Write active tree snapshots](docs/how-to/asc/write-active-tree-snapshots.md).
 
 ```txt
-.$variant.asc_extensions_ignore
 .agents/
   skills/
     $skill_name/
       SKILL.md
-.asc_extensions_ignore
-.asc_extensions_ignore.asc-upstream-copy
-.editorconfig
-.env
-.env-local.$variant.yml
-.env-local.yml
-.gitignore
-.gitignore.asc-upstream-copy
-AGENTS.asc.md
-AGENTS.md
-Makefile
-Makefile.asc-upstream-copy
-NEXT_STEPS.$variant.md
-NEXT_STEPS.agent.$variant.md
-NEXT_STEPS.agent.md
-NEXT_STEPS.md
-README.asc.md
-README.md
-SPECIMEN.env.yml
-SPECIMEN.gates.yml
+.git/
+  hooks/
+    $git_hook
+$app_dir/
 asc/
-  .asc_subjects_ignore
   $subject/
+    $object/
+      $action.sh
     $action.$variant.hook.sh
     $action.hook.sh
     $action.sh
-    $object/
-      $action.sh
     $subject.inc.sh
     $subject.opt-inc.sh
     global.vars.sh
-  bootstrap.sh
   core/
     autoload.manual-inc.sh
     cache_clear.sh
@@ -1890,12 +1993,10 @@ asc/
     uninstall.sh
     upgrade.sh
   doc/
-  dsl.sh
-  escape.sh
   extensions/
     $extension/
-      .asc_subjects_ignore
       $subject/
+      .asc_subjects_ignore
       global.vars.sh
     agent/
     compose/
@@ -1912,6 +2013,8 @@ asc/
     write_hooks.sh
   host/
   instance/
+    tree/
+      write.sh
     $git_operation.sh
     init.sh
     list_extensions.sh
@@ -1922,8 +2025,6 @@ asc/
     rere.sh
     setup.sh
     throw.sh
-    tree/
-      write.sh
     uninit.sh
   log/
   make/
@@ -1940,8 +2041,10 @@ asc/
     test_results.opt-inc.sh
   thread/
   vendor/
-compose.override.yml
-compose.yml
+  .asc_subjects_ignore
+  bootstrap.sh
+  dsl.sh
+  escape.sh
 data/
   $scope/
     $year/
@@ -1949,8 +2052,6 @@ data/
         $day/
           $time.$topic.md
   asc/
-    active.sh
-    active.tree.txt
     cache/
       core/
         stamp
@@ -1959,9 +2060,11 @@ data/
       not-gitignored.tree.txt
       pivots.sh
       test-cases.sh
+    registry/
+    active.sh
+    active.tree.txt
     globals.sh
     pivots.mk
-    registry/
   cron/
   db/
     dumps/
@@ -1996,11 +2099,11 @@ data/
                   $case/
                     assertion-$assertion_number.yml
                     case.yml
+            state/
+              $suite
             batch.yml
             lock
             output.txt
-            state/
-              $suite
             summary.yml
     report/
     result/
@@ -2029,18 +2132,12 @@ docs/
       $month/
         $day-$topic.md
   specs/
-    $topic.md
     asc/
       agent-work.md
       documentation.md
       dsl.md
       test-archive.md
-env.$variant.yml
-env.yml
-gates.$variant.yml
-gates.yml
-remote_instances.$variant.yml
-remote_instances.yml
+    $topic.md
 scripts/
   asc/
     contrib/
@@ -2054,10 +2151,35 @@ scripts/
       $source_path
   overrides/
     $source_path
-$app_dir/
-.git/
-  hooks/
-    $git_hook
+.$variant.asc_extensions_ignore
+.asc_extensions_ignore
+.asc_extensions_ignore.asc-upstream-copy
+.editorconfig
+.env
+.env-local.$variant.yml
+.env-local.yml
+.gitignore
+.gitignore.asc-upstream-copy
+AGENTS.asc.md
+AGENTS.md
+compose.override.yml
+compose.yml
+env.$variant.yml
+env.yml
+gates.$variant.yml
+gates.yml
+Makefile
+Makefile.asc-upstream-copy
+NEXT_STEPS.$variant.md
+NEXT_STEPS.agent.$variant.md
+NEXT_STEPS.agent.md
+NEXT_STEPS.md
+README.asc.md
+README.md
+remote_instances.$variant.yml
+remote_instances.yml
+SPECIMEN.env.yml
+SPECIMEN.gates.yml
 ```
 
 - **Discovery and dispatch.** ASC discovers active subjects in core, enabled
