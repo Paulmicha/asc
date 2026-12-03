@@ -349,8 +349,7 @@ data/                                     ← runtime / generated (mostly gitign
       $remote_id.sh
     remote_ids.sh                         ← [git-ignored] generated remote instance IDs
     remote_refresh_failed                 ← [git-ignored] remote refresh failure marker
-  log/                                    ← [optional] intended default place for logs (git-ignored except README.md; see also log-rotate)
-  logs/                                   ← [git-ignored] current wrapper log output
+  log/                                    ← wrapper log output (git-ignored except README.md; see also log-rotate)
     $pivot.sidecar.txt
     $pivot.txt
   private/                                ← [optional, git-ignored] default place for private files

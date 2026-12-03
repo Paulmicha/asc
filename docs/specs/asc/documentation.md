@@ -58,10 +58,10 @@ evidence may depend on the current name.
 
 Tracked top-level directories largely follow that split (plural under `docs/`,
 singular under `data/`). Generated trees are often Git-ignored, so the
-checkout can still hold producers on plural paths such as `data/logs/` or
-`data/threads/` while the intended singular pivots are `data/log/` and
-`data/thread/`. Label intended versus observed when they differ; migrating a
-producer is a separate, justified change.
+checkout can still hold a producer on a plural path such as `data/threads/`
+while the intended singular pivot is `data/thread/`. Wrapper logs use the
+singular pivot `data/log/`. Label intended versus observed when they differ;
+migrating a producer is a separate, justified change.
 
 This guideline supports keeping the singular pivot `data/test/result/` (and
 `data/test/frozen/`) while making instance and batch segments explicit. It does

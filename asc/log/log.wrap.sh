@@ -3,16 +3,16 @@
 ##
 # Log wrapper to run a make entry point in the background.
 #
-# Writes stdout + stderr to data/logs/{entrypoint}.txt and records each run
-# in data/logs/{entrypoint}.sidecar.txt.
+# Writes stdout + stderr to data/log/{entrypoint}.txt and records each run
+# in data/log/{entrypoint}.sidecar.txt.
 #
 # @param 1 String : path to wrapped script or make entry point name.
 #
 # @example
 #   # This will write stdout + stderr to the following log file :
-#   # data/logs/transcribe-all.txt
+#   # data/log/transcribe-all.txt
 #   # And also add a new line in its corresponding "registry file" :
-#   # data/logs/transcribe-all.sidecar.txt
+#   # data/log/transcribe-all.sidecar.txt
 #   asc/log/log.wrap.sh \
 #     asc/extensions/transcription/transcribe/all.sh
 #
@@ -26,7 +26,7 @@
 #   # Or :
 #   asc/instance/logged/thread.sh transcribe-all
 #   # Yields :
-#   #   data/logs/transcribe-all.txt (+ sidecar); PID in data/threads/
+#   #   data/log/transcribe-all.txt (+ sidecar); PID in data/threads/
 #   # Equivalent (without pre-process and post-process hooks) :
 #   asc/log/log.wrap.sh asc/thread/thread.wrap.sh transcribe-all
 #

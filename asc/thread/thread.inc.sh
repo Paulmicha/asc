@@ -350,7 +350,7 @@ f_thread_delay_seconds() {
 #   Defaults to : 'thread_output_mtime_ms'.
 #
 # @example
-#   f_thread_output_mtime_ms 'data/logs/foo.txt'
+#   f_thread_output_mtime_ms 'data/log/foo.txt'
 #   echo "$thread_output_mtime_ms"
 #
 f_thread_output_mtime_ms() {

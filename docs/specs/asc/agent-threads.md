@@ -19,11 +19,11 @@ The later [local action records idea](../../ideas/2026/11/13-local-action-record
 |---|---|---|
 | `data/threads/$action.yml` | thread record | overwritten each run |
 | `data/threads/$action.lock` | `flock` lock file, fd 9 | permanent |
-| `data/logs/$action.txt` | stdout and stderr | truncated each run; rotated to `.1`, `.2` by `log-rotate` above 1 MiB |
-| `data/logs/$action.sidecar.txt` | one launch line per run | appended |
+| `data/log/$action.txt` | stdout and stderr | truncated each run; rotated to `.1`, `.2` by `log-rotate` above 1 MiB |
+| `data/log/$action.sidecar.txt` | one launch line per run | appended |
 | `$HOME/.local/share/asc/threads/$hash.yml` | host index entry | overwritten; healed by the `thread` `monitor` hook |
 
-`$action` is a make entry point name. Only valid entry points are accepted. `$hash` is the first 16 hex characters of the sha256 of `$docroot::$action`. All of `data/threads/` and `data/logs/` is git-ignored.
+`$action` is a make entry point name. Only valid entry points are accepted. `$hash` is the first 16 hex characters of the sha256 of `$docroot::$action`. `data/threads/` and generated files under `data/log/` (except its README) are git-ignored.
 
 ## Thread record (observed)
 
@@ -75,7 +75,7 @@ A wrapped command runs with stdin from `/dev/null`, `ASC_WRAP_NONINTERACTIVE=1` 
 | Action | Contract |
 |---|---|
 | `thread-wrap` | start one entry in the background and write its record |
-| `log-wrap` | start one entry with output in `data/logs/` |
+| `log-wrap` | start one entry with output in `data/log/` |
 | `logged-thread` (`lt`), `logged-batch` (`lb`), `logged-sequence` (`ls`), `logged-pipe` (`lp`) | log wrap around the thread action of the same name |
 | `logged-chain` (`lc`) | log wrap around `asc/instance/chain.sh` |
 | `thread-list` | table: entry, pid, owner, status, started, last update, output |

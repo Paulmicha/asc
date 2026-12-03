@@ -93,6 +93,9 @@ f_remote_download() {
       echo >&2
       exit 2
     fi
+
+    # Non-blocking mode: do not exit the shell, but still report failure.
+    return 1
   else
     echo "Download successfully completed."
   fi

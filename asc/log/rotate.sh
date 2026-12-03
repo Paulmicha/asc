@@ -1,7 +1,13 @@
 #!/usr/bin/env bash
 
 ##
-# Rotates log files in data/logs when they exceed a size threshold.
+# Rotates log files in data/log when they exceed a size threshold.
+#
+# Also rotates files still under legacy data/logs/ while that directory
+# exists, so writers started before the singular-path cutover keep
+# receiving rotation. New launches write under data/log/ only. This
+# action does not move or delete legacy files; operators complete the
+# cutover after stopping logged jobs (see data/log/README.md).
 #
 # @param 1 [optional] String : make entry point name. Rotates all logs if omitted.
 # @param 2 [optional] Number : max size in bytes (default: 1048576 = 1 MiB).
@@ -23,7 +29,7 @@
 p_entry="$1"
 p_max_bytes="${2:-1048576}"
 
-if [[ ! -d data/logs ]]; then
+if [[ ! -d data/log && ! -d data/logs ]]; then
   exit 0
 fi
 
@@ -55,18 +61,27 @@ f_log_rotate_file() {
 
 if [[ -n "$p_entry" ]]; then
   p_entry=${p_entry#'e:'}
-  f_log_rotate_file "data/logs/${p_entry}.txt"
+
+  for p_log_dir in data/log data/logs; do
+    [[ -d "$p_log_dir" ]] || continue
+    f_log_rotate_file "${p_log_dir}/${p_entry}.txt"
+  done
 
   exit 0
 fi
 
 shopt -s nullglob
-log_files_arr=(data/logs/*.txt)
 
-for p_log_file in "${log_files_arr[@]}"; do
-  case "$p_log_file" in
-    *.sidecar.txt) continue;;
-  esac
+for p_log_dir in data/log data/logs; do
+  [[ -d "$p_log_dir" ]] || continue
 
-  f_log_rotate_file "$p_log_file"
+  log_files_arr=("${p_log_dir}"/*.txt)
+
+  for p_log_file in "${log_files_arr[@]}"; do
+    case "$p_log_file" in
+      *.sidecar.txt) continue;;
+    esac
+
+    f_log_rotate_file "$p_log_file"
+  done
 done

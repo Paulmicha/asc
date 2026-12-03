@@ -10,8 +10,8 @@
 # - $p_script
 #
 
-if [[ ! -d data/logs ]]; then
-  mkdir -p data/logs
+if [[ ! -d data/log ]]; then
+  mkdir -p data/log
 fi
 
 # TODO support remote ids in log file names ?
@@ -20,7 +20,7 @@ fi
 # esac
 
 # Record whenever log file is (re)written.
-log_file_sidecar="data/logs/${log_file}.sidecar.txt"
+log_file_sidecar="data/log/${log_file}.sidecar.txt"
 
 if [[ ! -f "$log_file_sidecar" ]]; then
   touch "$log_file_sidecar"
@@ -31,7 +31,7 @@ f_print_current_user 'human_user'
 echo "$datestamp : $human_user (euid=$(id -u)) : $p_script $*" >> "$log_file_sidecar"
 
 # Write wrapped call outputs (2>&1) to the $log_file.
-log_file="data/logs/${log_file}.txt"
+log_file="data/log/${log_file}.txt"
 
 export ASC_LOG_WRAP_ACTIVE=1
 export ASC_WRAP_NONINTERACTIVE=1
@@ -44,7 +44,7 @@ p_pid=$!
 # Prefer human-owned artifacts when sudoing (S1).
 if [[ -n "${SUDO_USER:-}" ]]; then
   chown "$SUDO_USER:" "$log_file" "$log_file_sidecar" 2>/dev/null || true
-  chown "$SUDO_USER:" data/logs 2>/dev/null || true
+  chown "$SUDO_USER:" data/log 2>/dev/null || true
 fi
 
 echo "Log started (PID $p_pid)."

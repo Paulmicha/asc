@@ -14,4 +14,5 @@ services:
       - "traefik.http.routers.${STACK_VERSION}-https.tls.certresolver=letsencrypt"
       - "traefik.http.routers.${STACK_VERSION}-https.service=api@internal"
     volumes:
-      - ./data/logs:/logs
+      # Remotes keep writing the previous host path until this mount is reapplied.
+      - ./data/log:/logs

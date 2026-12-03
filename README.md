@@ -824,7 +824,8 @@ top-level `data/` pivots (`data/test/`, `data/doc/`, `data/host/`). Deeper
 names follow their role (e.g. `data/test/result/`, `data/doc/fonts/`). Guide
 new shared paths; do not rename existing paths for spelling alone when
 producers, ignore rules, or evidence depend on them. Intended singular pivots
-and observed plural producers (e.g. `data/logs/`) may still differ. Full text:
+and observed plural producers (e.g. `data/threads/` vs `data/thread/`) may
+still differ. Wrapper logs use `data/log/`. Full text:
 [documentation specification](docs/specs/asc/documentation.md#path-naming-for-docs-and-data).
 
 &lt;/proposal-2026-11-30&gt;
@@ -916,7 +917,7 @@ For proposed test paths, `$scope` is `$subject/$action` or `$subject/$object/$ac
 4. **Browser summaries are outside the batch cutover.** They need either a follow-up alignment or a documented permanent exception.
 5. **Report paths lack a defined producer and artifact contract.** The local README reserves a location, but it does not establish filenames, remote behavior, or generation.
 6. **Host and instance examples remain design sketches.** The placeholder READMEs do not establish that the proposed YAML files are generated or consumed. The existing remote instance cache is a separate, flat `.sh` layout.
-7. **Singular log and thread pivots differ from the live producers.** `data/log/` and `data/thread/` are intended placeholders; current code writes to `data/logs/` and `data/threads/`. Any migration needs to account for existing readers and retained data.
+7. **Singular thread pivot differs from the live producer.** `data/thread/` is the intended placeholder; current code writes to `data/threads/`. Wrapper logs use the singular pivot `data/log/`. Any thread migration needs to account for existing readers and retained data.
 
 &lt;/proposal-2026-11-30&gt;
 
@@ -934,11 +935,11 @@ contract and limitations.
 
 &lt;proposal-2026-11-27&gt;
 
-Active producers still use plural paths such as `data/logs/` and `data/threads/`
-(not only the singular trees listed elsewhere). Label local and host-qualified
-frozen/report archive paths as proposed (README placeholders; tests do not write
-the example files). Generated remote definitions today are flat
-`data/instance/remote/<id>.sh`.
+Active thread producers still use the plural path `data/threads/` (not only the
+singular `data/thread/` tree listed elsewhere). Wrapper logs use `data/log/`.
+Label local and host-qualified frozen/report archive paths as proposed (README
+placeholders; tests do not write the example files). Generated remote
+definitions today are flat `data/instance/remote/<id>.sh`.
 
 &lt;/proposal-2026-11-27&gt;
 
@@ -1919,6 +1920,21 @@ SPECIMEN.env.yml                          ← copy to env.yml (and/or more speci
 SPECIMEN.gates.yml                        ← [optional] copy to gates.yml (or more specific variants)
 ```
 
+&lt;proposal-2026-12-02&gt;
+
+Wrapper logs use the singular pivot. Replace the `log/` / `logs/` split above with:
+
+```txt
+  log/                                    ← wrapper log output (git-ignored except README.md; see also log-rotate)
+    $pivot.sidecar.txt
+    $pivot.txt
+```
+
+Legacy `data/logs/` may remain until operators finish the cutover; see
+`data/log/README.md` and `asc/log/rotate.sh`.
+
+&lt;/proposal-2026-12-02&gt;
+
 &lt;proposal-2026-09-22&gt;
 
 This checkout's next-steps files are `NEXT_STEPS.core.md` and `NEXT_STEPS.agent.core.md` (`INSTANCE_TYPE` `core`), same variant lookup as `env.yml`.
@@ -2000,9 +2016,9 @@ and the [case study](#example-project-demo--case-study).
   generated `data/instance/remote/` definitions. The default database dump
   root is `data/db/dumps/`, with local and remote source folders. The host
   file registry defaults to `$HOME/.local/state/asc/registry` and can be
-  configured through `$FILE_REGISTRY_HOST_LEVEL_PATH`. The intended singular
-  `data/log/` and `data/thread/` pivots coexist with current wrapper output in
-  `data/logs/` and `data/threads/`. See [Data dirs](#data-dirs--data-pivots),
+  configured through `$FILE_REGISTRY_HOST_LEVEL_PATH`. Wrapper logs use
+  `data/log/`. The intended singular `data/thread/` pivot still coexists with
+  current output in `data/threads/`. See [Data dirs](#data-dirs--data-pivots),
   [Instances](#projet-instances), and the [thread spec](docs/specs/asc/agent-threads.md).
 - **Tests and retained evidence.** Core and enabled extensions can supply
   shUnit2 suites. The batch archive records the system under test, action

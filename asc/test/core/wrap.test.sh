@@ -33,8 +33,8 @@ oneTimeTearDown() {
     "data/threads/${p_test_entry}.sidecar.txt" \
     "data/threads/${p_test_entry}.pid" \
     "data/threads/${p_test_entry}.yml" \
-    "data/logs/${p_test_entry}.txt" \
-    "data/logs/${p_test_entry}.sidecar.txt"
+    "data/log/${p_test_entry}.txt" \
+    "data/log/${p_test_entry}.sidecar.txt"
 }
 
 test_wrap_rejects_invalid_entry() {
@@ -79,17 +79,17 @@ test_log_wrap_chains_thread_wrap() {
   local p_yml="data/threads/${p_test_entry}.yml"
 
   rm -f \
-    "data/logs/${p_test_entry}.txt" \
-    "data/logs/${p_test_entry}.sidecar.txt" \
+    "data/log/${p_test_entry}.txt" \
+    "data/log/${p_test_entry}.sidecar.txt" \
     "$p_yml"
 
   output="$(asc/log/log.wrap.sh asc/thread/thread.wrap.sh "$p_test_entry" 2>&1)" || exit_code=$?
 
   assertEquals 'log wrap chain must succeed' 0 "$exit_code"
   assertTrue 'log sidecar must exist' \
-    "[[ -f 'data/logs/${p_test_entry}.sidecar.txt' ]]"
+    "[[ -f 'data/log/${p_test_entry}.sidecar.txt' ]]"
   assertTrue 'log output must exist' \
-    "[[ -f 'data/logs/${p_test_entry}.txt' ]]"
+    "[[ -f 'data/log/${p_test_entry}.txt' ]]"
   assertTrue 'output mentions PID' "[[ '$output' == *'Log started'* ]]"
   assertTrue 'yaml record must exist' "f_test_wait_yml '$p_yml'"
   assertFalse 'thread output file must not exist' \

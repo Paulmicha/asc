@@ -3,7 +3,7 @@
 ##
 # Smoke tests for log wrappers logged-chain (lc), logged-batch (lb), logged-pipe (lp).
 #
-# Parent observability = log/wrap flat capture under data/logs/<entry>.txt
+# Parent observability = log/wrap flat capture under data/log/<entry>.txt
 # (+ sidecar). Semantics for fail-fast / pipefail are covered on the
 # unlogged runners where useful.
 #
@@ -38,12 +38,12 @@ f_test_wait_pid() {
 
 oneTimeTearDown() {
   rm -f \
-    data/logs/chain.txt \
-    data/logs/chain.sidecar.txt \
-    data/logs/thread-batch.txt \
-    data/logs/thread-batch.sidecar.txt \
-    data/logs/thread-pipe.txt \
-    data/logs/thread-pipe.sidecar.txt
+    data/log/chain.txt \
+    data/log/chain.sidecar.txt \
+    data/log/thread-batch.txt \
+    data/log/thread-batch.sidecar.txt \
+    data/log/thread-pipe.txt \
+    data/log/thread-pipe.sidecar.txt
 }
 
 test_logged_chain_parent_observability() {
@@ -52,7 +52,7 @@ test_logged_chain_parent_observability() {
   local pid=''
   local marker="asc-logged-wrappers-smoke-chain-$$"
 
-  rm -f data/logs/chain.txt data/logs/chain.sidecar.txt
+  rm -f data/log/chain.txt data/log/chain.sidecar.txt
 
   # Two quiet steps: make debug (echo.make.sh) via e:N: ordering.
   output="$(asc/instance/logged/chain.sh \
@@ -61,21 +61,21 @@ test_logged_chain_parent_observability() {
 
   assertEquals 'logged_chain launcher must succeed' 0 "$exit_code"
   assertTrue 'announces Log started' "[[ '$output' == *'Log started'* ]]"
-  assertTrue 'parent log path is data/logs/chain.txt' \
-    "[[ '$output' == *'data/logs/chain.txt'* ]]"
+  assertTrue 'parent log path is data/log/chain.txt' \
+    "[[ '$output' == *'data/log/chain.txt'* ]]"
 
   pid="$(f_test_log_pid "$output")"
   assertTrue 'PID parsed' "[[ -n '$pid' ]]"
   assertTrue 'background chain finished' "f_test_wait_pid '$pid'"
 
-  assertTrue 'sidecar exists' "[[ -f data/logs/chain.sidecar.txt ]]"
-  assertTrue 'output log exists' "[[ -f data/logs/chain.txt ]]"
+  assertTrue 'sidecar exists' "[[ -f data/log/chain.sidecar.txt ]]"
+  assertTrue 'output log exists' "[[ -f data/log/chain.txt ]]"
   assertTrue 'sidecar records chain.sh' \
-    "grep -q 'asc/instance/chain.sh' data/logs/chain.sidecar.txt"
+    "grep -q 'asc/instance/chain.sh' data/log/chain.sidecar.txt"
   assertTrue 'step 1 marker in parent log' \
-    "grep -q '${marker}-1' data/logs/chain.txt"
+    "grep -q '${marker}-1' data/log/chain.txt"
   assertTrue 'step 2 marker in parent log' \
-    "grep -q '${marker}-2' data/logs/chain.txt"
+    "grep -q '${marker}-2' data/log/chain.txt"
 }
 
 test_logged_batch_parent_observability() {
@@ -84,7 +84,7 @@ test_logged_batch_parent_observability() {
   local pid=''
   local marker="asc-logged-wrappers-smoke-batch-$$"
 
-  rm -f data/logs/thread-batch.txt data/logs/thread-batch.sidecar.txt
+  rm -f data/log/thread-batch.txt data/log/thread-batch.sidecar.txt
 
   output="$(asc/instance/logged/batch.sh \
     e:debug a:"${marker}-a" \
@@ -92,22 +92,22 @@ test_logged_batch_parent_observability() {
 
   assertEquals 'logged_batch launcher must succeed' 0 "$exit_code"
   assertTrue 'announces Log started' "[[ '$output' == *'Log started'* ]]"
-  assertTrue 'parent log path is data/logs/thread-batch.txt' \
-    "[[ '$output' == *'data/logs/thread-batch.txt'* ]]"
+  assertTrue 'parent log path is data/log/thread-batch.txt' \
+    "[[ '$output' == *'data/log/thread-batch.txt'* ]]"
 
   pid="$(f_test_log_pid "$output")"
   assertTrue 'PID parsed' "[[ -n '$pid' ]]"
   assertTrue 'background batch finished' "f_test_wait_pid '$pid'"
 
   assertTrue 'sidecar exists' \
-    "[[ -f data/logs/thread-batch.sidecar.txt ]]"
-  assertTrue 'output log exists' "[[ -f data/logs/thread-batch.txt ]]"
+    "[[ -f data/log/thread-batch.sidecar.txt ]]"
+  assertTrue 'output log exists' "[[ -f data/log/thread-batch.txt ]]"
   assertTrue 'sidecar records batch.sh' \
-    "grep -q 'asc/thread/batch.sh' data/logs/thread-batch.sidecar.txt"
+    "grep -q 'asc/thread/batch.sh' data/log/thread-batch.sidecar.txt"
   assertTrue 'branch a in parent log' \
-    "grep -q '${marker}-a' data/logs/thread-batch.txt"
+    "grep -q '${marker}-a' data/log/thread-batch.txt"
   assertTrue 'branch b in parent log' \
-    "grep -q '${marker}-b' data/logs/thread-batch.txt"
+    "grep -q '${marker}-b' data/log/thread-batch.txt"
 }
 
 test_logged_pipe_shell_stages_observability() {
@@ -116,7 +116,7 @@ test_logged_pipe_shell_stages_observability() {
   local pid=''
   local marker="asc-logged-wrappers-smoke-pipe-$$"
 
-  rm -f data/logs/thread-pipe.txt data/logs/thread-pipe.sidecar.txt
+  rm -f data/log/thread-pipe.txt data/log/thread-pipe.sidecar.txt
 
   output="$(asc/instance/logged/pipe.sh \
     "echo ${marker}" \
@@ -124,22 +124,22 @@ test_logged_pipe_shell_stages_observability() {
 
   assertEquals 'logged_pipe launcher must succeed' 0 "$exit_code"
   assertTrue 'announces Log started' "[[ '$output' == *'Log started'* ]]"
-  assertTrue 'parent log path is data/logs/thread-pipe.txt' \
-    "[[ '$output' == *'data/logs/thread-pipe.txt'* ]]"
+  assertTrue 'parent log path is data/log/thread-pipe.txt' \
+    "[[ '$output' == *'data/log/thread-pipe.txt'* ]]"
 
   pid="$(f_test_log_pid "$output")"
   assertTrue 'PID parsed' "[[ -n '$pid' ]]"
   assertTrue 'background pipe finished' "f_test_wait_pid '$pid'"
 
   assertTrue 'sidecar exists' \
-    "[[ -f data/logs/thread-pipe.sidecar.txt ]]"
-  assertTrue 'output log exists' "[[ -f data/logs/thread-pipe.txt ]]"
+    "[[ -f data/log/thread-pipe.sidecar.txt ]]"
+  assertTrue 'output log exists' "[[ -f data/log/thread-pipe.txt ]]"
   assertTrue 'sidecar records pipe.sh' \
-    "grep -q 'asc/thread/pipe.sh' data/logs/thread-pipe.sidecar.txt"
+    "grep -q 'asc/thread/pipe.sh' data/log/thread-pipe.sidecar.txt"
   assertTrue 'piped marker in parent log' \
-    "grep -q '${marker}' data/logs/thread-pipe.txt"
+    "grep -q '${marker}' data/log/thread-pipe.txt"
   assertFalse 'pipe must not show command-not-found' \
-    "grep -q 'command not found' data/logs/thread-pipe.txt"
+    "grep -q 'command not found' data/log/thread-pipe.txt"
 }
 
 test_sequence_fail_fast() {

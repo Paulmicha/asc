@@ -106,7 +106,7 @@ p_retry_delay="${ASC_WRAP_RETRY_DELAY:-10s}"
 p_trigger="${ASC_THREAD_TRIGGER:-manual}"
 
 if [[ -n "${ASC_LOG_WRAP_ACTIVE:-}" ]]; then
-  p_output="data/logs/${p_entry}.txt"
+  p_output="data/log/${p_entry}.txt"
 else
   p_output='nohup.out'
 fi
