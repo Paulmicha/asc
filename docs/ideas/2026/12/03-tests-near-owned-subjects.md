@@ -57,19 +57,29 @@ planning numbers.
 Every recorded measurement should note at least: instance/configuration
 identity, enabled extensions, archive setting (on/off/default), and warm vs
 cold startup. Do not invent timings. Use numbers only after a disposable
-measurement pass records them with those conditions.
+measurement pass records them with those conditions. Until a proposed smoke set
+exists, timings of selected existing suites are **proxies**, not final
+heartbeat duration. See the plan’s measurement note.
 
-## Broader aggregate defined by selection
+## Broader aggregate: contract before name
 
-A provisional broader aggregate (working name **`asc-test`**) should be defined
-by its **selected configuration**: which public test actions it invokes, and
-how enabled or explicitly selected extensions participate. Discovery should
-establish which public actions can be invoked and under what selection rules.
+A broader aggregate should be defined by its **selected configuration** first
+(which public test actions it invokes, and how enabled or explicitly selected
+extensions participate), **then** named. Do **not** create an `asc` subject
+solely to mint a provisional `asc-test` name. Avoid names that imply ignored
+extensions are included; the name should describe the **selected set**.
+Discovery should establish which public actions can be invoked and under what
+selection rules. The aggregate need not exist to prove a subject pilot such as
+`yml-test`.
 
 Do **not** assume that every extension’s tests belong in the aggregate by
 default. Ignored-extension suites may remain intentional opt-in absences from
 both the heartbeat and a broader default selection, as long as the ledger
 records owner, how to run, and selection conditions.
+
+Drafted behavioral contract (proposal):
+[Aggregate contract (proposal)](../../../plans/2026/12/03-tests-near-owned-subjects.md#aggregate-contract-proposal)
+in the plan.
 
 ## Coverage ledger
 
@@ -84,16 +94,22 @@ change**, not missing coverage.
 
 ## Stage 0 direction (given)
 
-Recorded direction for planning, without waiting for every implementation
-choice:
+Recorded direction for planning and measurement, without waiting for every
+implementation choice:
 
 - Lighter core defaults; more opt-in tests
 - Leave the builder placeholder and its current heartbeat contribution
   untouched
-- Read-only discovery and ledger work may proceed now
-- Pilot names (for example `yml-test`), aggregate mechanics (for example
-  `asc-test`), and other design choices remain **proposals until verified or
-  chosen**
+- Read-only discovery, ledger, and disposable measurement may proceed now
+- **`yml-test` pilot implemented** (`asc/yml/test.sh` +
+  `asc/yml/test/parser.test.sh`). Consumer YAML cases stay in
+  `asc/test/core/yml.test.sh` until destinations are ready; record proposed
+  opt-in on the ledger
+- Broader aggregate: **settle selected-configuration contract before name**;
+  YAML pilot may prove action + archive scope independently if naming takes
+  longer
+- Other design choices that still need a contract remain **proposals until
+  verified or chosen**
 
 ## Why explore this
 
