@@ -74,6 +74,14 @@ if [[ $ASC_BS_FLAG -ne 1 ]]; then
   hook -s 'asc' -a 'bootstrap' -v 'STACK_VERSION PROVISION_USING'
 fi
 
+# TODO rewrite below as a single helper (extraction only; keep today's failure
+# behavior). Do not treat bare `f_asc_opt_inc_resolve || throw …` as the
+# unquestioned call shape: a function on the left of `||` suppresses Bash
+# `errexit` inside that function (and in opt-incs it sources). Prefer a safer
+# shape once designed — e.g. status capture + explicit check, or keep the
+# loader inline under `set -e`. See author-code conditions/errors guidance.
+# @see docs/ideas/2026/12/03-opt-inc-resolve-speedup.md
+
 # Always: caller opt-inc — lazy-load *.opt-inc.sh for the script that sourced
 # this file (subject + action). Interactive `. asc/bootstrap.sh` has no caller.
 # Nested `$extension/$subject/$action.sh` is 2-level (caller-dir only). It does
