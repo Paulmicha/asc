@@ -129,10 +129,19 @@ code needed only by particular callers.
 regenerable state. Change source configuration or implementations and then
 regenerate. Inspect `data/asc/active.sh`, `data/asc/cache/pivots.sh`, and
 `data/asc/pivots.mk` when available. Cross-check them with the source tree and
-extension settings when discovery may be stale. `make tree-write` writes
-inventories for inspection. Applying incremental upgrades from inventory diffs
-remains a proposal. The Bash [DSL](docs/specs/asc/dsl.md) has a working subset
-and a draft broader contract. It is currently a work in progress.
+extension settings when discovery may be stale. `make tree-write` writes two
+indented path inventories. The default mother `.gitignore` ignores them;
+check the instance's active ignore rules, which may leave them
+commit-able. `data/asc/cache/not-gitignored.tree.txt`
+lists existing tracked and untracked files visible to Git under its standard
+exclusions. `data/asc/active.tree.txt` starts from that inventory, applies the
+selected extension ignore file, drops `.asc_subjects_ignore` files and root
+`.vscode/`, and includes existing standard Git hooks under `.git/hooks/`. At
+each level, directories come before files, and dot-prefixed names come first
+within each group. Names are sorted case-insensitively, with byte order
+breaking ties. Applying incremental upgrades from inventory diffs remains a
+proposal. The Bash [DSL](docs/specs/asc/dsl.md) has a working subset and a
+draft broader contract. It is currently a work in progress.
 
 ## Documentation and data sidecars
 
