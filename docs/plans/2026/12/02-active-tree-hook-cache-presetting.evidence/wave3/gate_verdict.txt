@@ -1,0 +1,11 @@
+baseline_median_ms=1141.539
+prototype_median_ms=1207.794
+median_reduction_pct=-5.80
+prototype_pair_wins=0/10
+speed_gate=FAIL
+parity_keys=PASS
+parity_bytes=PASS
+warm_path=PASS
+GATE_VERDICT=FAIL
+baseline_ms=1128.529,1123.873,1127.857,1158.178,1148.753,1200.257,1188.518,1127.823,1134.324,1175.693
+prototype_ms=1221.955,1197.299,1182.288,1203.260,1221.417,1235.149,1199.321,1231.311,1203.120,1212.328

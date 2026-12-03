@@ -1,0 +1,128 @@
+=== Wave 1: inventory build cost ===
+label=inventory_build
+elapsed_ms=8.677
+inventory_lines=1374
+=== Wave 1: cold post_init timing (3 trials) ===
+label=post_init_cold_t1
+mode=cold
+batch=post_init
+elapsed_ms=1121.017
+distinct_cache_keys=16
+label=post_init_cold_t2
+mode=cold
+batch=post_init
+elapsed_ms=1130.116
+distinct_cache_keys=16
+label=post_init_cold_t3
+mode=cold
+batch=post_init
+elapsed_ms=1145.191
+distinct_cache_keys=16
+=== Wave 1: cold post_init probes (separate) ===
+label=post_init_cold
+mode=cold
+batch=post_init
+distinct_cache_keys=16
+probe_total=790
+cache_file_probes=16
+cache_hits=0
+cache_misses=16
+candidate_probes=768
+optinc_probes=4
+override_probes=2
+=== Wave 1: all-hit post_init timing (3 trials) ===
+label=post_init_hit_t1
+mode=hit
+batch=post_init
+elapsed_ms=27.646
+distinct_cache_keys=16
+label=post_init_hit_t2
+mode=hit
+batch=post_init
+elapsed_ms=28.099
+distinct_cache_keys=16
+label=post_init_hit_t3
+mode=hit
+batch=post_init
+elapsed_ms=27.988
+distinct_cache_keys=16
+=== Wave 1: all-hit post_init probes ===
+label=post_init_hit
+mode=hit
+batch=post_init
+distinct_cache_keys=16
+probe_total=16
+cache_file_probes=16
+cache_hits=16
+cache_misses=0
+candidate_probes=0
+optinc_probes=0
+override_probes=0
+=== Wave 1: synthetic cold timing (3 trials) ===
+label=synthetic_cold_t1
+mode=cold
+batch=synthetic
+elapsed_ms=10.205
+distinct_cache_keys=0
+label=synthetic_cold_t2
+mode=cold
+batch=synthetic
+elapsed_ms=9.315
+distinct_cache_keys=0
+label=synthetic_cold_t3
+mode=cold
+batch=synthetic
+elapsed_ms=9.633
+distinct_cache_keys=0
+=== Wave 1: synthetic cold probes ===
+label=synthetic_cold
+mode=cold
+batch=synthetic
+distinct_cache_keys=0
+probe_total=0
+cache_file_probes=0
+cache_hits=0
+cache_misses=0
+candidate_probes=0
+optinc_probes=0
+override_probes=0
+=== Wave 1: synthetic all-hit ===
+label=synthetic_hit
+mode=hit
+batch=synthetic
+elapsed_ms=9.034
+distinct_cache_keys=0
+label=synthetic_hit
+mode=hit
+batch=synthetic
+distinct_cache_keys=0
+probe_total=0
+cache_file_probes=0
+cache_hits=0
+cache_misses=0
+candidate_probes=0
+optinc_probes=0
+override_probes=0
+=== Wave 1 done ===
+total 124
+drwxrwxr-x 2 paul paul   420 déc.   3 15:08 .
+drwxrwxr-x 3 paul paul   160 déc.   3 15:08 ..
+-rw-rw-r-- 1 paul paul    60 déc.   3 15:08 inventory_build.timing.txt
+-rw-rw-r-- 1 paul paul 52638 déc.   3 15:08 inventory.flat.txt
+-rw-rw-r-- 1 paul paul   191 déc.   3 15:08 post_init_cold.probes.txt
+-rw-rw-r-- 1 paul paul   834 déc.   3 15:08 post_init_cold_t1.keys.txt
+-rw-rw-r-- 1 paul paul    93 déc.   3 15:08 post_init_cold_t1.timing.txt
+-rw-rw-r-- 1 paul paul   834 déc.   3 15:08 post_init_cold_t2.keys.txt
+-rw-rw-r-- 1 paul paul    93 déc.   3 15:08 post_init_cold_t2.timing.txt
+-rw-rw-r-- 1 paul paul   834 déc.   3 15:08 post_init_cold_t3.keys.txt
+-rw-rw-r-- 1 paul paul    93 déc.   3 15:08 post_init_cold_t3.timing.txt
+-rw-rw-r-- 1 paul paul   186 déc.   3 15:08 post_init_hit.probes.txt
+-rw-rw-r-- 1 paul paul    89 déc.   3 15:08 post_init_hit_t1.timing.txt
+-rw-rw-r-- 1 paul paul    89 déc.   3 15:08 post_init_hit_t2.timing.txt
+-rw-rw-r-- 1 paul paul    89 déc.   3 15:08 post_init_hit_t3.timing.txt
+-rw-rw-r-- 1 paul paul   184 déc.   3 15:08 synthetic_cold.probes.txt
+-rw-rw-r-- 1 paul paul    90 déc.   3 15:08 synthetic_cold_t1.timing.txt
+-rw-rw-r-- 1 paul paul    89 déc.   3 15:08 synthetic_cold_t2.timing.txt
+-rw-rw-r-- 1 paul paul    89 déc.   3 15:08 synthetic_cold_t3.timing.txt
+-rw-rw-r-- 1 paul paul   182 déc.   3 15:08 synthetic_hit.probes.txt
+-rw-rw-r-- 1 paul paul    84 déc.   3 15:08 synthetic_hit.timing.txt

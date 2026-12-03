@@ -1,0 +1,11 @@
+pair,order,baseline_ms,prototype_ms,winner,proto_build,proto_load,proto_fallback,proto_inv_answers,proto_keys
+1,baseline_first,1128.529,1221.955,baseline,1,1,0,774,16
+2,prototype_first,1123.873,1197.299,baseline,1,1,0,774,16
+3,baseline_first,1127.857,1182.288,baseline,1,1,0,774,16
+4,prototype_first,1158.178,1203.260,baseline,1,1,0,774,16
+5,baseline_first,1148.753,1221.417,baseline,1,1,0,774,16
+6,prototype_first,1200.257,1235.149,baseline,1,1,0,774,16
+7,baseline_first,1188.518,1199.321,baseline,1,1,0,774,16
+8,prototype_first,1127.823,1231.311,baseline,1,1,0,774,16
+9,baseline_first,1134.324,1203.120,baseline,1,1,0,774,16
+10,prototype_first,1175.693,1212.328,baseline,1,1,0,774,16

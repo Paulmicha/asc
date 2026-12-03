@@ -1,0 +1,11 @@
+label=synthetic_hit
+mode=hit
+batch=synthetic
+distinct_cache_keys=80
+probe_total=80
+cache_file_probes=80
+cache_hits=80
+cache_misses=0
+candidate_probes=0
+optinc_probes=0
+override_probes=0

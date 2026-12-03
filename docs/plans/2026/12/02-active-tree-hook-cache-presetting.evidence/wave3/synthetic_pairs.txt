@@ -1,0 +1,5 @@
+pair=1 baseline_ms=5535.643 prototype_ms=5556.602 build=1 answers=2679 fallback=0
+pair=2 baseline_ms=5436.906 prototype_ms=5562.747 build=1 answers=2679 fallback=0
+pair=3 baseline_ms=5554.724 prototype_ms=5639.925 build=1 answers=2679 fallback=0
+pair=4 baseline_ms=5548.742 prototype_ms=5680.723 build=1 answers=2679 fallback=0
+pair=5 baseline_ms=5569.588 prototype_ms=6215.473 build=1 answers=2679 fallback=0

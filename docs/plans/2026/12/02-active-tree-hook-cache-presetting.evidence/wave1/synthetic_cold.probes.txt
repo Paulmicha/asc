@@ -1,0 +1,11 @@
+label=synthetic_cold
+mode=cold
+batch=synthetic
+distinct_cache_keys=80
+probe_total=2759
+cache_file_probes=80
+cache_hits=0
+cache_misses=80
+candidate_probes=2672
+optinc_probes=4
+override_probes=3

@@ -1,0 +1,5 @@
+label=synthetic_cold_t2
+mode=cold
+batch=synthetic
+elapsed_ms=5640.325
+distinct_cache_keys=80

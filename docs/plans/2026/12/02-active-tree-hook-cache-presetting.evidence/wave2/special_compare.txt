@@ -1,0 +1,11 @@
+path|live_-f|inv_file|agree|notes
+data/exp/hook-cache/wave2/special/file with spaces.hook.sh|yes|yes|yes|spaces 
+data/exp/hook-cache/wave2/special/file	tab.hook.sh|yes|yes|yes|tab 
+data/exp/hook-cache/wave2/special/link_to_file.hook.sh|yes|yes|yes|symlink 
+data/exp/hook-cache/wave2/special/dangling.hook.sh|no|no|yes|symlink 
+data/exp/hook-cache/wave2/special/link_to_dir|no|no|yes|symlink 
+data/exp/hook-cache/wave2/special/sub/through_link.hook.sh|yes|yes|yes|
+data/exp/hook-cache/wave2/special/link_to_dir/through_link.hook.sh|yes|no|NO|
+scripts/asc/override/instance/fs_ownership_set.hook.sh|yes|yes|yes|
+asc/instance/fs_ownership_set.hook.sh|yes|yes|yes|
+asc/instance/does_not_exist.hook.sh|no|no|yes|

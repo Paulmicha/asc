@@ -1,0 +1,7 @@
+compared_paths=1638
+agree=1638
+disagree=0
+live_yes=3
+live_no=1635
+inv_yes=3
+inv_no=1635

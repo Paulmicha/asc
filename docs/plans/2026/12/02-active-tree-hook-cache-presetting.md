@@ -3,7 +3,7 @@
 | Field | Value |
 |---|---|
 | **Date** | 2026-12-02 |
-| **Status** | ready — experiment format and gate accepted in the plan review. Measurement is pending. |
+| **Status** | measured — Waves 1–3 complete; speed gate **FAIL**; production resolver path deferred |
 | **Scope** | Mother checkout — measure whether a path inventory can answer cold `hook -w` existence checks cheaper than repeated filesystem probes, without changing cache keys, candidate order, or override/opt-inc resolution |
 | **Source idea** | [Active tree and hook cache presetting](../../../ideas/2026/12/02-active-tree-hook-cache-presetting.md) |
 | **Related** | [Tree snapshots](../../../../data/asc/README.md#tree-snapshots) · [Bootstrap cache layout](../09/11-bootstrap-cache-layout-and-invalidation.md) · [Reinit performance](../10/02-reinit-performance.md) · [README synchronization discussion](../../../../README.md#synchronization) |
@@ -128,22 +128,22 @@ deferred.
 
 ### Wave 1 — Measure only
 
-- [ ] Instrument or sample cold post-init `-f` probe counts and wall time on a clean cache.
-- [ ] Measure a larger synthetic set of distinct cold `hook -w` lookups.
-- [ ] Measure an already-warm batch (baseline: inventory must stay off the hit path).
-- [ ] Record results in this plan; stop if the probe cost is clearly tiny vs inventory build.
+- [x] Instrument or sample cold post-init `-f` probe counts and wall time on a clean cache.
+- [x] Measure a larger synthetic set of distinct cold `hook -w` lookups.
+- [x] Measure an already-warm batch (baseline: inventory must stay off the hit path).
+- [x] Record results in this plan; stop if the probe cost is clearly tiny vs inventory build.
 
 ### Wave 2 — Offline oracle
 
-- [ ] Build a fresh flat inventory from resolver-visible paths in the fixture.
-- [ ] For recorded candidate/opt-inc/override paths, compare inventory answers to live `-f`.
-- [ ] Record where inventory answers are conclusive and where live fallback is required.
+- [x] Build a fresh flat inventory from resolver-visible paths in the fixture.
+- [x] For recorded candidate/opt-inc/override paths, compare inventory answers to live `-f`.
+- [x] Record where inventory answers are conclusive and where live fallback is required.
 
 ### Wave 3 — In-process prototype (only if Wave 2 looks promising)
 
-- [ ] In the disposable fixture, load the set once on the first miss and apply the coverage and fallback contract.
-- [ ] Verify exact cache parity, then run the paired cold and warm measurements.
-- [ ] Record the evidence and pass or fail against the gate in this plan.
+- [x] In the disposable fixture, load the set once on the first miss and apply the coverage and fallback contract.
+- [x] Verify exact cache parity, then run the paired cold and warm measurements.
+- [x] Record the evidence and pass or fail against the gate in this plan.
 
 ### Wave 4 — Follow-ups (separate, optional)
 
@@ -159,8 +159,66 @@ deferred.
 - Exercise missing, malformed, and invalidated inventories and a later batch
   without a fresh inventory.
 
+## Evidence (2026-12-03)
+
+Artifacts: [`02-active-tree-hook-cache-presetting.evidence/`](./02-active-tree-hook-cache-presetting.evidence/)  
+Checkout: `/tmp/asc-hook-cache-exp` @ `3688a958352191b1beef211cfcd7c7d38115221a` (full clone; worktree blocked on missing `.git/hooks` during init).
+
+### Wave 1 — baseline (fixed discovery after `init.sh -y`)
+
+| Batch | Mode | Median wall (3 trials) | Distinct keys | Live probes (separate run) |
+|---|---|---:|---:|---:|
+| post-init (real `post_init.hook.sh`) | cold | ~1132 ms | 16 | 790 total (768 candidate, 4 opt-inc, 2 override, 16 cache-file) |
+| post-init | all-hit | ~28 ms | 16 | 16 (cache hits only; 0 candidate) |
+| synthetic (80 distinct `hook -w`) | cold | ~5585 ms | 80 | 2759 total (2672 candidate) |
+| synthetic | all-hit | ~314 ms | 80 | 80 cache hits |
+| flat inventory build (`find`+sort) | — | ~9–20 ms | 1374–1421 lines | — |
+
+**Wave 1 stop decision:** do **not** stop. Inventory build (~10–20 ms) is far below cold post-init probe work (~1.1 s / 768 candidate probes). Continue.
+
+### Wave 2 — inventory vs live `-f`
+
+- Post-init resolver paths (candidates + opt-inc + override counterparts): **1638 compared, 0 disagree**.
+- Covered when inventory includes resolver-visible paths: Git-ignored override under `scripts/asc/override/`, symlink-to-file (`find -xtype f`), unusual names (spaces, tab), missing paths, variant filenames.
+- **Live fallback required:** path-through-symlinked-directory spelling (`link_to_dir/through_link.hook.sh` live yes / inv no); addition after enum; removal after enum; missing/malformed inventory; `ASC_HOOK_EXP_INV_CHECK_SYMLINKS=1` for symlink-dir components.
+- Indented `data/asc/active.tree.txt` kept as browse view; experiment used disposable flat inventory only.
+
+### Wave 3 — prototype + gate
+
+Prototype (fixture only, `ASC_HOOK_EXP_INV=1`): build/load inventory once on first cold miss; answer candidate/opt-inc/override regular-file probes from the set; live `-f` when inventory unavailable. Patch: `…evidence/patches/hook.manual-inc.sh.diff` + `prototype_inv.inc.sh`.
+
+| Check | Result |
+|---|---|
+| Cache key set parity | **PASS** (16 keys) |
+| Cache file byte parity | **PASS** |
+| All-hit: zero inventory build/load | **PASS** |
+| Speed: ≥10% median cold reduction | **FAIL** (−5.8%: baseline median 1141.5 ms vs prototype 1207.8 ms) |
+| Speed: win ≥8/10 pairs | **FAIL** (0/10) |
+| **GATE_VERDICT** | **FAIL** |
+
+Raw pairs: `…evidence/wave3/gate_raw.csv`. Fallback counts on cold prototype trials: 0 (answers ~774). Synthetic 5-pair check also no win (prototype ≤ baseline).
+
+**Microbench (768 negative probes):** live `[[ -f ]]` 5.8 ms; bare assoc membership 5.3 ms; `f_hook_exp_is_file` wrapper **31.0 ms**. Bash function-call overhead dominates; negative `-f` is already cheap on a warm dentry cache.
+
+**Conclusion:** Correctness/parity is achievable in a stable fixture, but the inventory-assisted probe path does **not** beat live `-f` for the real post-init batch (nor the 80-key synthetic). **Production resolver change stays deferred.** A lasting design would still need a cheaper-than-`-f` membership primitive and a credible freshness/coverage story during real init; this experiment does not unlock that cutover.
+
+### Reproducible commands
+
+```bash
+# Fixture (from a disposable clone of the mother at the recorded revision)
+git clone "$HOME/Documents/asc" /tmp/asc-hook-cache-exp
+cd /tmp/asc-hook-cache-exp
+./asc/instance/init.sh -y
+# Apply fixture patch + copy experiment scripts from the evidence dir, then:
+./data/exp/hook-cache/wave1_measure.sh
+./data/exp/hook-cache/wave2_oracle.sh   # path-collection fix may be needed; see evidence logs
+./data/exp/hook-cache/wave3_gate.sh
+```
+
+Or re-read recorded numbers under `02-active-tree-hook-cache-presetting.evidence/`.
+
 ## Linkage
 
 - Idea stays exploratory; this plan is the dated work record for review and measurement.
 - The review records the experiment design. Implementation and evidence belong
-  to the execution waves.
+  to the execution waves. Gate FAIL defers production cutover.

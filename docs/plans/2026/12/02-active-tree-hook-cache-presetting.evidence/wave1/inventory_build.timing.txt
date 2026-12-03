@@ -1,0 +1,3 @@
+label=inventory_build
+elapsed_ms=8.677
+inventory_lines=1374

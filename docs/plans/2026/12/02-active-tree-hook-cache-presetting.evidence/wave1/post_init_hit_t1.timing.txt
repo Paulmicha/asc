@@ -1,0 +1,5 @@
+label=post_init_hit_t1
+mode=hit
+batch=post_init
+elapsed_ms=27.646
+distinct_cache_keys=16

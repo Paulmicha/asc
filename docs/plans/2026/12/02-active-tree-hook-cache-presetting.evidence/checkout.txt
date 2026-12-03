@@ -1,0 +1,4 @@
+checkout=/tmp/asc-hook-cache-exp
+starting_revision=3688a958352191b1beef211cfcd7c7d38115221a
+method=git clone (full, not worktree; worktree lacked .git/hooks for init)
+date=2026-12-03

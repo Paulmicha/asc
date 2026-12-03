@@ -1,0 +1,5 @@
+label=post_init_cold_t2
+mode=cold
+batch=post_init
+elapsed_ms=1130.116
+distinct_cache_keys=16

@@ -1,0 +1,16 @@
+s-instance.a-setup.p-post.v-v1,asc,local,dev.sh
+s-instance.a-setup.p-stage2.v-v1,asc,local,dev.sh
+s-instance.a-start.p-post.v-v1,v1,asc,local,dev.sh
+s-instance.a-start.p-pre.v-v1,v1,asc,local,dev.sh
+s-instance.a-start.v-v1,v1,asc,local,dev.sh
+s-instance.a-stop.p-post.v-v1,asc,local,dev.sh
+s-instance.a-stop.p-pre.v-v1,asc,local,dev.sh
+s-instance.a-stop.v-v1,asc,local,dev.sh
+s-site,instance.a-fs_ownership_get.v-v1,asc,local,dev.sh
+s-site,instance.a-fs_ownership_post_set.v-v1,asc,local,dev.sh
+s-site,instance.a-fs_ownership_pre_set.v-v1,asc,local,dev.sh
+s-site,instance.a-fs_ownership_set.v-v1,asc,local,dev.sh
+s-site,instance.a-fs_perms_get.v-v1,asc,local,dev.sh
+s-site,instance.a-fs_perms_post_set.v-v1,asc,local,dev.sh
+s-site,instance.a-fs_perms_pre_set.v-v1,asc,local,dev.sh
+s-site,instance.a-fs_perms_set.v-v1,asc,local,dev.sh

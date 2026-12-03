@@ -1,0 +1,3 @@
+case|path|live_-f|inv_file|expected_fallback
+addition|data/exp/hook-cache/wave2/special/added_after_enum.hook.sh|yes|no|yes
+removal|data/exp/hook-cache/wave2/special/real_file.hook.sh|no|yes|yes

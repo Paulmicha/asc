@@ -1,0 +1,11 @@
+label=post_init_hit
+mode=hit
+batch=post_init
+distinct_cache_keys=16
+probe_total=16
+cache_file_probes=16
+cache_hits=16
+cache_misses=0
+candidate_probes=0
+optinc_probes=0
+override_probes=0

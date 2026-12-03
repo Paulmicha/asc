@@ -1,0 +1,5 @@
+label=synthetic_hit
+mode=hit
+batch=synthetic
+elapsed_ms=314.432
+distinct_cache_keys=80

@@ -1,0 +1,72 @@
+=== Wave 3: cache parity (baseline vs prototype) ===
+key sets identical (16 keys)
+parity_keys=PASS parity_bytes=PASS
+=== Wave 3: all-hit warm path (prototype must not build/load) ===
+warm_build_count=0
+warm_load_count=0
+warm_fallback_count=0
+warm_inv_answers=0
+warm_path=PASS
+=== Wave 3: 10 paired cold trials (alternate order) ===
+pair=1 order=baseline_first baseline_ms=1128.529 prototype_ms=1221.955 winner=baseline
+pair=2 order=prototype_first baseline_ms=1123.873 prototype_ms=1197.299 winner=baseline
+pair=3 order=baseline_first baseline_ms=1127.857 prototype_ms=1182.288 winner=baseline
+pair=4 order=prototype_first baseline_ms=1158.178 prototype_ms=1203.260 winner=baseline
+pair=5 order=baseline_first baseline_ms=1148.753 prototype_ms=1221.417 winner=baseline
+pair=6 order=prototype_first baseline_ms=1200.257 prototype_ms=1235.149 winner=baseline
+pair=7 order=baseline_first baseline_ms=1188.518 prototype_ms=1199.321 winner=baseline
+pair=8 order=prototype_first baseline_ms=1127.823 prototype_ms=1231.311 winner=baseline
+pair=9 order=baseline_first baseline_ms=1134.324 prototype_ms=1203.120 winner=baseline
+pair=10 order=prototype_first baseline_ms=1175.693 prototype_ms=1212.328 winner=baseline
+baseline_median_ms=1141.539
+prototype_median_ms=1207.794
+median_reduction_pct=-5.80
+prototype_pair_wins=0/10
+speed_gate=FAIL
+parity_keys=PASS
+parity_bytes=PASS
+warm_path=PASS
+GATE_VERDICT=FAIL
+baseline_ms=1128.529,1123.873,1127.857,1158.178,1148.753,1200.257,1188.518,1127.823,1134.324,1175.693
+prototype_ms=1221.955,1197.299,1182.288,1203.260,1221.417,1235.149,1199.321,1231.311,1203.120,1212.328
+=== Wave 3 done ===
+total 340
+drwxrwxr-x 4 paul paul 1800 déc.   3 15:11 .
+drwxrwxr-x 5 paul paul  300 déc.   3 15:11 ..
+drwxrwxr-x 2 paul paul  380 déc.   3 15:10 cache_baseline
+drwxrwxr-x 2 paul paul  380 déc.   3 15:10 cache_prototype
+-rw-rw-r-- 1 paul paul  686 déc.   3 15:11 gate_raw.csv
+-rw-rw-r-- 1 paul paul  876 déc.   3 15:11 gate_raw.txt
+-rw-rw-r-- 1 paul paul  398 déc.   3 15:11 gate_verdict.txt
+-rw-rw-r-- 1 paul paul    9 déc.   3 15:11 pair10_baseline.ms
+-rw-rw-r-- 1 paul paul    3 déc.   3 15:11 pair10_baseline.ms.keys
+-rw-rw-r-- 1 paul paul    9 déc.   3 15:11 pair10_prototype.ms
+-rw-rw-r-- 1 paul paul    4 déc.   3 15:11 pair10_prototype.ms.answers
+-rw-rw-r-- 1 paul paul    2 déc.   3 15:11 pair10_prototype.ms.build
+-rw-rw-r-- 1 paul paul    2 déc.   3 15:11 pair10_prototype.ms.fallback
+-rw-rw-r-- 1 paul paul    3 déc.   3 15:11 pair10_prototype.ms.keys
+-rw-rw-r-- 1 paul paul    2 déc.   3 15:11 pair10_prototype.ms.load
+-rw-rw-r-- 1 paul paul    9 déc.   3 15:11 pair1_baseline.ms
+-rw-rw-r-- 1 paul paul    3 déc.   3 15:11 pair1_baseline.ms.keys
+-rw-rw-r-- 1 paul paul    9 déc.   3 15:11 pair1_prototype.ms
+-rw-rw-r-- 1 paul paul    4 déc.   3 15:11 pair1_prototype.ms.answers
+-rw-rw-r-- 1 paul paul    2 déc.   3 15:11 pair1_prototype.ms.build
+-rw-rw-r-- 1 paul paul    2 déc.   3 15:11 pair1_prototype.ms.fallback
+-rw-rw-r-- 1 paul paul    3 déc.   3 15:11 pair1_prototype.ms.keys
+-rw-rw-r-- 1 paul paul    2 déc.   3 15:11 pair1_prototype.ms.load
+-rw-rw-r-- 1 paul paul    9 déc.   3 15:11 pair2_baseline.ms
+-rw-rw-r-- 1 paul paul    3 déc.   3 15:11 pair2_baseline.ms.keys
+-rw-rw-r-- 1 paul paul    9 déc.   3 15:11 pair2_prototype.ms
+-rw-rw-r-- 1 paul paul    4 déc.   3 15:11 pair2_prototype.ms.answers
+-rw-rw-r-- 1 paul paul    2 déc.   3 15:11 pair2_prototype.ms.build
+-rw-rw-r-- 1 paul paul    2 déc.   3 15:11 pair2_prototype.ms.fallback
+-rw-rw-r-- 1 paul paul    3 déc.   3 15:11 pair2_prototype.ms.keys
+-rw-rw-r-- 1 paul paul    2 déc.   3 15:11 pair2_prototype.ms.load
+-rw-rw-r-- 1 paul paul    9 déc.   3 15:11 pair3_baseline.ms
+-rw-rw-r-- 1 paul paul    3 déc.   3 15:11 pair3_baseline.ms.keys
+-rw-rw-r-- 1 paul paul    9 déc.   3 15:11 pair3_prototype.ms
+-rw-rw-r-- 1 paul paul    4 déc.   3 15:11 pair3_prototype.ms.answers
+-rw-rw-r-- 1 paul paul    2 déc.   3 15:11 pair3_prototype.ms.build
+-rw-rw-r-- 1 paul paul    2 déc.   3 15:11 pair3_prototype.ms.fallback
+-rw-rw-r-- 1 paul paul    3 déc.   3 15:11 pair3_prototype.ms.keys
+-rw-rw-r-- 1 paul paul    2 déc.   3 15:11 pair3_prototype.ms.load

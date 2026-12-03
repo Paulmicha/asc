@@ -1,0 +1,119 @@
+--- data/exp/hook-cache/hook.manual-inc.sh.orig	2026-12-03 15:07:18.515338335 -0300
++++ asc/core/hook.manual-inc.sh	2026-12-03 15:10:40.958295037 -0300
+@@ -236,7 +236,13 @@
+   mkdir -p data/asc/cache/hook
+   local hook_cache_file="data/asc/cache/hook/${hook_cache_key}.sh"
+ 
++  if [[ ${ASC_HOOK_EXP_COUNT_PROBES:-0} -eq 1 ]]; then
++    ASC_HOOK_EXP_PROBE_COUNT=$((${ASC_HOOK_EXP_PROBE_COUNT:-0} + 1))
++  fi
+   if [[ -f "$hook_cache_file" ]]; then
++    if [[ ${ASC_HOOK_EXP_COUNT_PROBES:-0} -eq 1 ]]; then
++      ASC_HOOK_EXP_CACHE_HIT_COUNT=$((${ASC_HOOK_EXP_CACHE_HIT_COUNT:-0} + 1))
++    fi
+     # -w shares this key. A hit must not source the cached bodies.
+     if [[ $b_cache_warmup -eq 1 ]]; then
+       return 0
+@@ -245,6 +251,19 @@
+     . "$hook_cache_file"
+     return
+   fi
++  if [[ ${ASC_HOOK_EXP_COUNT_PROBES:-0} -eq 1 ]]; then
++    ASC_HOOK_EXP_CACHE_MISS_COUNT=$((${ASC_HOOK_EXP_CACHE_MISS_COUNT:-0} + 1))
++  fi
++
++  if [[ ${ASC_HOOK_EXP_INV:-0} -eq 1 ]]; then
++    if [[ ${ASC_HOOK_EXP_INV_HELPERS:-0} -ne 1 ]]; then
++      # shellcheck disable=SC1091
++      . data/exp/hook-cache/prototype_inv.inc.sh
++      ASC_HOOK_EXP_INV_HELPERS=1
++    fi
++    # First miss in the batch builds+loads once (hits never reach here).
++    f_hook_exp_inv_ensure || true
++  fi
+ 
+   local hook_cache_contents=''
+ 
+@@ -420,23 +439,30 @@
+   local opt_incs_arr=()
+ 
+   for inc in "${lookup_paths_arr[@]}"; do
+-    if [ -f "$inc" ]; then
+-      # Note : for tests, the "dry run" option prevents "override" alterations.
+-      # @see asc/test/asc/hook.test.sh
+-      # @see hook_ms()
+-      if [ $b_dry_run -eq 1 ]; then
+-        hook_dry_run_matches+="$inc
++    if [[ ${ASC_HOOK_EXP_COUNT_PROBES:-0} -eq 1 ]]; then
++      ASC_HOOK_EXP_PROBE_COUNT=$((${ASC_HOOK_EXP_PROBE_COUNT:-0} + 1))
++      ASC_HOOK_EXP_CANDIDATE_PROBE_COUNT=$((${ASC_HOOK_EXP_CANDIDATE_PROBE_COUNT:-0} + 1))
++    fi
++    if [[ ${ASC_HOOK_EXP_INV:-0} -eq 1 ]]; then
++      f_hook_exp_is_file "$inc" || continue
++    else
++      [ -f "$inc" ] || continue
++    fi
++    # Note : for tests, the "dry run" option prevents "override" alterations.
++    # @see asc/test/asc/hook.test.sh
++    # @see hook_ms()
++    if [ $b_dry_run -eq 1 ]; then
++      hook_dry_run_matches+="$inc
+ "
+-        continue
+-      fi
++      continue
++    fi
+ 
+-      # Derive opt-incs from the lookup path (extension/project location), not
+-      # from an override path under scripts/asc/override.
+-      f_hook_opt_inc_append_candidates "$inc" opt_incs_arr
++    # Derive opt-incs from the lookup path (extension/project location), not
++    # from an override path under scripts/asc/override.
++    f_hook_opt_inc_append_candidates "$inc" opt_incs_arr
+ 
+-      f_hook_resolve_source_path "$inc" 'src'
+-      matched_hooks_arr+=("$src")
+-    fi
++    f_hook_resolve_source_path "$inc" 'src'
++    matched_hooks_arr+=("$src")
+   done
+ 
+   if [ $b_dry_run -eq 1 ]; then
+@@ -946,9 +972,16 @@
+     "${dir}/${subject}.opt-inc.sh" \
+     "${dir}/${action}.opt-inc.sh"
+   do
+-    if [[ -f "$candidate" ]]; then
+-      f_array_add_once "$candidate" "$p_out_arr_name"
++    if [[ ${ASC_HOOK_EXP_COUNT_PROBES:-0} -eq 1 ]]; then
++      ASC_HOOK_EXP_PROBE_COUNT=$((${ASC_HOOK_EXP_PROBE_COUNT:-0} + 1))
++      ASC_HOOK_EXP_OPTINC_PROBE_COUNT=$((${ASC_HOOK_EXP_OPTINC_PROBE_COUNT:-0} + 1))
++    fi
++    if [[ ${ASC_HOOK_EXP_INV:-0} -eq 1 ]]; then
++      f_hook_exp_is_file "$candidate" || continue
++    else
++      [[ -f "$candidate" ]] || continue
+     fi
++    f_array_add_once "$candidate" "$p_out_arr_name"
+   done
+ }
+ 
+@@ -967,7 +1000,17 @@
+   local p_output_var_name="${2:-hook_resolve_source_path}"
+   local override="${p_path/asc/scripts/asc/override}"
+ 
+-  if [[ -f "$override" ]]; then
++  if [[ ${ASC_HOOK_EXP_COUNT_PROBES:-0} -eq 1 ]]; then
++    ASC_HOOK_EXP_PROBE_COUNT=$((${ASC_HOOK_EXP_PROBE_COUNT:-0} + 1))
++    ASC_HOOK_EXP_OVERRIDE_PROBE_COUNT=$((${ASC_HOOK_EXP_OVERRIDE_PROBE_COUNT:-0} + 1))
++  fi
++  local _hook_exp_ov_hit=0
++  if [[ ${ASC_HOOK_EXP_INV:-0} -eq 1 ]]; then
++    f_hook_exp_is_file "$override" && _hook_exp_ov_hit=1
++  elif [[ -f "$override" ]]; then
++    _hook_exp_ov_hit=1
++  fi
++  if [[ $_hook_exp_ov_hit -eq 1 ]]; then
+     printf -v "$p_output_var_name" '%s' "$override"
+   else
+     printf -v "$p_output_var_name" '%s' "$p_path"

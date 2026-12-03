@@ -1,0 +1,10 @@
+pair=1 order=baseline_first baseline_ms=1128.529 prototype_ms=1221.955 winner=baseline
+pair=2 order=prototype_first baseline_ms=1123.873 prototype_ms=1197.299 winner=baseline
+pair=3 order=baseline_first baseline_ms=1127.857 prototype_ms=1182.288 winner=baseline
+pair=4 order=prototype_first baseline_ms=1158.178 prototype_ms=1203.260 winner=baseline
+pair=5 order=baseline_first baseline_ms=1148.753 prototype_ms=1221.417 winner=baseline
+pair=6 order=prototype_first baseline_ms=1200.257 prototype_ms=1235.149 winner=baseline
+pair=7 order=baseline_first baseline_ms=1188.518 prototype_ms=1199.321 winner=baseline
+pair=8 order=prototype_first baseline_ms=1127.823 prototype_ms=1231.311 winner=baseline
+pair=9 order=baseline_first baseline_ms=1134.324 prototype_ms=1203.120 winner=baseline
+pair=10 order=prototype_first baseline_ms=1175.693 prototype_ms=1212.328 winner=baseline
