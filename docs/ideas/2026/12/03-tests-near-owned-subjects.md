@@ -13,6 +13,12 @@ this directory layout.
 
 ## Goal: a lightweight core heartbeat
 
+**Fan things out. Lighter core default suites. More opt-in tests, lighter core
+defaults.** Tests owned by an ignored extension can leave the default run and
+run when that extension is enabled or its tests are explicitly selected.
+Record their ownership and how to opt in; their absence from the default run
+is an intended outcome, not a loss of coverage.
+
 After the refactor, `test-core` should be a quick, lightweight heartbeat for
 essential ASC health. Existing core and extension `test-core` hook
 implementations may partially remain where their checks fit that purpose.
