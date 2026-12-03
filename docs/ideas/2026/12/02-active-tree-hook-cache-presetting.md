@@ -1,6 +1,7 @@
 # Use the active tree to preset the hook cache
 
-Status — idea for discussion
+Status — idea for discussion  
+Related plan: [02-active-tree-hook-cache-presetting.md](../../../plans/2026/12/02-active-tree-hook-cache-presetting.md)
 
 Could ASC preset several hook cache entries faster by loading a path inventory
 once per warmup batch? Reusing that inventory could reduce filesystem checks

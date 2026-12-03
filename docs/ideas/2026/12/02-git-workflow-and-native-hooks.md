@@ -4,8 +4,9 @@
 |---|---|
 | Date | 2026-12-02 |
 | Status | Idea for discussion |
-| Scope | The current uncommitted Git hook changes in the ASC mother checkout. |
-| Evidence | Static inspection of the working tree; the proposed workflow and its runtime behavior have not been validated. |
+| Related plan | [02-git-workflow-and-native-hooks.md](../../../plans/2026/12/02-git-workflow-and-native-hooks.md) |
+| Scope | ASC Git workflow operations, native Git hook dispatch, and the WIP rename of the README TOC listener in the mother checkout. |
+| Evidence | Static inspection; the proposed workflow and its runtime behavior have not been validated. The stub and TOC-move files landed in commit `3bc11b4` (no longer merely uncommitted). |
 
 ## Starting point
 
@@ -16,7 +17,7 @@ Git's own hook events. The exact operation contracts remain to be specified. ASC
 [README](../../../../README.md#git-workflow) leaves branching and conventions
 open and does not enforce Conventional Commits by default.
 
-The working tree contains the following changes:
+The tree contains the following relevant files (committed WIP as of 2026-12-02):
 
 | File | Observed change |
 |---|---|
@@ -121,5 +122,6 @@ how duplicate execution or recursion is avoided.
   compatibility with existing listeners, and absence of duplicate invocation.
   Add event-specific checks for stdin and other inputs if those events are wired.
 
-This is an exploratory record, not an approved implementation plan. The
-working-tree changes remain in progress, and no runtime acceptance is claimed.
+This is an exploratory record, not an approved implementation plan. The dated
+work record for review is the related plan above; no runtime acceptance is
+claimed.
