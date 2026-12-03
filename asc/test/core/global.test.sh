@@ -293,6 +293,79 @@ test_instance_init_aggregates_core_appends_once() {
 }
 
 ##
+# Keyed global() values must survive the same declare -A eval global() uses.
+#
+# Nested ASCII single quotes inside [help]='…' (and siblings) leave that value
+# unclosed; reinit then fails with unexpected EOF while looking for matching '.
+#
+test_global_keyed_declarations_parse() {
+  local keyed_count=0
+  local broken=''
+  local file
+  local files
+  local probe_err
+  local probe_status
+  local sample_broken=0
+
+  mapfile -t files < <(
+    find asc scripts/asc \
+      \( -path '*/vendor/*' -o -path '*/.git/*' \) -prune \
+      -o -type f -name 'global*.vars.sh' -print \
+      | sort
+  )
+
+  assertTrue 'expected at least one global*.vars.sh to scan' \
+    "[[ ${#files[@]} -gt 0 ]]"
+
+  # Probe only : do not call the real global() (avoids assignment side effects).
+  global() {
+    local p_var_name="$1"
+    local p_values="$2"
+
+    [[ "${p_values:0:1}" == '[' ]] || return 0
+
+    keyed_count=$((keyed_count + 1))
+    probe_err="$(eval "declare -A _asc_global_keyed_probe=( $p_values )" 2>&1)"
+    probe_status=$?
+
+    if [[ $probe_status -ne 0 ]]; then
+      broken+="${file:-<inline>} ${p_var_name}: ${probe_err:-eval failed}"$'\n'
+    fi
+  }
+
+  for file in "${files[@]}"; do
+    # shellcheck disable=SC1090
+    . "$file"
+  done
+
+  assertTrue 'expected at least one keyed global() declaration' \
+    "[[ $keyed_count -gt 0 ]]"
+
+  if [[ -n "$broken" ]]; then
+    fail "keyed global() values must parse as declare -A:
+${broken}"
+  fi
+
+  # Prove the probe detects the unclosed-quote pattern (same class as the DNA bug).
+  keyed_count=0
+  broken=''
+  file='<sample>'
+  global NFTASCGEV_KEYED_QUOTE_SAMPLE \
+    "[default]='x' [help]='between 'instance' and 'mother'."
+
+  if [[ -n "$broken" ]]; then
+    sample_broken=1
+  fi
+
+  assertTrue 'probe must detect nested ASCII quotes in keyed global values' \
+    "[[ $sample_broken -eq 1 ]]"
+
+  # Restore real global() for any later tests in this suite.
+  unset -f global
+  . asc/core/global.manual-inc.sh
+}
+
+##
 # Cleans up any leftovers from previous tests.
 #
 # (Internal shunit2 function called after all tests have run.)
