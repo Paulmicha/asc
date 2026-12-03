@@ -96,6 +96,49 @@ package manager provision third-party tools. Consult the builder templates,
 shared coding guidance, and applicable anti-patterns through
 [AGENTS.asc.md](AGENTS.asc.md).
 
+## Things to avoid
+
+### Over-concentration in too abstract choices of words
+
+Example of things to avoid :
+
+- `test-a11y`
+- `test-lighthouse`
+- `test-html`
+- `test-https`
+- `test-ssh`
+- `test-remote`
+- `test-scale`
+- `test-software`
+- `test-hardware`
+- `test-perf`
+
+Prefer instead :
+
+- `a11y-test`
+- `lighthouse-test`
+- `html-test`
+- `https-test`
+- `ssh-test`
+- `remote-test`
+- `scale-test`
+- `software-test`
+- `hardware-test`
+- `perf-test`
+
+Substitute `test` with things like `how-to`, `tutorial`, `review`, `sync`, `gap`, `goal`, `issue`, `recap`, `report`, `scan`, `anti-pattern`, etc. You get the idea.
+
+### Editing core ASC ("mother") upstream-synced files directly
+
+Whenever possible, prefer the override mechanism to cleanly separate upstream changes to be backported from local project instance. Ex :
+
+| ASC upstream synced path | Overridden path |
+|--------------------------|-----------------|
+| `asc/git/init.hook.sh` | `scripts/asc/override/git/init.hook.sh` |
+| `docs/anti-patterns/python/dependencies.md` | `scripts/asc/override/docs/anti-patterns/python/dependencies.md` |
+
+Etc.
+
 ## Initialize and inspect an instance
 
 Work from the "dev stack" root containing `asc/bootstrap.sh`, referred to

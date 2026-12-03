@@ -33,10 +33,10 @@ layout. Do not link installed guidance to mother-only `docs/plans/` paths.
 
 For new scoped names, prefer a specific subject over a broad category: for
 example, `a11y-test` rather than `test-a11y`, and `a11y-review` rather than
-`review-a11y`. Apply the same reasoning to broad terms such as `review`, `sync`,
-`gap`, `goal`, `issue`, `recap`, `report`, `scan`, `anti-pattern`, etc. Preserve
-the `$subject-$action` / `$subject-$object-$action` grammar and established
-names; do not rename them solely for this preference.
+`review-a11y`. Apply the same reasoning to broad terms such as `how-to`,
+ `tutorial`, `review`, `sync`, `gap`, `goal`, `issue`, `recap`, `report`, `scan`,
+`anti-pattern`, etc. Preserve the `$subject-$action` / `$subject-$object-$action`
+grammar and established names; do not rename them solely for this preference.
 
 For instance-specific changes to upstream-synced documents, prefer a separate
 local counterpart rather than editing a file that an upgrade replaces. The
