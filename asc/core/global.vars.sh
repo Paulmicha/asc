@@ -134,5 +134,5 @@ global ASC_GIT_HOOKS_WIRED "[default]='' [help]='Space-separated git hooks to wr
 # TODO see if we want that always wired in by default.
 # Currently ASC core uses it to automatically rebuild the table of contents in
 # the main README.md
-# @see asc/git/pre-commit.hook.sh
+# @see asc/git/pre-commit.git-hook.sh
 global ASC_GIT_HOOKS_WIRED "[append]='pre-commit'"

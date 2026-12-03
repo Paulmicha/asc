@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
 
 ##
-# Implements hook -s 'git' -a 'pre-commit-hook'.
+# Implements hook -s 'git' -a 'pre-commit' -c 'git-hook.sh'.
 #
+# Native Git `pre-commit` listener (not the ASC workflow pre phase of `commit`).
 # When README.md contains a <nav> block and has no unstaged edits, regenerates
 # that table of contents and stages the result, including when the file was
 # not already part of this commit.
@@ -11,6 +12,16 @@
 # @see asc/doc/md/toc.sh
 #
 
+##
+# Refresh root README.md TOC and stage it when the native pre-commit contract
+# allows.
+#
+# @param 1 [Optional] String : Git work tree. Defaults to PROJECT_DOCROOT.
+#
+# @return
+#   0 : skipped or refreshed
+#   1 : TOC render or staging failed
+#
 f_git_pre_commit_readme_toc() {
   local work_tree="${1:-$PROJECT_DOCROOT}"
   local readme="$work_tree/README.md"

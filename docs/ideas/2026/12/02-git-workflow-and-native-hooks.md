@@ -7,6 +7,7 @@
 | Related plan | [02-git-workflow-and-native-hooks.md](../../../plans/2026/12/02-git-workflow-and-native-hooks.md) |
 | Scope | ASC Git workflow operations, native Git hook dispatch, and the WIP rename of the README TOC listener in the mother checkout. |
 | Evidence | Static inspection; the proposed workflow and its runtime behavior have not been validated. The stub and TOC-move files landed in commit `3bc11b4` (no longer merely uncommitted). |
+| Later decision | Native listeners use `*.git-hook.sh` via `hook -c 'git-hook.sh'`. The ASC `commit` pivot prepares `GIT_MSG` for local push preparation and review (`pre_commit.hook.sh`), separate from native events. Re-run `make git-write-hooks` / init to upgrade installed wrappers; rename other `$name.hook.sh` native listeners. See the related plan; paths below describe the 2026-12-02 starting point. |
 
 ## Starting point
 
@@ -21,8 +22,8 @@ The tree contains the following relevant files (committed WIP as of 2026-12-02):
 
 | File | Observed change |
 |---|---|
-| [pre-commit.hook.sh](../../../../asc/git/pre-commit.hook.sh) | The README table-of-contents implementation was removed. The remaining TODO describes a `git` / `commit` hook with a `pre` prefix. |
-| [pre-commit-hook.hook.sh](../../../../asc/git/pre-commit-hook.hook.sh) | The removed README implementation is present under a new name, described as `git` / `pre-commit-hook`. It retains the context guard and staging behavior. |
+| `pre-commit.hook.sh` (later retired as native) | The README table-of-contents implementation was removed. The remaining TODO describes a `git` / `commit` hook with a `pre` prefix. |
+| `pre-commit-hook.hook.sh` (later retired) | The removed README implementation is present under a new name, described as `git` / `pre-commit-hook`. It retains the context guard and staging behavior. |
 | `asc/git/branch.hook.sh`, `commit.hook.sh`, `fork.hook.sh`, `push.hook.sh`, `review.hook.sh`, `sync.hook.sh` | New empty files. Their names suggest possible workflow concepts, but no behavior or caller is defined by their contents. |
 | `asc/instance/branch.sh`, `commit.sh`, `fork.sh`, `push.sh`, `review.sh` | New empty instance action files, intended as generic workflow entry points. |
 | [asc/instance/sync.sh](../../../../asc/instance/sync.sh) | Existing action stub with bootstrap and TODOs; the corresponding `asc/git/sync.hook.sh` is new and empty. |
@@ -111,9 +112,9 @@ how duplicate execution or recursion is avoided.
 - **Discovery and names.** Check the existing hook lookup, prefix and variant
   semantics, naming collisions, and cache refresh requirements against real
   callers. Prefix lookup constructs `pre_commit.hook.sh` for action `commit`
-  with prefix `pre`, whereas the current `pre-commit.hook.sh` is the native
-  `pre-commit` action's path. Its new comment does not make it the prefixed
-  implementation. Verify both routes and any migration independently.
+  with prefix `pre`. Native events must not reuse that ordinary `*.hook.sh`
+  path: accepted plan uses `$name.git-hook.sh` with `-c 'git-hook.sh'`. Verify
+  both routes and any migration independently.
 - **Verification.** Update the existing TOC tests and exercise the actual
   generated hook in temporary repositories, not just a directly sourced helper.
   Cover direct Git and any ASC operation, enabled and disabled wiring, context

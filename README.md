@@ -1744,8 +1744,8 @@ asc/                                      ← [$subject/$action ext.point] ASC c
     remote_db/
   git/                                    ← git hooks integration + utilities
     $git_operation.hook.sh
-    pre-commit-hook.hook.sh
-    pre-commit.hook.sh
+    pre-commit.git-hook.sh
+    pre_commit.hook.sh
     write_hooks.sh
   host/                                   ← host provision, registry, vitals
   instance/                               ← core unprefixed entry points (generic init, setup, etc)
@@ -1920,6 +1920,21 @@ SPECIMEN.env.yml                          ← copy to env.yml (and/or more speci
 SPECIMEN.gates.yml                        ← [optional] copy to gates.yml (or more specific variants)
 ```
 
+&lt;proposal-2026-12-03&gt;
+
+Native Git events dispatch `*.git-hook.sh` via
+`hook -s git -a "$name" -c 'git-hook.sh'`. The README TOC listener is
+`asc/git/pre-commit.git-hook.sh`. ASC workflow `hook -a commit -p pre`
+resolves to `pre_commit.hook.sh`, prepares `GIT_MSG` (and related) for local
+push preparation and review, and must not collide with that native path.
+Re-run `make git-write-hooks` (or instance init with `ASC_GIT_HOOKS_WIRED`)
+to regenerate installed wrappers after the suffix change. Rename any other
+native-event `$name.hook.sh` listeners to `$name.git-hook.sh`. The temporary
+`pre-commit-hook.hook.sh` and Wave 1 `pre-commit.hook.sh` native names are
+retired.
+
+&lt;/proposal-2026-12-03&gt;
+
 &lt;proposal-2026-12-02&gt;
 
 Wrapper logs use the singular pivot. Replace the `log/` / `logs/` split above with:
@@ -2005,6 +2020,25 @@ and the [case study](#example-project-demo--case-study).
   diagnostics, `notice()` dispatches its hooks and returns control to the
   caller. `throw()` dispatches its hooks and exits. See [Git workflow](#git-workflow)
   and the [native hook design note](docs/ideas/2026/12/02-git-workflow-and-native-hooks.md).
+
+&lt;proposal-2026-12-03&gt;
+
+- **Git and diagnostics.** ASC's native Git hook scripts dispatch by event
+  name with `-c 'git-hook.sh'`. The README table-of-contents listener is
+  `asc/git/pre-commit.git-hook.sh` on the generated `pre-commit` event. ASC
+  workflow phases such as `hook -a commit -p pre` use ordinary `*.hook.sh`
+  names (`pre_commit.hook.sh`), prepare `GIT_MSG` for local push preparation
+  and review, and stay separate from native listeners. Re-run
+  `make git-write-hooks` (or init with `ASC_GIT_HOOKS_WIRED`) to upgrade
+  installed wrappers; rename other native-event listeners to
+  `$name.git-hook.sh`. Other Git workflow action and hook files remain stubs
+  outside that restore. For shell diagnostics, `notice()` dispatches its hooks
+  and returns control to the caller. `throw()` dispatches its hooks and exits.
+  See [Git workflow](#git-workflow) and the
+  [native hook design note](docs/ideas/2026/12/02-git-workflow-and-native-hooks.md).
+
+&lt;/proposal-2026-12-03&gt;
+
 - **DSL and stack operations.** The Bash DSL accepts pivot calls and
   newline-separated programs, including `.dsl.txt` files. The Make carrier
   is `make dsl` with input in `$E`. The DSL gate is still under discussion.
@@ -2048,6 +2082,12 @@ and the [case study](#example-project-demo--case-study).
 | `$variant` | A selected variant or dot-separated sequence of variant values. Valid values and ordering depend on the lookup. |
 | `$source_path`, `$hook_key` | Resolver-specific path below an override root, such as `git/init.hook.sh` for a core hook, and the generated cache key for a hook lookup. |
 | `$git_hook`, `$git_operation` | Native Git event such as `pre-commit` and ASC workflow operation such as `commit`. |
+
+&lt;proposal-2026-12-03&gt;
+
+| `$git_hook`, `$git_operation` | Native Git event such as `pre-commit` (listener `$git_hook.git-hook.sh`) and ASC workflow operation such as `commit` (phases use ordinary `*.hook.sh`, e.g. `pre_commit.hook.sh`). |
+
+&lt;/proposal-2026-12-03&gt;
 | `$skill_name`, `$domain`, `$topic` | Skill directory, anti-pattern category, and document or record basename. |
 | `$year`, `$month`, `$day`, `$time` | Date and time components in `YYYY/MM/DD` and `HH.MM.SS.MS` formats. |
 | `$app_dir`, `$ASC_APPS` | Application checkout path, such as `site`, and the global listing the app identifiers. |

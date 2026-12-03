@@ -6,6 +6,12 @@
 # When executed as a script, bootstraps ASC then writes.
 # When sourced, only defines f_git_write_hooks().
 #
+# Each generated wrapper dispatches :
+#   hook -s 'git' -a "$name" -c 'git-hook.sh' -v 'STACK_VERSION HOST_TYPE INSTANCE_TYPE'
+# so native listeners live at `$name.git-hook.sh` (for example
+# `asc/git/pre-commit.git-hook.sh`). That is separate from ASC workflow phases
+# such as `hook -s git -a commit -p pre` → `pre_commit.hook.sh`.
+#
 # @see f_instance_init() in asc/instance/instance.inc.sh
 # @see https://git-scm.com/docs/githooks
 #
@@ -18,6 +24,15 @@
 #
 # Context names are shell identifiers.
 #
+# Upgrade / migration: re-running this writer (or instance init when
+# ASC_GIT_HOOKS_WIRED is set) overwrites generated wrappers so they dispatch
+# with `-c 'git-hook.sh'`, and drops matching `data/asc/cache/hook/s-git.a-*`
+# lookup entries for each written event so a warm cache cannot keep sourcing a
+# retired `$name.hook.sh` path. Native listeners must live at `$name.git-hook.sh`
+# (rename any former `$name.hook.sh` event listeners before relying on them).
+# Make pivot: `make git-write-hooks`. Script: `asc/git/write_hooks.sh` with the
+# same tokens init would pass (defaults write the legacy six-event list).
+#
 # @param 1 [Optional] String : space-separated tokens. Empty uses the legacy six
 #   defaults. Instance init calls this only when ASC_GIT_HOOKS_WIRED is
 #   non-empty.
@@ -27,13 +42,16 @@
 # @example
 #   asc/git/write_hooks.sh
 #   asc/git/write_hooks.sh 'pre-commit site:post-merge'
+#   make git-write-hooks
 #
 
 ##
 # The (over)writing function.
 #
 # Generated scripts run ASC from PROJECT_DOCROOT and expose git_hook_context,
-# git_hook_args_nb and git_hook_args to listeners on the git subject.
+# git_hook_args_nb and git_hook_args to listeners on the git subject. Native
+# events look up `*.git-hook.sh` (`-c 'git-hook.sh'`), not ordinary `*.hook.sh`
+# workflow implementations such as `pre_commit.hook.sh` (`-a commit -p pre`).
 #
 # Legacy APP_DOCROOT hooks bearing the generation marker are removed only after
 # successful writes, even if edited. Remove the marker to preserve such a file.
@@ -180,7 +198,7 @@ git_hook_context='$context'
 git_hook_args_nb="\$#"
 git_hook_args=("\$@")
 
-hook -s 'git' -a "$name" -v 'STACK_VERSION HOST_TYPE INSTANCE_TYPE'
+hook -s 'git' -a "$name" -c 'git-hook.sh' -v 'STACK_VERSION HOST_TYPE INSTANCE_TYPE'
 EOF
     then
       rm -f -- "$tmp"
@@ -212,6 +230,14 @@ EOF
       if grep -Fq 'automatically generated during "instance init"' "$old_path"; then
         rm -f -- "$old_path" || exit 1
       fi
+    done
+  fi
+
+  # Invalidate hook lookup cache for rewritten events (with and without -c).
+  # A warm entry can still `.` a retired `$name.hook.sh` after the rename.
+  if [[ -n "${PROJECT_DOCROOT:-}" && -d "$PROJECT_DOCROOT/data/asc/cache/hook" ]]; then
+    for name in "${names[@]}"; do
+      rm -f -- "$PROJECT_DOCROOT/data/asc/cache/hook"/s-git.a-"${name}"*.sh
     done
   fi
 }

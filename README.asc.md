@@ -317,9 +317,9 @@ asc/                                      ← [$subject/$action ext.point] ASC c
     remote_db/
   git/                                    ← git hooks integration + utilities
     $git_operation.hook.sh
-    pre-commit-hook.hook.sh
-    pre-commit.hook.sh
-    write_hooks.sh
+    pre-commit.git-hook.sh
+    pre_commit.hook.sh
+    write_hooks.sh                        ← make git-write-hooks; native → *.git-hook.sh
   host/                                   ← host provision, registry, vitals
   instance/                               ← core unprefixed entry points (generic init, setup, etc)
     tree/

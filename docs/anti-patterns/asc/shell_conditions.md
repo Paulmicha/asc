@@ -10,7 +10,13 @@ examples below assume a subsequent command or an otherwise unused status; a
 false `if` without an else returns zero, while a false `&&` guard returns
 nonzero. Keep the `if` where that difference matters.
 
+`throw` and `notice` share the same short-circuit conditional shape, but they
+are not drop-in substitutes: `throw` exits the current shell, while `notice`
+returns. Prefer `notice` in that shape only when continuation is intended.
+
 # Anti-pattern example (don't)
+
+## 1. Multiline condition when inline `||` or `&&` suffices
 
 ```sh
 if [[ -z "$p_path" ]]; then
@@ -18,9 +24,40 @@ if [[ -z "$p_path" ]]; then
 fi
 ```
 
+## 2. Multiline condition when a short-circuit guard and multiline diagnostic suffice
+
+```sh
+if ! (cd "$tmp_dir" && bash asc/core/install.sh "$instance_path"); then
+  echo >&2
+  echo "Error in $BASH_SOURCE line $LINENO: unable to install ASC from '$tmp_dir'." >&2
+  echo "-> Aborting (2)." >&2
+  echo >&2
+  exit 2
+fi
+```
+
 # Correct example (do)
+
+## 1. Use inline syntax
+
+Situate the exception message with this format :
+Error in `$BASH_SOURCE` line `$LINENO`: path required.
 
 ```sh
 [[ -z "$p_path" ]] && throw \
   "Error in $BASH_SOURCE line $LINENO: path required."
+```
+
+## 2. Pass the multiline diagnostic as a `throw` argument
+
+`throw` exports `ARGS` from its arguments. The default echo hook prints
+`ARGS` and does not read stdin, so a heredoc into `throw` yields a blank
+diagnostic. Pass the message as a quoted argument, and set `CODE` when the
+exit status must differ from the default `1`.
+
+```sh
+(cd "$tmp_dir" && bash asc/core/install.sh "$instance_path") || CODE=2 throw \
+  "Error in $BASH_SOURCE line $LINENO: unable to install ASC from '$tmp_dir'.
+
+-> Aborting (2)."
 ```
