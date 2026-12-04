@@ -22,6 +22,9 @@ test_install_copies_upstream_to_instance_paths() {
 
   for target in "$test_dir/absolute target" "$relative_target"; do
     mkdir -p "$target/asc"
+    mkdir -p "$target/.agents/skills/asc-upstream-sync" "$target/.agents/skills/custom-skill"
+    printf 'old ASC content\n' > "$target/.agents/skills/asc-upstream-sync/old"
+    printf 'instance skill\n' > "$target/.agents/skills/custom-skill/SKILL.md"
     mkdir -p "$target/data/test/frozen/local" "$target/data/test-results/frozen" "$target/data/test/report/local"
     printf 'old\n' > "$target/asc/old"
     printf 'local\n' > "$target/AGENTS.md"
@@ -51,6 +54,12 @@ test_install_copies_upstream_to_instance_paths() {
 
     cmp -s AGENTS.asc.md "$target/AGENTS.asc.md"
     assertEquals 'shared instructions are copied' 0 "$?"
+    assertTrue 'required upstream sync skill is installed' \
+      "[ -f '$target/.agents/skills/asc-upstream-sync/SKILL.md' ]"
+    assertFalse 'old ASC skill contents are replaced' \
+      "[ -f '$target/.agents/skills/asc-upstream-sync/old' ]"
+    assertEquals 'instance skill is preserved' 'instance skill' \
+      "$(cat "$target/.agents/skills/custom-skill/SKILL.md")"
     assertEquals 'instance instructions are preserved' 'local' "$(cat "$target/AGENTS.md")"
     assertEquals 'current frozen evidence is preserved' 'current frozen evidence' "$(cat "$target/data/test/frozen/local/result.txt" 2>/dev/null)"
     assertEquals 'legacy frozen evidence is preserved' 'legacy frozen evidence' "$(cat "$target/data/test-results/frozen/result.txt" 2>/dev/null)"

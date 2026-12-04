@@ -149,7 +149,11 @@ if [[ ${#BASH_SOURCE[@]} -gt 1 && -n "${BASH_SOURCE[1]}" ]]; then
         # shellcheck disable=SC1091
         . asc/git/write_hooks.sh
         f_git_write_hooks "$ASC_GIT_HOOKS_WIRED" || exit $?
-        exec "$bootstrap_caller" "$@"
+        # An old wrapper can remain installed after its event was unwired.
+        # Only re-exec when this particular wrapper was actually upgraded.
+        if grep -Fq " -c 'git-hook.sh'" "$bootstrap_caller"; then
+          exec "$bootstrap_caller" "$@"
+        fi
       fi
       ;;
   esac

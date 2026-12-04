@@ -645,6 +645,11 @@ hook -s 'git' -a "pre-commit" -v 'STACK_VERSION HOST_TYPE INSTANCE_TYPE'
 EOF
     chmod +x .git/hooks/pre-commit
 
+    # A previously wired post-commit may remain after configuration changes.
+    # Its migration must not re-exec forever when only pre-commit is wired.
+    sed 's/pre-commit/post-commit/g' .git/hooks/pre-commit > .git/hooks/post-commit
+    chmod +x .git/hooks/post-commit
+
     # Empty no -c cache: the failure mode that skips listeners forever.
     cat >data/asc/cache/hook/s-git.a-pre-commit.v-stale.sh <<'EOF'
 #!/usr/bin/env bash
@@ -657,7 +662,7 @@ EOF
 
     # Wrapper re-execs in a child process; export so bootstrap can rewrite.
     ASC_GIT_HOOKS_WIRED=pre-commit \
-      git -c user.email='test@example.com' -c user.name='test' \
+      timeout 15 git -c user.email='test@example.com' -c user.name='test' \
       -c commit.gpgsign=false commit -q -m 'self-heal toc' || exit 51
 
     grep -Fq "hook -s 'git' -a \"pre-commit\" -c 'git-hook.sh'" .git/hooks/pre-commit \
