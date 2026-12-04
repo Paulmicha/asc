@@ -45,9 +45,6 @@ combinators, and loops belong to that work. [DSL delivery plan](../09/22-make-ds
 - `core-sync` sketches a program supplied through stdin. The current CLI
   expects its program in argv and reports `missing expression.` for stdin-only
   input. [Sync sketch](../../../../asc/core/sync.sh#L42) · [Argument handling](../../../../asc/core/dsl.manual-inc.sh#L804)
-- Replay is a stub and the remote DSL action file is empty. The host alias
-  writer still expects `asc/instance/ds.sh` for `ds`. Migration of these consumers
-  can be evaluated independently from the direct runner. [Replay](../../../../asc/instance/replay.sh) · [Remote DSL](../../../../asc/extensions/remote_asc/remote/dsl.sh) · [Alias writer](../../../../asc/host/shell/write_aliases.sh#L120)
 
 ## Proposed responsibilities
 

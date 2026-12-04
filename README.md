@@ -269,7 +269,7 @@ We already ship special low-level (high-genericity) function names like hook(), 
 
 By comparison with *Atomic Design*, this is roughly how ASC organizes and thinks about projects :
 
-1. scripts / any active file ~ atoms
+1. scripts / any "active" file ~ atoms
 1. functions ~ molecules
 1. "wrappers" ~ organisms
 1. instance ~ templates
@@ -343,12 +343,14 @@ Substitute `test` with things like `how-to`, `tutorial`, `review`, `sync`, `gap`
 
 Whenever possible, prefer the override mechanism to cleanly separate upstream changes to be backported from local project instance. Ex :
 
-| ASC upstream synced path | Overridden path |
+| ASC upstream synced path | Overridden path* |
 |--------------------------|-----------------|
 | `asc/git/init.hook.sh` | `scripts/asc/override/git/init.hook.sh` |
 | `docs/anti-patterns/python/dependencies.md` | `scripts/asc/override/docs/anti-patterns/python/dependencies.md` |
 
 Etc.
+
+* : and local backup copy if the upstream update overwrites your local edits in ASC core files. In such cases, you will have to manually resolve eventual conflicts.
 
 See the *Overrides* section for details.
 

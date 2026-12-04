@@ -38,7 +38,14 @@ fi
 
 ## 3. Print any feedback without notice()
 
+```sh
+echo
+echo "[stage2-setup] setting up $db_id DB ..."
 
+f_db_setup "$db_id"
+
+echo "[stage2-setup] setting up $db_id DB : done."
+```
 
 # Correct example (do)
 
@@ -105,4 +112,14 @@ Multi-line feedback enclosed in `"` quotes start and end with a blank line by de
 
 ## 3. Deprecate echo everywhere in a systematic refactor
 
-TODO
+We must now use `notice` instead, everwhere echo (deprecated) was used to output
+to *stdout* (but not *stderr*, in which case, we must use `throw` instead).
+
+```sh
+notice "[stage2-setup] setting up $db_id DB ..."
+
+f_db_setup "$db_id" || throw \
+  "Error in $BASH_SOURCE line $LINENO: f_db_setup() failed."
+
+notice "[stage2-setup] setting up $db_id DB : done."
+```

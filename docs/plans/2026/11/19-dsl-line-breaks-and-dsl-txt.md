@@ -24,13 +24,7 @@ Make multi-line DSL first-class:
 3. Allow **line breaks for layout inside `(...)`** (argument lists may wrap),
    including an empty list that contains only whitespace/newlines.
 4. **Preserve newlines inside quoted arguments.**
-5. Interpreter accepts a whole `*.dsl.txt` program so callers (including a
-   future replay) can check syntax, resolve pivots, and expand bindings
-   **before** the first call runs — matching the stub intent at
-   [`asc/instance/replay.sh`](../../../../asc/instance/replay.sh) and the
-   preparse notes in the DSL spec. **`make replay` wiring is out of this
-   slice** (see Proposed defaults).
-6. **`make dsl` / carrier** accepts either an **inline expression** or a **path**
+5. **`make dsl` / carrier** accepts either an **inline expression** or a **path**
    to a `*.dsl.txt` file through the observed **`E`** contract.
 
 ## Baseline (observed 2026-11-19)
@@ -49,7 +43,6 @@ Mother checkout on branch `dsl-interpreter`. Parser facts below are from
 | [`asc/make/dsl.make.sh`](../../../../asc/make/dsl.make.sh) | Requires `E`; calls `asc/dsl.sh "$E"`. No file-path branch. Bound argv not carried by Make. |
 | [`default.mk`](../../../../asc/make/default.mk) | `make dsl` sole goal; expression never a Make goal. |
 | Probe | Fixture [`dsl_probe.fixture.sh`](../../../../asc/test/core/dsl_probe.fixture.sh) installed as `asc/instance/dsl_probe.sh`; discovered pivot name **`dsl-probe`**. Argv capture is **NUL-delimited** (`ASC_DSL_PROBE_ARGV`). |
-| [`replay.sh`](../../../../asc/instance/replay.sh) | Stub; examples name `path/to/foobar.dsl.txt`. |
 | Combinators in [`dsl.md`](../../../specs/asc/dsl.md) | Draft table only. `;` / top-level newline sequencing **not** implemented. |
 
 Unsupported today: top-level multi-expression input (newline or `;`), treating
@@ -85,10 +78,6 @@ Unsupported today: top-level multi-expression input (newline or `;`), treating
 - **Option-token / attached-value grammar** (`oe-` / `ooe-` with `~`, and
   remaining `ba` / `oa` arity questions) — **not** this slice. Decision and
   deferred checkbox live under the parent and the living spec (see below).
-- **`make replay` / finishing `replay.sh`** — deferred; this slice only makes
-  the interpreter ready for a whole-file handoff.
-- Host `ds` alias migration, Make-carried bound argv, README proposal merge,
-  YAML embeddings, gate flips.
 
 ### Deferred elsewhere: commas + `~` (not space-separated)
 
@@ -125,7 +114,6 @@ below is wrong.
 | Preparse-all | **Required** for this slice (no streaming run-until-error). |
 | Bindings on unconditional sequence | Expand **all** `pN` / `a` / `sN` (and fail closed on any binding error) **before** any call dispatches — same fail-before-run family as unknown pivots / bad syntax. |
 | Sequencing evidence | Prefer **one append-only log** with distinct call IDs (exact contents asserted) over separate marker files that only prove both calls ran. |
-| Replay | This slice: interpreter + `make dsl` / `asc/dsl.sh` file-path support. **`make replay` not in scope**; leave `replay.sh` stub until a later plan. |
 | Gates | Untouched in this docs pass. Human decides later whether to add a child `gates.core.yml` row. |
 
 ## Proposed contract (draft)
@@ -288,12 +276,6 @@ marker files that only show both paths exist do **not** suffice.
       **not** file mode (inline parse fails closed; empty log).
 - [x] Bound argv with file form:
       `asc/dsl.sh "$fixture.dsl.txt" -- 'bound'` expands `p1` inside the file.
-
-### Replay readiness (interpreter only)
-
-- [x] Whole-file program validated before first call (covered by preparse
-      cases). **No** acceptance requirement to run `make replay` or finish
-      `replay.sh` in this slice.
 
 ## Open decisions (remaining for the user)
 

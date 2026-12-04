@@ -143,8 +143,6 @@ No live database restore.
 
 **In scope:** `asc/cache/sync.sh` (empty), `asc/data/flush.sh`, `asc/data/rotate.sh`, `asc/data/update.sh` (empty), and `asc/data/sync.sh` (bootstraps, TODO, exits 0) if it remains discoverable; plus caller [asc/core/sync.sh](../../../../asc/core/sync.sh).
 
-**Out of scope:** inventing real cache/data sync behavior; unrelated TODOs such as `instance/replay.sh`.
-
 #### Per-action contract
 
 Keep pivot names discoverable; each stub **fails closed** (nonzero exit, short stderr “unsupported” / “not implemented”). Direct script and Make entry points: nonzero, message present, no data mutation.

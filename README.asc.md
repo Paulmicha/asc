@@ -96,6 +96,52 @@ package manager provision third-party tools. Consult the builder templates,
 shared coding guidance, and applicable anti-patterns through
 [AGENTS.asc.md](AGENTS.asc.md).
 
+## Subject-oriented convention ("*the ASC way*")
+
+[Atomic Design](https://atomicdesign.bradfrost.com/chapter-2/) vocabulary must be reserved for front-end work, otherwise the overlap would turn the prose in some projects too hard to follow (the *Go* game and internet *domain names squatting* analogies come with a disambiguation price), so we need our own designations of a similar pattern for thinking about and talking about "standard parts" of projects using ASC.
+
+ASC core already ships special low-level (high-genericity) function names like hook(), global(), str(), tpl(), gen(), doc(), throw(), notice(), commit(), push(), fork(), etc.
+
+By comparison with *Atomic Design*, this is roughly how ASC organizes and thinks about projects :
+
+1. scripts / any "active" file ~ atoms
+1. functions ~ molecules
+1. "wrappers" ~ organisms
+1. instance ~ templates
+1. host ~ pages
+
+It always matters to follow ASC subject-oriented convention for refactoring work because it allows for a better separation of responsabilities across implementations, in a very broad sense.
+
+## Physical North pole
+
+The "North pole" of any kind of designation (choice of word) must remain a traçable reference of the entity being addressed in simple english (DSL, filesystem path, symlink, ramfs, network drives, mount points, hardware - laptop, pendrive, etc).
+
+As an example, for linux home dir project instances (see the [`DNA` global](asc/core/global.vars.sh) preset value : `home`), ASC encourages a git branching convention suffixed by a machine model identifying string, for example on my laptop :
+
+`debian-13-X580GD`
+
+with a "parent" git branch continuously updated named :
+
+`debian-13`
+
+in order to allow shared synchronization with another laptop in branch :
+
+`debian-13-N750JV`
+
+In this logic, we could even have an even more generic abstraction level with branches like :
+
+- `debian`
+- `X580GD`
+- `N750JV`
+
+Or even more specific, if the need arises - i.e. in the same family of examples :
+
+- `debian-13-X580GD-paul`
+- `debian-13-N750JV-paul`
+- `debian-13.8`
+- `debian-13.8-X580GD-paul`
+- `debian-13.8-N750JV-paul`
+
 ## Things to avoid
 
 ### Over-concentration in too abstract choices of words

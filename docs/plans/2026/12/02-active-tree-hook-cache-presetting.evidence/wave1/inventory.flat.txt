@@ -582,7 +582,6 @@ asc/instance/registry/del.sh
 asc/instance/registry/get.sh
 asc/instance/registry/set.sh
 asc/instance/reinit.sh
-asc/instance/replay.sh
 asc/instance/rere.sh
 asc/instance/restart.sh
 asc/instance/review.sh
