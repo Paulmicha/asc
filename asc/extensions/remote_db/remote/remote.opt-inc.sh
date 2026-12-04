@@ -193,13 +193,10 @@ f_remote_db_get_latest_dump() {
   local dumps_dir=''
   f_remote_definition_get_key "$p_remote_id" "dumps_${p_db_id}_base_dir" 'dumps_dir' || return $?
 
-  if [[ -z "$dumps_dir" ]]; then
-    echo >&2
-    echo "Error in f_remote_db_get_latest_dump() - $BASH_SOURCE line $LINENO: missing $p_remote_id remote dumps base dir for $p_db_id DB ID." >&2
-    echo "-> Aborting (1)." >&2
-    echo >&2
-    exit 1
-  fi
+  [[ -z "$dumps_dir" ]] && throw "
+Error in f_remote_db_get_latest_dump() - $BASH_SOURCE line $LINENO: missing $p_remote_id remote dumps base dir for $p_db_id DB ID.
+Aborting (1).
+"
 
   local remote_file
   remote_file="$(f_remote_exec_wrapper "$p_remote_id" "find $dumps_dir/$p_subfolder/$p_db_id -maxdepth 1 -type f -name '*.gz' -exec ls -1t '{}' + | head -n1")" || return $?

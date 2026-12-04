@@ -75,37 +75,31 @@ for index in "${!real_scripts_arr[@]}"; do
   fi
 done
 
-if [[ $is_valid -ne 1 ]]; then
-  echo >&2
-  echo "Error in $BASH_SOURCE line $LINENO - only supports valid make entry points." >&2
-  echo "Aborting (1)." >&2
-  echo >&2
-  exit 1
-fi
+[[ $is_valid -ne 1 ]] && throw "
+Error in $BASH_SOURCE line $LINENO - only supports valid make entry points.
+Aborting (1).
+"
 
 # Pile-up: do not truncate/restart logs if the entry thread is still running.
 p_entry_name="${log_file#e:}"
 if f_thread_pileup_should_skip "$p_entry_name"; then
-  echo "Log/thread '$p_entry_name' already running (PID $thread_pid); skip."
+  notice "Log/thread '$p_entry_name' already running (PID $thread_pid); skip."
   exit 0
 fi
 
 hook_ms 'dry-run' -s 'log' -a 'storage' -v 'STACK_VERSION PROVISION_USING HOST_TYPE HOST_OS'
 
-if [[ ! -f "$most_specific_match" ]]; then
-  echo >&2
-  echo "Error in $BASH_SOURCE line $LINENO - no implementation match :" >&2
-  echo >&2
-  echo "  hook_ms 'dry-run' -s 'log' -a 'storage' -v 'STACK_VERSION PROVISION_USING HOST_TYPE HOST_OS'" >&2
-  echo >&2
-  echo "    STACK_VERSION = '$HOST_OS'" >&2
-  echo "    PROVISION_USING = '$PROVISION_USING'" >&2
-  echo "    HOST_TYPE = '$HOST_TYPE'" >&2
-  echo "    HOST_OS = '$HOST_OS'" >&2
-  echo >&2
-  echo "Aborting (1)." >&2
-  echo >&2
-  exit 1
-fi
+[[ ! -f "$most_specific_match" ]] && throw "
+Error in $BASH_SOURCE line $LINENO - no implementation match :
+
+  hook_ms 'dry-run' -s 'log' -a 'storage' -v 'STACK_VERSION PROVISION_USING HOST_TYPE HOST_OS'
+
+    STACK_VERSION = '$HOST_OS'
+    PROVISION_USING = '$PROVISION_USING'
+    HOST_TYPE = '$HOST_TYPE'
+    HOST_OS = '$HOST_OS'
+
+Aborting (1).
+"
 
 . "$most_specific_match" "$@"

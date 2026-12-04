@@ -131,5 +131,107 @@ test_notice_preserves_existing_caller_values() {
   unset LV HANDLER VARIANTS ARGS
 }
 
+##
+# Real error hooks record the dispatch sequence and may change CODE.
+#
+oneTimeSetUp() {
+  THROW_PROBE_DIR="$(mktemp -d "$PWD/data/tmp/error-probe.XXXXXX")" || return 1
+  export THROW_PROBE_DIR THROW_PROBE_LOG="$THROW_PROBE_DIR/probe.log"
+  cat >asc/instance/pre_error.tmprobe.hook.sh <<'EOF'
+printf 'pre:%s\n' "$ARGS" >>"$THROW_PROBE_LOG"
+EOF
+  cat >asc/instance/error.tmprobe.hook.sh <<'EOF'
+printf 'main:%s\n' "$ARGS" >>"$THROW_PROBE_LOG"
+EOF
+  cat >asc/instance/post_error.tmprobe.hook.sh <<'EOF'
+printf 'post:%s\n' "$ARGS" >>"$THROW_PROBE_LOG"
+[[ -z "${THROW_PROBE_MUTATE_CODE:-}" ]] || CODE="$THROW_PROBE_MUTATE_CODE"
+EOF
+}
+
+oneTimeTearDown() {
+  rm -f -- asc/instance/pre_error.tmprobe.hook.sh \
+    asc/instance/error.tmprobe.hook.sh asc/instance/post_error.tmprobe.hook.sh
+  rm -f -- data/asc/cache/hook/s-instance.a-error*tmprobe* 2>/dev/null || true
+  [[ -z "${THROW_PROBE_DIR:-}" ]] || rm -rf -- "$THROW_PROBE_DIR"
+  unset THROW_PROBE_DIR THROW_PROBE_LOG THROW_PROBE_MUTATE_CODE
+}
+
+setUp() {
+  : >"$THROW_PROBE_LOG"
+  unset THROW_PROBE_MUTATE_CODE LV CODE HANDLER VARIANTS ARGS
+}
+
+test_error_returns_hook_status_and_allows_cleanup() {
+  local status=0 cleaned=0
+  local HANDLER='tmprobe' CODE=4
+  error 'recoverable' || { status=$?; cleaned=1; }
+  assertEquals 'error returns CODE' 4 "$status"
+  assertEquals 'caller continues for cleanup' 1 "$cleaned"
+  assertEquals 'pre, main and post hooks run in order' \
+    "$(printf 'pre:recoverable\nmain:recoverable\npost:recoverable')" "$(cat "$THROW_PROBE_LOG")"
+}
+
+test_error_honors_hook_code_and_rejects_zero() {
+  local status=0 HANDLER='tmprobe' CODE=1
+  export THROW_PROBE_MUTATE_CODE=9
+  error 'mutate' || status=$?
+  assertEquals 'hook CODE is returned' 9 "$status"
+  THROW_PROBE_MUTATE_CODE=0
+  status=0
+  error 'zero' 2>/dev/null || status=$?
+  assertEquals 'zero CODE fails closed' 2 "$status"
+}
+
+test_error_invalid_code_and_local_scope() {
+  local status=0 output
+  CODE='caller'
+  output="$(
+    local HANDLER='tmprobe' CODE='invalid'
+    error 'invalid' 2>&1
+  )" || status=$?
+  assertEquals 'invalid CODE fails closed' 2 "$status"
+  assertTrue 'invalid CODE diagnostic is present' \
+    "[[ \"$output\" == *\"invalid or zero CODE 'invalid'\"* ]]"
+  assertEquals 'caller CODE is preserved' 'caller' "$CODE"
+  unset CODE
+}
+
+test_error_propagates_after_cleanup_with_errexit() {
+  local status=0 output
+  output="$(
+    set -e
+    local HANDLER='tmprobe' CODE=6
+    error 'cleanup' || { status=$?; echo cleaned; return "$status"; }
+  )" || status=$?
+  assertEquals 'handled error propagates CODE under set -e' 6 "$status"
+  assertEquals 'cleanup ran before propagation' 'cleaned' "$output"
+}
+
+test_throw_exits_after_error_hooks() {
+  local status=0
+  ( HANDLER='tmprobe' CODE=8; throw 'fatal'; echo SURVIVED ) || status=$?
+  assertEquals 'throw exits with CODE' 8 "$status"
+  assertEquals 'throw dispatches error hooks' \
+    "$(printf 'pre:fatal\nmain:fatal\npost:fatal')" "$(cat "$THROW_PROBE_LOG")"
+}
+
+test_error_default_handler_prints_exact_newline() {
+  local output status=0 file
+  file="$(mktemp "$PWD/data/tmp/error-output.XXXXXX")"
+  error 'message' 2>"$file" || status=$?
+  output="$(od -An -tx1 "$file" | tr -d ' \n')"
+  rm -f -- "$file"
+  assertEquals 'error returns default CODE' 1 "$status"
+  assertEquals 'default handler writes message and newline' '6d6573736167650a' "$output"
+}
+
+test_throw_action_exits_with_code() {
+  local status=0 output
+  output="$(CODE=5 bash asc/instance/throw.sh 'action' 2>&1)" || status=$?
+  assertEquals 'action exits with CODE' 5 "$status"
+  assertEquals 'action prints diagnostic' 'action' "$output"
+}
+
 # Load and run shUnit2.
 . asc/vendor/shunit2/shunit2

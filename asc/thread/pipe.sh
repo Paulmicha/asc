@@ -17,10 +17,7 @@
 
 . asc/bootstrap.sh
 
-if ! f_thread_parse_pipe_stages "$@"; then
-  echo >&2 "Aborting (1)."
-  exit 1
-fi
+f_thread_parse_pipe_stages "$@" || throw "Aborting (1)."
 
 f_thread_run_pipe
 exit $?

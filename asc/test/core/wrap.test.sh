@@ -38,11 +38,68 @@ oneTimeTearDown() {
 }
 
 test_wrap_rejects_invalid_entry() {
+  local stdout_file stderr_file
   local exit_code=0
+  local frame_flags=''
 
-  asc/thread/thread.wrap.sh '__not_a_make_entry__' >/dev/null 2>&1 || exit_code=$?
+  stdout_file="$(mktemp "$PWD/data/tmp/thread-wrap-stdout.XXXXXX")"
+  stderr_file="$(mktemp "$PWD/data/tmp/thread-wrap-stderr.XXXXXX")"
+
+  asc/thread/thread.wrap.sh '__not_a_make_entry__' >"$stdout_file" 2>"$stderr_file" \
+    || exit_code=$?
 
   assertEquals 'invalid entry point must abort' 1 "$exit_code"
+  assertEquals 'thread.wrap invalid entry keeps stdout empty' '' "$(cat "$stdout_file")"
+  assertTrue 'stderr names thread.wrap source' \
+    "grep -q 'asc/thread/thread.wrap.sh' '$stderr_file'"
+  assertTrue 'stderr explains valid make entry points' \
+    "grep -q 'only supports valid make entry points' '$stderr_file'"
+  assertTrue 'stderr includes Aborting (1)' \
+    "grep -q 'Aborting (1).' '$stderr_file'"
+
+  # Exact framing matches the former multi-echo Aborting block
+  # (leading blank line + trailing blank line → ends with \n\n).
+  # Byte check in Python: $(...) would strip a lone trailing newline.
+  frame_flags="$(python3 -c \
+    'import pathlib,sys; b=pathlib.Path(sys.argv[1]).read_bytes(); print(int(b.startswith(b"\n")), int(b.endswith(b"\n\n")))' \
+    "$stderr_file")"
+  assertEquals 'stderr framed with leading and trailing blank lines' '1 1' "$frame_flags"
+
+  rm -f -- "$stdout_file" "$stderr_file"
+}
+
+##
+# log.wrap invalid entry aborts via throw (stderr + status 1) in a child shell.
+#
+test_log_wrap_rejects_invalid_entry() {
+  local stdout_file stderr_file
+  local exit_code=0
+  local frame_flags=''
+
+  stdout_file="$(mktemp "$PWD/data/tmp/log-wrap-stdout.XXXXXX")"
+  stderr_file="$(mktemp "$PWD/data/tmp/log-wrap-stderr.XXXXXX")"
+
+  asc/log/log.wrap.sh '__not_a_make_entry__' >"$stdout_file" 2>"$stderr_file" \
+    || exit_code=$?
+
+  assertEquals 'log.wrap invalid entry must abort with 1' 1 "$exit_code"
+  assertEquals 'log.wrap invalid entry keeps stdout empty' '' "$(cat "$stdout_file")"
+  assertTrue 'stderr names log.wrap source' \
+    "grep -q 'asc/log/log.wrap.sh' '$stderr_file'"
+  assertTrue 'stderr explains valid make entry points' \
+    "grep -q 'only supports valid make entry points' '$stderr_file'"
+  assertTrue 'stderr includes Aborting (1)' \
+    "grep -q 'Aborting (1).' '$stderr_file'"
+
+  # Exact framing matches the former multi-echo Aborting block
+  # (leading blank line + trailing blank line → ends with \n\n).
+  # Byte check in Python: $(...) would strip a lone trailing newline.
+  frame_flags="$(python3 -c \
+    'import pathlib,sys; b=pathlib.Path(sys.argv[1]).read_bytes(); print(int(b.startswith(b"\n")), int(b.endswith(b"\n\n")))' \
+    "$stderr_file")"
+  assertEquals 'stderr framed with leading and trailing blank lines' '1 1' "$frame_flags"
+
+  rm -f -- "$stdout_file" "$stderr_file"
 }
 
 test_thread_wrap_starts_debug() {
@@ -94,6 +151,104 @@ test_log_wrap_chains_thread_wrap() {
   assertTrue 'yaml record must exist' "f_test_wait_yml '$p_yml'"
   assertFalse 'thread output file must not exist' \
     "[[ -f 'data/threads/${p_test_entry}.txt' ]]"
+}
+
+##
+# Pile-up skip is nonfatal stdout notice (status 0); does not start storage.
+#
+test_log_wrap_pileup_skip_notice() {
+  local stdout_file stderr_file
+  local exit_code=0
+  local sleeper_pid=''
+  local expected=''
+  local frame_flags=''
+
+  stdout_file="$(mktemp "$PWD/data/tmp/log-wrap-pileup-stdout.XXXXXX")"
+  stderr_file="$(mktemp "$PWD/data/tmp/log-wrap-pileup-stderr.XXXXXX")"
+
+  rm -f \
+    "data/log/${p_test_entry}.txt" \
+    "data/log/${p_test_entry}.sidecar.txt" \
+    "data/threads/${p_test_entry}.yml"
+
+  sleep 120 &
+  sleeper_pid=$!
+  ASC_THREAD_PID="$sleeper_pid" \
+    ASC_THREAD_ENTRY="$p_test_entry" \
+    ASC_THREAD_STATUS='running' \
+    f_thread_yml_write "$p_test_entry"
+
+  asc/log/log.wrap.sh "$p_test_entry" >"$stdout_file" 2>"$stderr_file" \
+    || exit_code=$?
+
+  expected="Log/thread '${p_test_entry}' already running (PID ${sleeper_pid}); skip."
+  frame_flags="$(python3 -c \
+    'import pathlib,sys; b=pathlib.Path(sys.argv[1]).read_bytes(); print(int(b.endswith(b"\n")), int(b.endswith(b"\n\n")))' \
+    "$stdout_file")"
+  local no_log=0
+  [[ ! -f "data/log/${p_test_entry}.txt" ]] && no_log=1
+
+  # Cleanup fixtures before asserts so a failure cannot leave a sleeper running.
+  kill "$sleeper_pid" 2>/dev/null || true
+  wait "$sleeper_pid" 2>/dev/null || true
+  rm -f -- "data/threads/${p_test_entry}.yml"
+
+  assertEquals 'pile-up skip must exit 0' 0 "$exit_code"
+  assertEquals 'stderr empty on pile-up skip' '' "$(cat "$stderr_file")"
+  assertEquals 'exact pile-up skip stdout' "$expected" "$(cat "$stdout_file")"
+  # Prefer byte framing that keeps the single trailing newline from notice/echo.
+  assertEquals 'pile-up stdout ends with one newline' '1 0' "$frame_flags"
+  assertEquals 'pile-up must not create log output' 1 "$no_log"
+
+  rm -f -- "$stdout_file" "$stderr_file"
+}
+
+##
+# Missing log/storage hook aborts via throw (stderr + status 1) in a child shell.
+# Temporarily hides the production hook under data/tmp; restore before asserts.
+#
+test_log_wrap_missing_storage_throws() {
+  local stdout_file stderr_file hook_bak
+  local exit_code=0
+  local frame_flags=''
+  local restore_ok=0
+
+  stdout_file="$(mktemp "$PWD/data/tmp/log-wrap-storage-stdout.XXXXXX")"
+  stderr_file="$(mktemp "$PWD/data/tmp/log-wrap-storage-stderr.XXXXXX")"
+  hook_bak="$(mktemp "$PWD/data/tmp/log-wrap-storage.hook.XXXXXX")"
+
+  rm -f \
+    "data/log/${p_test_entry}.txt" \
+    "data/log/${p_test_entry}.sidecar.txt" \
+    "data/threads/${p_test_entry}.yml"
+
+  mv -- asc/log/storage.hook.sh "$hook_bak"
+  rm -f data/asc/cache/hooks/*log*storage* 2>/dev/null || true
+
+  asc/log/log.wrap.sh "$p_test_entry" >"$stdout_file" 2>"$stderr_file" \
+    || exit_code=$?
+
+  # Restore production hook before any assert can leave the tree broken.
+  mv -- "$hook_bak" asc/log/storage.hook.sh && restore_ok=1
+
+  assertEquals 'storage.hook.sh must be restored' 1 "$restore_ok"
+  assertEquals 'missing storage must abort with 1' 1 "$exit_code"
+  assertEquals 'missing storage keeps stdout empty' '' "$(cat "$stdout_file")"
+  assertTrue 'stderr names log.wrap source' \
+    "grep -q 'asc/log/log.wrap.sh' '$stderr_file'"
+  assertTrue 'stderr explains no implementation match' \
+    "grep -q 'no implementation match' '$stderr_file'"
+  assertTrue 'stderr includes Aborting (1)' \
+    "grep -q 'Aborting (1).' '$stderr_file'"
+  assertTrue 'stderr still shows STACK_VERSION = HOST_OS value slot' \
+    "grep -q \"STACK_VERSION =\" '$stderr_file'"
+
+  frame_flags="$(python3 -c \
+    'import pathlib,sys; b=pathlib.Path(sys.argv[1]).read_bytes(); print(int(b.startswith(b"\n")), int(b.endswith(b"\n\n")))' \
+    "$stderr_file")"
+  assertEquals 'stderr framed with leading and trailing blank lines' '1 1' "$frame_flags"
+
+  rm -f -- "$stdout_file" "$stderr_file"
 }
 
 . asc/vendor/shunit2/shunit2

@@ -47,7 +47,7 @@ if [[ -n "${SUDO_USER:-}" ]]; then
   chown "$SUDO_USER:" data/log 2>/dev/null || true
 fi
 
-echo "Log started (PID $p_pid)."
-echo "  script    : $p_script $*"
-echo "  output    : $log_file"
-echo "  sidecar   : $log_file_sidecar"
+notice "Log started (PID $p_pid).
+  script    : $p_script $*
+  output    : $log_file
+  sidecar   : $log_file_sidecar"

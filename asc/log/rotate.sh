@@ -56,7 +56,7 @@ f_log_rotate_file() {
   mv -f "$p_log_file" "$p_rotated"
   touch "$p_log_file"
 
-  echo "Rotated: $p_log_file -> $p_rotated (${p_size} bytes)"
+  notice "Rotated: $p_log_file -> $p_rotated (${p_size} bytes)"
 }
 
 if [[ -n "$p_entry" ]]; then

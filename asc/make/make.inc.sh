@@ -28,26 +28,22 @@ f_make_check_args() {
   f_make_list_hardcoded
   f_make_list_entry_points
 
-  if [[ -z "${pivots_arr[@]}" ]]; then
-    echo >&2
-    echo "Error in f_make_check_args() - $BASH_SOURCE line $LINENO: make entry points not found." >&2
-    echo "It seems local instance hasn't been initialized yet." >&2
-    echo "@see asc/instance/init.sh" >&2
-    echo "-> Aborting (1)." >&2
-    echo >&2
-    exit 1
-  fi
+  [[ -z "${pivots_arr[@]}" ]] && throw "
+Error in f_make_check_args() - $BASH_SOURCE line $LINENO: make entry points not found.
+It seems local instance hasn't been initialized yet.
+@see asc/instance/init.sh
+-> Aborting (1).
+"
 
   local make_entry_point=''
 
   while [[ $# -gt 0 ]]; do
     for make_entry_point in "${pivots_arr[@]}"; do
       case "$1" in "$make_entry_point")
-        echo >&2
-        echo "The value '$1' is reserved as a Make entry point." >&2
-        echo "-> Aborting (2)." >&2
-        echo >&2
-        exit 2
+        CODE=2 throw "
+The value '$1' is reserved as a Make entry point.
+-> Aborting (2).
+"
       esac
     done
     shift

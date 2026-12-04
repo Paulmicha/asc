@@ -10,13 +10,9 @@
 # @see asc/extensions/transcription/convert/to_wav.sh
 #
 
-ffmpeg -y -vn -i "$file" -acodec pcm_s16le -ar 16000 -ac 1 "$wav_file" > /dev/null 2>&1
+ffmpeg -y -vn -i "$file" -acodec pcm_s16le -ar 16000 -ac 1 "$wav_file" > /dev/null 2>&1 || throw "
+Error in $BASH_SOURCE line $LINENO - non-zero status returned by :
+  ffmpeg -y -vn -i '$file' -acodec pcm_s16le -ar 16000 -ac 1 '$wav_file'
+Aborting (1).
+"
 
-if [[ $? -ne 0 ]]; then
-  echo >&2
-  echo "Error in $BASH_SOURCE line $LINENO - non-zero status returned by :" >&2
-  echo "  ffmpeg -y -vn -i '$file' -acodec pcm_s16le -ar 16000 -ac 1 '$wav_file'" >&2
-  echo "Aborting (1)." >&2
-  echo >&2
-  exit 1
-fi

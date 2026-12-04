@@ -22,14 +22,11 @@
 p_subdir="$1"
 p_db_id="$2"
 
-if [[ -z "$ASC_DB_DUMPS_DIR" ]]; then
-  echo >&2
-  echo "Error in $BASH_SOURCE line $LINENO: the required global 'ASC_DB_DUMPS_DIR' is undefined." >&2
-  echo "Current instance must be (re)initialized with the 'db' extension enabled." >&2
-  echo "-> Aborting (1)." >&2
-  echo >&2
-  exit 1
-fi
+[[ -z "$ASC_DB_DUMPS_DIR" ]] && throw "
+Error in $BASH_SOURCE line $LINENO: the required global 'ASC_DB_DUMPS_DIR' is undefined.
+Current instance must be (re)initialized with the 'db' extension enabled.
+Aborting (1).
+"
 
 subdir=''
 db_ids_arr=()

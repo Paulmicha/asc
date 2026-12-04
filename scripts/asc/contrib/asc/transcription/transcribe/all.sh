@@ -45,13 +45,10 @@ if [[ ! -d "$p_input_dir" ]]; then
   mkdir -p "$p_input_dir"
 fi
 
-if [[ ! -d "$p_input_dir" ]]; then
-  echo >&2
-  echo "Error in $BASH_SOURCE line $LINENO - folder '$p_input_dir' does not exist." >&2
-  echo "Aborting (2)." >&2
-  echo >&2
-  exit 2
-fi
+[[ ! -d "$p_input_dir" ]] && CODE=2 throw "
+Error in $BASH_SOURCE line $LINENO - folder '$p_input_dir' does not exist.
+Aborting (2).
+"
 
 if [[ "$p_skip_vscodium" != "1" ]]; then
   nohup \
@@ -69,10 +66,10 @@ fi
 
 export p_input_dir p_output_lang p_skip_vscodium p_targets agregated_txt
 
-echo "Transcribing ogg ..."
+notice "Transcribing ogg ..."
 hook_ms -a 'ogg' -v 'HOST_OS HOST_TYPE INSTANCE_TYPE'
-echo "Transcribing ogg : done."
+notice "Transcribing ogg : done."
 
-echo "Transcribing wav ..."
+notice "Transcribing wav ..."
 hook_ms -a 'wav' -v 'HOST_OS HOST_TYPE INSTANCE_TYPE'
-echo "Transcribing wav : done."
+notice "Transcribing wav : done."

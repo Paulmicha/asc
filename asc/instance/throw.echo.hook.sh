@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 
 ##
-# Implements hook -s 'instance' -a 'throw' -v 'LV HANDLER HOST_TYPE'.
+# Legacy hook for the former 'throw' dispatcher. The current dispatcher uses
+# 'error' hooks; see asc/instance/error.printf.hook.sh.
 #
 # @see asc/core/utils/shell.manual-inc.sh
 #

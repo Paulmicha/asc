@@ -59,31 +59,24 @@ for index in "${!real_scripts_arr[@]}"; do
   fi
 done
 
-if [[ $is_thread_file_valid -ne 1 ]]; then
-  echo >&2
-  echo "Error in $BASH_SOURCE line $LINENO - only supports valid make entry points." >&2
-  echo "Aborting (1)." >&2
-  echo >&2
-  exit 1
-fi
+[[ $is_thread_file_valid -ne 1 ]] && throw "
+Error in $BASH_SOURCE line $LINENO - only supports valid make entry points.
+Aborting (1).
+"
 
 p_entry="${thread_file#e:}"
 p_script_real="$(realpath -e "$p_script")"
 
 # Refuse interactive-required scripts under wrap.
-if grep -q '@requires interactive' "$p_script_real" 2>/dev/null; then
-  echo >&2 "Error: '$p_entry' requires an interactive shell; refuse wrap."
-  echo >&2 "Run in the foreground: make $p_entry"
-  exit 1
-fi
+grep -q '@requires interactive' "$p_script_real" 2>/dev/null && throw \
+  "Error: '$p_entry' requires an interactive shell; refuse wrap.
+Run in the foreground: make $p_entry"
 
 # Fast-fail @requires sudoing without root.
 if grep -q '@requires sudoing' "$p_script_real" 2>/dev/null; then
-  if [[ "$(id -u)" -ne 0 ]]; then
-    echo >&2 "Error: '$p_entry' requires sudoing / root; refuse wrap as uid $(id -u)."
-    echo >&2 "Example: sudo make lt e:$p_entry"
-    exit 1
-  fi
+  [[ "$(id -u)" -eq 0 ]] || throw \
+    "Error: '$p_entry' requires sudoing / root; refuse wrap as uid $(id -u).
+Example: sudo make lt e:$p_entry"
 fi
 
 p_args="$*"
@@ -115,7 +108,7 @@ mkdir -p data/threads
 
 # Pile-up prevention (P1 + P5) via YAML/PID before backgrounding.
 if f_thread_pileup_should_skip "$p_entry"; then
-  echo "Thread '$p_entry' already running (PID $thread_pid); skip."
+  notice "Thread '$p_entry' already running (PID $thread_pid); skip."
   exit 0
 fi
 
@@ -148,7 +141,7 @@ f_thread_supervised_run() {
   trap 'u_thread_supervisor_exit $?' EXIT
 
   if ! f_thread_lock_acquire "$ASC_THREAD_ENTRY" "$p_lock_mode"; then
-    echo "Thread '$ASC_THREAD_ENTRY' lock busy; skip."
+    notice "Thread '$ASC_THREAD_ENTRY' lock busy; skip."
     ASC_THREAD_STATUS='exited'
     ASC_THREAD_EXIT_CODE=0
     ASC_THREAD_ENDED_MS="$(date +%Y-%m-%dT%H:%M:%S.%3N)"
@@ -188,7 +181,7 @@ f_thread_supervised_run() {
       return "$rc"
     fi
 
-    echo "Thread retry $attempt/$p_retry_max after exit $rc (sleep ${delay_s}s) ..."
+    notice "Thread retry $attempt/$p_retry_max after exit $rc (sleep ${delay_s}s) ..."
     sleep "$delay_s"
     attempt=$((attempt + 1))
   done
@@ -210,7 +203,7 @@ sleep 0.05
 f_thread_chown_human "data/threads/${p_entry}.yml"
 f_thread_chown_human "data/threads/${p_entry}.lock"
 
-echo "Thread started (PID $p_pid)."
-echo "  script    : $p_script_real $*"
-echo "  thread    : data/threads/${p_entry}.yml"
-echo "  output    : $p_output"
+notice "Thread started (PID $p_pid).
+  script    : $p_script_real $*
+  thread    : data/threads/${p_entry}.yml
+  output    : $p_output"

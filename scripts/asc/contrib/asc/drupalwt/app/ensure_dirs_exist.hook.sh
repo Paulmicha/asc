@@ -21,15 +21,11 @@ for required_dir in $required_dirs; do
   if [[ -n "$required_dir" ]] && [[ ! -d "$required_dir" ]]; then
 
     echo "Creating missing dir ${required_dir}"
-    mkdir -p "$required_dir"
+    mkdir -p "$required_dir" || throw "
+Error in $BASH_SOURCE line $LINENO: unable to create the required dir '$required_dir'.
+Aborting (1).
+"
 
-    if [[ $? -ne 0 ]]; then
-      echo >&2
-      echo "Error in $BASH_SOURCE line $LINENO: unable to create the required dir '$required_dir'." >&2
-      echo "-> Aborting (1)." >&2
-      echo >&2
-      exit 1
-    fi
   fi
 done
 
@@ -50,14 +46,10 @@ case "$DWT_MULTISITE" in 'true')
     for required_dir in "${dwt_sites_writeable_paths_arr[@]}"; do
       if [[ ! -d "$required_dir" ]]; then
         echo "Creating missing dir ${required_dir}"
-        mkdir -p "$required_dir"
-        if [[ $? -ne 0 ]]; then
-          echo >&2
-          echo "Error in $BASH_SOURCE line $LINENO: unable to create the required dir '$required_dir'." >&2
-          echo "-> Aborting (3)." >&2
-          echo >&2
-          exit 3
-        fi
+        mkdir -p "$required_dir" || CODE=3 throw "
+Error in $BASH_SOURCE line $LINENO: unable to create the required dir '$required_dir'.
+Aborting (3).
+"
       fi
     done
   done

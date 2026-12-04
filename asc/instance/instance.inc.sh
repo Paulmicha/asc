@@ -206,12 +206,7 @@ f_instance_init() {
   f_instance_yaml_config_load
 
   if [[ -n "$yaml_parsed_globals" ]]; then
-    eval "$yaml_parsed_globals"
-
-    if [[ $? -ne 0 ]]; then
-      echo "  Aborting(1)" >&2
-      exit 1
-    fi
+    eval "$yaml_parsed_globals" || throw "  Aborting(1)"
   fi
 
   # Debug.
@@ -900,13 +895,10 @@ f_instance_registry_set() {
   local reg_val=$2
 
   # Disallow empty keys.
-  if [[ -z "$reg_key" ]]; then
-    echo >&2
-    echo "Error in f_instance_registry_set() - $BASH_SOURCE line $LINENO: key is required." >&2
-    echo "-> Aborting (1)." >&2
-    echo >&2
-    exit 1
-  fi
+  [[ -z "$reg_key" ]] && throw "
+Error in f_instance_registry_set() - $BASH_SOURCE line $LINENO: key is required.
+-> Aborting (1).
+"
 
   # Allows empty values (in which case this entry acts as a boolean flag).
   if [[ -z "$reg_val" ]]; then

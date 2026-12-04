@@ -375,6 +375,17 @@ context and status constraints; the existing scripts are to be migrated.
 
 &lt;/proposal-2026-11-30&gt;
 
+&lt;proposal-2026-12-04&gt;
+
+`error` dispatches instance pre/main/post error hooks and returns the effective
+`CODE`. `throw` calls `error` and exits with that status. The default handler
+writes to stderr; hooks can change `CODE`, and an invalid or zero status after
+hooks becomes 2. `error` exports mutable hook settings, so localize them in a
+caller when needed. Explicitly handle its nonzero status for cleanup or
+propagation, and review the call site before changing recoverable diagnostics.
+
+&lt;/proposal-2026-12-04&gt;
+
 &lt;proposal-2026-10-30&gt;
 
 TODO [wip] we need to clarify things for the special use case of eventually turning the linux home dir into an ASC project instance, and more generally, how the eventual customzing of local project instances skills may conflict with eventual ASC upstream updates to be merged into individual project instances.
@@ -742,6 +753,14 @@ asc/instance/throw.sh$HANDLER:echo
 asc/instance/throw.sh$VARIANTS:LV HANDLER HOST_TYPE
 asc/instance/throw.sh$ARGS:$@
 ```
+
+&lt;proposal-2026-12-04&gt;
+
+The current default is `asc/instance/error.printf.hook.sh`, with
+`HANDLER:printf`; `throw` delegates to `error`, which dispatches the hooks.
+The examples above use the earlier throw-hook names.
+
+&lt;/proposal-2026-12-04&gt;
 
 Derived from docblocks excerpts in shell scripts or functions themselves, e.g. :
 
@@ -2088,6 +2107,15 @@ and the [case study](#example-project-demo--case-study).
   [native hook design note](docs/ideas/2026/12/02-git-workflow-and-native-hooks.md).
 
 &lt;/proposal-2026-12-03&gt;
+
+&lt;proposal-2026-12-04&gt;
+
+- **Error and throw.** `error()` dispatches error hooks and returns their
+  effective status; `throw()` uses the same hooks and exits with that status.
+  See the 2026-12-04 proposal under
+  [Skills, instructions, capabilities](#skills-instructions-capabilities-agentsmd--skillmd).
+
+&lt;/proposal-2026-12-04&gt;
 
 - **DSL and stack operations.** The Bash DSL accepts pivot calls and
   newline-separated programs, including `.dsl.txt` files. The Make carrier

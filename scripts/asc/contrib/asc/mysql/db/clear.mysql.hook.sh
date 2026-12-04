@@ -44,14 +44,9 @@ mysqldump --no-data --add-drop-table \
     --password="$DB_PASS" \
     --host="$DB_HOST" \
     --port="$DB_PORT" \
-    "$DB_NAME"
-
-if [[ $? -ne 0 ]]; then
-  echo >&2
-  echo "Error in $BASH_SOURCE line $LINENO: unable to clear existing data in $DB_DRIVER DB '$DB_NAME'." >&2
-  echo "-> Aborting (1)." >&2
-  echo >&2
-  exit 1
-fi
+    "$DB_NAME" || throw "
+Error in $BASH_SOURCE line $LINENO: unable to clear existing data in $DB_DRIVER DB '$DB_NAME'.
+Aborting (1).
+"
 
 echo "Clearing DB $DB_NAME from $DB_HOST : done."

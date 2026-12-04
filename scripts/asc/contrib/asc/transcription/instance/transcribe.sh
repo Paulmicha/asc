@@ -52,13 +52,10 @@ if [[ ! -d "$p_input_dir" ]]; then
   mkdir -p "$p_input_dir"
 fi
 
-if [[ ! -d "$p_input_dir" ]]; then
-  echo >&2
-  echo "Error in $BASH_SOURCE line $LINENO - folder '$p_input_dir' does not exist." >&2
-  echo "Aborting (2)." >&2
-  echo >&2
-  exit 2
-fi
+[[ ! -d "$p_input_dir" ]] && CODE=2 throw "
+Error in $BASH_SOURCE line $LINENO - folder '$p_input_dir' does not exist.
+Aborting (2).
+"
 
 if [[ "$p_skip_vscodium" != "1" ]]; then
   nohup \

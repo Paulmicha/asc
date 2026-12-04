@@ -15,7 +15,7 @@
 # @see https://github.com/wodby/docker4drupal/blob/master/docker.mk
 #
 f_dc_instance_start() {
-  echo "Starting $INSTANCE_DOMAIN containers ..."
+  notice "Starting $INSTANCE_DOMAIN containers ..."
 
   # Update 2026-09-28 workaround timeouts (keep cached images, do manual pulls
   # explicitly during upgrades if needed instead).
@@ -28,15 +28,10 @@ f_dc_instance_start() {
   #   exit 1
   # fi
 
-  docker compose up -d --remove-orphans
-
-  if [[ $? -ne 0 ]]; then
-    echo >&2
-    echo "Error in f_dc_instance_start() - $BASH_SOURCE line $LINENO : 'docker compose up -d --remove-orphans' exited with non-zero status." >&2
-    echo "-> Aborting (2)." >&2
-    echo >&2
-    exit 2
-  fi
+  docker compose up -d --remove-orphans || CODE=2 throw "
+Error in f_dc_instance_start() - $BASH_SOURCE line $LINENO : 'docker compose up -d --remove-orphans' exited with non-zero status.
+Aborting (2).
+"
 
   # Create an opportunity for containers like databases to wait until their
   # service(s) are ready / accept connections. Examples :
@@ -48,8 +43,8 @@ f_dc_instance_start() {
   # @see asc/instance/start.sh
   hook -s 'instance' -a 'wait_for' -v 'STACK_VERSION PROVISION_USING HOST_TYPE INSTANCE_TYPE'
 
-  echo "Starting $INSTANCE_DOMAIN containers : done."
-  echo
+  notice "Starting $INSTANCE_DOMAIN containers : done.
+"
 }
 
 ##
@@ -58,12 +53,12 @@ f_dc_instance_start() {
 # @see https://github.com/wodby/docker4drupal/blob/master/docker.mk
 #
 f_dc_instance_stop() {
-  echo "Stopping $INSTANCE_DOMAIN containers ..."
+  notice "Stopping $INSTANCE_DOMAIN containers ..."
 
   docker compose stop
 
-  echo "Stopping $INSTANCE_DOMAIN containers : done."
-  echo
+  notice "Stopping $INSTANCE_DOMAIN containers : done.
+"
 }
 
 ##
@@ -72,12 +67,12 @@ f_dc_instance_stop() {
 # @see https://github.com/wodby/docker4drupal/blob/master/docker.mk
 #
 f_dc_instance_build() {
-  echo "Building $INSTANCE_DOMAIN containers ..."
+  notice "Building $INSTANCE_DOMAIN containers ..."
 
   docker compose build --no-cache
 
-  echo "Building $INSTANCE_DOMAIN containers : done."
-  echo
+  notice "Building $INSTANCE_DOMAIN containers : done.
+"
 }
 
 ##
@@ -86,10 +81,10 @@ f_dc_instance_build() {
 # @see https://docs.docker.com/compose/reference/down/
 #
 f_dc_instance_destroy() {
-  echo "Destroying $INSTANCE_DOMAIN (stops and removes containers, networks, volumes, and images) ..."
+  notice "Destroying $INSTANCE_DOMAIN (stops and removes containers, networks, volumes, and images) ..."
 
   docker compose down --remove-orphans --volumes
 
-  echo "Destroying $INSTANCE_DOMAIN (stops and removes containers, networks, volumes, and images) : done."
-  echo
+  notice "Destroying $INSTANCE_DOMAIN (stops and removes containers, networks, volumes, and images) : done.
+"
 }

@@ -24,11 +24,8 @@ for base_dir in './data' './asc' './scripts/asc' './.git'; do
   chown "$FS_OWNER:$FS_GROUP" "$base_dir" -R
   check_chown=$?
 
-  if [ $check_chown -ne 0 ]; then
-    echo >&2
-    echo "Error in $BASH_SOURCE line $LINENO: chown exited with non-zero status ($check_chown)." >&2
-    echo "-> Aborting." >&2
-    echo >&2
-    exit 1
-  fi
+  [[ $check_chown -ne 0 ]] && throw "
+Error in $BASH_SOURCE line $LINENO: chown exited with non-zero status ($check_chown).
+-> Aborting.
+"
 done

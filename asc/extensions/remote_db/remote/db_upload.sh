@@ -75,7 +75,7 @@ for instance_id in "${instance_ids_arr[@]}"; do
   esac
 done
 
-echo "Uploading DB dump(s) to remote instance $remote_id in $remote_subfolder ..."
+notice "Uploading DB dump(s) to remote instance $remote_id in $remote_subfolder ..."
 
 declare -A dumps_dict
 
@@ -94,13 +94,10 @@ for key in "${!dumps_dict[@]}"; do
   local_dir="$ASC_DB_DUMPS_DIR/$local_subfolder/$db_id"
 
   # Can't carry on if we have no file to upload.
-  if [[ -z "$local_file" && ! -d "$local_dir" ]]; then
-    echo >&2
-    echo "Error in $BASH_SOURCE line $LINENO: local folder '$local_dir' does not exist." >&2
-    echo "-> Aborting (1)." >&2
-    echo >&2
-    exit 1
-  fi
+  [[ -z "$local_file" && ! -d "$local_dir" ]] && throw "
+Error in $BASH_SOURCE line $LINENO: local folder '$local_dir' does not exist.
+Aborting (1).
+"
 
   remote_dir="${dumps_dict[$key]}/$remote_subfolder/$db_id";
 
@@ -112,19 +109,16 @@ for key in "${!dumps_dict[@]}"; do
   fi
 
   # Debug.
-  echo "local_file = '$local_file'"
+  notice "local_file = '$local_file'"
 
-  if [[ ! -f "$local_file" ]]; then
-    echo >&2
-    echo "Error in $BASH_SOURCE line $LINENO: local file $local_file not found." >&2
-    echo "-> Aborting (2)." >&2
-    echo >&2
-    exit 2
-  fi
+  [[ ! -f "$local_file" ]] && CODE=2 throw "
+Error in $BASH_SOURCE line $LINENO: local file $local_file not found.
+Aborting (2).
+"
 
   # Feedback.
   f_fs_relative_path "$local_file"
-  echo "  will upload '$relative_path' to remote dir '$remote_dir' ..."
+  notice "  will upload '$relative_path' to remote dir '$remote_dir' ..."
 
   # Make sure remote dir exists.
   f_remote_exec_wrapper "$remote_id" \
@@ -136,5 +130,5 @@ for key in "${!dumps_dict[@]}"; do
     --ignore-existing || exit $?
 done
 
-echo "Uploading DB dump(s) to remote instance $remote_id in $remote_subfolder : done."
-echo
+notice "Uploading DB dump(s) to remote instance $remote_id in $remote_subfolder : done.
+"

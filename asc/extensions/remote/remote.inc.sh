@@ -1095,13 +1095,10 @@ CACHE
 f_remote_check_id() {
   local p_remote_id="$1"
 
-  if [[ -z "$p_remote_id" ]]; then
-    echo >&2
-    echo "Error in f_remote_check_id() - $BASH_SOURCE line $LINENO: missing remote ID." >&2
-    echo "-> Aborting (1)." >&2
-    echo >&2
-    exit 1
-  fi
+  [[ -z "$p_remote_id" ]] && throw "
+Error in f_remote_check_id() - $BASH_SOURCE line $LINENO: missing remote ID.
+Aborting (1).
+"
 
   local instance_id
   local instance_ids_arr=()
@@ -1115,14 +1112,11 @@ f_remote_check_id() {
     esac
   done
 
-  if [[ $ko -eq 1 ]]; then
-    echo >&2
-    echo "Error in f_remote_check_id() - $BASH_SOURCE line $LINENO: given remote ID is not valid." >&2
-    echo "Check value, or that remote instances have been properly initialized." >&2
-    echo "(i.e. run 'make reinit' or 'make setup')" >&2
-    echo "@see asc/extensions/remote/instance/post_init.hook.sh" >&2
-    echo "-> Aborting (2)." >&2
-    echo >&2
-    exit 2
-  fi
+  [[ $ko -eq 1 ]] && CODE=2 throw "
+Error in f_remote_check_id() - $BASH_SOURCE line $LINENO: given remote ID is not valid.
+Check value, or that remote instances have been properly initialized.
+(i.e. run 'make reinit' or 'make setup')
+@see asc/extensions/remote/instance/post_init.hook.sh
+Aborting (2).
+"
 }

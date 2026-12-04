@@ -15,23 +15,19 @@
 
 . asc/bootstrap.sh
 
-echo "Clearing Moodle caches..."
+notice "Clearing Moodle caches..."
 
 dirs_to_delete="$MOODLE_DATA_DIR/cache $MOODLE_DATA_DIR/session"
 
 for dir_to_delete in $dirs_to_delete; do
   if [[ -n "$dir_to_delete" ]] && [[ ! -d "$dir_to_delete" ]]; then
 
-    rm -rf "$dir_to_delete"
+    rm -rf "$dir_to_delete" || throw "
+Error in $BASH_SOURCE line $LINENO: unable to create the required dir '$dir_to_delete'.
+Aborting (1).
+"
 
-    if [[ $? -ne 0 ]]; then
-      echo >&2
-      echo "Error in $BASH_SOURCE line $LINENO: unable to create the required dir '$dir_to_delete'." >&2
-      echo "-> Aborting (1)." >&2
-      echo >&2
-      exit 1
-    fi
   fi
 done
 
-echo "Clearing Moodle caches : done."
+notice "Clearing Moodle caches : done."

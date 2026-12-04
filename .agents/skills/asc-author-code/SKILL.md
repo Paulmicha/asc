@@ -76,14 +76,34 @@ the caller's status handling before rewriting. Calling a shell function as the
 left side of `||` can suppress `errexit` inside that function, so inspect its
 body and test its failures before putting it in that position.
 
-`throw` calls instance hooks and exits the current shell; it defaults to code 1
-and the default echo hook writes to stderr. Its `CODE`, `HANDLER`, `LV`, and
-`VARIANTS` settings can change behavior. Use it only where that exit, hooks,
-and status are appropriate and available. Preserve documented or consumed exit
-codes, recoverable returns, cleanup, diagnostics, and required postconditions.
-Before bootstrap or in standalone scripts, use an available context-appropriate
-error path instead of assuming `throw` exists. Capture a command's status
-directly when needed; do not check a stale `$?` after another command.
+Classify feedback by category. Any older blanket “stdout → notice, stderr →
+throw” wording in `docs/anti-patterns/asc/shell_conditions.md` Correct §3 is
+superseded by that record’s category table and by this list:
+
+| Category | Prefer |
+|---|---|
+| Bootstrapped stdout human feedback (continuation; hooks OK) | `notice "…"` |
+| Fatal diagnostic (exit current shell; `throw` available) | Quoted `throw "…"`; `CODE=N` when not 1 |
+| Recoverable stderr then `return` | Consider `error` and propagate its status after site-by-site review |
+| Nonfatal warning / skip; continuation intended | Use `error` for stderr or `notice` for other human feedback; discard unnecessary feedback |
+| Machine / protocol / generated | Retain direct `printf` / redirects; do not use `notice`, `error`, or `throw` |
+| Prompts / interactive UI | Retain direct shell I/O |
+| Pre-bootstrap / incomplete load | Context-appropriate direct path until utils load |
+| Notice/error output hooks; `hook()` dispatcher errors | Retain direct output / stderr+`return` (avoid recursion) |
+
+`error` dispatches instance pre/main/post error hooks and returns the effective
+`CODE`; its default `printf` handler writes to stderr. `throw` calls `error`
+and exits with its status. `CODE`, `HANDLER`, `LV`, and `VARIANTS` influence
+the hooks; they are mutable and exported by `error`, so callers needing local
+scope should declare them local. After hooks, invalid or zero `CODE` becomes
+status 2. Handle the nonzero return explicitly when cleanup or propagation is
+needed, for example `error "…" || return $?`. When feedback is nonfatal, handle
+the status so execution continues, including under `set -e`. Account for
+conditional-call suppression inside functions. Review consumers and hook effects
+before changing or discarding feedback. Preserve documented statuses, cleanup,
+and required postconditions. Keep protocol output, prompts, dispatcher hooks,
+and pre-bootstrap paths on their appropriate direct paths. Capture a command's
+status directly when needed.
 
 The extension ignore file is the project-root `.asc_extensions_ignore` and the
 variants listed in `f_asc_extensions_ignore_filepath`.

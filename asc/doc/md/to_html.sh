@@ -17,18 +17,13 @@
 
 . asc/bootstrap.sh
 
-if [[ $# -lt 1 ]]; then
-  echo "Usage: asc/doc/md/to_html.sh <path-under-data/ideas-or-docs>.md" >&2
-  exit 1
-fi
+[[ $# -ge 1 ]] || throw \
+  "Usage: asc/doc/md/to_html.sh <path-under-data/ideas-or-docs>.md"
 
 p_md="$1"
 p_md="${p_md#./}"
 
-if [[ ! -f "$p_md" ]]; then
-  echo "File not found: $p_md" >&2
-  exit 1
-fi
+[[ -f "$p_md" ]] || throw "File not found: $p_md"
 
 case "$p_md" in
   data/ideas/*|docs/*|data/doc/fixtures/*) ;;
@@ -37,17 +32,13 @@ case "$p_md" in
     case "$abs" in
       "$PWD/data/ideas/"*|"$PWD/docs/"*|"$PWD/data/doc/fixtures/"*) ;;
       *)
-        echo "Expected a markdown file under data/ideas/, docs/, or data/doc/fixtures/: $p_md" >&2
-        exit 1
+        throw "Expected a markdown file under data/ideas/, docs/, or data/doc/fixtures/: $p_md"
         ;;
     esac
     ;;
 esac
 
-if [[ "${p_md##*.}" != 'md' ]]; then
-  echo "Expected a .md file: $p_md" >&2
-  exit 1
-fi
+[[ "${p_md##*.}" == 'md' ]] || throw "Expected a .md file: $p_md"
 
 pdf_md2pdf_python() {
   local md2pdf_bin md2pdf_dir candidate
@@ -71,15 +62,11 @@ pdf_md2pdf_python() {
 PY="$(pdf_md2pdf_python)"
 PDF_ASC_WRAPPER="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/md2pdf_asc.py"
 
-if [[ ! -f "$PDF_ASC_WRAPPER" ]]; then
-  echo "ASC md2pdf wrapper not found: $PDF_ASC_WRAPPER" >&2
-  exit 1
-fi
+[[ -f "$PDF_ASC_WRAPPER" ]] || throw \
+  "ASC md2pdf wrapper not found: $PDF_ASC_WRAPPER"
 
-if [[ ! -f "asc/vendor/mermaid.esm.min.mjs" ]]; then
-  echo "Local Mermaid not found: asc/vendor/mermaid.esm.min.mjs" >&2
-  exit 1
-fi
+[[ -f "asc/vendor/mermaid.esm.min.mjs" ]] || throw \
+  "Local Mermaid not found: asc/vendor/mermaid.esm.min.mjs"
 
 "$PY" - "$p_md" "$PDF_ASC_WRAPPER" <<'PY'
 import sys

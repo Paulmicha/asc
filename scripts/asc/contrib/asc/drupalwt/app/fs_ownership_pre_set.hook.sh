@@ -24,11 +24,8 @@ if [[ -n "$APP_DOCROOT" ]]; then
   # Applies subfolders.
   chown "$FS_OWNER:$FS_GROUP" "$APP_DOCROOT" -R
   check_chown=$?
-  if [ $check_chown -ne 0 ]; then
-    echo >&2
-    echo "Error in $BASH_SOURCE line $LINENO: chown exited with non-zero status ($check_chown)." >&2
-    echo "-> Aborting (1)." >&2
-    echo >&2
-    exit 1
-  fi
+  [ $check_chown -ne 0 ] && throw "
+Error in $BASH_SOURCE line $LINENO: chown exited with non-zero status ($check_chown).
+Aborting (1).
+"
 fi

@@ -81,7 +81,7 @@ pdf_playwright_prepare() {
   pw_bin="$(dirname "$md2pdf_bin")/playwright"
   [[ -x "$pw_bin" ]] || return 0
   export PLAYWRIGHT_BROWSERS_PATH="$HOME/.cache/ms-playwright"
-  echo "Installing Playwright Chromium for md2pdf (one-time)…"
+  notice "Installing Playwright Chromium for md2pdf (one-time)…"
   "$pw_bin" install chromium
 }
 
@@ -104,26 +104,20 @@ while [[ $# -gt 0 ]]; do
       ;;
 
     -*)
-      echo "Unknown option: $1"
-      exit 1
+      throw "Unknown option: $1"
       ;;
 
     *)
-      if [[ -n "$p_target" ]]; then
-        echo "Unexpected extra argument: $1"
-        exit 1
-      fi
+      [[ -z "$p_target" ]] || throw "Unexpected extra argument: $1"
       p_target="$1"
       shift
       ;;
   esac
 done
 
-if ! command -v md2pdf >/dev/null 2>&1; then
-  echo "md2pdf is not installed or not on PATH."
-  echo "See https://github.com/rbutinar/md2pdf-mermaid"
-  exit 1
-fi
+command -v md2pdf >/dev/null 2>&1 || throw \
+  "md2pdf is not installed or not on PATH.
+See https://github.com/rbutinar/md2pdf-mermaid"
 
 # Prefer the pipx venv Python so md2pdf imports resolve; fall back to PATH python3.
 pdf_md2pdf_python() {
@@ -145,20 +139,14 @@ pdf_md2pdf_python() {
 
 PDF_MD2PDF_PY="$(pdf_md2pdf_python)"
 PDF_ASC_WRAPPER="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/md/md2pdf_asc.py"
-if [[ ! -f "$PDF_ASC_WRAPPER" ]]; then
-  echo "ASC md2pdf wrapper not found: $PDF_ASC_WRAPPER"
-  exit 1
-fi
+[[ -f "$PDF_ASC_WRAPPER" ]] || throw \
+  "ASC md2pdf wrapper not found: $PDF_ASC_WRAPPER"
 
-if [[ ! -f "asc/vendor/mermaid.esm.min.mjs" ]]; then
-  echo "Local Mermaid not found: asc/vendor/mermaid.esm.min.mjs"
-  exit 1
-fi
+[[ -f "asc/vendor/mermaid.esm.min.mjs" ]] || throw \
+  "Local Mermaid not found: asc/vendor/mermaid.esm.min.mjs"
 
-if [[ ! -f "asc/vendor/katex/katex.min.js" ]]; then
-  echo "Local KaTeX not found: asc/vendor/katex/"
-  exit 1
-fi
+[[ -f "asc/vendor/katex/katex.min.js" ]] || throw \
+  "Local KaTeX not found: asc/vendor/katex/"
 
 doc_is_exportable_md() {
   local p_md="$1"
@@ -185,12 +173,12 @@ doc_pdf_export_one() {
 
   # The sibling PDF does not record its paper, so --a3-l rebuilds a current file.
   if [[ "$p_all" -eq 0 && "$p_a3_l" -eq 0 ]] && ! doc_pdf_needs_export "$p_md"; then
-    echo "skip (up to date): $p_md"
+    notice "skip (up to date): $p_md"
     return 0
   fi
 
   mkdir -p "$(dirname "$pdf")"
-  echo "$p_md -> $pdf"
+  notice "$p_md -> $pdf"
   cmd=("$PDF_MD2PDF_PY" "$PDF_ASC_WRAPPER" "$p_md" -o "$pdf")
 
   if [[ "$p_a3_l" -eq 1 ]]; then
@@ -210,7 +198,7 @@ doc_pdf_export_tree() {
     doc_pdf_export_one "$md" || rc=1
   done < <(find "$root" -type f -name '*.md' -print0 | sort -z)
   if [[ "$found" -eq 0 ]]; then
-    echo "No *.md files under: $root"
+    notice "No *.md files under: $root"
     return 1
   fi
   return "$rc"
@@ -222,14 +210,11 @@ if [[ -n "$p_target" ]]; then
   if [[ -d "$p_target" ]]; then
     doc_pdf_export_tree "$p_target" || exit $?
   elif [[ -f "$p_target" ]]; then
-    if ! doc_is_exportable_md "$p_target"; then
-      echo "Expected a markdown file under data/ideas/ or docs/: $p_target"
-      exit 1
-    fi
+    doc_is_exportable_md "$p_target" || throw \
+      "Expected a markdown file under data/ideas/ or docs/: $p_target"
     doc_pdf_export_one "$p_target"
   else
-    echo "Path not found: $p_target"
-    exit 1
+    throw "Path not found: $p_target"
   fi
 else
   local_found=0
@@ -248,9 +233,7 @@ else
       doc_pdf_export_one "$md" || rc=1
     done < <(find docs -type f -name '*.md' -print0 | sort -z)
   fi
-  if [[ "$local_found" -eq 0 ]]; then
-    echo "No *.md files found under data/ideas or docs"
-    exit 1
-  fi
+  [[ "$local_found" -ne 0 ]] || throw \
+    "No *.md files found under data/ideas or docs"
   exit "$rc"
 fi

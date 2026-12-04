@@ -27,13 +27,10 @@
 
 # Prereq check :
 # The output path (resulting file) "$db_dump_file" MUST be defined.
-if [[ -z "$db_dump_file" ]]; then
-  echo >&2
-  echo "Error in $BASH_SOURCE line $LINENO: the output path (resulting file) is not defined." >&2
-  echo "-> Aborting (1)." >&2
-  echo >&2
-  exit 1
-fi
+[[ -z "$db_dump_file" ]] && throw "
+Error in $BASH_SOURCE line $LINENO: the output path (resulting file) is not defined.
+Aborting (1).
+"
 
 # Support excluding data for specific tables.
 # Only deal with single-database exports. See if it's desirable to deal with the
@@ -78,15 +75,10 @@ mysqldump \
   --host="$DB_HOST" \
   --port="$DB_PORT" \
   --single-transaction --no-data --allow-keywords --skip-triggers \
-  $mysqldump_last_arg > "$db_dump_file"
-
-if [[ $? -ne 0 ]]; then
-  echo >&2
-  echo "Error in $BASH_SOURCE line $LINENO: unable to backup $DB_DRIVER DB '$DB_NAME' step 1 (structure) to dump file '$db_dump_file'." >&2
-  echo "-> Aborting (2)." >&2
-  echo >&2
-  exit 2
-fi
+  $mysqldump_last_arg > "$db_dump_file" || CODE=2 throw "
+Error in $BASH_SOURCE line $LINENO: unable to backup $DB_DRIVER DB '$DB_NAME' step 1 (structure) to dump file '$db_dump_file'.
+Aborting (2).
+"
 
 # Debug
 # echo "mysqldump --user='$DB_USER' --password='***' --host='$DB_HOST' --port='$DB_PORT' --single-transaction --no-create-info --allow-keywords ${skip_data_arr[@]} $mysqldump_last_arg >> '$db_dump_file'"
@@ -98,14 +90,9 @@ mysqldump \
   --host="$DB_HOST" \
   --port="$DB_PORT" \
   --single-transaction --no-create-info --allow-keywords "${skip_data_arr[@]}" \
-  $mysqldump_last_arg >> "$db_dump_file"
-
-if [[ $? -ne 0 ]]; then
-  echo >&2
-  echo "Error in $BASH_SOURCE line $LINENO: unable to backup $DB_DRIVER DB '$DB_NAME' step 2 (data) to dump file '$db_dump_file'." >&2
-  echo "-> Aborting (3)." >&2
-  echo >&2
-  exit 3
-fi
+  $mysqldump_last_arg >> "$db_dump_file" || CODE=3 throw "
+Error in $BASH_SOURCE line $LINENO: unable to backup $DB_DRIVER DB '$DB_NAME' step 2 (data) to dump file '$db_dump_file'.
+Aborting (3).
+"
 
 echo "Creating $DB_ID DB $DB_DRIVER dump '$relative_path' : done."

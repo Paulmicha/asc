@@ -22,13 +22,10 @@ remote_id="$1"
 f_remote_check_id "$remote_id"
 shift
 
-if [[ -z "$1" ]]; then
-  echo >&2
-  echo "Error in $BASH_SOURCE line $LINENO: missing at least 1 argument (the remote drush command to exec) after arg 1 (the remote ID)." >&2
-  echo "-> Aborting (1)." >&2
-  echo >&2
-  exit 1
-fi
+[[ -z "$1" ]] && throw "
+Error in $BASH_SOURCE line $LINENO: missing at least 1 argument (the remote drush command to exec) after arg 1 (the remote ID).
+Aborting (1).
+"
 
 domain=''
 f_remote_definition_get_key "$remote_id" 'domain' || exit $?

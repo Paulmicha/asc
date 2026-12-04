@@ -63,13 +63,10 @@
 p_real_script="$1"
 shift
 
-if [[ ! -f "$p_real_script" ]]; then
-  echo >&2
-  echo "Error in $BASH_SOURCE line $LINENO : script '$p_real_script' not found." >&2
-  echo "-> Aborting (1)." >&2
-  echo >&2
-  exit 1
-fi
+[[ ! -f "$p_real_script" ]] && throw "
+Error in $BASH_SOURCE line $LINENO : script '$p_real_script' not found.
+-> Aborting (1).
+"
 
 invoked_make_target="$1"
 make_entry_point="$1"
@@ -117,13 +114,12 @@ while [ $# -gt 0 ]; do
     real_script="${real_scripts_arr[i]}"
 
     case "$arg" in "$make_entry_point")
-      echo >&2
-      echo "The value '$arg' is reserved as a Make entry point." >&2
-      echo "Use the following equivalent command instead :" >&2
-      echo >&2
-      echo "  $p_real_script $rest_of_args" >&2
-      echo >&2
-      exit 2
+      CODE=2 throw "
+The value '$arg' is reserved as a Make entry point.
+Use the following equivalent command instead :
+
+  $p_real_script $rest_of_args
+"
     esac
   done
 

@@ -4,10 +4,16 @@ globs: '*.sh'
 ---
 
 Errors must provide details where they originate. In bootstrapped contexts,
-use `throw` for fatal errors when its exit, hooks and status fit the contract;
-its default handler writes to stderr and its default exit code is 1. Preserve
-required status codes, cleanup, recoverable returns and postconditions. In
-other contexts use an available error path that gives feedback on stderr.
+use `throw` for **fatal** errors when exiting the current shell, hooks, and
+status fit the contract; its default handler writes to stderr and its default
+exit code is 1. For a recoverable diagnostic, `error` dispatches the same
+instance error hooks and returns the effective `CODE`; explicitly propagate or
+handle that nonzero status. For nonfatal warnings or skips, use `error` when the
+feedback belongs on stderr, `notice` for other human feedback, or discard it if
+it is unnecessary. Handle `error`'s status so execution can continue. Review
+each change for output consumers, hook side effects, mutable exported variables,
+cleanup, and the caller's `set -e` behavior. Keep protocol and generated output
+on direct `printf` / redirect paths.
 
 # Anti-pattern example (don't)
 

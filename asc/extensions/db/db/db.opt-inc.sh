@@ -136,13 +136,10 @@ f_db_exec() {
   local leaf
   local db_exec_status=0
 
-  if [[ ! -f "$p_dump_file_path" ]]; then
-    echo >&2
-    echo "Error in f_db_exec() - $BASH_SOURCE line $LINENO: the DB dump file '$p_dump_file_path' is missing or inaccessible." >&2
-    echo "-> Aborting (1)." >&2
-    echo >&2
-    exit 1
-  fi
+  [[ ! -f "$p_dump_file_path" ]] && throw "
+Error in f_db_exec() - $BASH_SOURCE line $LINENO: the DB dump file '$p_dump_file_path' is missing or inaccessible.
+Aborting (1).
+"
 
   f_db_set "$p_db_id" "$p_force_reload_flag" || return $?
 
@@ -185,14 +182,11 @@ f_db_exec() {
     echo "  db_dump_file = $db_dump_file"
   fi
 
-  if [[ ! -f "$db_dump_file" ]]; then
-    echo >&2
-    echo "Error in f_db_exec() - $BASH_SOURCE line $LINENO: missing uncompressed dump file :" >&2
-    echo "  $db_dump_file" >&2
-    echo "  -> Aborting (2)." >&2
-    echo >&2
-    exit 2
-  fi
+  [[ ! -f "$db_dump_file" ]] && CODE=2 throw "
+Error in f_db_exec() - $BASH_SOURCE line $LINENO: missing uncompressed dump file :
+  $db_dump_file
+Aborting (2).
+"
 
   # Implementations MUST use var $db_dump_file as input path (source file).
   if [[ -z "$ASC_DB_DEBUG" ]]; then
@@ -201,17 +195,13 @@ f_db_exec() {
 
   # Remove uncompressed version of the dump when we're done.
   if [[ -f "$extracted_file" ]]; then
-    echo "  Removing uncompressed file '$extracted_file' (now that it's restored)."
+    notice "  Removing uncompressed file '$extracted_file' (now that it's restored)."
 
-    rm "$extracted_file"
+    rm "$extracted_file" || CODE=3 throw "
+Error in f_db_exec() - $BASH_SOURCE line $LINENO: failed to remove uncompressed dump file '$db_dump_file'.
+Aborting (3).
+"
 
-    if [[ $? -ne 0 ]]; then
-      echo >&2
-      echo "Error in f_db_exec() - $BASH_SOURCE line $LINENO: failed to remove uncompressed dump file '$db_dump_file'." >&2
-      echo "-> Aborting (3)." >&2
-      echo >&2
-      exit 3
-    fi
   fi
 
   return "$db_exec_status"
@@ -297,14 +287,11 @@ f_db_dump() {
   local p_db_id="$2"
   local p_force_reload_flag="$3"
 
-  if [[ -z "$ASC_DB_DUMPS_DIR" ]]; then
-    echo >&2
-    echo "Error in f_db_dump() - $BASH_SOURCE line $LINENO: the required global 'ASC_DB_DUMPS_DIR' is undefined." >&2
-    echo "Current instance must be (re)initialized with the 'db' extension enabled." >&2
-    echo "-> Aborting (1)." >&2
-    echo >&2
-    exit 1
-  fi
+  [[ -z "$ASC_DB_DUMPS_DIR" ]] && throw "
+Error in f_db_dump() - $BASH_SOURCE line $LINENO: the required global 'ASC_DB_DUMPS_DIR' is undefined.
+Current instance must be (re)initialized with the 'db' extension enabled.
+Aborting (1).
+"
 
   local db_dump_dir
   local db_dump_file
@@ -318,24 +305,17 @@ f_db_dump() {
   # The "backup" action should only have to create a new file. If it already
   # exists, we consider it an error. This case should be explicitly dealt with
   # beforehand (e.g. existing file deleted or moved).
-  if [[ -f "$db_dump_file" ]]; then
-    echo >&2
-    echo "Error in f_db_dump() - $BASH_SOURCE line $LINENO: destination file '$db_dump_file' already exists." >&2
-    echo "-> Aborting (2)." >&2
-    echo >&2
-    exit 2
-  fi
+  [[ -f "$db_dump_file" ]] && CODE=2 throw "
+Error in f_db_dump() - $BASH_SOURCE line $LINENO: destination file '$db_dump_file' already exists.
+Aborting (2).
+"
 
   if [[ ! -d "$db_dump_dir" ]]; then
-    mkdir -p "$db_dump_dir"
+    mkdir -p "$db_dump_dir" || throw "
+Error in f_db_dump() - $BASH_SOURCE line $LINENO: failed to create new backup dir '$db_dump_dir'.
+Aborting (1).
+"
 
-    if [[ $? -ne 0 ]]; then
-      echo >&2
-      echo "Error in f_db_dump() - $BASH_SOURCE line $LINENO: failed to create new backup dir '$db_dump_dir'." >&2
-      echo "-> Aborting (1)." >&2
-      echo >&2
-      exit 1
-    fi
   fi
 
   # Implementations MUST use var $db_dump_file as output path (resulting file).
@@ -347,40 +327,28 @@ f_db_dump() {
     hook_ms -s 'db' -a 'dump' -v 'DB_DRIVER DB_ID INSTANCE_TYPE' || return $?
   fi
 
-  if [ ! -f "$db_dump_file" ]; then
-    echo >&2
-    echo "Error in f_db_dump() - $BASH_SOURCE line $LINENO: file '$db_dump_file' does not exist." >&2
-    echo "-> Aborting (2)." >&2
-    echo >&2
-    exit 2
-  fi
+  [ ! -f "$db_dump_file" ] && CODE=2 throw "
+Error in f_db_dump() - $BASH_SOURCE line $LINENO: file '$db_dump_file' does not exist.
+Aborting (2).
+"
 
   # Compress & remove uncompressed dump file (gzip of the SQL file, not tar).
   db_dump_file_name="${db_dump_file##*/}"
 
-  f_fs_compress "$db_dump_file" "$db_dump_dir" 'gz'
-
-  if [[ $? -ne 0 ]]; then
-    echo >&2
-    echo "Error in f_db_dump() - $BASH_SOURCE line $LINENO: failed to compress dump file '$db_dump_file'." >&2
-    echo "-> Aborting (3)." >&2
-    echo >&2
-    exit 3
-  fi
+  f_fs_compress "$db_dump_file" "$db_dump_dir" 'gz' || CODE=3 throw "
+Error in f_db_dump() - $BASH_SOURCE line $LINENO: failed to compress dump file '$db_dump_file'.
+Aborting (3).
+"
 
   if [[ ! -f "$db_dump_file" ]]; then
     return
   fi
 
-  rm "$db_dump_file"
+  rm "$db_dump_file" || CODE=4 throw "
+Error in f_db_dump() - $BASH_SOURCE line $LINENO: failed to remove uncompressed dump file '$db_dump_file'.
+Aborting (4).
+"
 
-  if [[ $? -ne 0 ]]; then
-    echo >&2
-    echo "Error in f_db_dump() - $BASH_SOURCE line $LINENO: failed to remove uncompressed dump file '$db_dump_file'." >&2
-    echo "-> Aborting (4)." >&2
-    echo >&2
-    exit 4
-  fi
 }
 
 ##
@@ -448,13 +416,10 @@ f_db_restore() {
   local p_db_id="$2"
   local p_force_reload_flag="$3"
 
-  if [[ ! -f "$p_dump_file_path" ]]; then
-    echo >&2
-    echo "Error in f_db_restore() - $BASH_SOURCE line $LINENO: the DB dump file '$p_dump_file_path' is missing or inaccessible." >&2
-    echo "-> Aborting (1)." >&2
-    echo >&2
-    exit 1
-  fi
+  [[ ! -f "$p_dump_file_path" ]] && throw "
+Error in f_db_restore() - $BASH_SOURCE line $LINENO: the DB dump file '$p_dump_file_path' is missing or inaccessible.
+Aborting (1).
+"
 
   f_db_clear "$p_db_id" "$p_force_reload_flag" || return $?
   f_db_exec "$p_dump_file_path" "$p_db_id" "$p_force_reload_flag" || return $?
@@ -482,22 +447,16 @@ f_db_restore_last() {
   local p_subdir="$2"
   local p_force_reload_flag="$3"
 
-  if [[ -z "$ASC_DB_DUMPS_DIR" ]]; then
-    echo >&2
-    echo "Error in f_db_restore_last() - $BASH_SOURCE line $LINENO: the required global 'ASC_DB_DUMPS_DIR' is undefined." >&2
-    echo "Current instance must be (re)initialized with the 'db' extension enabled." >&2
-    echo "-> Aborting (1)." >&2
-    echo >&2
-    exit 1
-  fi
+  [[ -z "$ASC_DB_DUMPS_DIR" ]] && throw "
+Error in f_db_restore_last() - $BASH_SOURCE line $LINENO: the required global 'ASC_DB_DUMPS_DIR' is undefined.
+Current instance must be (re)initialized with the 'db' extension enabled.
+Aborting (1).
+"
 
-  if [[ ! -d "$ASC_DB_DUMPS_DIR" ]]; then
-    echo >&2
-    echo "Error in f_db_restore_last() - $BASH_SOURCE line $LINENO: the dir $ASC_DB_DUMPS_DIR does not exist." >&2
-    echo "-> Aborting (2)." >&2
-    echo >&2
-    exit 2
-  fi
+  [[ ! -d "$ASC_DB_DUMPS_DIR" ]] && CODE=2 throw "
+Error in f_db_restore_last() - $BASH_SOURCE line $LINENO: the dir $ASC_DB_DUMPS_DIR does not exist.
+Aborting (2).
+"
 
   if [[ -z "$p_db_id" ]]; then
     p_db_id='default'
@@ -545,23 +504,17 @@ f_db_routine_backup() {
   local p_db_id="$1"
   local p_force_reload_flag="$2"
 
-  if [[ -z "$ASC_DB_DUMPS_DIR" ]]; then
-    echo >&2
-    echo "Error in f_db_routine_backup() - $BASH_SOURCE line $LINENO: the required global 'ASC_DB_DUMPS_DIR' is undefined." >&2
-    echo "Current instance must be (re)initialized with the 'db' extension enabled." >&2
-    echo "-> Aborting (1)." >&2
-    echo >&2
-    exit 1
-  fi
+  [[ -z "$ASC_DB_DUMPS_DIR" ]] && throw "
+Error in f_db_routine_backup() - $BASH_SOURCE line $LINENO: the required global 'ASC_DB_DUMPS_DIR' is undefined.
+Current instance must be (re)initialized with the 'db' extension enabled.
+Aborting (1).
+"
 
-  if [[ -z "$ASC_DB_DUMPS_LOCAL_PATTERN" ]]; then
-    echo >&2
-    echo "Error in f_db_routine_backup() - $BASH_SOURCE line $LINENO: the required global 'ASC_DB_DUMPS_LOCAL_PATTERN' is undefined." >&2
-    echo "Current instance must be (re)initialized with the 'db' extension enabled." >&2
-    echo "-> Aborting (2)." >&2
-    echo >&2
-    exit 2
-  fi
+  [[ -z "$ASC_DB_DUMPS_LOCAL_PATTERN" ]] && CODE=2 throw "
+Error in f_db_routine_backup() - $BASH_SOURCE line $LINENO: the required global 'ASC_DB_DUMPS_LOCAL_PATTERN' is undefined.
+Current instance must be (re)initialized with the 'db' extension enabled.
+Aborting (2).
+"
 
   f_db_set "$p_db_id" "$p_force_reload_flag" || return $?
 
@@ -751,11 +704,10 @@ f_db_setup() {
   else
     f_db_unflag "$DB_ID"
 
-    echo >&2
-    echo "Error in f_db_setup() - $BASH_SOURCE line $LINENO: the $DB_ID database '$DB_NAME' was not created." >&2
-    echo "-> Aborting (2)." >&2
-    echo >&2
-    exit 2
+    CODE=2 throw "
+Error in f_db_setup() - $BASH_SOURCE line $LINENO: the $DB_ID database '$DB_NAME' was not created.
+Aborting (2).
+"
   fi
 }
 
@@ -866,25 +818,17 @@ f_db_restore_any() {
     done
   fi
 
-  if [[ ! -f "$initial_dump_file" ]]; then
-    echo >&2
-    echo "Error in f_db_restore_any() - $BASH_SOURCE line $LINENO: no dump file was found." >&2
-    echo "-> Aborting (1)." >&2
-    echo >&2
-    exit 1
-  fi
+  [[ ! -f "$initial_dump_file" ]] && throw "
+Error in f_db_restore_any() - $BASH_SOURCE line $LINENO: no dump file was found.
+Aborting (1).
+"
 
-  echo "Importing $DB_ID DB dump file '$initial_dump_file' ..."
+  notice "Importing $DB_ID DB dump file '$initial_dump_file' ..."
 
-  f_db_restore "$initial_dump_file" "$DB_ID"
-
-  if [[ $? -ne 0 ]]; then
-    echo >&2
-    echo "Error in $BASH_SOURCE line $LINENO: failed to import initial DB dump file '$initial_dump_file'." >&2
-    echo "-> Aborting (1)." >&2
-    echo >&2
-    exit 1
-  fi
+  f_db_restore "$initial_dump_file" "$DB_ID" || throw "
+Error in $BASH_SOURCE line $LINENO: failed to import initial DB dump file '$initial_dump_file'.
+Aborting (1).
+"
 
   echo "Importing $DB_ID DB dump file '$initial_dump_file' : done."
 }

@@ -14,7 +14,7 @@
 #   asc/instance/asc_cache_warmup.sh
 #
 
-echo "Warming up a bunch of ASC hooks cache ..."
+notice "Warming up a bunch of ASC hooks cache ..."
 
 hook -w -s 'instance' -p 'pre' -a 'start' -v 'STACK_VERSION STACK_VERSION PROVISION_USING HOST_TYPE INSTANCE_TYPE'
 hook -w -s 'instance' -a 'start' -v 'STACK_VERSION STACK_VERSION PROVISION_USING HOST_TYPE INSTANCE_TYPE'
@@ -49,5 +49,5 @@ for action in $actions; do
   hook -w -s "$subjects instance" -a "$action" -v 'STACK_VERSION PROVISION_USING HOST_TYPE INSTANCE_TYPE'
 done
 
-echo "Warming up a bunch of ASC hooks cache : done."
-echo
+notice "Warming up a bunch of ASC hooks cache : done.
+"

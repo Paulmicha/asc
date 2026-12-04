@@ -46,11 +46,10 @@ remote_file="$4"
 
 # TODO [evol] more control over this.
 case "$remote_id" in 'prod'|'prod_'*)
-  echo >&2
-  echo "Error in $BASH_SOURCE line $LINENO: importing dumps in production is disallowed." >&2
-  echo "-> Aborting (1)." >&2
-  echo >&2
-  exit 1
+  throw "
+Error in $BASH_SOURCE line $LINENO: importing dumps in production is disallowed.
+Aborting (1).
+"
 esac
 
 f_remote_check_id "$remote_id"
@@ -75,7 +74,7 @@ if [[ -n "$from" ]]; then
   done
 fi
 
-echo "Restoring DB dump(s) on remote instance '$remote_id' ..."
+notice "Restoring DB dump(s) on remote instance '$remote_id' ..."
 
 remote_dir=''
 
@@ -98,7 +97,7 @@ for key in "${!dumps_dict[@]}"; do
   #   continue
   # fi
 
-  echo "  will restore '$remote_file' from remote dir '$remote_dir' ..."
+  notice "  will restore '$remote_file' from remote dir '$remote_dir' ..."
 
   # TODO [wip]
   # cmds=()
@@ -116,5 +115,5 @@ for key in "${!dumps_dict[@]}"; do
   # cmds_arr+=("echo 'Cleanup uncompressed copy : done.'")
 done
 
-echo "Restoring DB dump(s) on remote instance '$remote_id' : done."
-echo
+notice "Restoring DB dump(s) on remote instance '$remote_id' : done.
+"

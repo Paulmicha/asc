@@ -73,7 +73,7 @@ f_make_generate() {
   done
 
   if [[ -z "$real_scripts_arr" ]]; then
-    echo "Notice in f_make_generate() - $BASH_SOURCE line $LINENO: no Make entry points have been found."
+    notice "Notice in f_make_generate() - $BASH_SOURCE line $LINENO: no Make entry points have been found."
     return
   fi
 
@@ -82,7 +82,7 @@ f_make_generate() {
     mkdir -p "$pivots_mk_dir"
   fi
 
-  echo "Writing Makefile include ${pivots_mk} ..."
+  notice "Writing Makefile include ${pivots_mk} ..."
   rm -f data/asc/generated.mk
 
   # Calling-scope path for f_make_generate_test_cases appends.
@@ -117,13 +117,13 @@ $make_entry_point:
 
   f_make_generate_test_cases || return $?
 
-  echo "Writing Makefile include ${pivots_mk} : done."
+  notice "Writing Makefile include ${pivots_mk} : done."
   echo
 
   # We'll also need to generate a "normal" shell script (not bash) to check
   # that among all arguments sent to a Make entry point, none are "reserved"
   # values - i.e. that would trigger unwanted other targets.
-  echo "Creating cache file ${pivots_sh} ..."
+  notice "Creating cache file ${pivots_sh} ..."
   rm -f data/asc/cache/make.sh
 
   # Including the hardcoded ones (this is only used for the safety check).
@@ -185,7 +185,7 @@ SHELL_SCRIPT_HEAD
     echo "$real_scripts_code_gen"
   } >> "$cache_file" || return $?
 
-  echo "Creating cache file ${pivots_sh} : done."
+  notice "Creating cache file ${pivots_sh} : done."
   echo
 }
 
@@ -269,7 +269,7 @@ $case_target:
     return 0
   fi
 
-  echo "Writing test-case registry ${cache_file} ..."
+  notice "Writing test-case registry ${cache_file} ..."
 
   cat > "$cache_file" <<'EOF' || return $?
 #!/usr/bin/env bash
@@ -303,7 +303,7 @@ EOF
     done
   } >> "$cache_file" || return $?
 
-  echo "Writing test-case registry ${cache_file} : done."
+  notice "Writing test-case registry ${cache_file} : done."
   echo
 }
 

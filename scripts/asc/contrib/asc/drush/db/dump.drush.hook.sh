@@ -27,13 +27,10 @@
 
 # Prereq check :
 # The output path (resulting file) "$db_dump_file" MUST be defined.
-if [[ -z "$db_dump_file" ]]; then
-  echo >&2
-  echo "Error in $BASH_SOURCE line $LINENO: the output path (resulting file) is not defined." >&2
-  echo "-> Aborting (1)." >&2
-  echo >&2
-  exit 1
-fi
+[[ -z "$db_dump_file" ]] && throw "
+Error in $BASH_SOURCE line $LINENO: the output path (resulting file) is not defined.
+Aborting (1).
+"
 
 f_fs_relative_path "$db_dump_file"
 
@@ -42,11 +39,10 @@ echo "Creating $DB_ID DB $DB_DRIVER dump '$relative_path' ..."
 # Drush does not support dumping all DB, and this hook is not meant to do the
 # looping on all DB IDs.
 case "$DB_NAME" in '*')
-  echo >&2
-  echo "Error in $BASH_SOURCE line $LINENO: must dump only 1 DB at a time." >&2
-  echo "-> Aborting (1)." >&2
-  echo >&2
-  exit 1
+  throw "
+Error in $BASH_SOURCE line $LINENO: must dump only 1 DB at a time.
+Aborting (1).
+"
 esac
 
 drush sql-dump \

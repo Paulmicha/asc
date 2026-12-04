@@ -81,13 +81,27 @@ test_writer_bashrc_map_follows_the_plug() {
 }
 
 test_writer_rejects_a_plug_outside_the_allowlist() {
-  local home
+  local home rc=0 err=''
   home="$HOST_SHELL_ALIASES_TMP/badplug"
   mkdir -p "$home"
 
-  HOME="$home" asc/host/shell/write_aliases.sh '../outside'
-  assertFalse 'a path plug is rejected' "[[ $? -eq 0 ]]"
+  err="$(HOME="$home" asc/host/shell/write_aliases.sh '../outside' 2>&1 >/dev/null)" || rc=$?
+  assertEquals 'a path plug is rejected with status 1' 1 "$rc"
+  assertTrue 'rejected plug diagnostic' \
+    "[[ \"$err\" == *'Plug must be .bash_aliases, .bashrc, or .profile'* ]]"
   assertTrue 'no map was written for a rejected plug' "[[ ! -e '$home/../outside_asc' ]]"
+}
+
+##
+# Empty HOME is a fatal throw (bootstrapped writer).
+#
+test_writer_throws_when_home_missing() {
+  local rc=0 err=''
+
+  err="$(HOME='' asc/host/shell/write_aliases.sh 2>&1 >/dev/null)" || rc=$?
+  assertEquals 'missing HOME exits 1' 1 "$rc"
+  assertTrue 'missing HOME diagnostic' \
+    "[[ \"$err\" == *'HOME is unset or not a directory'* ]]"
 }
 
 # Not asc/instance/gacp.sh. A wrong PWD must not run this repo's gacp.

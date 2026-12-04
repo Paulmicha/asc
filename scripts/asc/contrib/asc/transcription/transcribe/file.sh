@@ -53,21 +53,15 @@ while [[ $# -gt 0 ]]; do
   esac
 done
 
-if [[ -z "$input_file" ]]; then
-  echo >&2
-  echo "Error in $BASH_SOURCE line $LINENO - missing input file." >&2
-  echo "Aborting (1)." >&2
-  echo >&2
-  exit 1
-fi
+[[ -z "$input_file" ]] && throw "
+Error in $BASH_SOURCE line $LINENO - missing input file.
+Aborting (1).
+"
 
-if [[ ! -f "$input_file" ]]; then
-  echo >&2
-  echo "Error in $BASH_SOURCE line $LINENO - file '$input_file' does not exist." >&2
-  echo "Aborting (2)." >&2
-  echo >&2
-  exit 2
-fi
+[[ ! -f "$input_file" ]] && CODE=2 throw "
+Error in $BASH_SOURCE line $LINENO - file '$input_file' does not exist.
+Aborting (2).
+"
 
 p_input_dir="$(dirname -- "$input_file")"
 stem_path="${input_file%.*}"
@@ -83,13 +77,10 @@ case "$input_file" in
       export wav_file
       hook_ms -s 'convert' -a 'to_wav' -v 'HOST_OS HOST_TYPE INSTANCE_TYPE'
     fi
-    if [[ ! -f "$wav_file" ]]; then
-      echo >&2
-      echo "Error in $BASH_SOURCE line $LINENO - failed to convert '$input_file' to '$wav_file'." >&2
-      echo "Aborting (3)." >&2
-      echo >&2
-      exit 3
-    fi
+    [[ ! -f "$wav_file" ]] && CODE=3 throw "
+Error in $BASH_SOURCE line $LINENO - failed to convert '$input_file' to '$wav_file'.
+Aborting (3).
+"
     ;;
 esac
 

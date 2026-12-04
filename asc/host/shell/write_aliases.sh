@@ -27,15 +27,11 @@
 
 . asc/bootstrap.sh
 
-if [[ -z "${HOME:-}" || ! -d "$HOME" ]]; then
-  echo "HOME is unset or not a directory. No map written." >&2
-  exit 1
-fi
+[[ -z "${HOME:-}" || ! -d "$HOME" ]] && throw \
+  "HOME is unset or not a directory. No map written."
 
-if [[ -z "$ASC_HOST_SHELL_ALIASES" ]]; then
-  echo "ASC_HOST_SHELL_ALIASES is empty. No map written." >&2
-  exit 1
-fi
+[[ -z "$ASC_HOST_SHELL_ALIASES" ]] && throw \
+  "ASC_HOST_SHELL_ALIASES is empty. No map written."
 
 p_shell_plug="$1"
 
@@ -47,8 +43,7 @@ case "$p_shell_plug" in
   .bash_aliases|.bashrc|.profile)
     ;;
   *)
-    echo "Plug must be .bash_aliases, .bashrc, or .profile (a file under \$HOME)." >&2
-    exit 1
+    throw "Plug must be .bash_aliases, .bashrc, or .profile (a file under \$HOME)."
     ;;
 esac
 
@@ -136,7 +131,7 @@ for short_alias in $ASC_HOST_SHELL_ALIASES; do
     matched=1
 
     if [[ "$script" == "asc/instance/${short_alias}.sh" ]]; then
-      echo "Adding $short_alias ($script) to ~/${p_shell_plug}_asc"
+      notice "Adding $short_alias ($script) to ~/${p_shell_plug}_asc"
       aliases_sh_buf+="alias ${short_alias}='closest_asc_docroot_exec ${script}'"$'\n'
       alias_n=$((alias_n + 1))
     else
@@ -150,15 +145,11 @@ for short_alias in $ASC_HOST_SHELL_ALIASES; do
   fi
 done
 
-if [[ "$alias_n" -eq 0 ]]; then
-  echo "No instance alias to write. Map left unchanged." >&2
-  exit 1
-fi
+[[ "$alias_n" -eq 0 ]] && throw \
+  "No instance alias to write. Map left unchanged."
 
-if ! printf '%s' "$aliases_sh_buf" > "$generated_aliases_path"; then
-  echo "Could not write $generated_aliases_path." >&2
-  exit 1
-fi
+printf '%s' "$aliases_sh_buf" > "$generated_aliases_path" || throw \
+  "Could not write $generated_aliases_path."
 
 # Write the source line into an existing plug, once. Never create the plug.
 # f_str_append_once treats "[" as a pattern, so the search is a fixed string.
@@ -171,15 +162,11 @@ else
 
   if ! grep -F -q -e "$needle" <<< "$haystack"; then
     if [[ -z "$haystack" ]]; then
-      if ! printf '%s\n' "$needle" > "$plug_path"; then
-        echo "Could not write $plug_path." >&2
-        exit 1
-      fi
+      printf '%s\n' "$needle" > "$plug_path" || throw \
+        "Could not write $plug_path."
     else
-      if ! printf '%s\n%s\n' "$haystack" "$needle" > "$plug_path"; then
-        echo "Could not write $plug_path." >&2
-        exit 1
-      fi
+      printf '%s\n%s\n' "$haystack" "$needle" > "$plug_path" || throw \
+        "Could not write $plug_path."
     fi
   fi
 fi

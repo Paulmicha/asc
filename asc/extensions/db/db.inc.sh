@@ -295,13 +295,10 @@ f_db_set() {
   hook -s 'asc' -a 'alias' -v 'STACK_VERSION PROVISION_USING'
 
   # Failsafe.
-  if [[ -z "$DB_NAME" ]]; then
-    echo >&2
-    echo "Error in f_db_set() - $BASH_SOURCE line $LINENO: DB_NAME is empty." >&2
-    echo "-> Aborting (1)." >&2
-    echo >&2
-    exit 1
-  fi
+  [[ -z "$DB_NAME" ]] && throw "
+Error in f_db_set() - $BASH_SOURCE line $LINENO: DB_NAME is empty.
+Aborting (1).
+"
 }
 
 ##

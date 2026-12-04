@@ -45,15 +45,11 @@ if [[ -n "$views_list" ]]; then
     -p "$DB_PORT" \
     -d "$DB_NAME" \
     -t \
-    --command "DROP VIEW IF EXISTS $views_list CASCADE"
+    --command "DROP VIEW IF EXISTS $views_list CASCADE" || throw "
+Error in $BASH_SOURCE line $LINENO: unable to clear views in $DB_DRIVER DB '$DB_NAME'.
+Aborting (1).
+"
 
-  if [[ $? -ne 0 ]]; then
-    echo >&2
-    echo "Error in $BASH_SOURCE line $LINENO: unable to clear views in $DB_DRIVER DB '$DB_NAME'." >&2
-    echo "-> Aborting (1)." >&2
-    echo >&2
-    exit 1
-  fi
 fi
 
 # 2. Clears tables.
@@ -72,13 +68,9 @@ if [[ -n "$views_list" ]]; then
     -p "$DB_PORT" \
     -d "$DB_NAME" \
     -t \
-    --command "DROP TABLE IF EXISTS $tables_list CASCADE"
+    --command "DROP TABLE IF EXISTS $tables_list CASCADE" || CODE=2 throw "
+Error in $BASH_SOURCE line $LINENO: unable to clear tables in $DB_DRIVER DB '$DB_NAME'.
+Aborting (2).
+"
 
-  if [[ $? -ne 0 ]]; then
-    echo >&2
-    echo "Error in $BASH_SOURCE line $LINENO: unable to clear tables in $DB_DRIVER DB '$DB_NAME'." >&2
-    echo "-> Aborting (2)." >&2
-    echo >&2
-    exit 2
-  fi
 fi

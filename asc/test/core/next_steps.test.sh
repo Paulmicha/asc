@@ -138,38 +138,53 @@ test_doc_next_steps_refuses_human_file() {
 test_doc_next_steps_docroot_rung() {
   local before
   local after
-  local human
+  local section
   local next_steps_plans_dir='docs/plans'
+  local agent_file="NEXT_STEPS.agent.${INSTANCE_TYPE}.md"
+  local human_file="NEXT_STEPS.${INSTANCE_TYPE}.md"
+  local human_staged=0
 
-  if [[ -z "${INSTANCE_TYPE:-}" ]]; then
-    INSTANCE_TYPE=core
-  fi
-  assertEquals 'next-steps lookup instance type is core.' 'core' "$INSTANCE_TYPE"
-  assertTrue 'human file is present.' "[ -f NEXT_STEPS.core.md ]"
-  before="$(md5sum NEXT_STEPS.core.md)"
-  f_doc_next_steps_write
-  assertEquals 'docroot write failed.' 0 "$?"
-  after="$(md5sum NEXT_STEPS.core.md)"
-  assertEquals 'writer must not modify NEXT_STEPS.core.md.' "$before" "$after"
+  assertTrue 'INSTANCE_TYPE is set for docroot variants.' "[ -n '${INSTANCE_TYPE:-}' ]"
+  assertTrue 'shipped human core specimen is present.' "[ -f NEXT_STEPS.core.md ]"
+  assertTrue 'shipped agent core specimen is present.' "[ -f NEXT_STEPS.agent.core.md ]"
 
-  human="$(f_doc_next_steps_test_section NEXT_STEPS.agent.core.md '## Sequential, after the row above')"
-  grep -q 'Optional: measure wrap vs action bootstrap cost' <<< "$human"
+  # Core specimen content is independent of the live INSTANCE_TYPE.
+  section="$(f_doc_next_steps_test_section NEXT_STEPS.agent.core.md '## Sequential, after the row above')"
+  grep -q 'Optional: measure wrap vs action bootstrap cost' <<< "$section"
   assertEquals 'optional after-chain row is still listed.' 0 "$?"
   grep -q 'orphan headings' NEXT_STEPS.agent.core.md
   assertEquals 'pdf historical text is not copied.' 1 "$?"
+
+  # Live write + confirm_rung need the human pair for this INSTANCE_TYPE.
+  if [[ ! -f "$human_file" ]]; then
+    cp -f NEXT_STEPS.core.md "$human_file" \
+      || fail "could not stage $human_file for live INSTANCE_TYPE"
+    human_staged=1
+  fi
+
+  before="$(md5sum "$human_file")"
+  f_doc_next_steps_write
+  assertEquals 'docroot write failed.' 0 "$?"
+  after="$(md5sum "$human_file")"
+  assertEquals "writer must not modify $human_file." "$before" "$after"
+  assertTrue "writer refreshed $agent_file." "[ -f '$agent_file' ]"
 
   next_steps_actor='agent'
   rm -f data/asc/cache/hook/*a-NEXT_STEPS*
   hook_dry_run_matches=''
   most_specific_match=''
   hook_ms 'dry-run' -s 'doc' -a 'NEXT_STEPS' -c 'md' -v 'next_steps_actor STACK_VERSION HOST_TYPE INSTANCE_TYPE' -r
-  assertEquals 'agent core variant wins rung 4.' 'NEXT_STEPS.agent.core.md' "$most_specific_match"
+  assertEquals "agent ${INSTANCE_TYPE} variant wins rung 4." "$agent_file" "$most_specific_match"
 
   rm -f data/asc/cache/hook/*a-NEXT_STEPS*
   hook_dry_run_matches=''
   most_specific_match=''
   hook_ms 'dry-run' -s 'doc' -a 'NEXT_STEPS' -c 'md' -v 'STACK_VERSION HOST_TYPE INSTANCE_TYPE' -r
-  assertEquals 'human core file wins without the agent variant.' 'NEXT_STEPS.core.md' "$most_specific_match"
+  assertEquals "human ${INSTANCE_TYPE} file wins without the agent variant." "$human_file" "$most_specific_match"
+
+  if [[ "$human_staged" -eq 1 ]]; then
+    rm -f "$human_file"
+  fi
 }
 
 test_doc_next_steps_defaults_to_plans() {
@@ -192,23 +207,16 @@ test_doc_next_steps_defaults_to_plans() {
 
 test_gates_yml_docroot_rung() {
   local parsed=''
+  local gates_file="gates.${INSTANCE_TYPE}.yml"
+  local gates_staged=0
 
+  assertTrue 'INSTANCE_TYPE is set for gates variants.' "[ -n '${INSTANCE_TYPE:-}' ]"
   assertTrue 'gates.core.yml is the core-instance registry.' "[ -f gates.core.yml ]"
   assertTrue 'SPECIMEN.gates.yml is the copy model.' "[ -s SPECIMEN.gates.yml ]"
   grep -q 'lazy-opt-inc-and-entry-point-extraction' SPECIMEN.gates.yml
   assertEquals 'specimen stays anonymized.' 1 "$?"
 
-  if [[ -z "${INSTANCE_TYPE:-}" ]]; then
-    INSTANCE_TYPE=core
-  fi
-  assertEquals 'gates lookup instance type is core.' 'core' "$INSTANCE_TYPE"
-
-  rm -f data/asc/cache/hook/*a-gates*
-  hook_dry_run_matches=''
-  most_specific_match=''
-  hook_ms 'dry-run' -s 'doc' -a 'gates' -c 'yml' -v 'STACK_VERSION HOST_TYPE INSTANCE_TYPE' -r
-  assertEquals 'gates.core.yml wins rung 4.' 'gates.core.yml' "$most_specific_match"
-
+  # Shipped core gates content (independent of the live INSTANCE_TYPE).
   f_yaml_parse 'gates.core.yml' 'gate_' 'parsed'
   grep -q 'lazy-opt-inc-and-entry-point-extraction' <<< "$parsed"
   assertEquals 'gates.core.yml parses and names the wrap-measure changelog.' 0 "$?"
@@ -224,6 +232,23 @@ test_gates_yml_docroot_rung() {
   assertEquals 'asc_extensions deprecation row is folded out of gates.core.yml.' 1 "$?"
   grep -q 'yml-structure' <<< "$parsed"
   assertEquals 'yml-structure discuss row stays listed.' 0 "$?"
+
+  # Live hook_ms selection follows INSTANCE_TYPE.
+  if [[ ! -f "$gates_file" ]]; then
+    cp -f gates.core.yml "$gates_file" \
+      || fail "could not stage $gates_file for live INSTANCE_TYPE"
+    gates_staged=1
+  fi
+
+  rm -f data/asc/cache/hook/*a-gates*
+  hook_dry_run_matches=''
+  most_specific_match=''
+  hook_ms 'dry-run' -s 'doc' -a 'gates' -c 'yml' -v 'STACK_VERSION HOST_TYPE INSTANCE_TYPE' -r
+  assertEquals "${gates_file} wins rung 4." "$gates_file" "$most_specific_match"
+
+  if [[ "$gates_staged" -eq 1 ]]; then
+    rm -f "$gates_file"
+  fi
 }
 
 . asc/vendor/shunit2/shunit2

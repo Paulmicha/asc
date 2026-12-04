@@ -100,7 +100,14 @@ shared coding guidance, and applicable anti-patterns through
 
 [Atomic Design](https://atomicdesign.bradfrost.com/chapter-2/) vocabulary must be reserved for front-end work, otherwise the overlap would turn the prose in some projects too hard to follow (the *Go* game and internet *domain names squatting* analogies come with a disambiguation price), so we need our own designations of a similar pattern for thinking about and talking about "standard parts" of projects using ASC.
 
-ASC core already ships special low-level (high-genericity) function names like hook(), global(), str(), tpl(), gen(), doc(), throw(), notice(), commit(), push(), fork(), etc.
+ASC core already ships special low-level (high-genericity) function names like hook(), global(), str(), tpl(), gen(), doc(), error(), throw(), notice(), commit(), push(), fork(), etc.
+
+`error()` dispatches instance pre/main/post error hooks and returns the effective
+`CODE`; `throw()` calls it and exits with that status. The default `printf`
+handler writes to stderr. Handle `error()`'s nonzero status explicitly when
+the caller needs to clean up or propagate it. Hook settings are mutable and
+exported, so localize them in the caller when needed. Custom instance throw hooks
+must be migrated to error hook names to be selected by this dispatcher.
 
 By comparison with *Atomic Design*, this is roughly how ASC organizes and thinks about projects :
 
@@ -371,6 +378,7 @@ asc/                                      ← [$subject/$action ext.point] ASC c
     tree/
       write.sh
     $git_operation.sh
+    error.printf.hook.sh
     init.sh
     list_extensions.sh
     notice.echo.hook.sh

@@ -15,12 +15,9 @@ case "$ASC_APACHE_INIT_VHOST" in true)
     # See https://askubuntu.com/a/192062
     sudo f_apache_write_vhost_conf
   fi
-  if [[ $? -ne 0 ]]; then
-    echo >&2
-    echo "Error in $BASH_SOURCE line $LINENO: unable to write Apache VHost for '$INSTANCE_DOMAIN'." >&2
-    echo "Is $USER properly configured for sudo ?" >&2
-    echo "-> Aborting (1)." >&2
-    echo >&2
-    exit 1
-  fi
+  [[ $? -ne 0 ]] && throw "
+Error in $BASH_SOURCE line $LINENO: unable to write Apache VHost for '$INSTANCE_DOMAIN'.
+Is $USER properly configured for sudo ?
+Aborting (1).
+"
 esac

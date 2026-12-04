@@ -20,23 +20,17 @@ fi
 
 db_dump_file="$1"
 
-if [[ -z "$db_dump_file" || ! -f "$db_dump_file" ]]; then
-  echo >&2
-  echo "Error in $BASH_SOURCE line $LINENO: arg 1 (dump file path) missing or inexisting." >&2
-  echo "  -> Aborting (1)." >&2
-  echo >&2
-  exit 1
-fi
+[[ -z "$db_dump_file" || ! -f "$db_dump_file" ]] && throw "
+Error in $BASH_SOURCE line $LINENO: arg 1 (dump file path) missing or inexisting.
+Aborting (1).
+"
 
 table_to_skip="$2"
 
-if [[ -z "$table_to_skip" ]]; then
-  echo >&2
-  echo "Error in $BASH_SOURCE line $LINENO: arg 2 (DB table to skip) missing." >&2
-  echo "  -> Aborting (2)." >&2
-  echo >&2
-  exit 2
-fi
+[[ -z "$table_to_skip" ]] && CODE=2 throw "
+Error in $BASH_SOURCE line $LINENO: arg 2 (DB table to skip) missing.
+Aborting (2).
+"
 
 db_dump_dir="${db_dump_file%/${db_dump_file##*/}}"
 db_dump_file_name="${db_dump_file##*/}"
@@ -52,11 +46,10 @@ reduced_dump="${db_dump_dir}/$reduced_dump_file_name"
 # echo "reduced_dump = $reduced_dump"
 # exit
 
-if [[ -f "$reduced_dump" ]]; then
-  echo "The reduced_dump $reduced_dump already exists."
-  echo "Aborting."
-  exit
-fi
+[[ -f "$reduced_dump" ]] && throw "
+The reduced_dump $reduced_dump already exists.
+Aborting (1).
+"
 
 # Query file may or may not be an archive. If it is, uncompress it.
 extracted_file=''
@@ -86,14 +79,11 @@ else
   echo "  db_dump_file = $db_dump_file"
 fi
 
-if [[ ! -f "$db_dump_file" ]]; then
-  echo >&2
-  echo "Error in $BASH_SOURCE line $LINENO: missing uncompressed dump file :" >&2
-  echo "  $db_dump_file" >&2
-  echo "  -> Aborting (3)." >&2
-  echo >&2
-  exit 3
-fi
+[[ ! -f "$db_dump_file" ]] && CODE=3 throw "
+Error in $BASH_SOURCE line $LINENO: missing uncompressed dump file :
+  $db_dump_file
+Aborting (3).
+"
 
 # Implementations MUST use var $db_dump_file as input path (source file).
 #
@@ -118,23 +108,18 @@ awk -v t="$table_to_skip" '
   { print }
 ' "$db_dump_file" > "$reduced_dump"
 
-if [[ ! -f "$reduced_dump" ]]; then
-  echo >&2
-  echo "Error in $BASH_SOURCE line $LINENO: failed to create reduced dump file :" >&2
-  echo "  $reduced_dump" >&2
-  echo "  -> Aborting (4)." >&2
-  echo >&2
-  exit 4
-fi
+[[ ! -f "$reduced_dump" ]] && CODE=4 throw "
+Error in $BASH_SOURCE line $LINENO: failed to create reduced dump file :
+  $reduced_dump
+Aborting (4).
+"
 
 if [[ -f "$extracted_file" && -f "$compressed_file" ]]; then
   # Rename old compressed dump (to keep as archive).
   mv "$compressed_file" "${db_dump_dir}/${db_dump_file_name}.before-reduce.sql.gz"
 
   # Compress & remove uncompressed dump file (gzip, not tar: restores use gunzip).
-  f_fs_compress "$reduced_dump" "$db_dump_dir" 'gz'
-
-  if [[ $? -ne 0 ]]; then
+  if ! f_fs_compress "$reduced_dump" "$db_dump_dir" 'gz'; then
     if [[ -f "${db_dump_dir}/${db_dump_file_name}.before-reduce.sql.gz" ]]; then
       mv "${db_dump_dir}/${db_dump_file_name}.before-reduce.sql.gz" "$compressed_file"
     fi
@@ -147,11 +132,10 @@ if [[ -f "$extracted_file" && -f "$compressed_file" ]]; then
       rm -f "$reduced_dump_file_name"
     fi
 
-    echo >&2
-    echo "Error in $BASH_SOURCE line $LINENO: failed to compress dump file '$db_dump_file'." >&2
-    echo "-> Aborting (5)." >&2
-    echo >&2
-    exit 5
+    CODE=5 throw "
+Error in $BASH_SOURCE line $LINENO: failed to compress dump file '$db_dump_file'.
+Aborting (5).
+"
   fi
 
   rm "$reduced_dump"

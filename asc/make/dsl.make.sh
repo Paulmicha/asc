@@ -21,20 +21,20 @@
 
 . asc/bootstrap.sh
 
-[[ ! -v E ]] && throw << TXT
-  Error in $BASH_SOURCE line $LINENO: E is unset.
+[[ ! -v E ]] && throw "
+Error in $BASH_SOURCE line $LINENO: E is unset.
 
-  Pass the DSL expression or *.dsl.txt path through the environment,
-  not as a Make goal :
-    E='slug(foobar)' make dsl
-    E='path/to/prog.dsl.txt' make dsl
+Pass the DSL expression or *.dsl.txt path through the environment,
+not as a Make goal :
+  E='slug(foobar)' make dsl
+  E='path/to/prog.dsl.txt' make dsl
 
-  For caller argv bindings, use the direct script :
-    asc/dsl.sh 'slug(p1)' -- 'Foo Bar'
-    asc/dsl.sh path/to/prog.dsl.txt -- 'Foo Bar'
+For caller argv bindings, use the direct script :
+  asc/dsl.sh 'slug(p1)' -- 'Foo Bar'
+  asc/dsl.sh path/to/prog.dsl.txt -- 'Foo Bar'
 
-  -> Aborting (1).
-TXT
+-> Aborting (1).
+"
 
 asc/dsl.sh "$E"
 exit $?

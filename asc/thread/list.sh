@@ -12,7 +12,7 @@
 . asc/bootstrap.sh
 
 if [[ ! -d data/threads ]]; then
-  echo "No threads directory (data/threads)."
+  notice "No threads directory (data/threads)."
 
   exit 0
 fi
@@ -21,7 +21,7 @@ shopt -s nullglob
 yml_files_arr=(data/threads/*.yml)
 
 if [[ ${#yml_files_arr[@]} -eq 0 ]]; then
-  echo "No thread YAML files in data/threads."
+  notice "No thread YAML files in data/threads."
 
   exit 0
 fi

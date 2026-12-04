@@ -33,12 +33,8 @@
 # So we need Docker compose paths conversion.
 # -> use a dedicated (more specific) hook implementation :
 # @see asc/extensions/drush/db/exec.drush.compose.hook.sh
-drush sql:query --file="$db_dump_file"
+drush sql:query --file="$db_dump_file" || throw "
+Error in $BASH_SOURCE line $LINENO: unable to exec the queries in file '$db_dump_file' into $DB_DRIVER DB '$DB_NAME'.
+Aborting (1).
+"
 
-if [[ $? -ne 0 ]]; then
-  echo >&2
-  echo "Error in $BASH_SOURCE line $LINENO: unable to exec the queries in file '$db_dump_file' into $DB_DRIVER DB '$DB_NAME'." >&2
-  echo "-> Aborting (1)." >&2
-  echo >&2
-  exit 1
-fi

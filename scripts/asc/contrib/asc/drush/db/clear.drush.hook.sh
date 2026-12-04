@@ -25,12 +25,8 @@
 #   asc/extensions/db/db/clear.sh
 #
 
-drush sql-drop -y
+drush sql-drop -y || throw "
+Error in $BASH_SOURCE line $LINENO: unable to clear existing data in $DB_DRIVER DB '$DB_NAME'.
+Aborting (1).
+"
 
-if [[ $? -ne 0 ]]; then
-  echo >&2
-  echo "Error in $BASH_SOURCE line $LINENO: unable to clear existing data in $DB_DRIVER DB '$DB_NAME'." >&2
-  echo "-> Aborting (1)." >&2
-  echo >&2
-  exit 1
-fi

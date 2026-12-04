@@ -11,13 +11,30 @@
 #
 # Exceptions :
 # - throw
+# - error
 # - notice
 # - i_am_su
 # - wait_for
 #
 
 ##
-# ASC "exceptions" handling. Exits immediately.
+# ASC "exceptions" handling. Dispatches instance 'error' hooks, then exits.
+#
+# @see error()
+# @see asc/instance/throw.sh
+#
+# @example
+#   # Defaults to : printf '%s\n' "Hello world" >&2 ; exit 1
+#   # @see asc/instance/error.printf.hook.sh
+#   throw "Hello world"
+#
+throw() {
+  error "$@"
+  exit $?
+}
+
+##
+# Triggers the 'error' hook suite.
 #
 # Mutable scoped env vars :
 #
@@ -27,49 +44,53 @@
 # @var LV : String : log level.
 #   Defaults to 'error'.
 #
-# @var CODE : Integer : exit code.
-#   Defaults to 1.
+# @var CODE : Integer : exit or return status.
+#   Defaults to 1. After hooks, must be an integer in 1..255; invalid or zero
+#   values fail closed with a stderr diagnostic and status 2.
 #
 # @var HANDLER : String : arbitrary hook variant variable to differenciate how
 #   to record (or not) the "exception".
-#   Defaults to 'echo'.
+#   Defaults to 'printf'.
 #
 # @var VARIANTS : String : space-separated hooks variants' variable names.
 #   Defaults to 'LV HANDLER HOST_TYPE'.
 #
-# The 'throw' action triggers a 'pre'-prefixed hook before triggering the
-# normal (unprefixed) hook. Same after ('post'-prefixed hook).
-#
 # To list all the possible paths that can be used among which existing files_arr
 # will be sourced when the hook is triggered, run (in this order) :
-# $ make hook-debug s:instance p:pre a:throw v:LV HANDLER HOST_TYPE
-# $ make hook-debug s:instance a:throw v:LV HANDLER HOST_TYPE
-# $ make hook-debug s:instance p:post a:throw v:LV HANDLER HOST_TYPE
-#
-# @see asc/instance/throw.sh
+# $ make hook-debug s:instance p:pre a:error v:LV HANDLER HOST_TYPE
+# $ make hook-debug s:instance a:error v:LV HANDLER HOST_TYPE
+# $ make hook-debug s:instance p:post a:error v:LV HANDLER HOST_TYPE
 #
 # @example
-#   # Defaults to : echo "Hello world" >&2 ; exit 1
-#   # @see asc/instance/throw.echo.hook.sh
-#   throw "Hello world"
+#   # Defaults to : printf '%s\n' "Hello world" >&2
+#   # @see asc/instance/error.printf.hook.sh
+#   path/to/foobar.sh || { error "Hello world" || return $?; }
+#   path/to/foobar.sh || throw "Hello world"
+#   path/to/foobar.sh || CODE=3 throw "Hello world"
 #
-throw() {
+function error() {
   export ARGS="$@"
 
   export LV="${LV:-error}"
   export CODE=${CODE:-1}
-  export HANDLER="${HANDLER:-echo}"
+  export HANDLER="${HANDLER:-printf}"
   export VARIANTS="${VARIANTS:-LV HANDLER HOST_TYPE}"
 
-  hook -s 'instance' -p 'pre' -a 'throw' -v "$VARIANTS"
-  hook -s 'instance' -a 'throw' -v "$VARIANTS"
-  hook -s 'instance' -p 'post' -a 'throw' -v "$VARIANTS"
+  hook -s 'instance' -p 'pre' -a 'error' -v "$VARIANTS"
+  hook -s 'instance' -a 'error' -v "$VARIANTS"
+  hook -s 'instance' -p 'post' -a 'error' -v "$VARIANTS"
 
-  exit $CODE
+  # Hooks may mutate CODE; fail closed on zero or non-status values.
+  if ! [[ "$CODE" =~ ^[1-9][0-9]*$ ]] || (( CODE > 255 )); then
+    printf '%s\n' "Error in throw(): invalid or zero CODE '$CODE' (expected 1-255)." >&2
+    CODE=2
+  fi
+
+  return $CODE
 }
 
 ##
-# Same as throw() but does not exit.
+# Dispatches notice hooks and returns their final status.
 #
 # Call-local env vars (do not leak to the caller after return). Caller values
 # still override defaults for the duration of this call :

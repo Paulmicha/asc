@@ -43,7 +43,19 @@
 #   E='path/to/prog.dsl.txt' make dsl
 #
 
-.PHONY: init init-debug setup hook hook-debug globals-lp debug ds
+.PHONY: init init-debug setup hook hook-debug globals-lp debug dsl
+
+# `make dsl` must be the only goal. Companion goals (including `debug`) still run
+# their own recipes and would see `dsl` as a reserved MAKECMDGOALS value. Stray
+# expression goals are refused here so they cannot be interpolated as shell.
+# @see docs/specs/asc/dsl.md
+# @see docs/plans/2026/09/22-make-ds.md
+ifneq ($(filter dsl,$(MAKECMDGOALS)),)
+  asc_dsl_other_goals := $(filter-out dsl,$(MAKECMDGOALS))
+  ifneq ($(asc_dsl_other_goals),)
+    $(error make dsl: do not combine with other Make goals (refusing: $(asc_dsl_other_goals)). Use: E='<expression>' make dsl)
+  endif
+endif
 
 init:
 	@ asc/make/call_wrap.make.sh asc/instance/init.sh $(MAKECMDGOALS)

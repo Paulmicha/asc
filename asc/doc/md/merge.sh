@@ -41,10 +41,6 @@ p_force=0
 p_folder=''
 p_out=''
 
-u_md_merge_usage() {
-  echo "Usage: asc/doc/md/merge.sh [--force] <folder> [output.md]" >&2
-}
-
 while [[ $# -gt 0 ]]; do
   case "$1" in
     --force)
@@ -52,9 +48,8 @@ while [[ $# -gt 0 ]]; do
       shift
       ;;
     -*)
-      echo "Unknown option: $1" >&2
-      u_md_merge_usage
-      exit 1
+      throw "Unknown option: $1
+Usage: asc/doc/md/merge.sh [--force] <folder> [output.md]"
       ;;
     *)
       if [[ -z "$p_folder" ]]; then
@@ -62,27 +57,21 @@ while [[ $# -gt 0 ]]; do
       elif [[ -z "$p_out" ]]; then
         p_out="$1"
       else
-        echo "Unexpected extra argument: $1" >&2
-        u_md_merge_usage
-        exit 1
+        throw "Unexpected extra argument: $1
+Usage: asc/doc/md/merge.sh [--force] <folder> [output.md]"
       fi
       shift
       ;;
   esac
 done
 
-if [[ -z "$p_folder" ]]; then
-  u_md_merge_usage
-  exit 1
-fi
+[[ -z "$p_folder" ]] && throw \
+  "Usage: asc/doc/md/merge.sh [--force] <folder> [output.md]"
 
 p_folder="${p_folder#./}"
 p_folder="${p_folder%/}"
 
-if [[ ! -d "$p_folder" ]]; then
-  echo "Not a directory: $p_folder" >&2
-  exit 1
-fi
+[[ -d "$p_folder" ]] || throw "Not a directory: $p_folder"
 
 folder_base="$(basename -- "$p_folder")"
 folder_parent="$(dirname -- "$p_folder")"
@@ -104,8 +93,7 @@ mkdir -p -- "$out_dir"
 out_abs="$(cd -- "$out_dir" && pwd)/${out_base}"
 
 if [[ -e "$p_out" ]] && [[ "$p_force" -eq 0 ]]; then
-  echo "Output exists (pass --force to overwrite): $p_out" >&2
-  exit 1
+  throw "Output exists (pass --force to overwrite): $p_out"
 fi
 
 mapfile -t src_files < <(
@@ -121,10 +109,8 @@ mapfile -t src_files < <(
       done
 )
 
-if [[ ${#src_files[@]} -eq 0 ]]; then
-  echo "No *.md files to merge in: $p_folder" >&2
-  exit 1
-fi
+[[ ${#src_files[@]} -eq 0 ]] && throw \
+  "No *.md files to merge in: $p_folder"
 
 # Fence-aware ATX heading bump (+1, no clamp). Portable awk (mawk/gawk).
 u_md_bump_headings() {
@@ -237,4 +223,4 @@ mv -f -- "$tmp_out" "$p_out"
 trap - EXIT
 rm -f -- "$tmp_body"
 
-echo "Merged ${#src_files[@]} file(s) -> $p_out"
+notice "Merged ${#src_files[@]} file(s) -> $p_out"

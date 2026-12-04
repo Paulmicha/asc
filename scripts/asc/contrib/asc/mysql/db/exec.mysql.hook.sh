@@ -36,22 +36,20 @@ if file -b "$db_dump_file" 2>/dev/null | grep -q 'tar archive'; then
 
   if [[ $? -ne 0 ]]; then
     rm -rf "$dump_tar_extract_dir"
-    echo >&2
-    echo "Error in $BASH_SOURCE line $LINENO: failed to extract tar archive '$db_dump_file'." >&2
-    echo "-> Aborting (1)." >&2
-    echo >&2
-    exit 1
+    throw "
+Error in $BASH_SOURCE line $LINENO: failed to extract tar archive '$db_dump_file'.
+Aborting (1).
+"
   fi
 
   f_fs_file_list "$dump_tar_extract_dir"
 
   if [[ ${#file_list_arr[@]} -ne 1 ]]; then
     rm -rf "$dump_tar_extract_dir"
-    echo >&2
-    echo "Error in $BASH_SOURCE line $LINENO: expected a single file in tar archive '$db_dump_file'." >&2
-    echo "-> Aborting (2)." >&2
-    echo >&2
-    exit 2
+    CODE=2 throw "
+Error in $BASH_SOURCE line $LINENO: expected a single file in tar archive '$db_dump_file'.
+Aborting (2).
+"
   fi
 
   mv "${dump_tar_extract_dir}/${file_list_arr[0]}" "$db_dump_file"
@@ -121,13 +119,10 @@ if [[ $? -ne 0 ]]; then
   esac
 
   # Fail if workaround didn't work.
-  if [[ $? -ne 0 ]]; then
-    echo >&2
-    echo "Error in $BASH_SOURCE line $LINENO: unable to exec the queries in file '$db_dump_file' into $DB_DRIVER DB '$DB_NAME'." >&2
-    echo "-> Aborting (2)." >&2
-    echo >&2
-    exit 2
-  fi
+  [[ $? -ne 0 ]] && CODE=2 throw "
+Error in $BASH_SOURCE line $LINENO: unable to exec the queries in file '$db_dump_file' into $DB_DRIVER DB '$DB_NAME'.
+Aborting (2).
+"
 
   echo "Retry without --binary-mode : done."
 fi

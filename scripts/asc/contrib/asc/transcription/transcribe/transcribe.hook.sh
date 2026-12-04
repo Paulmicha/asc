@@ -40,20 +40,17 @@ if [[ -n "${p_targets:-}" ]]; then
     most_specific_match=''
     hook_ms 'dry-run' -a 'transcribe' -c 'py' -v 'HOST_OS HOST_TYPE INSTANCE_TYPE' -t
 
-    if [[ ! -f "$most_specific_match" ]]; then
-      echo >&2
-      echo "Error in $BASH_SOURCE line $LINENO - no implementation match :" >&2
-      echo >&2
-      echo "  hook_ms 'dry-run' -a 'transcribe' -c 'py' -v 'HOST_OS HOST_TYPE INSTANCE_TYPE' -t" >&2
-      echo >&2
-      echo "    HOST_OS = '$HOST_OS'" >&2
-      echo "    HOST_TYPE = '$HOST_TYPE'" >&2
-      echo "    INSTANCE_TYPE = '$INSTANCE_TYPE'" >&2
-      echo >&2
-      echo "Aborting (4)." >&2
-      echo >&2
-      exit 4
-    fi
+    [[ ! -f "$most_specific_match" ]] && CODE=4 throw "
+Error in $BASH_SOURCE line $LINENO - no implementation match :
+
+  hook_ms 'dry-run' -a 'transcribe' -c 'py' -v 'HOST_OS HOST_TYPE INSTANCE_TYPE' -t
+
+    HOST_OS = '$HOST_OS'
+    HOST_TYPE = '$HOST_TYPE'
+    INSTANCE_TYPE = '$INSTANCE_TYPE'
+
+Aborting (4).
+"
 
     if [[ -z "$p_output_lang" ]]; then
       python "$most_specific_match" "$file"
@@ -61,14 +58,11 @@ if [[ -n "${p_targets:-}" ]]; then
       python "$most_specific_match" "$file" --output-lang "$p_output_lang"
     fi
 
-    if [[ $? -ne 0 ]]; then
-      echo >&2
-      echo "Error in $BASH_SOURCE line $LINENO - non-zero status returned by :" >&2
-      echo "  python '$most_specific_match' '$file'" >&2
-      echo "Aborting (5)." >&2
-      echo >&2
-      exit 5
-    fi
+    [[ $? -ne 0 ]] && CODE=5 throw "
+Error in $BASH_SOURCE line $LINENO - non-zero status returned by :
+  python '$most_specific_match' '$file'
+Aborting (5).
+"
 
     if [[ -f "$existing_txt" ]]; then
       cat "$existing_txt" >> "$agregated_txt"
@@ -97,20 +91,17 @@ do
   most_specific_match=''
   hook_ms 'dry-run' -a 'transcribe' -c 'py' -v 'HOST_OS HOST_TYPE INSTANCE_TYPE' -t
 
-  if [[ ! -f "$most_specific_match" ]]; then
-    echo >&2
-    echo "Error in $BASH_SOURCE line $LINENO - no implementation match :" >&2
-    echo >&2
-    echo "  hook_ms 'dry-run' -a 'transcribe' -c 'py' -v 'HOST_OS HOST_TYPE INSTANCE_TYPE' -t" >&2
-    echo >&2
-    echo "    HOST_OS = '$HOST_OS'" >&2
-    echo "    HOST_TYPE = '$HOST_TYPE'" >&2
-    echo "    INSTANCE_TYPE = '$INSTANCE_TYPE'" >&2
-    echo >&2
-    echo "Aborting (4)." >&2
-    echo >&2
-    exit 4
-  fi
+  [[ ! -f "$most_specific_match" ]] && CODE=4 throw "
+Error in $BASH_SOURCE line $LINENO - no implementation match :
+
+  hook_ms 'dry-run' -a 'transcribe' -c 'py' -v 'HOST_OS HOST_TYPE INSTANCE_TYPE' -t
+
+    HOST_OS = '$HOST_OS'
+    HOST_TYPE = '$HOST_TYPE'
+    INSTANCE_TYPE = '$INSTANCE_TYPE'
+
+Aborting (4).
+"
 
   if [[ -z "$p_output_lang" ]]; then
     python "$most_specific_match" "$file"
@@ -118,14 +109,11 @@ do
     python "$most_specific_match" "$file" --output-lang "$p_output_lang"
   fi
 
-  if [[ $? -ne 0 ]]; then
-    echo >&2
-    echo "Error in $BASH_SOURCE line $LINENO - non-zero status returned by :" >&2
-    echo "  python '$most_specific_match' '$file'" >&2
-    echo "Aborting (5)." >&2
-    echo >&2
-    exit 5
-  fi
+  [[ $? -ne 0 ]] && CODE=5 throw "
+Error in $BASH_SOURCE line $LINENO - non-zero status returned by :
+  python '$most_specific_match' '$file'
+Aborting (5).
+"
 
   if [[ -f "$existing_txt" ]]; then
     cat "$existing_txt" >> "$agregated_txt"

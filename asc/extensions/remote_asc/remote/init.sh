@@ -25,13 +25,10 @@ shift
 
 f_remote_instance_load "$remote_id" || exit $?
 
-if [[ -z "$REMOTE_INSTANCE_SSH_CONNECT_CMD" ]]; then
-  echo >&2
-  echo "Error in f_remote_exec_wrapper() - $BASH_SOURCE line $LINENO: no conf found for remote id '$remote_id'." >&2
-  echo "-> Aborting (1)." >&2
-  echo >&2
-  exit 1
-fi
+[[ -z "$REMOTE_INSTANCE_SSH_CONNECT_CMD" ]] && throw "
+Error in f_remote_exec_wrapper() - $BASH_SOURCE line $LINENO: no conf found for remote id '$remote_id'.
+Aborting (1).
+"
 
 # If the remote instance was already initialized :
 # - make sure it is up to date (git pull)

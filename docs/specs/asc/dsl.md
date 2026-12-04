@@ -126,7 +126,7 @@ asc/dsl.sh <expression> [-- <caller-arg>...]
 
 `f_asc_dsl` parses the complete expression and resolves its static call names
 before running any branch. Invalid syntax, unsupported syntax, or unknown
-calls `throw()` (stderr diagnostic via the instance throw hook, then exit)
+calls `throw()` (stderr diagnostic via the instance error hook, then exit)
 before execution begins. Values needed only by a branch are resolved when that
 branch runs.
 

@@ -20,46 +20,31 @@
 
 p_md=''
 
-u_md_toc_usage() {
-  echo "Usage: asc/doc/md/toc.sh <file.md>" >&2
-}
-
 while [[ $# -gt 0 ]]; do
   case "$1" in
     -*)
-      echo "Unknown option: $1" >&2
-      u_md_toc_usage
-      exit 1
+      throw "Unknown option: $1
+Usage: asc/doc/md/toc.sh <file.md>"
       ;;
     *)
       if [[ -z "$p_md" ]]; then
         p_md="$1"
       else
-        echo "Unexpected extra argument: $1" >&2
-        u_md_toc_usage
-        exit 1
+        throw "Unexpected extra argument: $1
+Usage: asc/doc/md/toc.sh <file.md>"
       fi
       shift
       ;;
   esac
 done
 
-if [[ -z "$p_md" ]]; then
-  u_md_toc_usage
-  exit 1
-fi
+[[ -z "$p_md" ]] && throw "Usage: asc/doc/md/toc.sh <file.md>"
 
 p_md="${p_md#./}"
 
-if [[ ! -f "$p_md" ]]; then
-  echo "File not found: $p_md" >&2
-  exit 1
-fi
+[[ -f "$p_md" ]] || throw "File not found: $p_md"
 
-if [[ "${p_md##*.}" != 'md' ]]; then
-  echo "Expected a .md file: $p_md" >&2
-  exit 1
-fi
+[[ "${p_md##*.}" == 'md' ]] || throw "Expected a .md file: $p_md"
 
 # Emit "level<TAB>title" for each ATX heading outside fences and <nav>.
 # Same fence rules as asc/doc/md/merge.sh. Skip H1 and "Table of contents".
@@ -199,12 +184,11 @@ if [[ "$awk_rc" -ne 0 ]]; then
   if [[ "$readme_base" == 'readme.md' ]]; then
     exit 0
   fi
-  echo "No <nav> ... </nav> block found in: $p_md" >&2
-  exit 1
+  throw "No <nav> ... </nav> block found in: $p_md"
 fi
 
 mv -f -- "$tmp_out" "$p_md"
 trap - EXIT
 rm -f -- "$tmp_toc"
 
-echo "Updated TOC in $p_md"
+notice "Updated TOC in $p_md"

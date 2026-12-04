@@ -1,6 +1,6 @@
 # NEXT_STEPS.agent
 
-Generated 2026-11-30 by `asc/doc/next_steps.sh`. Project-docroot hook data, rung 4, same lookup model as `env.yml`. Dry-run returns this path; the file is not sourced.
+Generated 2026-12-04 by `asc/doc/next_steps.sh`. Project-docroot hook data, rung 4, same lookup model as `env.yml`. Dry-run returns this path; the file is not sourced.
 
 ```sh
 next_steps_actor=agent
@@ -37,20 +37,20 @@ Status:
 - [ ] Update the spec with the behavior demonstrated by the tests and
 
 
-### 3. `docs/plans/2026/09/22-make-generate-string.md`
-
-Status: superseded
-
-- [ ] Make `test_generate_from_temlate` assert the table above and run that test file.
-
-
-### 4. `docs/plans/2026/09/22-make-generate.md`
+### 3. `docs/plans/2026/09/22-make-generate.md`
 
 Status: superseded
 
 - [ ] Confirm `make generate` renders templates, and `template/hydrate.sh` stays a stub.
 - [ ] Confirm the string slice is print-only, as in the child plan.
 - [ ] Leave directory mode and `<asc-if>` unwritten until the string slice has a passing test.
+
+
+### 4. `docs/plans/2026/09/22-make-generate-string.md`
+
+Status: superseded
+
+- [ ] Make `test_generate_from_temlate` assert the table above and run that test file.
 
 
 ### 5. `docs/plans/2026/09/30-asc-guidance-as-project-skills.md`
@@ -171,23 +171,82 @@ Status:
 - [ ] **Mother checks (must all pass):**
 
 
-### 9. `docs/plans/2026/11/30-shell-conditions-and-errors.md`
+### 9. `docs/plans/2026/11/30-core-doc-dump-stub-regressions.md`
 
 Status: 
 
-- [ ] Recheck the installer against the execution baseline. If the regression is still present, review the previous status and diagnostic contracts and the two copy postconditions. Cover a valid target, a nonexistent target, command failures, and a copy that reports success without creating the required file or directory. Keep unrelated installer changes outside the repair.
-- [ ] Record the revision and any local changes. Start with `git ls-files -z -- asc scripts/asc`, read the NUL-delimited paths, and inspect shell shebangs and source references as well as `.sh` suffixes. Use the active action and hook inventories to trace dispatch in each test fixture. Keep disabled extensions in the source inventory.
-- [ ] Search for guards, `$?` checks, `exit`, `return`, diagnostics and `throw`, then review each in-scope source. For a candidate, trace direct callers, Make and hook dispatch, and any documented or observed external contract. Record the relevant bootstrap state, status, output, cleanup and postconditions, plus the existing verification entry point or a specific coverage gap. Retain ambiguous cases with the reason.
-- [ ] Group the inventory by script owner and dependency. Keep installer and bootstrap work distinct from leaf actions. Review the affected tests and templates with their owning slice. Use a local sidecar under `data/tmp/` for the detailed inventory after confirming ignore rules. Record decisions, deferred work and links to test evidence in this plan.
-- [ ] Select one bootstrapped leaf action with an eligible guard or failure path, an existing focused suite, and a disposable fixture. Prefer a local operation with controllable inputs and failure injection. Record the exact action, test command and fixture before editing.
-- [ ] Run the focused suite and capture baseline results for the affected paths. Add coverage in the owning suite where an affected contract lacks it. Record any confirmed baseline defect separately and review its intended behavior before changing it.
-- [ ] Make the smallest eligible rewrite. Run `bash -n` on the edited scripts and rerun the same focused tests. Compare status, output and side effects against the baseline, including any failure injection. Review the diff against the applicable templates and anti-patterns before expanding the rollout.
-- [ ] Repeat the pilot checks for each reviewed slice. For bootstrap and autoload changes, exercise cold and initialized runs and any affected optional include or hook variant. Check that relevant `@return` documentation still describes the caller contract. Record retained cases and the reasons.
-- [ ] Capture each suite's exit status and actual assertions. In shUnit2, setup guards that prevent assertions must record a failure with `fail`. Treat an empty, skipped or undiscovered suite as missing coverage for the affected path. Record commands, configuration and executed cases.
-- [ ] Re-enumerate in-scope sources and reconcile every candidate with the inventory. Record eligible changes completed, deliberate retentions and approved follow-up repairs. Review diffs against applicable templates and anti-patterns and verify the tracked changes are limited to the reviewed source, tests and documentation.
+- [ ] **1.1** Failing tests: cold miss — last body fails, cache write succeeds, `hook` must return nonzero; warm hit — same aggregation; two bodies — first fails second succeeds → nonzero (first failure); first succeeds second fails → nonzero.
+- [ ] **1.2** Implement aggregation for hook bodies; warm-cache contents mirror it; cache write does not clobber return status.
+- [ ] **1.3** Focused hook suite PASS.
+- [ ] **2.1** Failing tests: trailing format with dry-run match; explicit entry `EXT` blocks consumption; no-match leaves argv; `"export to" pdf` vs `"export to pdf"`; spaces; empty argv elements; format token removed; **two `doc()` calls in one shell** (first `pdf`, second default `txt`).
+- [ ] **2.2** Implement selection + `DOC_ARGV` + compatibility `ARGS` + EXT snapshot/restore.
+- [ ] **2.3** Rename hooks to `asc/doc/{txt,pdf,dsl}.hook.sh`; forward `"${DOC_ARGV[@]}"`.
+- [ ] **2.4** Fix examples to `asc/instance/doc.sh`.
+- [ ] **2.5** Focused suite PASS.
+- [ ] **3.1** Failing tests for the precedence table with **cold and warm** caches and **multiple** pre/post implementations.
+- [ ] **3.2** Wire `doc()` stages to aggregated `hook` / `hook_ms` statuses; format failure still runs post; return format status preferentially.
+- [ ] **3.3** Make entry point: nonzero when stub exporter fails (exact code may differ).
+- [ ] **5.1** Per-action: Make + direct entry points currently exit 0 → expect nonzero + message after fix.
+- [ ] **5.2** Implement fail-closed stub bodies.
+- [ ] **5.3** Apply Design C decision (omit from DSL **or** fail-fast/worst-status wrapper).
+- [ ] **5.4** Integration fixture: remaining sync steps + **final status** when stubs fail or are omitted.
+- [ ] Re-ratify remaining slices (doc dispatch / hook status / empty-action stubs) before executing Tasks 1–3 and 5
+- [ ] Update Status → complete only when remaining slices land
+
+
+### 10. `docs/plans/2026/11/30-notice-and-throw-refactor.md`
+
+Status: 
+
+- [ ] Re-enumerate in-scope sources and reconcile every output and condition candidate with the inventory. Record eligible changes completed, deliberate retentions, unresolved policy conflicts and approved follow-up repairs. Resolve the stderr policy and account for remaining `echo` sites by purpose before claiming systematic completion. Review diffs against applicable templates and anti-patterns and verify the tracked changes are limited to the reviewed source, tests and documentation.
 - [ ] In an initialized disposable checkout, run `make test-core` and any additional owning extension suites from the inventory. Enable affected extensions in the fixture as needed and verify their suites actually ran. Record failed, skipped and blocked checks and their causes. Resolve missing required coverage before marking the migration complete.
-- [ ] Run `make test-core-install` in the initialized disposable checkout, or `bash asc/test/core/install.test.sh` from the project root in a cold fixture without generated test targets. Reuse the install and local-source upgrade fixtures and verify the source revision. Compare the installed `asc-author-code` skill, both shell anti-pattern records and `README.asc.md` against the selected source. Assert instance-owned files and settings are preserved, including local extension settings, `AGENTS.md`, `.gitignore`, `Makefile`, and project-specific scripts. Use the existing local-source upgrade path (`n k`) to exercise replacement and read back the result.
 - [ ] Record the verification results and remaining rollout scope here. Mark this plan completed when the mother migration and fixture acceptance pass. Track any real-instance adoption with the instance owner.
+
+
+### 11. `docs/plans/2026/11/30-test-result-env-isolation.md`
+
+Status: 
+
+- [ ] Remote-host / collection SUT scenario if the harness can express it. *(deferred with remote collection; out of this cutover)*
+- [ ] Browser helper follow-up (deferred; out of this cutover)
+- [ ] Remote-host / collection SUT scenario (deferred with remote collection)
+
+
+### 12. `docs/plans/2026/12/02-git-workflow-and-native-hooks.md`
+
+Status: in-progress — Wave 0 contracts revised for `GIT_MSG` prep; Wave 1 TOC + `.git-hook.sh` naming verified; Wave 1b wrapper upgrade + non-pre-commit listener rule...
+
+- [ ] Verify one selected main implementation runs, prep outputs (`GIT_MSG`,
+- [ ] Test phase status and ordering (missing main, pre/main/post failure).
+- [ ] Add events only with per-event arg/stdin/exit checks; new listeners use
+- [ ] Delete or document rejected stub names; keep cache-key guidance
+
+
+### 13. `docs/plans/2026/12/02-things-to-avoid-naming-and-overrides.md`
+
+Status: 
+
+- [ ] **Step 2: Reconcile `docs/anti-patterns/asc/tests.md`**
+- [ ] **Step 3: Align `asc-author-docs` only as far as current truth**
+- [ ] **Step 1: Failing tests in a disposable fixture**
+- [ ] **Step 2: Implement shared prefix mapping + legacy fallback**
+- [ ] **Step 3: Re-run focused resolver tests — expect PASS**
+- [ ] **Step 4: Document C2/C3 in `scripts/asc/override/README.md`**
+- [ ] **Step 1: Failing install/upgrade-shaped tests**
+- [ ] **Step 2: Implement allowlisted doc re-apply in `install.sh`**
+- [ ] **Step 3: Confirm upgrade needs no duplicate walker**
+- [ ] **Step 4: Update `upstream_synced_edits.md` + `asc-author-docs`**
+- [ ] **Step 1: Escaped proposal beside #### Overrides**
+- [ ] Focused resolver + install suites PASS  
+- [ ] Mother privacy scan on the diff  
+- [ ] Set plan **Status:** `completed` with evidence  
+
+
+### 14. `docs/plans/2026/12/03-tests-near-owned-subjects.md`
+
+Status: draft — YAML parser pilot implemented (action + batch move); aggregate contract proposal drafted (not implemented); heartbeat cutover / commits still not...
+
+- [ ] Aggregate first inventory + selection mechanism + name choice (deferred until more subject actions exist)
 
 
 ## Sequential, after the row above
@@ -213,6 +272,20 @@ Status: superseded
 Status: split — stamp prerequisite is done ([11-bootstrap-cache-layout-and-invalidation.md](11-bootstrap-cache-layout-and-invalidation.md)). Do not implement this file...
 
 - [ ] Optional: measure wrap vs action bootstrap cost; only then consider a thinner `call_wrap` bootstrap.
+
+
+### 4. `docs/plans/2026/12/02-git-workflow-and-native-hooks.md`
+
+Status: in-progress — Wave 0 contracts revised for `GIT_MSG` prep; Wave 1 TOC + `.git-hook.sh` naming verified; Wave 1b wrapper upgrade + non-pre-commit listener rule...
+
+- [ ] Optional README proposal once human wording is stable (escaped proposal
+
+
+### 5. `docs/plans/2026/12/02-things-to-avoid-naming-and-overrides.md`
+
+Status: 
+
+- [ ] Optional `make test-core` — record pass/skip  
 
 
 ## Parallel

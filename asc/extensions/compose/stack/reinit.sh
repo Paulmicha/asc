@@ -19,11 +19,11 @@
 
 . asc/bootstrap.sh
 
-echo "Reinit docker-compose stack ..."
+notice "Reinit docker-compose stack ..."
 
 case "$DC_MODE" in 'generate')
   f_dc_write_yml
 esac
 
-echo "Reinit docker-compose stack : done."
-echo
+notice "Reinit docker-compose stack : done.
+"

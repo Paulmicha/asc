@@ -38,7 +38,7 @@ fi
 
 f_remote_check_id "$remote_id"
 
-echo "Downloading DB dumps from remote instance '$remote_id' ..."
+notice "Downloading DB dumps from remote instance '$remote_id' ..."
 
 declare -A dumps_dict
 
@@ -90,5 +90,5 @@ for db_id in "${db_ids_arr[@]}"; do
   fi
 done
 
-echo "Downloading DB dumps from remote instance '$remote_id' : done."
-echo
+notice "Downloading DB dumps from remote instance '$remote_id' : done.
+"

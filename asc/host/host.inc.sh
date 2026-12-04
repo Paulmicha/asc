@@ -186,13 +186,10 @@ f_host_registry_set() {
   local reg_val=$2
 
   # Disallow empty keys.
-  if [[ -z "$reg_key" ]]; then
-    echo >&2
-    echo "Error in f_host_registry_set() - $BASH_SOURCE line $LINENO: key is required." >&2
-    echo "-> Aborting (1)." >&2
-    echo >&2
-    exit 1
-  fi
+  [[ -z "$reg_key" ]] && throw "
+Error in f_host_registry_set() - $BASH_SOURCE line $LINENO: key is required.
+-> Aborting (1).
+"
 
   # Allows empty values (in which case this entry acts as a boolean flag).
   if [[ -z "$reg_val" ]]; then

@@ -13,17 +13,14 @@
 
 p_service="$1"
 
-if [[ -z "$p_service" ]]; then
-  echo >&2
-  echo "Error in $BASH_SOURCE line $LINENO: service name is required." >&2
-  echo "-> Aborting (1)." >&2
-  echo >&2
-  exit 1
-fi
+[[ -z "$p_service" ]] && throw "
+Error in $BASH_SOURCE line $LINENO: service name is required.
+Aborting (1).
+"
 
-echo "Stopping the '$p_service' service ..."
+notice "Stopping the '$p_service' service ..."
 
 docker compose stop "$p_service"
 
-echo "Stopping the '$p_service' service : done."
-echo
+notice "Stopping the '$p_service' service : done.
+"

@@ -85,13 +85,10 @@ case "$DWT_MULTISITE" in 'true')
       chmod "$FS_P_FILES" "$protected_file"
       check_chmod=$?
 
-      if [ $check_chmod -ne 0 ]; then
-        echo >&2
-        echo "Error in $BASH_SOURCE line $LINENO: chmod exited with non-zero status ($check_chmod)." >&2
-        echo "-> Aborting (2)." >&2
-        echo >&2
-        exit 2
-      fi
+      [ $check_chmod -ne 0 ] && CODE=2 throw "
+Error in $BASH_SOURCE line $LINENO: chmod exited with non-zero status ($check_chmod).
+Aborting (2).
+"
     fi
 
     drupal_local_settings="$DRUPAL_SETTINGS_LOCAL_FILE"
@@ -103,13 +100,10 @@ case "$DWT_MULTISITE" in 'true')
       chmod "$FS_P_FILES" "$protected_file"
       check_chmod=$?
 
-      if [ $check_chmod -ne 0 ]; then
-        echo >&2
-        echo "Error in $BASH_SOURCE line $LINENO: chmod exited with non-zero status ($check_chmod)." >&2
-        echo "-> Aborting (3)." >&2
-        echo >&2
-        exit 3
-      fi
+      [ $check_chmod -ne 0 ] && CODE=3 throw "
+Error in $BASH_SOURCE line $LINENO: chmod exited with non-zero status ($check_chmod).
+Aborting (3).
+"
     fi
   done
 

@@ -25,24 +25,20 @@ if f_asc_extension_exists "$DRUSH_DB_DRIVER_FALLBACK"; then
   echo "Drush DB Driver fallback for 'exists' action :"
   echo "  OK, the '$DRUSH_DB_DRIVER_FALLBACK' extension exists and is enabled."
 else
-  echo >&2
-  echo "Error in $BASH_SOURCE line $LINENO: the '$DRUSH_DB_DRIVER_FALLBACK' extension appears to be missing or is not enabled." >&2
-  echo "It needs to be enabled first." >&2
-  echo "@see .asc_extensions_ignore" >&2
-  echo "-> Aborting (1)." >&2
-  echo >&2
-  exit 1
+  throw "
+Error in $BASH_SOURCE line $LINENO: the '$DRUSH_DB_DRIVER_FALLBACK' extension appears to be missing or is not enabled.
+It needs to be enabled first.
+@see .asc_extensions_ignore
+Aborting (1).
+"
 fi
 
-if [[ ! -f "$fallback_hook_implementation" ]]; then
-  echo >&2
-  echo "Error in $BASH_SOURCE line $LINENO: the fallback hook implementation appears to be missing." >&2
-  echo "Make sure the extension is enabled." >&2
-  echo "@see $fallback_hook_implementation" >&2
-  echo "@see .asc_extensions_ignore" >&2
-  echo "-> Aborting (2)." >&2
-  echo >&2
-  exit 2
-fi
+[[ ! -f "$fallback_hook_implementation" ]] && CODE=2 throw "
+Error in $BASH_SOURCE line $LINENO: the fallback hook implementation appears to be missing.
+Make sure the extension is enabled.
+@see $fallback_hook_implementation
+@see .asc_extensions_ignore
+Aborting (2).
+"
 
 . "$fallback_hook_implementation"

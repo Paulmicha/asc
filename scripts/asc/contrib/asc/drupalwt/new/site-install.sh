@@ -108,7 +108,7 @@ if [[ -n "$6" ]]; then
   site_mail="$6"
 fi
 
-echo "Installing a new project using 'drush site-install' ..."
+notice "Installing a new project using 'drush site-install' ..."
 
 drush site-install "$install_profile" --verbose --yes \
   --db-url="$DB_DRIVER://$DB_USER:$DB_PASS@$DB_HOST:$DB_PORT/$DB_NAME" \
@@ -116,14 +116,9 @@ drush site-install "$install_profile" --verbose --yes \
   --site-mail="$site_mail" \
   --account-name="$account_name" \
   --account-pass="$account_pass" \
-  --account-mail="$account_mail"
+  --account-mail="$account_mail" || throw "
+Error in $BASH_SOURCE line $LINENO: the command 'drush site-install' exited with a non-zero code.
+Aborting (1).
+"
 
-if [[ $? -ne 0 ]]; then
-  echo >&2
-  echo "Error in $BASH_SOURCE line $LINENO: the command 'drush site-install' exited with a non-zero code." >&2
-  echo "-> Aborting (1)." >&2
-  echo >&2
-  exit 1
-fi
-
-echo "Installing a new project using 'drush site-install' : done."
+notice "Installing a new project using 'drush site-install' : done."

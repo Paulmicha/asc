@@ -63,7 +63,7 @@ f_asc_dsl_usage() {
 }
 
 ##
-# DSL diagnostics use throw() (instance throw hook + exit). See f_asc_dsl_usage
+# DSL diagnostics use throw() (instance error hooks + exit). See f_asc_dsl_usage
 # for the CLI synopsis; call it before throw when a fuller help dump is wanted.
 #
 

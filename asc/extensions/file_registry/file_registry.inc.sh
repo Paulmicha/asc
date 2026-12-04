@@ -51,16 +51,11 @@ f_file_registry_get_path() {
   fi
 
   if [[ ! -d "$reg_file_path" ]]; then
-    mkdir -p "$reg_file_path"
-
-    if [[ $? -ne 0 ]]; then
-      echo >&2
-      echo "Error in $BASH_SOURCE line $LINENO: failed to create file registry dir." >&2
-      echo "Could be a permission error." >&2
-      echo "-> Aborting (2)." >&2
-      echo >&2
-      exit 2
-    fi
+    mkdir -p "$reg_file_path" || CODE=2 throw "
+Error in $BASH_SOURCE line $LINENO: failed to create file registry dir.
+Could be a permission error.
+Aborting (2).
+"
   fi
 
   reg_file_path+="/.${slug}.reg"

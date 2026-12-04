@@ -44,26 +44,20 @@ for entry in "${purge_list_arr[@]}"; do
   fi
 
   if [[ -d "$entry" ]]; then
-    echo
-    echo "Notice : entire folders are not purged in 'uninit' (only files_arr)."
-    echo "  -> skipped dir : $entry"
-    echo
+    notice "
+Notice : entire folders are not purged in 'uninit' (only files_arr).
+  -> skipped dir : $entry
+"
 
     continue
   fi
 
   if [[ -f "$entry" ]]; then
-    rm "$entry"
-
-    if [[ $? -ne 0 ]]; then
-      echo >&2
-      echo "Error in $BASH_SOURCE line $LINENO: unable to delete file '$entry'." >&2
-      echo "-> Aborting (1)." >&2
-      echo >&2
-      exit 1
-    else
-      echo "Successfully removed file '$entry'."
-    fi
+    rm "$entry" || throw "
+Error in $BASH_SOURCE line $LINENO: unable to delete file '$entry'.
+-> Aborting (1).
+"
+    notice "Successfully removed file '$entry'."
   fi
 done
 

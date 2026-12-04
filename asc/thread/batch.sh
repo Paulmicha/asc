@@ -13,10 +13,7 @@
 
 . asc/bootstrap.sh
 
-if ! f_thread_parse_e_args "$@"; then
-  echo >&2 "Aborting (1)."
-  exit 1
-fi
+f_thread_parse_e_args "$@" || throw "Aborting (1)."
 
 f_thread_run_batch
 exit $?

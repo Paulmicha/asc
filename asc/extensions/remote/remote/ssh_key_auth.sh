@@ -33,48 +33,41 @@ fi
 
 f_remote_instance_load "$p_id" || exit $?
 
-if [[ -z "$REMOTE_INSTANCE_SSH_CONNECT_CMD" ]]; then
-  echo >&2
-  echo "Error in $BASH_SOURCE line $LINENO: no conf found for remote id '$p_id'." >&2
-  echo "-> Aborting (1)." >&2
-  echo >&2
-  exit 1
-fi
+[[ -z "$REMOTE_INSTANCE_SSH_CONNECT_CMD" ]] && throw "
+Error in $BASH_SOURCE line $LINENO: no conf found for remote id '$p_id'.
+Aborting (1).
+"
 
 # Current $USER must already have a public key.
-if [[ ! -f "$public_key_path" ]]; then
-  echo >&2
-  echo "Error in $BASH_SOURCE line $LINENO: the public key '$public_key_path' was not found." >&2
-  echo "E.g. generate with command : ssh-keygen -t rsa" >&2
-  echo "-> Aborting (2)." >&2
-  echo >&2
-  exit 2
-fi
+[[ ! -f "$public_key_path" ]] && CODE=2 throw "
+Error in $BASH_SOURCE line $LINENO: the public key '$public_key_path' was not found.
+E.g. generate with command : ssh-keygen -t rsa
+Aborting (2).
+"
 
 # Ensures SSH agent is running with the key loaded.
 if [[ -z "$SSH_AUTH_SOCK" ]]; then
-  echo "SSH agent is not running (or not detected in $BASH_SOURCE line $LINENO)"
+  notice "SSH agent is not running (or not detected in $BASH_SOURCE line $LINENO)"
   echo "-> Launching ssh-agent and load the key in current terminal session..."
-  echo "Note : if a passphrase was used to generate the key, this will prompt for it."
+  notice "Note : if a passphrase was used to generate the key, this will prompt for it."
 
   eval `ssh-agent -s`
   ssh-add "$public_key_path"
 
   if [[ $? -ne 0 ]]; then
-    echo >&2
-    echo "Error in $BASH_SOURCE line $LINENO: the command 'ssh-add' exited with a non-zero status." >&2
-    echo "-> Aborting (3)." >&2
-    echo >&2
-    exit 3
+    CODE=3 throw "
+Error in $BASH_SOURCE line $LINENO: the command 'ssh-add' exited with a non-zero status.
+Aborting (3).
+"
   else
-    echo "Launching ssh-agent and load the key in current terminal session : done."
+    notice "Launching ssh-agent and load the key in current terminal session : done."
   fi
 fi
 
 echo
-echo "Sending our local key to the remote server 'authorized_keys' file ..."
+notice "Sending our local key to the remote server 'authorized_keys' file ..."
 
 ssh-copy-id -i "$public_key_path" "$REMOTE_INSTANCE_HOST"
 
-echo "Sending our local key to the remote server 'authorized_keys' file : done."
-echo
+notice "Sending our local key to the remote server 'authorized_keys' file : done.
+"

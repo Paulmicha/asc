@@ -95,7 +95,7 @@ test_install_does_not_copy_unmanifested_fonts() {
   source="$test_dir/source-asc"
   target="$test_dir/instance"
   mkdir -p "$target" "$source"
-  cp -a asc docs scripts .agents AGENTS.asc.md AGENTS.md README.md \
+  cp -a asc docs scripts .agents AGENTS.asc.md AGENTS.md README.md README.asc.md \
     .asc_extensions_ignore .gitignore Makefile "$source/"
   mkdir -p "$source/data/doc" "$source/data/test/result/local" \
     "$source/data/test/frozen/local" "$source/data/test/report/local" \
@@ -148,7 +148,8 @@ test_upgrade_copies_reference_files_and_preserves_local_configuration() {
   cp data/test/result/local/README.md "$upstream/data/test/result/local/README.md"
   cp data/log/README.md "$upstream/data/log/README.md"
   cp -a asc "$target/"
-  cp -a asc docs scripts .agents AGENTS.asc.md AGENTS.md README.md .asc_extensions_ignore .gitignore Makefile "$upstream/"
+  cp -a asc docs scripts .agents AGENTS.asc.md AGENTS.md README.md README.asc.md \
+    .asc_extensions_ignore .gitignore Makefile "$upstream/"
   printf 'local settings\n' > "$target/.asc_extensions_ignore"
   printf 'local ignore\n' > "$target/.gitignore"
   printf 'fix-perms:\n\t@bash asc/instance/fix_perms.sh\n' > "$target/Makefile"
@@ -173,8 +174,8 @@ test_upgrade_copies_reference_files_and_preserves_local_configuration() {
     assertEquals "upstream copy of $file is available" 0 "$?"
   done
 
-  cmp -s "$upstream/README.md" "$target/README.asc.md"
-  assertEquals 'upstream README is available' 0 "$?"
+  cmp -s "$upstream/README.asc.md" "$target/README.asc.md"
+  assertEquals 'upstream README.asc.md is available' 0 "$?"
   rm -rf "$test_dir"
 }
 
@@ -240,7 +241,7 @@ test_upgrade_gitignore_post_merge_intended_ignore_policy() {
   cp data/test/result/local/README.md "$upstream/data/test/result/local/README.md"
   cp data/log/README.md "$upstream/data/log/README.md"
   cp -a asc "$target/"
-  cp -a asc docs scripts .agents AGENTS.asc.md AGENTS.md README.md \
+  cp -a asc docs scripts .agents AGENTS.asc.md AGENTS.md README.md README.asc.md \
     .asc_extensions_ignore .gitignore Makefile "$upstream/"
   printf 'local settings\n' > "$target/.asc_extensions_ignore"
   # Pre-cutover-style ignore: entire data/test tree ignored (frozen not trackable).
@@ -291,6 +292,127 @@ test_upgrade_gitignore_post_merge_intended_ignore_policy() {
     git -C "$target" check-ignore -q "$probe"
     assertNotEquals "post-merge keeps trackable: $probe" 0 "$?"
   done
+
+  rm -rf "$test_dir"
+}
+
+##
+# Missing target path keeps the pre-throw status contract (exit 2).
+#
+test_install_rejects_nonexistent_target() {
+  local test_dir status
+  test_dir="$(mktemp -d "$PWD/data/tmp/install-missing-target.XXXXXX")"
+
+  bash asc/core/install.sh "$test_dir/does-not-exist" > "$test_dir/output" 2>&1
+  status=$?
+  assertEquals "nonexistent target exits 2: $(cat "$test_dir/output")" 2 "$status"
+  assertTrue 'nonexistent target diagnostic names the missing path' \
+    "grep -q 'new instance folder path does not exist' '$test_dir/output'"
+
+  rm -rf "$test_dir"
+}
+
+##
+# A failing directory copy must surface as installer status 6.
+#
+test_install_rejects_failed_directory_copy() {
+  local test_dir target bin status
+  test_dir="$(mktemp -d "$PWD/data/tmp/install-cp-fail.XXXXXX")"
+  target="$test_dir/instance"
+  bin="$test_dir/bin"
+  mkdir -p "$target" "$bin"
+
+  cat > "$bin/cp" <<'EOF'
+#!/usr/bin/env bash
+if [[ "$1" == '-r' && "$2" == 'asc' ]]; then
+  exit 1
+fi
+exec /bin/cp "$@"
+EOF
+  chmod +x "$bin/cp"
+
+  PATH="$bin:$PATH" bash asc/core/install.sh "$target" > "$test_dir/output" 2>&1
+  status=$?
+  assertEquals "failed directory copy exits 6: $(cat "$test_dir/output")" 6 "$status"
+  assertTrue 'failed directory copy diagnostic mentions unable to copy' \
+    "grep -q \"unable to copy the new sources from 'asc'\" '$test_dir/output'"
+
+  rm -rf "$test_dir"
+}
+
+##
+# cp may report success without creating the required directory; postcondition fails.
+#
+test_install_rejects_copy_success_without_required_directory() {
+  local test_dir target bin status
+  test_dir="$(mktemp -d "$PWD/data/tmp/install-dir-postcond.XXXXXX")"
+  target="$test_dir/instance"
+  bin="$test_dir/bin"
+  mkdir -p "$target" "$bin"
+
+  cat > "$bin/cp" <<'EOF'
+#!/usr/bin/env bash
+if [[ "$1" == '-r' && "$2" == 'asc' ]]; then
+  exit 0
+fi
+exec /bin/cp "$@"
+EOF
+  chmod +x "$bin/cp"
+
+  PATH="$bin:$PATH" bash asc/core/install.sh "$target" > "$test_dir/output" 2>&1
+  status=$?
+  assertEquals "missing directory postcondition exits 6: $(cat "$test_dir/output")" 6 "$status"
+  assertFalse 'noop directory copy must not create asc' "[ -d '$target/asc' ]"
+
+  rm -rf "$test_dir"
+}
+
+##
+# cp may report success without creating AGENTS.asc.md; file postcondition fails.
+#
+test_install_rejects_copy_success_without_required_file() {
+  local test_dir target bin status
+  test_dir="$(mktemp -d "$PWD/data/tmp/install-file-postcond.XXXXXX")"
+  target="$test_dir/instance"
+  bin="$test_dir/bin"
+  mkdir -p "$target" "$bin"
+
+  cat > "$bin/cp" <<'EOF'
+#!/usr/bin/env bash
+if [[ "$1" == '-f' && "$2" == 'AGENTS.asc.md' ]]; then
+  exit 0
+fi
+exec /bin/cp "$@"
+EOF
+  chmod +x "$bin/cp"
+
+  PATH="$bin:$PATH" bash asc/core/install.sh "$target" > "$test_dir/output" 2>&1
+  status=$?
+  assertEquals "missing file postcondition exits 7: $(cat "$test_dir/output")" 7 "$status"
+  assertFalse 'noop AGENTS.asc.md copy must leave the file absent' \
+    "[ -f '$target/AGENTS.asc.md' ]"
+
+  rm -rf "$test_dir"
+}
+
+##
+# Upgrade maps a failing selected-source installer to status 2.
+#
+test_upgrade_maps_install_failure_to_status_2() {
+  local test_dir target upstream status
+  test_dir="$(mktemp -d "$PWD/data/tmp/upgrade-install-fail.XXXXXX")"
+  target="$test_dir/instance"
+  upstream="$target/data/tmp/upstream-asc"
+  mkdir -p "$upstream/asc/core" "$target/asc"
+  cp -a asc "$target/"
+  printf '%s\n' '#!/usr/bin/env bash' 'exit 1' > "$upstream/asc/core/install.sh"
+  chmod +x "$upstream/asc/core/install.sh"
+
+  (cd "$target" && bash asc/core/upgrade.sh n k) > "$test_dir/output" 2>&1
+  status=$?
+  assertEquals "upgrade maps install failure to 2: $(cat "$test_dir/output")" 2 "$status"
+  assertTrue 'upgrade failure diagnostic names the upstream tree' \
+    "grep -q \"unable to install ASC from 'data/tmp/upstream-asc'\" '$test_dir/output'"
 
   rm -rf "$test_dir"
 }

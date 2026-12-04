@@ -107,15 +107,13 @@ f_git_write_hooks() {
       name="${token#*:}"
 
       if [[ ! "$context" =~ ^[A-Za-z_][A-Za-z0-9_]*$ ]] || [[ -n "$p_git_hook_dir" ]]; then
-        echo "Invalid Git hook context or explicit-directory combination: $token" >&2
-        exit 2
+        CODE=2 throw \
+          "Invalid Git hook context or explicit-directory combination: $token"
       fi
     fi
 
-    if ! f_in_array "$name" git_hooks_whitelist_arr; then
-      echo "Invalid Git hook name: $token" >&2
-      exit 2
-    fi
+    f_in_array "$name" git_hooks_whitelist_arr || CODE=2 throw \
+      "Invalid Git hook name: $token"
 
     tokens+=("$token")
   done
@@ -136,24 +134,20 @@ f_git_write_hooks() {
       *)
         var="${context^^}_DOCROOT"
 
-        if [[ -z "${!var}" ]]; then
-          echo "Missing Git hook work tree: $var" >&2
-          exit 1
-        fi
+        [[ -z "${!var}" ]] && throw \
+          "Missing Git hook work tree: $var"
 
         dir="${!var}/.git/hooks"
         ;;
     esac
 
     if [[ ! -d "$dir" ]] || ! dir="$(realpath -- "$dir")"; then
-      echo "Missing Git hooks directory: $dir" >&2
-      exit 1
+      throw "Missing Git hooks directory: $dir"
     fi
 
     if [[ -n "${directory_owners[$dir]+x}" ]] \
       && [[ "${directory_owners[$dir]}" != "$owner" ]]; then
-      echo "Conflicting Git hook contexts for $dir" >&2
-      exit 1
+      throw "Conflicting Git hook contexts for $dir"
     fi
 
     directory_owners["$dir"]="$owner"
@@ -212,13 +206,12 @@ EOF
 
     if ! chmod +x "$tmp" || [[ -d "$path" ]] || ! mv -f -- "$tmp" "$path"; then
       rm -f -- "$tmp"
-      echo "Unable to write Git hook: $path" >&2
-      exit 1
+      throw "Unable to write Git hook: $path"
     fi
 
     written_paths["$(realpath -- "$path")"]=1
 
-    echo "(over)Writing git hook $path : done."
+    notice "(over)Writing git hook $path : done."
   done
 
   # Wait until every destination succeeds before removing any legacy hook.

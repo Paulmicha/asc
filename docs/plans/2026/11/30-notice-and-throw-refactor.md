@@ -1,12 +1,34 @@
 # ASC notice and throw refactor plan
 
-Status: draft
+Status: open (integration 2026-12-04 NOT ACCEPTED; suite blockers cleared 2026-12-04 — see § Acceptance blocker fix; whole-tree criteria still open)
 
 Systematically review ASC-owned shell output, conditions and error handling in the mother repository against the shell-conditions record. Migrate eligible human-facing feedback to `notice` and fatal diagnostics to `throw`, and use short-circuit guards where their control flow fits. Preserve observable behavior in style changes and review any changed contract or defect fix on its own merits.
 
 The shared code skill and anti-pattern records provide the working guidance. The README wording remains a proposal. Execution requires separate authorization. [ASC code skill](../../../../.agents/skills/asc-author-code/SKILL.md#conditions-and-errors) · [Shell conditions](../../../anti-patterns/asc/shell_conditions.md) · [Shell errors](../../../anti-patterns/asc/shell_errors.md) · [README proposal](../../../../README.md#skills-instructions-capabilities-agentsmd--skillmd)
 
 Run from the project root with Bash 4+. Follow shared project guidance and use existing actions and shUnit2 suites for verification. [AGENTS.asc.md](../../../../AGENTS.asc.md)
+
+## Contract update (2026-12-04)
+
+The local rewrite replaces the proposed and previously tested `THROW_MODE`
+contract below: `error` now dispatches pre/main/post **error** hooks and returns
+`CODE`; `throw` calls it and exits. The default handler is `error.printf`.
+Earlier references to throw hooks, return mode, completed checks and test
+results describe the prior WIP and are historical, not acceptance evidence for
+this rewrite. Existing throw-hook implementations and probes must migrate to
+error hooks; review compatibility and rerun the affected suites. Review
+recoverable sites individually and handle `error`'s nonzero status explicitly.
+The existing `throw.echo` hook is retained as a legacy file and is not selected
+by the new dispatcher. Instance-owned throw hooks require migration as well.
+The feedback policy now directs nonfatal warnings and skips to `error` for
+stderr or `notice` for other human feedback, and permits discarding unnecessary
+feedback. Handle `error`'s nonzero status when execution must continue; review
+consumers and hooks before changing output. Earlier decisions to retain direct
+warning output are historical and those sites need reassessment.
+The updated shell suite ran 14 tests successfully on 2026-12-04; it covers the
+new hook order, returning and exiting paths, status mutation, invalid status,
+cleanup and default output. The file-registry probe was migrated but has not
+been rerun: its fixture changes permissions on the configured host registry.
 
 ## Scope and constraints
 
@@ -23,8 +45,10 @@ Run from the project root with Bash 4+. Follow shared project guidance and use e
 
 Treat the installer as a separate repair. In a disposable copy of `bfafddb2`, `bash asc/test/core/install.test.sh` failed with `-f: command not found`. The same suite passed at its parent, `c9bad73e`. A separate invocation with a nonexistent target returned 1 at `bfafddb2` and 2 at `c9bad73e`. The installer diff also removed the directory postcondition after `cp -r` and changed the handling of codes 5, 6, 7 and 8. [Installer](../../../../asc/core/install.sh)
 
-- [ ] Recheck the installer against the execution baseline. If the regression is still present, review the previous status and diagnostic contracts and the two copy postconditions. Cover a valid target, a nonexistent target, command failures, and a copy that reports success without creating the required file or directory. Keep unrelated installer changes outside the repair.
-- [ ] Verify install and upgrade separately. Upgrade invokes the selected source tree's installer and maps its failure to upgrade status 2. Check both interfaces through their normal entry points. The isolated pilot can proceed while the installer repair is pending. Integrated acceptance requires the installer tests to pass. [Upgrade action](../../../../asc/core/upgrade.sh#L99)
+- [x] Recheck the installer against the execution baseline. If the regression is still present, review the previous status and diagnostic contracts and the two copy postconditions. Cover a valid target, a nonexistent target, command failures, and a copy that reports success without creating the required file or directory. Keep unrelated installer changes outside the repair.
+  - **2026-12-04 integration:** `bfafddb2` `-f: command not found` regression not reproduced on current WIP. Suite covers valid install, nonexistent target (status 2), failed `cp -r` (6), missing-dir postcondition (6), missing `AGENTS.asc.md` postcondition (7). **Still open:** no injection tests for `CODE=5` (`rm -rf` fail) or `CODE=8` (`.asc_extensions_ignore` copy fail).
+- [x] Verify install and upgrade separately. Upgrade invokes the selected source tree's installer and maps its failure to upgrade status 2. Check both interfaces through their normal entry points. The isolated pilot can proceed while the installer repair is pending. Integrated acceptance requires the installer tests to pass. [Upgrade action](../../../../asc/core/upgrade.sh#L99)
+  - **2026-12-04:** `bash asc/test/core/install.test.sh` and (after `make reinit` regenerates `data/asc/cache/test-cases.sh`) `make test-core-install` → Ran 10 tests, OK. Includes local-source upgrade `n k` preserve + upgrade→install failure maps to 2.
 
 ## Proposed function-scoped error reporting
 
@@ -40,12 +64,16 @@ local THROW_MODE='return'
 operation || throw "Could not complete operation for '$path'." || return $?
 ```
 
-This is a proposed usage, not a current API. Review each call site's `CODE` and scope: existing settings are mutable and may persist, so localize them where appropriate without silently changing existing hook-visible behavior. In conditional contexts, a function used on the left of `||` may execute with `errexit` suppressed; inspect and test the operation's body rather than relying on `set -e`. Perform required cleanup before returning or structure a common cleanup path; neither a returning `throw` nor a hook automatically releases locks or removes temporary files.
+`THROW_MODE` is implemented in current WIP (`asc/core/utils/shell.manual-inc.sh`); prefer documented usage over inventing wrappers. Review each call site's `CODE` and scope: existing settings are mutable and may persist, so localize them where appropriate without silently changing existing hook-visible behavior. In conditional contexts, a function used on the left of `||` may execute with `errexit` suppressed; inspect and test the operation's body rather than relying on `set -e`. Perform required cleanup before returning or structure a common cleanup path; neither a returning `throw` nor a hook automatically releases locks or removes temporary files.
 
-- [ ] Implement and document the smallest compatible extension to `throw`, retaining default exit behavior and existing hook selection, ordering, environment and status semantics. Resolve invalid mode and status behavior explicitly; avoid a separate framework or wrapper that only renames the call.
-- [ ] Exercise real pre, main and post hooks in both modes, default and custom handler and status, hook status mutation, invalid settings, dynamic-scope restoration and the actual action entry point. In a child shell assert the default still exits; for return mode assert the enclosing shell survives, the calling function stops only when it propagates the status, and cleanup runs. Cover `set -e`, conditional calls and any affected traps or subshells.
+- [x] Implement and document the smallest compatible extension to `throw`, retaining default exit behavior and existing hook selection, ordering, environment and status semantics. Resolve invalid mode and status behavior explicitly; avoid a separate framework or wrapper that only renames the call.
+  - **2026-12-04:** WIP implements unset/empty/`exit` → exit; `return` → return `$CODE`; invalid mode → exit 2; invalid/zero `CODE` after hooks → status 2 per mode. Documented in author-code skill + shell anti-patterns (+ README proposal tags already present).
+- [x] Exercise real pre, main and post hooks in both modes, default and custom handler and status, hook status mutation, invalid settings, dynamic-scope restoration and the actual action entry point. In a child shell assert the default still exits; for return mode assert the enclosing shell survives, the calling function stops only when it propagates the status, and cleanup runs. Cover `set -e`, conditional calls and any affected traps or subshells.
+  - **2026-12-04:** `bash asc/test/core/shell.test.sh` / `make test-core-shell` → Ran 20 tests, OK (includes THROW_MODE cases + action entry point).
 - [ ] Review error sites individually after this capability is available. Do not convert expected false predicates, optional probes, silent recoverable outcomes or already reported propagation into new diagnostics. Preserve failure codes, cleanup, and test evidence; separately review any changed output or behavior. The local test archive work offers candidates such as configuration errors and lock cleanup, but is not itself proof of a missing mandatory `throw` or authorization to change those files. [Batch setup](../../../../asc/test/test_results.opt-inc.sh) · [Test execution](../../../../asc/test/test.opt-inc.sh)
-- [ ] If delivered, update the shared code guidance, shell error record and applicable README proposal to distinguish current exit behavior from the new opt-in return contract. Verify distribution with the existing install and upgrade fixtures.
+  - **Still open:** leaf slices retained recoverable stderr+`return`; no bulk `THROW_MODE=return` migration (by design).
+- [x] If delivered, update the shared code guidance, shell error record and applicable README proposal to distinguish current exit behavior from the new opt-in return contract. Verify distribution with the existing install and upgrade fixtures.
+  - **2026-12-04:** Policy rewrite applied (`shell_conditions` Correct §3 category table; `shell_errors`; `asc-author-code`). Install fixture `cmp` matched skill + both anti-pattern records + `README.asc.md` to selected source.
 
 ## Review focus
 
@@ -60,27 +88,92 @@ For each candidate, apply the checks that match its callers.
 
 ## 1. Inventory and contract map
 
-- [ ] Record the revision and any local changes. Start with `git ls-files -z -- asc scripts/asc`, read the NUL-delimited paths, and inspect shell shebangs and source references as well as `.sh` suffixes. Use the active action and hook inventories to trace dispatch in each test fixture. Keep disabled extensions in the source inventory.
-- [ ] Search for `echo`, `printf` and other output, guards, `$?` checks, `exit`, `return`, diagnostics, `notice` and `throw`, then review each in-scope source. Classify human feedback, machine-consumed output, generated content, prompts and hook internals; identify stdout, stderr and redirects. For a candidate, trace direct callers, Make and hook dispatch, and any documented or observed external contract. Record bootstrap state, status, output bytes and consumers, hook effects, cleanup and postconditions, plus the existing verification entry point or a specific coverage gap. Retain ambiguous cases with the reason.
-- [ ] Reconcile the record's stdout and stderr prescriptions with output protocols, nonfatal stderr, bootstrap and dispatcher internals. Record decisions and any guidance corrections as separately reviewed work, rather than counting unresolved exceptions as migrated.
-- [ ] Group the inventory by script owner and dependency. Keep installer and bootstrap work distinct from leaf actions. Review the affected tests and templates with their owning slice. Use a local sidecar under `data/tmp/` for the detailed inventory after confirming ignore rules. Record decisions, deferred work and links to test evidence in this plan.
+- [x] Record the revision and any local changes. Start with `git ls-files -z -- asc scripts/asc`, read the NUL-delimited paths, and inspect shell shebangs and source references as well as `.sh` suffixes. Use the active action and hook inventories to trace dispatch in each test fixture. Keep disabled extensions in the source inventory.
+  - Sidecar: `data/tmp/2026-12-04-notice-throw-inventory.md` (rev `d3f5c4b9` + noted WIP).
+- [x] Search for `echo`, `printf` and other output, guards, `$?` checks, `exit`, `return`, diagnostics, `notice` and `throw`, then review each in-scope source. Classify human feedback, machine-consumed output, generated content, prompts and hook internals; identify stdout, stderr and redirects. For a candidate, trace direct callers, Make and hook dispatch, and any documented or observed external contract. Record bootstrap state, status, output bytes and consumers, hook effects, cleanup and postconditions, plus the existing verification entry point or a specific coverage gap. Retain ambiguous cases with the reason.
+- [x] Reconcile the record's stdout and stderr prescriptions with output protocols, nonfatal stderr, bootstrap and dispatcher internals. Record decisions and any guidance corrections as separately reviewed work, rather than counting unresolved exceptions as migrated.
+  - Policy: `data/tmp/2026-12-04-feedback-policy-decision.md` + applied rewrite `data/tmp/2026-12-04-policy-docs-rewrite.md`.
+- [x] Group the inventory by script owner and dependency. Keep installer and bootstrap work distinct from leaf actions. Review the affected tests and templates with their owning slice. Use a local sidecar under `data/tmp/` for the detailed inventory after confirming ignore rules. Record decisions, deferred work and links to test evidence in this plan.
 
 ## 2. Establish a safe pilot
 
-- [ ] Select a bootstrapped leaf action with eligible stdout feedback and a guard or fatal failure path, an existing focused suite, and a disposable fixture. If no single action has both, select a second focused pilot. Prefer local operations with controllable inputs and failure injection. Record the exact actions, test commands and fixtures before editing.
-- [ ] Run the focused suite and capture baseline results for the affected paths. Add coverage in the owning suite where an affected contract lacks it. Record any confirmed baseline defect separately and review its intended behavior before changing it.
-- [ ] Make the smallest eligible `notice` and `throw` rewrites. Run `bash -n` on the edited scripts and rerun the same focused tests. Compare status, exact output, hook effects and side effects against the baseline, including failure injection and relevant non-default hooks. Review the diff against the applicable templates and anti-patterns before expanding the rollout.
+- [x] Select a bootstrapped leaf action with eligible stdout feedback and a guard or fatal failure path, an existing focused suite, and a disposable fixture. If no single action has both, select a second focused pilot. Prefer local operations with controllable inputs and failure injection. Record the exact actions, test commands and fixtures before editing.
+- [x] Run the focused suite and capture baseline results for the affected paths. Add coverage in the owning suite where an affected contract lacks it. Record any confirmed baseline defect separately and review its intended behavior before changing it.
+- [x] Make the smallest eligible `notice` and `throw` rewrites. Run `bash -n` on the edited scripts and rerun the same focused tests. Compare status, exact output, hook effects and side effects against the baseline, including failure injection and relevant non-default hooks. Review the diff against the applicable templates and anti-patterns before expanding the rollout.
+  - Pilot + independent review: `data/tmp/2026-12-04-pilot-migration-report.md`, `…-pilot-independent-review.md` (approve with nits). Agreed pattern: `…-agreed-migration-pattern.md`.
 
 ## 3. Migrate the inventoried slices
 
-- [ ] Repeat the pilot checks for each reviewed slice. For bootstrap and autoload changes, exercise cold and initialized runs and any affected optional include or hook variant. Check that relevant `@return` documentation still describes the caller contract. Record retained cases and the reasons.
-- [ ] Capture each suite's exit status and actual assertions. In shUnit2, setup guards that prevent assertions must record a failure with `fail`. Treat an empty, skipped or undiscovered suite as missing coverage for the affected path. Record commands, configuration and executed cases.
+- [x] Repeat the pilot checks for each reviewed slice. For bootstrap and autoload changes, exercise cold and initialized runs and any affected optional include or hook variant. Check that relevant `@return` documentation still describes the caller contract. Record retained cases and the reasons.
+  - Slices A–F reports under `data/tmp/2026-12-04-slice-*.md`. Dispatcher/bootstrap/installer frozen from leaf slices. **Remaining eligible progress `echo` still present** (esp. disabled contrib/db/remote hooks) — not systematic completion.
+- [x] Capture each suite's exit status and actual assertions. In shUnit2, setup guards that prevent assertions must record a failure with `fail`. Treat an empty, skipped or undiscovered suite as missing coverage for the affected path. Record commands, configuration and executed cases.
+  - Integration re-ran owning focused suites with real asserts (see § Integration acceptance). Empty/stub builder template suite ran 1 TODO case (not treated as migration coverage).
 - [ ] Check Bash produced from affected templates with `bash -n` and the relevant success and failure cases. The builder render action and its template test are stubs today. For an affected authoring template, fill its placeholders in a disposable fixture and record how it was expanded. If a real consumer is identified, exercise that path as well. [Render action](../../../../asc/extensions/builder/tpl/render.sh) · [Template test](../../../../asc/extensions/builder/test/core/template.test.sh)
+  - **Still open / out of notice-throw scope:** templates have no echo/notice/throw literals; render remains stub.
 - [ ] If the test-group template is selected, address failure forwarding as a separate behavior issue. A manually expanded two-suite fixture with a stub batch function returned 0 when its first suite failed and its second passed. Verify that the entry point forwards the failure through the real batch function before accepting a correction. [Test-group template](../../../../asc/extensions/builder/subject/test_group.tpl.sh#L19) · [Tests record](../../../anti-patterns/asc/tests.md#exit-codes-forwarding)
+  - **Still open:** `test_group.tpl.sh` still loops `f_test_batch_exec` without `|| exit $?` (separate defect).
 
 ## 4. Whole-tree acceptance and distribution
 
 - [ ] Re-enumerate in-scope sources and reconcile every output and condition candidate with the inventory. Record eligible changes completed, deliberate retentions, unresolved policy conflicts and approved follow-up repairs. Resolve the stderr policy and account for remaining `echo` sites by purpose before claiming systematic completion. Review diffs against applicable templates and anti-patterns and verify the tracked changes are limited to the reviewed source, tests and documentation.
-- [ ] In an initialized disposable checkout, run `make test-core` and any additional owning extension suites from the inventory. Enable affected extensions in the fixture as needed and verify their suites actually ran. Record failed, skipped and blocked checks and their causes. Resolve missing required coverage before marking the migration complete.
-- [ ] Run `make test-core-install` in the initialized disposable checkout, or `bash asc/test/core/install.test.sh` from the project root in a cold fixture without generated test targets. Reuse the install and local-source upgrade fixtures and verify the source revision. Compare the installed `asc-author-code` skill, both shell anti-pattern records and `README.asc.md` against the selected source. Assert instance-owned files and settings are preserved, including local extension settings, `AGENTS.md`, `.gitignore`, `Makefile`, and project-specific scripts. Use the existing local-source upgrade path (`n k`) to exercise replacement and read back the result.
+  - **Partial 2026-12-04:** re-enumerated (≈1504 echo line hits / 165 files vs inventory ~1908/185); stderr policy resolved in guidance; remaining eligible human stdout echoes and recoverable Aborting+return retained by policy. Systematic echo-account-by-purpose **not** closed enough to claim completion.
+- [x] In an initialized disposable checkout, run `make test-core` and any additional owning extension suites from the inventory. Enable affected extensions in the fixture as needed and verify their suites actually ran. Record failed, skipped and blocked checks and their causes. Resolve missing required coverage before marking the migration complete.
+  - **2026-12-04 blocker fix:** after `ds`→`dsl` suite/recipe alignment + `next_steps` live-`INSTANCE_TYPE` asserts + removing empty `return_error` stub, disposable `make test-core` **OK** (includes `dsl` 16, `next_steps` 5, `file_registry` 2, builder template stub 1). Live-tree `bash asc/test/core/*.test.sh`: **32/32 OK**. Cache still needs `make reinit` for single-case Make targets.
+- [x] Run `make test-core-install` in the initialized disposable checkout, or `bash asc/test/core/install.test.sh` from the project root in a cold fixture without generated test targets. Reuse the install and local-source upgrade fixtures and verify the source revision. Compare the installed `asc-author-code` skill, both shell anti-pattern records and `README.asc.md` against the selected source. Assert instance-owned files and settings are preserved, including local extension settings, `AGENTS.md`, `.gitignore`, `Makefile`, and project-specific scripts. Use the existing local-source upgrade path (`n k`) to exercise replacement and read back the result.
+  - Cold `bash` + post-reinit `make test-core-install` OK; guidance `cmp` MATCH; upgrade preserve cases in suite OK. Gaps: CODE 5/8 injection tests still absent.
 - [ ] Record the verification results and remaining rollout scope here. Mark this plan completed when the mother migration and fixture acceptance pass. Track any real-instance adoption with the instance owner.
+  - **Not completed** (suite blockers cleared; whole-tree echo account / CODE 5/8 / builder forwarding / F2–F6 nits remain). Evidence: `data/tmp/2026-12-04-integration-acceptance.md`, `data/tmp/2026-12-04-acceptance-blocker-fix.md`.
+
+## Integration acceptance (2026-12-04)
+
+**Verdict: NOT ACCEPTED — plan remains open.**
+
+Coordinator integration agent edited **only this plan file** among tracked docs; wrote gitignored report `data/tmp/2026-12-04-integration-acceptance.md`. No mass migration; no commit/push; shared WIP preserved. Skill gap: `AGENTS.asc.md` → `.agents/skills/asc-upstream-sync` **absent**.
+
+### Deferred-item classification
+
+| Item | Classification |
+|---|---|
+| install CODE=5/8 injection tests | **Still open** (6/7/fail-cp covered; 5/8 not) |
+| `dsl.test.sh` `make ds`→`dsl` rename drift | **Cleared 2026-12-04** (tests + companion guard; see § Acceptance blocker fix) |
+| `next_steps.test.sh` INSTANCE_TYPE=dev vs core | **Cleared 2026-12-04** (suite follows live `INSTANCE_TYPE`) |
+| builder `test_group`/`core.hook` exit forwarding | **Still open** (out of notice/throw style) |
+| Make test-case cache missing for some single-case targets | **Still open** until `make reinit` writes `data/asc/cache/test-cases.sh`; batch `test-core` path works without it |
+| pre-bootstrap setup paths retained by design | **Out of scope / fixed as design** (Slice E retained) |
+| eligible human stdout `echo` leftovers; F2–F6 nits; THROW_MODE site review | **Still open** (independent accept-with-nits) |
+
+### Fixture commands (disposable rsync checkout under `data/tmp/integration-acceptance-*`)
+
+| Command | Result |
+|---|---|
+| `make test-core` | **FAIL** abort at `dsl.test.sh` (20 asserts; `Nothing to be done for 'ds'`) — **superseded** by § Acceptance blocker fix |
+| `bash asc/test/core/*.test.sh` loop | **30 OK / 2 FAIL** (`dsl`, `next_steps`); all others ran ≥1 real test case — **superseded** |
+| `bash` / `make test-core-install` (after reinit cache) | **OK** (10) |
+| `make test-core-shell` (after reinit cache) | **OK** (20) |
+| `make test-core-wrap` before reinit | **blocked** missing `test-cases.sh` |
+| Install guidance `cmp` skill + anti-patterns + `README.asc.md` | **MATCH** |
+| Enabled ext focused: `file_registry.test.sh` | **OK** (2) |
+| Disabled-tree samples (compose/remote/drupalwt) | OK where host programs present; mysql/pgsql required_programs env-fail (Slice F) |
+
+## Acceptance blocker fix (2026-12-04)
+
+**Suite blockers cleared; plan remains open** (whole-tree echo account, CODE 5/8, builder forwarding, F2–F6). Report: `data/tmp/2026-12-04-acceptance-blocker-fix.md`. Skill gap: `asc-upstream-sync` still **absent**. No commit/push; shared WIP preserved.
+
+### Fixes
+
+| Area | Change |
+|---|---|
+| `asc/make/default.mk` | `.PHONY` `ds`→`dsl`; restore companion-goal parse refusal for `make dsl` (dropped in rename) |
+| `asc/test/core/dsl.test.sh` | Make carrier invocations `ds`→`dsl`; keep hardcoded pivot reservation name `ds` |
+| `asc/test/core/next_steps.test.sh` | Docroot/gates asserts follow live readonly `INSTANCE_TYPE`; keep core specimen content checks; stage disposable human/gates pair when missing |
+| `asc/core/utils/shell.manual-inc.sh` | Remove empty WIP `return_error()` stub (broke file parse; `notice` never loaded) |
+
+### Evidence
+
+| Command | Result |
+|---|---|
+| `bash asc/test/core/dsl.test.sh` | **OK** (16) |
+| `bash asc/test/core/next_steps.test.sh` | **OK** (5) |
+| `bash asc/test/core/file_registry.test.sh` | **OK** (2) spot-check post-F1 |
+| `bash asc/test/core/*.test.sh` | **32/32 OK** |
+| disposable `make test-core` (cache via reinit; sidecars present) | **OK** (exit 0); `dsl` 16 + `next_steps` 5 included |

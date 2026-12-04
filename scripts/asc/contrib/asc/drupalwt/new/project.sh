@@ -50,13 +50,10 @@ if ! type f_fs_merge_dirs &>/dev/null; then
 fi
 
 # Prerequisites checks.
-if [[ -z "$1" ]]; then
-  echo >&2
-  echo "Error in $BASH_SOURCE line $LINENO: argument 1 (the Composer project template, or distro) is required." >&2
-  echo "-> Aborting (1)." >&2
-  echo >&2
-  exit 1
-fi
+[[ -z "$1" ]] && throw "
+Error in $BASH_SOURCE line $LINENO: argument 1 (the Composer project template, or distro) is required.
+Aborting (1).
+"
 
 # Default value for $2 : what to do if destination dir exists.
 edd_decision='delete'
@@ -70,7 +67,7 @@ if [[ -n "$3" ]]; then
   ccp_args="$3"
 fi
 
-echo "Creating new project based on '$1' ..."
+notice "Creating new project based on '$1' ..."
 
 # Deal with pre-existing destination dir.
 merge_overwrite=''
@@ -109,15 +106,11 @@ if [[ -d "$APP_DOCROOT" ]]; then
 
   # Temporarily move the $APP_DOCROOT folder for both these cases :
   case "$edd_decision" in 'keep'|'discard')
-    mv "$APP_DOCROOT" "$tmp_merge_dir"
+    mv "$APP_DOCROOT" "$tmp_merge_dir" || CODE=2 throw "
+Error in $BASH_SOURCE line $LINENO: unable to temporarily move the '$APP_DOCROOT' dir (to '$tmp_merge_dir').
+Aborting (2).
+"
 
-    if [[ $? -ne 0 ]]; then
-      echo >&2
-      echo "Error in $BASH_SOURCE line $LINENO: unable to temporarily move the '$APP_DOCROOT' dir (to '$tmp_merge_dir')." >&2
-      echo "-> Aborting (2)." >&2
-      echo >&2
-      exit 2
-    fi
   esac
 fi
 
@@ -130,40 +123,27 @@ case "$PROVISION_USING" in compose|docker-compose)
   fi
 esac
 
-composer create-project "$1" "$destination_dir" $ccp_args
-
-if [[ $? -ne 0 ]]; then
-  echo >&2
-  echo "Error in $BASH_SOURCE line $LINENO: 'composer create-project' exited with a non-zero code." >&2
-  echo "-> Aborting (3)." >&2
-  echo >&2
-  exit 3
-fi
+composer create-project "$1" "$destination_dir" $ccp_args || CODE=3 throw "
+Error in $BASH_SOURCE line $LINENO: 'composer create-project' exited with a non-zero code.
+Aborting (3).
+"
 
 # If a temporary copy was made, restore it.
 if [[ -d "$tmp_merge_dir" ]]; then
-  f_fs_merge_dirs "$tmp_merge_dir" "$APP_DOCROOT" "$merge_overwrite"
+  f_fs_merge_dirs "$tmp_merge_dir" "$APP_DOCROOT" "$merge_overwrite" || CODE=4 throw "
+Error in $BASH_SOURCE line $LINENO: an error occurred while restoring the temporary merge dir.
+Aborting (4).
+"
 
-  if [[ $? -ne 0 ]]; then
-    echo >&2
-    echo "Error in $BASH_SOURCE line $LINENO: an error occurred while restoring the temporary merge dir." >&2
-    echo "-> Aborting (4)." >&2
-    echo >&2
-    exit 4
-  fi
 fi
 
 # By default, we use a separate step for composer install.
 case "$ccp_args" in *'--no-install'*)
-  composer install
+  composer install || CODE=5 throw "
+Error in $BASH_SOURCE line $LINENO: 'composer install' exited with a non-zero code.
+Aborting (5).
+"
 
-  if [[ $? -ne 0 ]]; then
-    echo >&2
-    echo "Error in $BASH_SOURCE line $LINENO: 'composer install' exited with a non-zero code." >&2
-    echo "-> Aborting (5)." >&2
-    echo >&2
-    exit 5
-  fi
 esac
 
-echo "Creating new project based on '$1' : done."
+notice "Creating new project based on '$1' : done."

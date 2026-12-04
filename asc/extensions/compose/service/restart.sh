@@ -13,20 +13,17 @@
 
 p_service="$1"
 
-if [[ -z "$p_service" ]]; then
-  echo >&2
-  echo "Error in $BASH_SOURCE line $LINENO: service name is required." >&2
-  echo "-> Aborting (1)." >&2
-  echo >&2
-  exit 1
-fi
+[[ -z "$p_service" ]] && throw "
+Error in $BASH_SOURCE line $LINENO: service name is required.
+Aborting (1).
+"
 
-echo "Restarting the '$p_service' service ..."
+notice "Restarting the '$p_service' service ..."
 
 docker compose restart "$p_service"
 
-echo "Restarting the '$p_service' service : done."
-echo
+notice "Restarting the '$p_service' service : done.
+"
 
 # Create an opportunity for containers like databases to wait until their
 # service(s) are ready / accept connections. Examples :

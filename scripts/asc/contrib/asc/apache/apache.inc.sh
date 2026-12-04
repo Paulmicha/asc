@@ -35,7 +35,7 @@ f_apache_write_vhost_conf() {
   local most_specific_match=''
   local generated_vhost_filepath="/etc/apache2/sites-available/${INSTANCE_DOMAIN}.conf"
 
-  echo "(Re)write Apache VHost config ..."
+  notice "(Re)write Apache VHost config ..."
 
   hook_ms 'dry-run' \
     -s 'config' \
@@ -51,7 +51,7 @@ f_apache_write_vhost_conf() {
       rm -f "$generated_vhost_filepath"
     fi
 
-    echo "... using template : '$most_specific_match' ..."
+    notice "... using template : '$most_specific_match' ..."
 
     cp "$most_specific_match" "$generated_vhost_filepath"
 
@@ -111,22 +111,18 @@ f_apache_write_vhost_conf() {
   # Only enable if corresponding symlink is not found.
   local vhost_symlink="/etc/apache2/sites-enabled/${INSTANCE_DOMAIN}.conf"
   if [[ ! -L "$vhost_symlink" ]]; then
-    a2ensite "$INSTANCE_DOMAIN"
-    if [[ $? -ne 0 ]]; then
-      echo >&2
-      echo "Error in $BASH_SOURCE line $LINENO: unable to activate Apache vhost '$generated_vhost_filepath'." >&2
-      echo "-> Aborting (1)." >&2
-      echo >&2
-      exit 1
-    fi
+    a2ensite "$INSTANCE_DOMAIN" || throw "
+Error in $BASH_SOURCE line $LINENO: unable to activate Apache vhost '$generated_vhost_filepath'.
+Aborting (1).
+"
   fi
 
   # Always reload (in case of any update to the VHost file that was just
   # overwritten).
   apache2_reload
 
-  echo "(Re)write Apache VHost config : done."
-  echo
+  notice "(Re)write Apache VHost config : done.
+"
 }
 
 ##
@@ -142,10 +138,9 @@ apache2_reload() {
       /etc/init.d/apache2 'reload'
     fi
   else
-    echo >&2
-    echo "Error in $BASH_SOURCE line $LINENO: Apache 2 configuration invalid. Reload cancelled." >&2
-    echo "-> Aborting (1)." >&2
-    echo >&2
-    exit 1
+    throw "
+Error in $BASH_SOURCE line $LINENO: Apache 2 configuration invalid. Reload cancelled.
+Aborting (1).
+"
   fi
 }

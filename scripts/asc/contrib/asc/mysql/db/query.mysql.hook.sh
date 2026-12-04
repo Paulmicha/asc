@@ -41,12 +41,8 @@ case "$DB_NAME" in
       -B \
       "$DB_NAME" <<< "$p_query"
     ;;
-esac
+esac || throw "
+Error in $BASH_SOURCE line $LINENO: query failed.
+Aborting (1).
+"
 
-if [[ $? -ne 0 ]]; then
-  echo >&2
-  echo "Error in $BASH_SOURCE line $LINENO: query failed." >&2
-  echo "-> Aborting (1)." >&2
-  echo >&2
-  exit 1
-fi
