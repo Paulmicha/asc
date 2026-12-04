@@ -25,15 +25,14 @@ _db_dumps_alias_eff() {
     part="${part#"${part%%[![:space:]]*}"}"
     part="${part%"${part##*[![:space:]]}"}"
     [[ -z "$part" ]] && continue
-    case "$part" in
-      "global ${name} "*)
-        rest="${part#global ${name} }"
-        bare="${rest#\"}"; bare="${bare%\"}"
-        bare="${bare#\'}"; bare="${bare%\'}"
-        if [[ -n "$bare" && "$bare" != '""' && "$rest" != *'('* ]]; then
-          found="$bare"
-        fi
-        ;;
+
+    case "$part" in "global ${name} "*)
+      rest="${part#global ${name} }"
+      bare="${rest#\"}"; bare="${bare%\"}"
+      bare="${bare#\'}"; bare="${bare%\'}"
+      if [[ -n "$bare" && "$bare" != '""' && "$rest" != *'('* ]]; then
+        found="$bare"
+      fi
     esac
   done <<< "$(printf '%s\n' "${haystack//;/$'\n'}")"
 
@@ -47,9 +46,11 @@ _db_dumps_alias_from_files() {
   yaml_parsed_sp_init=''
   yaml_parsed_globals=''
   local f
+
   for f in "$@"; do
     f_instance_yaml_config_parse "$f"
   done
+
   f_instance_yaml_alias_db_dumps_paths
 }
 
@@ -69,6 +70,7 @@ _db_dumps_alias_fixture_init() {
   [[ -f .asc_extensions_ignore ]] && cp .asc_extensions_ignore "$fixture_root/"
   [[ -f Makefile ]] && cp Makefile "$fixture_root/"
   printf '%s\n' "$env_body" > "$fixture_root/env.yml"
+
   if [[ -n "$local_body" ]]; then
     printf '%s\n' "$local_body" > "$fixture_root/.env-local.yml"
   fi
@@ -76,6 +78,7 @@ _db_dumps_alias_fixture_init() {
   (cd "$fixture_root" && bash asc/instance/init.sh -y) \
     >"$fixture_root/init.out" 2>&1
   status=$?
+
   assertEquals "fixture init succeeds: $(tail -n 40 "$fixture_root/init.out")" 0 "$status"
 }
 
@@ -85,6 +88,7 @@ _db_dumps_alias_fixture_init() {
 test_db_dumps_alias_defaults_no_yaml_keys() {
   yaml_parsed_globals='global INSTANCE_TYPE "dev" ; '
   f_instance_yaml_alias_db_dumps_paths
+
   assertEquals 'unrelated globals preserved' \
     'global INSTANCE_TYPE "dev" ; ' "$yaml_parsed_globals"
   assertEquals 'no DIR injected without base_path' \
@@ -96,6 +100,7 @@ test_db_dumps_alias_defaults_no_yaml_keys() {
 #
 test_db_dumps_alias_legacy_only_nonempty() {
   local dir="$PWD/data/tmp/db-dumps-alias"
+
   mkdir -p "$dir"
   cat > "$dir/legacy.yml" <<'EOF'
 asc:
@@ -106,6 +111,7 @@ asc:
 EOF
 
   _db_dumps_alias_from_files "$dir/legacy.yml"
+
   assertEquals 'DIR aliases from base_path' \
     'data/db-dumps' "$(_db_dumps_alias_eff "$yaml_parsed_globals" ASC_DB_DUMPS_DIR)"
   assertEquals 'DIR_C aliases from base_path_c' \
@@ -119,6 +125,7 @@ EOF
 #
 test_db_dumps_alias_nonempty_dir_wins() {
   local dir="$PWD/data/tmp/db-dumps-alias"
+
   mkdir -p "$dir"
   cat > "$dir/dir-wins.yml" <<'EOF'
 asc:
@@ -131,6 +138,7 @@ asc:
 EOF
 
   _db_dumps_alias_from_files "$dir/dir-wins.yml"
+
   assertEquals 'DIR keeps nonempty dir' \
     'custom/dumps' "$(_db_dumps_alias_eff "$yaml_parsed_globals" ASC_DB_DUMPS_DIR)"
   assertEquals 'DIR_C keeps nonempty dir_c' \
@@ -142,6 +150,7 @@ EOF
 #
 test_db_dumps_alias_cross_file_keeps_earlier_dir() {
   local dir="$PWD/data/tmp/db-dumps-alias"
+
   mkdir -p "$dir"
   cat > "$dir/earlier.yml" <<'EOF'
 asc:
@@ -157,6 +166,7 @@ asc:
 EOF
 
   _db_dumps_alias_from_files "$dir/earlier.yml" "$dir/later.yml"
+
   assertEquals 'earlier nonempty dir wins' \
     'keep/this' "$(_db_dumps_alias_eff "$yaml_parsed_globals" ASC_DB_DUMPS_DIR)"
 }
@@ -166,6 +176,7 @@ EOF
 #
 test_db_dumps_alias_cross_file_empty_dir_does_not_block() {
   local dir="$PWD/data/tmp/db-dumps-alias"
+
   mkdir -p "$dir"
   cat > "$dir/earlier.yml" <<'EOF'
 asc:
@@ -181,6 +192,7 @@ asc:
 EOF
 
   _db_dumps_alias_from_files "$dir/earlier.yml" "$dir/later.yml"
+
   assertEquals 'empty later dir aliases from base_path' \
     'data/db-dumps' "$(_db_dumps_alias_eff "$yaml_parsed_globals" ASC_DB_DUMPS_DIR)"
   assertFalse 'malformed empty dir declaration removed' \
@@ -193,6 +205,7 @@ EOF
 test_db_dumps_alias_init_arg_wins() {
   local dir="$PWD/data/tmp/db-dumps-alias"
   local p_ascii_asc_db_dumps_dir='arg/wins'
+
   mkdir -p "$dir"
   cat > "$dir/legacy.yml" <<'EOF'
 asc:
@@ -210,6 +223,7 @@ EOF
 
   unset GLOBALS
   declare -A GLOBALS
+
   GLOBALS_COUNT=0
   GLOBALS_UNIQUE_NAMES=()
   GLOBALS_UNIQUE_KEYS=()
@@ -222,6 +236,7 @@ EOF
   unset ASC_DB_DUMPS_DIR
 
   eval "$yaml_parsed_globals"
+
   assertEquals 'init arg wins over aliased YAML DIR' \
     'arg/wins' "$ASC_DB_DUMPS_DIR"
 }
@@ -231,6 +246,7 @@ EOF
 #
 test_db_dumps_alias_preserves_semicolon_in_unrelated_value() {
   local dir="$PWD/data/tmp/db-dumps-alias"
+
   mkdir -p "$dir"
   cat > "$dir/semi.yml" <<'EOF'
 asc:
@@ -242,6 +258,7 @@ custom:
 EOF
 
   _db_dumps_alias_from_files "$dir/semi.yml"
+
   assertEquals 'DIR aliases from base_path' \
     'data/db-dumps' "$(_db_dumps_alias_eff "$yaml_parsed_globals" ASC_DB_DUMPS_DIR)"
   assertTrue 'unrelated URL keeps bare semicolon' \
@@ -255,6 +272,7 @@ EOF
 #
 test_db_dumps_alias_fixture_init_writes_env() {
   local fixture
+
   mkdir -p data/tmp
   fixture="$(mktemp -d "$PWD/data/tmp/db-dumps-alias-init.XXXXXX")"
 

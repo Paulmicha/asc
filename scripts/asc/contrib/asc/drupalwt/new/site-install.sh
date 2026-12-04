@@ -47,7 +47,6 @@
 multisite_install_profile_var=''
 
 case "$DWT_MULTISITE" in
-
   # Multi-site support :
   # $dwt_site_to_install defaults to 'default',
   # the default install profile comes from the corresponding site's YAML config.

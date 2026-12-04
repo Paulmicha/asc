@@ -51,9 +51,11 @@ f_global_write() {
   # Precompute DB-related names that must stay writable (not readonly).
   if [[ -n "$ASC_DB_IDS" ]]; then
     f_db_vars_list
+
     for v in $db_vars_list; do
       db_var="DB_$v"
       non_readonly_dict["$db_var"]=1
+
       for db_id in $ASC_DB_IDS; do
         prefixed_db_var="${db_id}_${db_var}"
         f_str_uppercase "$prefixed_db_var" 'prefixed_db_var'
@@ -153,5 +155,6 @@ f_global_write() {
 # Entry point (skipped when this file is sourced).
 if [[ "${BASH_SOURCE[0]}" == "$0" ]]; then
   . asc/bootstrap.sh
+
   f_global_write
 fi

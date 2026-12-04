@@ -36,17 +36,21 @@ test_asc_autoload_override_works() {
   override_flag=''
   f_autoload_override "$override_source" 'override_flag="NOK"'
   eval "$inc_override_evaled_code"
+
   assertTrue 'Flag should be empty at this stage ("override" alteration mechanism failed)' "[ -e $override_flag ]"
 
   # Test with match (populates the local override_flag variable).
   local base_dir='scripts'
+
   mkdir -p "$base_dir/overrides/test"
   cat > ${override_source/asc/"$base_dir/overrides"} <<'EOF'
 #!/usr/bin/env bash
 override_flag='not-empty'
 EOF
+
   f_autoload_override "$override_source" '# (we have to pass some inoperant code here to carry on with the test)'
   eval "$inc_override_evaled_code"
+
   assertFalse 'Flag should not be empty at this stage ("override" alteration mechanism failed)' "[ -e $override_flag ]"
 }
 
@@ -73,6 +77,7 @@ test_asc_primitives_cache_stamp_match_skips_extend() {
   local after
 
   f_asc_primitives_cache_ensure
+
   touch -d '2 seconds ago' data/asc/active.sh
   before=$(stat -c '%Y' data/asc/active.sh)
 
@@ -90,12 +95,14 @@ test_asc_primitives_cache_ignore_touch_rebuilds_and_wipes_hooks() {
   local after
 
   f_asc_primitives_cache_ensure
+
   mkdir -p data/asc/cache/hook
   echo 'dummy' > data/asc/cache/hook/nftascstmpwipe.sh
   touch -d '2 seconds ago' data/asc/active.sh
   before=$(stat -c '%Y' data/asc/active.sh)
 
   touch .asc_extensions_ignore
+
   f_asc_primitives_cache_ensure
   after=$(stat -c '%Y' data/asc/active.sh)
 
@@ -130,6 +137,7 @@ test_asc_cache_clear_keeps_globals_and_rebuilds_core() {
 #
 test_asc_uninit_purges_active_sh() {
   local fixture status
+
   mkdir -p data/tmp
   fixture="$(mktemp -d "$PWD/data/tmp/uninit-active.XXXXXX")" || fail 'mktemp failed'
 
@@ -148,6 +156,7 @@ test_asc_uninit_purges_active_sh() {
 
   (cd "$fixture" && bash asc/instance/uninit.sh) >"$fixture/uninit.out" 2>&1
   status=$?
+
   assertEquals "isolated uninit succeeds: $(cat "$fixture/uninit.out")" 0 "$status"
   assertFalse 'isolated uninit removes data/asc/active.sh' \
     "[ -e \"$fixture/data/asc/active.sh\" ]"
@@ -172,7 +181,9 @@ test_asc_uninit_purges_active_sh() {
 #
 test_asc_yml_inc_not_in_kernel_includes() {
   local kernel
+
   kernel="$(sed -n '/Include ASC core utilities/,/ASC_BS_SKIP_GLOBALS/p' asc/bootstrap.sh)"
+
   assertFalse 'kernel block must not source yml.inc.sh' \
     "printf '%s' \"$kernel\" | grep -q 'yml/yml.inc.sh'"
 }
@@ -182,7 +193,9 @@ test_asc_yml_inc_not_in_kernel_includes() {
 #
 test_asc_utils_inc_is_kernel_include() {
   local kernel
+
   kernel="$(sed -n '/Include ASC core utilities/,/ASC_BS_SKIP_GLOBALS/p' asc/bootstrap.sh)"
+
   assertTrue 'kernel block sources asc/core/utils.manual-inc.sh' \
     "printf '%s' \"$kernel\" | grep -q 'asc/core/utils.manual-inc.sh'"
   assertFalse 'old core_utils.inc.sh path must not remain in kernel block' \
@@ -196,7 +209,9 @@ test_asc_utils_inc_is_kernel_include() {
 test_asc_core_manual_inc_is_kernel_not_on_asc_inc() {
   local kernel
   local inc
+
   kernel="$(sed -n '/Include ASC core utilities/,/ASC_BS_SKIP_GLOBALS/p' asc/bootstrap.sh)"
+
   assertTrue 'kernel block sources asc/core/core.manual-inc.sh' \
     "printf '%s' \"$kernel\" | grep -q 'asc/core/core.manual-inc.sh'"
   assertTrue 'core.manual-inc.sh exists' \
@@ -204,6 +219,7 @@ test_asc_core_manual_inc_is_kernel_not_on_asc_inc() {
   assertFalse 'old core.inc.sh path must not remain' \
     '[ -f asc/core/core.inc.sh ]'
   inc="$(bash -c '. asc/bootstrap.sh; printf %s "$ASC_INC"')"
+
   assertFalse 'ASC_INC must not list core.inc.sh' \
     "printf '%s' \"$inc\" | grep -q 'asc/core/core.inc.sh'"
   assertFalse 'ASC_INC must not list core.manual-inc.sh' \
@@ -216,7 +232,9 @@ test_asc_core_manual_inc_is_kernel_not_on_asc_inc() {
 #
 test_asc_global_inc_not_in_kernel_includes() {
   local kernel
+
   kernel="$(sed -n '/Include ASC core utilities/,/ASC_BS_SKIP_GLOBALS/p' asc/bootstrap.sh)"
+
   assertFalse 'kernel block must not source global.inc.sh' \
     "printf '%s' \"$kernel\" | grep -q 'global.inc.sh'"
 }
@@ -237,7 +255,9 @@ test_asc_yml_inc_on_asc_inc_defines_parse() {
 test_asc_test_inc_not_on_asc_inc() {
   assertFalse 'empty test.inc.sh must not exist' '[ -f asc/test/test.inc.sh ]'
   local inc
+
   inc="$(bash -c '. asc/bootstrap.sh; printf %s "$ASC_INC"')"
+
   assertFalse 'ASC_INC must not list test.inc.sh' \
     "printf '%s' \"$inc\" | grep -q 'asc/test/test.inc.sh'"
 }
@@ -252,12 +272,17 @@ test_git_helpers_absent_from_bare_bootstrap() {
 
   assertFalse 'git.inc.sh must not remain' '[ -f asc/git/git.inc.sh ]'
   assertTrue 'git.opt-inc.sh holds the helpers' '[ -f asc/git/git.opt-inc.sh ]'
+
   inc="$(bash -c '. asc/bootstrap.sh; printf %s "$ASC_INC"')"
+
   assertFalse 'ASC_INC must not list git.inc.sh' \
     "printf '%s' \"$inc\" | grep -q 'asc/git/git.inc.sh'"
   kind="$(bash -c '. asc/bootstrap.sh; type -t giw || true')"
+
   assertNotEquals 'giw must be absent from a bare bootstrap' 'function' "$kind"
+
   kind="$(bash -c '. asc/bootstrap.sh; . asc/git/git.opt-inc.sh; type -t f_git_wrapper || true')"
+
   assertEquals 'explicit source defines f_git_wrapper' 'function' "$kind"
 }
 
@@ -268,6 +293,7 @@ test_git_helpers_absent_from_bare_bootstrap() {
 #
 oneTimeTearDown() {
   local base_dir='scripts'
+
   rm -rf "$base_dir/complements/test"
   rm -rf "$base_dir/overrides/test"
 }

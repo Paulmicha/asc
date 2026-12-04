@@ -76,7 +76,6 @@ tmp_merge_dir="${APP_DOCROOT}.tmp.bak"
 if [[ -d "$APP_DOCROOT" ]]; then
   echo "  The command 'composer create-project' requires the folder '$APP_DOCROOT' to be empty."
   case "$edd_decision" in
-
     # By default, we assume this would primarily be used to begin a new project.
     # Thus, if the folder exists, it would likely only contain an empty git work
     # tree - meaning just the "$APP_DOCROOT/.git" folder, and nothing else.
@@ -110,7 +109,6 @@ if [[ -d "$APP_DOCROOT" ]]; then
 Error in $BASH_SOURCE line $LINENO: unable to temporarily move the '$APP_DOCROOT' dir (to '$tmp_merge_dir').
 Aborting (2).
 "
-
   esac
 fi
 
@@ -134,7 +132,6 @@ if [[ -d "$tmp_merge_dir" ]]; then
 Error in $BASH_SOURCE line $LINENO: an error occurred while restoring the temporary merge dir.
 Aborting (4).
 "
-
 fi
 
 # By default, we use a separate step for composer install.
@@ -143,7 +140,6 @@ case "$ccp_args" in *'--no-install'*)
 Error in $BASH_SOURCE line $LINENO: 'composer install' exited with a non-zero code.
 Aborting (5).
 "
-
 esac
 
 notice "Creating new project based on '$1' : done."

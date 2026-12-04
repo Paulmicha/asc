@@ -16,6 +16,7 @@
 #
 
 . asc/bootstrap.sh
+
 if [[ "$(type -t f_test_batch_exec)" != function ]]; then
   # shellcheck disable=SC1091
   . asc/test/test.opt-inc.sh
@@ -30,6 +31,7 @@ test_asc_required_programs() {
 
   for p in $programs_to_check; do
     f_test_program_is_executable "$p"
+
     assertTrue \
       "The program or alias '$p' appears to be missing (or is not executable) on current host or instance." \
       "[ $? -eq 0 ]"

@@ -50,6 +50,7 @@ done
 # hook(). We're faking delimiters to fabricate correct opening and closing
 # quotes for named argument values containing spaces (using '<' and '>').
 args_to_convert='a s p v e c'
+
 for a2c in $args_to_convert; do
   formatted_args="${formatted_args//"${a2c}:"/">< -${a2c} '"}"
 done
@@ -69,8 +70,8 @@ case "$hook_mode" in
     else
       eval "hook_ms $formatted_args"
     fi
-  ;;
+    ;;
   *)
     eval "hook $formatted_args"
-  ;;
+    ;;
 esac

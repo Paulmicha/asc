@@ -34,6 +34,7 @@ _fr_probe_cleanup() {
   if [[ -n "${p_fr_probe_dir:-}" && -d "$p_fr_probe_dir" ]]; then
     rm -rf -- "$p_fr_probe_dir"
   fi
+
   p_fr_probe_dir=''
   p_fr_probe_log=''
   unset FR_PROBE_LOG
@@ -51,6 +52,7 @@ oneTimeTearDown() {
     chmod u+w "$p_fr_host_root" 2>/dev/null || true
     p_fr_host_locked=0
   fi
+
   if [[ -n "$p_fr_host_root" && -n "$p_fr_fail_ns" ]]; then
     rm -rf -- "${p_fr_host_root}/${p_fr_fail_ns}" 2>/dev/null || true
   fi
@@ -96,6 +98,7 @@ EOF
   if [[ "$(type -t f_cache_clear)" == 'function' ]]; then
     f_cache_clear >/dev/null 2>&1 || true
   fi
+
   rm -f -- data/asc/cache/hook/s-instance.a-error*frprobe* 2>/dev/null || true
 
   chmod a-w "$p_fr_host_root"
@@ -152,6 +155,7 @@ test_file_registry_get_path_instance_sets_reg_file_path() {
 
   (
     f_file_registry_get_path 'slice-d-ok'
+
     printf '%s' "$reg_file_path"
   ) >"$out_file" 2>"$err_file" || exit_code=$?
 

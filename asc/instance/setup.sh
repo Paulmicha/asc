@@ -170,6 +170,7 @@ fi
 # the optional DB dumps initial import)...
 # @see asc/extensions/db/instance/post_setup.hook.sh
 . asc/bootstrap.sh
+
 hook -s 'instance' -p 'stage2' -a 'setup' -v 'STACK_VERSION PROVISION_USING HOST_TYPE INSTANCE_TYPE'
 hook -s 'instance' -p 'post' -a 'setup' -v 'STACK_VERSION PROVISION_USING HOST_TYPE INSTANCE_TYPE'
 

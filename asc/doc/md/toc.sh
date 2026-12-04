@@ -113,8 +113,11 @@ u_md_write_toc() {
 
   while IFS=$'\t' read -r level title; do
     [[ -n "$level" && -n "$title" ]] || continue
+
     base_slug="$(u_md_slug "$title")"
+
     [[ -n "$base_slug" ]] || continue
+
     if [[ -n "${slug_count[$base_slug]+x}" ]]; then
       slug_count[$base_slug]=$((slug_count[$base_slug] + 1))
       slug="${base_slug}-${slug_count[$base_slug]}"
@@ -122,10 +125,13 @@ u_md_write_toc() {
       slug_count[$base_slug]=0
       slug="$base_slug"
     fi
+
     indent=$((level > 2 ? level - 2 : 0))
+
     for ((i = 0; i < indent; i++)); do
       printf '  '
     done
+
     printf -- '- [%s](#%s)\n' "$title" "$slug"
   done
 }
@@ -181,9 +187,11 @@ if [[ "$awk_rc" -ne 0 ]]; then
   # pair, leave the file alone.
   readme_base="$(basename -- "$p_md")"
   readme_base="$(printf '%s' "$readme_base" | tr '[:upper:]' '[:lower:]')"
+
   if [[ "$readme_base" == 'readme.md' ]]; then
     exit 0
   fi
+
   throw "No <nav> ... </nav> block found in: $p_md"
 fi
 

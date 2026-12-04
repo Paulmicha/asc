@@ -14,6 +14,7 @@
 
 test_tree_write_sorts_directories_and_files() {
   local dir expected actual snapshot
+
   dir=$(mktemp -d)
   cp -a asc "$dir/asc"
   git -C "$dir" init -q
@@ -21,6 +22,7 @@ test_tree_write_sorts_directories_and_files() {
   touch "$dir/sort-check/.hidden/item" "$dir/sort-check/alpha/item" \
     "$dir/sort-check/Zulu/item" "$dir/sort-check/.dot" \
     "$dir/sort-check/beta" "$dir/sort-check/Zoo" "$dir/.git/hooks/pre-commit"
+
   (cd "$dir" && ASC_BS_SKIP_GLOBALS=1 asc/instance/tree/write.sh) >/dev/null
   assertEquals 'tree writer succeeds' 0 "$?"
 
@@ -29,11 +31,13 @@ test_tree_write_sorts_directories_and_files() {
 
   for snapshot in active.tree.txt cache/not-gitignored.tree.txt; do
     actual=$(awk '/^sort-check\/$/{found=1; print; next} found && /^  /{print; next} found{exit}' "$dir/data/asc/$snapshot")
+
     assertEquals "$snapshot sorts each group" "$expected" "$actual"
   done
 
   assertTrue 'Git hooks are sorted among root directories' \
     "head -n 1 '$dir/data/asc/active.tree.txt' | grep -qx '.git/'"
+
   rm -rf "$dir"
 }
 

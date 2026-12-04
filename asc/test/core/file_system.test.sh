@@ -24,6 +24,7 @@
 #
 test_f_fs_archive_helpers_absent_from_kernel_bootstrap() {
   local out
+
   out="$(bash -c '. asc/bootstrap.sh
 printf "%s" "$(type -t f_fs_compress)"
 printf " %s" "$(type -t f_fs_extract)"
@@ -40,6 +41,7 @@ printf " %s" "$(type -t f_fs_watch_poll)"')"
 #
 test_asc_can_create_dir() {
   mkdir '_asc_dir_test'
+
   assertTrue 'Directory missing (creation test failed)' "[ -d '_asc_dir_test' ]"
 }
 
@@ -48,8 +50,10 @@ test_asc_can_create_dir() {
 #
 test_asc_can_chmod() {
   local rtrn
+
   chmod 700 '_asc_dir_test'
   rtrn=$?
+
   assertEquals 'Chmod failed (returned non-zero code)' 0 $rtrn
 }
 
@@ -58,6 +62,7 @@ test_asc_can_chmod() {
 #
 test_asc_can_create_file() {
   touch '_asc_dir_test/_asc_file_test.txt'
+
   assertTrue 'File missing (creation test failed)' "[ -f '_asc_dir_test/_asc_file_test.txt' ]"
 }
 
@@ -82,11 +87,15 @@ test_f_fs_get_file_contents() {
   local expected=$'alpha\nbeta gamma\n'
 
   printf '%s' "$expected" > "$f"
+
   f_fs_get_file_contents "$f" 'got'
+
   assertEquals 'f_fs_get_file_contents should preserve contents.' "$expected" "$got"
 
   printf 'no-trailing-newline' > "$f"
+
   f_fs_get_file_contents "$f" 'got'
+
   assertEquals 'f_fs_get_file_contents should preserve missing final newline.' \
     'no-trailing-newline' "$got"
 
@@ -100,18 +109,22 @@ test_f_fs_get_file_contents() {
 test_f_fs_relative_path() {
   relative_path=''
   f_fs_relative_path '/var/www/html/yetetets/testtset/fdsf.fd' '/var/www/html'
+
   assertEquals 'child under source' 'yetetets/testtset/fdsf.fd' "$relative_path"
 
   relative_path=''
   f_fs_relative_path '/' '/var/www/html'
+
   assertEquals 'root from nested source' '../../../' "$relative_path"
 
   relative_path=''
   f_fs_relative_path '/var/www/yetetets/testtset/fdsf.fd' '/opt/app'
+
   assertEquals 'sibling trees' '../../var/www/yetetets/testtset/fdsf.fd' "$relative_path"
 
   relative_path=''
   f_fs_relative_path 'data/db/dumps/foo.sql' '/project'
+
   assertEquals 'project-relative target' 'data/db/dumps/foo.sql' "$relative_path"
 }
 
@@ -125,22 +138,28 @@ test_f_fs_dir_file_list_and_most_recent() {
   touch '_asc_dir_test/list/b.sh'
 
   mkdir -p '_asc_dir_test/list/sub dir'
+
   f_fs_dir_list '_asc_dir_test/list'
   local dir_hit=0
   local d
+
   for d in "${dir_list_arr[@]}"; do
     if [[ "$d" == 'sub dir' ]]; then
       dir_hit=1
     fi
   done
+
   assertEquals 'dir_list_arr keeps a space' '1' "$dir_hit"
 
   f_fs_file_list '_asc_dir_test/list' '*.sh'
+
   assertEquals 'file_list_arr length for *.sh' '1' "${#file_list_arr[@]}"
   assertEquals 'file_list_arr is b.sh' 'b.sh' "${file_list_arr[0]}"
 
   local most_recent=''
+
   f_fs_get_most_recent '_asc_dir_test/list' '' 1 1 'most_recent'
+
   assertTrue 'most recent should be b.sh' "[[ \"$most_recent\" == *b.sh ]]"
 }
 
@@ -157,12 +176,14 @@ test_f_fs_file_list_append() {
   file_list='sentinel'
   file_list_arr=('keep')
   f_fs_file_list_append '_asc_dir_test/missing' '*.pdf'
+
   assertEquals 'missing dir leaves prior entries' '1' "${#file_list_arr[@]}"
   assertEquals 'missing dir leaves the prior path' 'keep' "${file_list_arr[0]}"
 
   file_list_arr=()
   f_fs_file_list_append '_asc_dir_test/append' '*.pdf'
   f_fs_file_list_append '_asc_dir_test/append' '*.md'
+
   assertEquals 'two patterns append' '2' "${#file_list_arr[@]}"
   assertEquals 'pdf stays one element' 'a.pdf' "${file_list_arr[0]}"
   assertEquals 'md name keeps its space' 'my file.md' "${file_list_arr[1]}"
@@ -172,11 +193,13 @@ test_f_fs_file_list_append() {
   f_fs_file_list_append '_asc_dir_test/append' '*.pdf' 2
   local hit=0
   local f
+
   for f in "${file_list_arr[@]}"; do
     if [[ "$f" == 'sub dir/nested.pdf' ]]; then
       hit=1
     fi
   done
+
   assertEquals 'deeper path keeps its space' '1' "$hit"
 }
 
@@ -189,18 +212,24 @@ test_f_fs_merge_change_trim() {
   echo 'keep' > '_asc_dir_test/merge_dst/keep.txt'
 
   f_fs_merge_dirs '_asc_dir_test/merge_src' '_asc_dir_test/merge_dst' 'yes' 'yes'
+
   assertTrue 'merged nested file' "[ -f '_asc_dir_test/merge_dst/nested/item.txt' ]"
   assertFalse 'source removed after merge' "[ -d '_asc_dir_test/merge_src' ]"
   assertEquals 'merged content' 'from-src' "$(<'_asc_dir_test/merge_dst/nested/item.txt')"
 
   echo 'OLD line value' > '_asc_dir_test/change_line.txt'
   f_fs_change_line 'OLD' 'NEW line value' '_asc_dir_test/change_line.txt'
+
   assertEquals 'change_line' 'NEW line value' "$(<'_asc_dir_test/change_line.txt')"
 
   local uncompressed_file=''
+
   f_fs_trim_compression_ext 'path/to/dump.sql.gz'
+
   assertEquals 'trim .gz' 'path/to/dump.sql' "$uncompressed_file"
+
   f_fs_trim_compression_ext 'archive.tar.gz' 'uncompressed_file'
+
   assertEquals 'trim .tar.gz' 'archive' "$uncompressed_file"
 }
 
@@ -213,10 +242,12 @@ test_f_fs_compress_and_extract() {
 
   # compress "$leaf_path" "$parent_dir" → tar -C "$parent_dir" … "$leaf"
   f_fs_compress '_asc_dir_test/archive_src' '_asc_dir_test'
+
   assertTrue 'compress should create tgz in parent' \
     "[ -f '_asc_dir_test/archive_src.tgz' ]"
 
   f_fs_extract '_asc_dir_test/archive_src.tgz' '_asc_dir_test/extract_dst'
+
   assertTrue 'extract should restore payload under archive leaf dir' \
     "[ -f '_asc_dir_test/extract_dst/archive_src/payload.txt' ]"
 }
@@ -229,13 +260,16 @@ test_f_fs_compress_gz_is_gzip_not_tar() {
   printf '%s' 'SELECT 1;' > '_asc_dir_test/gz/dump.sql'
 
   f_fs_compress '_asc_dir_test/gz/dump.sql' '_asc_dir_test/gz' 'gz'
+
   assertTrue 'creates dump.sql.gz' "[ -f '_asc_dir_test/gz/dump.sql.gz' ]"
   assertTrue 'must be gzip' "gzip -t '_asc_dir_test/gz/dump.sql.gz'"
   assertEquals 'gzip -dc is the SQL file, not a tar member' \
     'SELECT 1;' "$(gzip -dc '_asc_dir_test/gz/dump.sql.gz')"
 
   rm -f '_asc_dir_test/gz/dump.sql'
+
   f_fs_extract_in_place '_asc_dir_test/gz/dump.sql.gz'
+
   assertEquals 'round-trip SQL' 'SELECT 1;' "$(<'_asc_dir_test/gz/dump.sql')"
 }
 

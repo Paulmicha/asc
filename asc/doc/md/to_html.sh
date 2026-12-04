@@ -29,6 +29,7 @@ case "$p_md" in
   data/ideas/*|docs/*|data/doc/fixtures/*) ;;
   *)
     abs="$(cd "$(dirname "$p_md")" && pwd)/$(basename "$p_md")"
+
     case "$abs" in
       "$PWD/data/ideas/"*|"$PWD/docs/"*|"$PWD/data/doc/fixtures/"*) ;;
       *)
@@ -42,9 +43,12 @@ esac
 
 pdf_md2pdf_python() {
   local md2pdf_bin md2pdf_dir candidate
+
   md2pdf_bin="$(command -v md2pdf)" || true
+
   if [[ -n "$md2pdf_bin" ]]; then
     md2pdf_dir="$(dirname "$md2pdf_bin")"
+
     for candidate in "$md2pdf_dir/python" "$md2pdf_dir/python3"; do
       if [[ -x "$candidate" ]]; then
         echo "$candidate"
@@ -52,10 +56,12 @@ pdf_md2pdf_python() {
       fi
     done
   fi
+
   if [[ -x "${HOME}/.local/share/pipx/venvs/md2pdf-mermaid/bin/python" ]]; then
     echo "${HOME}/.local/share/pipx/venvs/md2pdf-mermaid/bin/python"
     return 0
   fi
+
   command -v python3
 }
 

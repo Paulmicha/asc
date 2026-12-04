@@ -132,6 +132,7 @@ EOF
   if [[ "$(type -t f_cache_clear)" == 'function' ]]; then
     f_cache_clear >/dev/null 2>&1 || true
   fi
+
   rm -f data/asc/cache/hooks/*notice*rotprobe* 2>/dev/null || true
 
   stdout="$(

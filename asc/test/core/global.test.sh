@@ -30,6 +30,7 @@
 oneTimeSetUp() {
   local s
   local s_upper
+
   NFTASCGEV_BACKUP="$(mktemp -d)"
   NFTASCGEV_SUBJECTS=()
 
@@ -41,7 +42,9 @@ oneTimeSetUp() {
   for s in $ASC_SUBJECTS; do
     # Skip subjects whose folder is not a normal subject namespace (bootstrap
     # phases live under asc/bootstrap/ without being a hook subject dir).
-    case "$s" in bootstrap) continue ;; esac
+    case "$s" in bootstrap)
+      continue
+    esac
 
     f_str_uppercase "$s" 's_upper'
     NFTASCGEV_SUBJECTS+=("$s")
@@ -112,6 +115,7 @@ test_asc_global_aggregate() {
 
   unset GLOBALS
   declare -A GLOBALS
+
   GLOBALS_COUNT=0
   GLOBALS_UNIQUE_NAMES=()
   GLOBALS_UNIQUE_KEYS=()
@@ -125,7 +129,9 @@ test_asc_global_aggregate() {
   local s_varname
 
   for s in $ASC_SUBJECTS; do
-    case "$s" in bootstrap) continue ;; esac
+    case "$s" in bootstrap)
+      continue
+    esac
 
     f_str_uppercase "$s" 's_upper'
     s_varname="NFTASCGEVHNC_VAR_ASC_${s_upper}"
@@ -150,7 +156,9 @@ test_f_global_lookup_paths() {
   assertTrue 'lookup paths should be non-empty' "[[ -n \"$global_lookup_paths\" ]]"
 
   for s in $ASC_SUBJECTS; do
-    case "$s" in bootstrap) continue ;; esac
+    case "$s" in bootstrap)
+      continue
+    esac
 
     assertTrue "should list asc/$s/global.vars.sh" \
       "[[ \" \$global_lookup_paths \" == *\" asc/$s/global.vars.sh \"* ]]"
@@ -180,6 +188,7 @@ test_f_global_list() {
 
   unset GLOBALS
   declare -A GLOBALS
+
   GLOBALS_COUNT=0
   GLOBALS_UNIQUE_NAMES=()
   GLOBALS_UNIQUE_KEYS=()
@@ -227,10 +236,8 @@ test_globals_debug_script_without_prior_aggregation() {
 
   assertEquals 'globals_debug.sh should exit 0' 0 "$status"
 
-  case "$output" in
-    *'syntax error'*)
-      fail 'globals_debug.sh should not hit a GLOBALS subscript syntax error'
-      ;;
+  case "$output" in *'syntax error'*)
+    fail 'globals_debug.sh should not hit a GLOBALS subscript syntax error'
   esac
 
   case "$output" in
@@ -251,6 +258,7 @@ test_globals_debug_script_without_prior_aggregation() {
 #
 test_f_global_aggregate_helpers_absent_from_kernel_bootstrap() {
   local out
+
   out="$(bash -c '. asc/bootstrap.sh
 printf "%s" "$(type -t f_global_aggregate)"
 printf " %s" "$(type -t f_global_lookup_paths)"
@@ -282,6 +290,7 @@ test_instance_init_aggregates_core_appends_once() {
       ASC_GIT_HOOKS_WIRED='pre-commit pre-commit' \
       bash asc/instance/init.sh -y -r 2>&1)"
     status=$?
+
     assertEquals "dry-run init $iteration succeeds" 0 "$status"
     assertTrue "init $iteration contains one pre-commit hook" \
       "[[ \"\$output\" == *\$'ASC_GIT_HOOKS_WIRED = pre-commit\\n'* ]]"

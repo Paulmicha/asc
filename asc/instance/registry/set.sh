@@ -18,4 +18,5 @@
 #
 
 . asc/bootstrap.sh
+
 f_instance_registry_set "$@"

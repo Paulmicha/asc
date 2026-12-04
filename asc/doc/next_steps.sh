@@ -40,15 +40,14 @@ f_doc_next_steps_lane() {
   local low="${plain,,}"
 
   lane='skip'
+
   if [[ "$nopen" -eq 0 ]]; then
     return
   fi
 
-  case "$low" in
-    implemented*|done*|shipped*)
-      lane='held'
-      return
-      ;;
+  case "$low" in implemented*|done*|shipped*)
+    lane='held'
+    return
   esac
 
   if [[ "$low" == *skipped* ]]; then
@@ -87,11 +86,10 @@ f_doc_next_steps_task_bucket() {
   local low="${line,,}"
 
   task_bucket='now'
-  case "$low" in
-    *'](./'*|*'](../'*)
-      task_bucket='drop'
-      return
-      ;;
+
+  case "$low" in *'](./'*|*'](../'*)
+    task_bucket='drop'
+    return
   esac
 
   if [[ "$low" == *commit* || "$low" == *"do not"* || "$low" == *"don't"* ]]; then
@@ -99,10 +97,8 @@ f_doc_next_steps_task_bucket() {
     return
   fi
 
-  case "$line" in
-    *'After '*|*'Optional:'*|*'Optional '*)
-      task_bucket='after'
-      ;;
+  case "$line" in *'After '*|*'Optional:'*|*'Optional '*)
+    task_bucket='after'
   esac
 }
 
@@ -127,6 +123,7 @@ f_doc_next_steps_emit_tasks() {
   # Pass 2 is only the "Optional" rows, so they sort after hard "After" rows.
   local pass=1
   local passes=1
+
   if [[ "$which" == 'after' ]]; then
     passes=2
   fi
@@ -139,9 +136,11 @@ f_doc_next_steps_emit_tasks() {
       else
         tasks=''
       fi
+
       if [[ "$pass" -eq 1 && "$tasks" == *Optional* ]]; then
         tasks=''
       fi
+
       if [[ "$pass" -eq 2 && "$tasks" != *Optional* ]]; then
         tasks=''
       fi
@@ -181,9 +180,11 @@ f_doc_next_steps_emit_tasks() {
 f_doc_next_steps_write() {
   local plans_dir="${next_steps_plans_dir:-docs/plans}"
   local default_agent='NEXT_STEPS.agent.md'
+
   if [[ -n "${INSTANCE_TYPE:-}" ]]; then
     default_agent="NEXT_STEPS.agent.${INSTANCE_TYPE}.md"
   fi
+
   local agent_path="${next_steps_agent_path:-$default_agent}"
   local rel
   local path
@@ -224,8 +225,8 @@ f_doc_next_steps_write() {
   fi
 
   while IFS= read -r rel; do
-    case "$rel" in
-      README.md|*/README.md) continue ;;
+    case "$rel" in README.md|*/README.md)
+      continue
     esac
 
     path="$plans_dir/$rel"
@@ -238,13 +239,17 @@ f_doc_next_steps_write() {
     nopen=0
     now=''
     after=''
+
     while IFS= read -r line; do
       [[ -z "$line" ]] && continue
+
       nopen=$((nopen + 1))
       f_doc_next_steps_task_bucket "$line"
+
       if [[ "$task_bucket" == 'drop' ]]; then
         continue
       fi
+
       if [[ "$task_bucket" == 'after' ]]; then
         after+="$line"$'\n'
       else
@@ -253,6 +258,7 @@ f_doc_next_steps_write() {
     done < <(grep -E '^[[:space:]]*- \[ \]' "$path" || true)
 
     f_doc_next_steps_lane "$plain" "$nopen"
+
     if [[ "$lane" == 'skip' ]]; then
       continue
     fi
@@ -291,31 +297,39 @@ Lanes: **sequential** waits on the row above; **parallel** does not wait on the 
   next_steps_buf+=$'\n'"## Awaiting human approval"$'\n\n'
   next_steps_buf+="Open plans that are not an implementation go-ahead. Discussion belongs in the human next-steps file."$'\n'
   any=0
+
   for rel in "${next_steps_order[@]}"; do
     if [[ "${next_steps_lane[$rel]}" != 'discuss' ]]; then
       continue
     fi
+
     any=1
     next_steps_buf+=$'\n'"- \`${rel}\` — ${next_steps_status[$rel]}"
   done
+
   if [[ "$any" -eq 0 ]]; then
     next_steps_buf+=$'\n'"_None._"
   fi
+
   next_steps_buf+=$'\n'
 
   next_steps_buf+=$'\n'"## Do not re-run"$'\n\n'
   next_steps_buf+="Status is implemented, done, shipped, or skipped. Open checkboxes in these files are historical."$'\n'
   any=0
+
   for rel in "${next_steps_order[@]}"; do
     if [[ "${next_steps_lane[$rel]}" != 'held' ]]; then
       continue
     fi
+
     any=1
     next_steps_buf+=$'\n'"- \`${rel}\`"
   done
+
   if [[ "$any" -eq 0 ]]; then
     next_steps_buf+=$'\n'"_None._"
   fi
+
   next_steps_buf+=$'\n'
 
   tmp="$(mktemp)"
@@ -352,6 +366,7 @@ f_doc_next_steps_confirm_rung() {
   hook_dry_run_matches=''
   most_specific_match=''
   hook_ms 'dry-run' -s 'doc' -a 'NEXT_STEPS' -c 'md' -v 'next_steps_actor STACK_VERSION HOST_TYPE INSTANCE_TYPE' -r
+
   if [[ "$most_specific_match" != "$agent_name" ]]; then
     echo >&2
     echo "Error in f_doc_next_steps_confirm_rung() - $BASH_SOURCE line $LINENO: agent variant winner is '$most_specific_match', expected '$agent_name'." >&2
@@ -364,6 +379,7 @@ f_doc_next_steps_confirm_rung() {
   hook_dry_run_matches=''
   most_specific_match=''
   hook_ms 'dry-run' -s 'doc' -a 'NEXT_STEPS' -c 'md' -v 'STACK_VERSION HOST_TYPE INSTANCE_TYPE' -r
+
   if [[ "$most_specific_match" != "$human_name" ]]; then
     echo >&2
     echo "Error in f_doc_next_steps_confirm_rung() - $BASH_SOURCE line $LINENO: human winner is '$most_specific_match', expected '$human_name'." >&2
@@ -376,5 +392,6 @@ f_doc_next_steps_confirm_rung() {
 # Entry point (skipped when this file is sourced).
 if [[ "${BASH_SOURCE[0]}" == "$0" ]]; then
   . asc/bootstrap.sh
+
   f_doc_next_steps_write
 fi

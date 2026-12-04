@@ -74,7 +74,9 @@ f_git_find_changed_files() {
 # Entry point (skipped when this file is sourced).
 if [[ "${BASH_SOURCE[0]}" == "$0" ]]; then
   . asc/bootstrap.sh
+
   f_git_find_changed_files "$@"
+
   for f in "${git_changed_files_arr[@]}"; do
     echo "$f"
   done

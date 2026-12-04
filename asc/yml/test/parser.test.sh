@@ -49,6 +49,7 @@ test_f_yaml_parse_printf_v() {
     "[[ \"$parsed\" == *'conf_urls+='* ]]"
 
   eval "$parsed"
+
   assertEquals 'site.all' 'default-sites.txt' "$conf_site_all"
   assertEquals 'urls[0]' 'preprod.example.com' "${conf_urls[0]}"
   assertEquals 'urls[1]' 'example.com' "${conf_urls[1]}"
@@ -63,6 +64,7 @@ test_f_yaml_parse_stdout_fallback() {
 
   _f_test_write_sample_yml "$f"
   out="$(f_yaml_parse "$f" 'conf_')"
+
   assertTrue 'stdout fallback should emit assignments' \
     "[[ \"$out\" == *'conf_site_all='* ]]"
 }
@@ -82,6 +84,7 @@ test_f_yaml_get_keys() {
 
   f_yaml_parse "$f" 'conf_' 'parsed'
   f_yaml_get_keys "$parsed" 'conf_site_'
+
   assertEquals 'level-1 site keys' 'all' "${yaml_keys_arr[0]}"
   assertTrue 'site.new present' "[[ \" \${yaml_keys_arr[*]} \" == *' new '* ]]"
 }
@@ -105,12 +108,14 @@ test_f_yaml_write_roundtrip() {
 
   f_yaml_parse "$f" 'rt_' 'parsed'
   eval "$parsed"
+
   rt_entry="${rt_entry#\"}"
   rt_entry="${rt_entry%\"}"
   rt_tree[0]="${rt_tree[0]#\"}"
   rt_tree[0]="${rt_tree[0]%\"}"
   rt_tree[1]="${rt_tree[1]#\"}"
   rt_tree[1]="${rt_tree[1]%\"}"
+
   assertEquals 'written entry' 'nftascymlparser' "$rt_entry"
   assertEquals 'written tree[0]' '123:bash' "${rt_tree[0]}"
   assertEquals 'written tree[1]' '1:systemd' "${rt_tree[1]}"
@@ -131,9 +136,11 @@ test_f_yaml_parse_no_caller_capture_subshell() {
 #
 test_f_yaml_parse_propagates_pipeline_failure() {
   local status
+
   ( parse_yaml() { false | true; }; f_yaml_parse ignored prefix parsed )
   status=$?
   assertNotEquals 'output-variable parsing propagates pipeline failure' 0 "$status"
+
   ( parse_yaml() { false | true; }; f_yaml_parse ignored prefix )
   status=$?
   assertNotEquals 'stdout parsing propagates pipeline failure' 0 "$status"

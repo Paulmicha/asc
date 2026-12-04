@@ -82,6 +82,7 @@ Aborting (1).
 
 # Pile-up: do not truncate/restart logs if the entry thread is still running.
 p_entry_name="${log_file#e:}"
+
 if f_thread_pileup_should_skip "$p_entry_name"; then
   notice "Log/thread '$p_entry_name' already running (PID $thread_pid); skip."
   exit 0

@@ -40,7 +40,6 @@ local_dest="data/log/remote/$p_remote_id/${datestamp}.traefik.log"
 local_tmp="${local_dest}.partial"
 
 remote_download_skip_errors='true'
-
 if ! f_remote_download "$p_remote_id" \
   "data/log/traefik.log" \
   "$local_tmp"; then

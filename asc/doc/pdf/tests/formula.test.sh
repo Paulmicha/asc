@@ -13,6 +13,7 @@
 #
 
 . asc/bootstrap.sh
+
 . asc/doc/pdf/tests/common.manual-inc.sh
 
 test_protect_katex_delimiters() {

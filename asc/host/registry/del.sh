@@ -18,4 +18,5 @@
 #
 
 . asc/bootstrap.sh
+
 f_host_registry_del "$@"

@@ -33,6 +33,7 @@ if [ -n "$ASC_EXTENSIONS" ]; then
     ext_path=''
     f_asc_extension_path "$extension"
     echo "$ext_path/$extension/global.vars.sh "
+
     if [ -f "$ext_path/$extension/global.vars.sh" ]; then
       echo "  exists"
     fi
@@ -42,11 +43,13 @@ fi
 # 2. Files using variant in their name (i.e. 'global.compose.vars.sh')
 if [[ -n "$PROVISION_USING" ]]; then
   hook -a 'global' -c "${PROVISION_USING}.vars.sh" -t -d
+
   if [ -n "$ASC_EXTENSIONS" ]; then
     for extension in $ASC_EXTENSIONS; do
       ext_path=''
       f_asc_extension_path "$extension"
       echo "$ext_path/$extension/global.${PROVISION_USING}.vars.sh "
+
       if [ -f "$ext_path/$extension/global.${PROVISION_USING}.vars.sh" ]; then
         echo "  exists"
       fi
@@ -56,6 +59,7 @@ fi
 
 # 3. Using the env.yml method takes precedence.
 echo
+
 if [[ -n "$HOST_TYPE" ]] && [[ -n "$INSTANCE_TYPE" ]]; then
   hook -s 'instance' -a 'env' -c 'yml' -v 'HOST_TYPE INSTANCE_TYPE' -d -t
   echo "env.yml

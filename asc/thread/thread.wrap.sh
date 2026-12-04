@@ -85,9 +85,11 @@ p_uid="$(id -u)"
 p_euid="${EUID:-$p_uid}"
 p_run_as="$(id -un)"
 p_sudoing='false'
+
 if [[ -n "${SUDO_USER:-}" ]] || [[ "$p_euid" -eq 0 && "$p_owner" != "$p_run_as" ]]; then
   p_sudoing='true'
 fi
+
 if [[ -n "${SUDO_USER:-}" ]]; then
   p_owner="$SUDO_USER"
 fi
@@ -195,6 +197,7 @@ else
     f_thread_supervised_run "$@"
   ) >> "$p_output" 2>&1 </dev/null &
 fi
+
 p_pid=$!
 
 # Brief wait so supervisor can create the YAML before we print its path.

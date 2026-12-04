@@ -29,6 +29,7 @@ tearDown() {
   if [[ "${test_results_active:-0}" -eq 1 ]]; then
     f_test_results_batch_end "${test_results_batch_exit:-1}" 2>/dev/null || true
   fi
+
   cd "$test_results_self_root" || exit 1
 }
 
@@ -45,10 +46,13 @@ test_archive_partial_merge_and_distinct_batches() {
 
   mkdir -p data/test/report/local
   printf 'saved report\n' > data/test/report/local/report.txt
+
   f_test_results_batch_begin 'asc/test/core' 0
   first="$test_results_root"
+
   assertTrue 'batch output directory exists' "[ -f '$first/output.txt' ]"
   assertTrue 'hierarchical local scope root' "[[ '$first' == *data/test/result/local/test/core/* ]]"
+
   f_test_results_tree_put 'demo' 'test_first' 'PASS'
   f_test_results_tree_put 'other' 'test_keep' 'PASS'
   f_test_results_batch_end 0
@@ -56,6 +60,7 @@ test_archive_partial_merge_and_distinct_batches() {
   f_test_results_batch_begin 'asc/test/core' 1
   f_test_results_tree_put 'demo' 'test_second' 'FAIL'
   f_test_results_batch_end 1
+
   assertNotEquals 'suite replacement drops absent case' 'PASS' \
     "$(f_test_results_case_status "$first" demo test_first)"
   assertEquals 'partial replaces demo suite' 'FAIL' \
@@ -67,6 +72,7 @@ test_archive_partial_merge_and_distinct_batches() {
   second="$test_results_root"
   f_test_results_tree_put 'demo' 'test_first' 'FAIL'
   f_test_results_batch_end 1
+
   assertNotEquals 'same basename has independent root' "$first" "$second"
   assertEquals 'first batch remains unchanged' 'PASS' \
     "$(f_test_results_case_status "$first" other test_keep)"
@@ -100,6 +106,7 @@ test_archive_legacy_and_frozen_statuses_are_not_trusted() {
   f_test_results_batch_begin 'fixtures/legacy' 1
   f_test_results_tree_put demo test_new PASS
   f_test_results_batch_end 0
+
   assertNotEquals 'legacy PASS must not survive as trusted' 'PASS' \
     "$(f_test_results_case_status "$root" demo test_old)"
   assertEquals 'new result is trusted' 'PASS' \
@@ -143,14 +150,21 @@ test_archive_sut_isolation_and_validation() {
   f_test_results_batch_begin fixtures 0 2>/dev/null || true
   ASC_TEST_SUT='a/b'
   f_test_results_batch_begin fixtures 0 2>/dev/null
+
   assertNotEquals 'slash sut rejected' 0 $?
+
   ASC_TEST_SUT='..'
   f_test_results_batch_begin fixtures 0 2>/dev/null
+
   assertNotEquals 'dotdot sut rejected' 0 $?
+
   ASC_TEST_SUT=''
   f_test_results_validate_sut '' >/dev/null
+
   assertNotEquals 'empty sut rejected' 0 $?
+
   f_test_results_validate_sut 'local' >/dev/null
+
   assertEquals 'literal local ok' 0 $?
 }
 
@@ -159,10 +173,14 @@ test_archive_sut_isolation_and_validation() {
 #
 test_archive_missing_scope_fails_closed() {
   local status
+
   unset ASC_TEST_SCOPE
+
   f_test_results_batch_begin fixtures 0 2>/dev/null
   status=$?
+
   assertNotEquals 'missing scope rejected' 0 "$status"
+
   export ASC_TEST_SCOPE='test/core'
 }
 
@@ -171,6 +189,7 @@ test_archive_missing_scope_fails_closed() {
 #
 test_archive_real_mixed_suites() {
   local root suite_test="test_"
+
   mkdir -p fixtures
   cat > fixtures/mixed.test.sh <<SUITE
 #!/usr/bin/env bash
@@ -179,10 +198,12 @@ ${suite_test}second() { assertEquals 1 1; }
 . '$test_results_self_root/asc/vendor/shunit2/shunit2'
 SUITE
   chmod +x fixtures/mixed.test.sh
+
   f_test_results_batch_begin fixtures 0
   root="$test_results_root"
   f_test_file_exec fixtures/mixed.test.sh >/dev/null 2>&1 || :
   f_test_results_batch_end 1
+
   assertEquals 'first failing assertion belongs to first case' 'FAIL' \
     "$(f_test_results_case_status "$root" mixed test_first)"
   assertEquals 'second passing case is not aggregate failure' 'PASS' \
@@ -196,10 +217,12 @@ ${suite_test}first() { assertEquals 1 1; }
 ${suite_test}second() { assertEquals 1 2; }
 . '$test_results_self_root/asc/vendor/shunit2/shunit2'
 SUITE
+
   f_test_results_batch_begin fixtures 0
   root="$test_results_root"
   f_test_file_exec fixtures/mixed.test.sh >/dev/null 2>&1 || :
   f_test_results_batch_end 1
+
   assertEquals 'first passing case' 'PASS' "$(f_test_results_case_status "$root" mixed test_first)"
   assertEquals 'second failing case' 'FAIL' "$(f_test_results_case_status "$root" mixed test_second)"
 
@@ -209,10 +232,12 @@ ${suite_test}first() { startSkipping; assertEquals 1 1; }
 ${suite_test}second() { assertEquals 1 1; }
 . '$test_results_self_root/asc/vendor/shunit2/shunit2'
 SUITE
+
   f_test_results_batch_begin fixtures 0
   root="$test_results_root"
   f_test_file_exec fixtures/mixed.test.sh >/dev/null 2>&1 || :
   f_test_results_batch_end 0
+
   assertEquals 'first case records its own skip' 'SKIP' \
     "$(f_test_results_case_status "$root" mixed test_first)"
   assertEquals 'second case records its own pass' 'PASS' \
@@ -232,10 +257,12 @@ ${suite_test}noop() { :; }
 . '$test_results_self_root/asc/vendor/shunit2/shunit2'
 SUITE
   chmod +x fixtures/empty.test.sh
+
   f_test_results_batch_begin fixtures 0
   root="$test_results_root"
   f_test_file_exec fixtures/empty.test.sh >/dev/null 2>&1 || :
   f_test_results_batch_end 0
+
   assertEquals 'zero assertions are unknown' 'UNKNOWN' \
     "$(f_test_results_case_status "$root" empty test_noop)"
 
@@ -247,10 +274,12 @@ ${suite_test}second() { assertEquals 1 1; }
 . '$test_results_self_root/asc/vendor/shunit2/shunit2'
 SUITE
   chmod +x fixtures/setup.test.sh
+
   f_test_results_batch_begin fixtures 0
   root="$test_results_root"
   f_test_file_exec fixtures/setup.test.sh >/dev/null 2>&1 || :
   f_test_results_batch_end 1
+
   assertEquals 'first case passes before later setup fails' 'PASS' \
     "$(f_test_results_case_status "$root" setup test_first)"
   assertEquals 'second case includes its setup failure' 'FAIL' \
@@ -270,10 +299,12 @@ ${suite_test}body() { assertEquals 1 1; return 2; }
 . '$test_results_self_root/asc/vendor/shunit2/shunit2'
 SUITE
   chmod +x fixtures/lifecycle.test.sh
+
   f_test_results_batch_begin fixtures 0
   root="$test_results_root"
   f_test_file_exec fixtures/lifecycle.test.sh >/dev/null 2>&1 || :
   f_test_results_batch_end 1
+
   assertEquals 'nonzero test phase return is FAIL' 'FAIL' \
     "$(f_test_results_case_status "$root" lifecycle test_body)"
 }
@@ -297,10 +328,12 @@ ${suite_test}outer() { bash fixtures/nested.sh; assertEquals 1 1; }
 . '$test_results_self_root/asc/vendor/shunit2/shunit2'
 SUITE
   chmod +x fixtures/outer.test.sh
+
   f_test_results_batch_begin fixtures 0
   root="$test_results_root"
   f_test_file_exec fixtures/outer.test.sh >/dev/null 2>&1 || :
   f_test_results_batch_end 0
+
   assertEquals 'outer case has its own complete evidence' 'PASS' \
     "$(f_test_results_case_status "$root" outer test_outer)"
 }
@@ -316,6 +349,7 @@ test_archive_suite_names_round_trip() {
   f_test_results_tree_put 'foo-bar' 'test_first' 'PASS'
   f_test_results_tree_put 'foo.bar' 'test_first' 'FAIL'
   f_test_results_batch_end 1
+
   assertEquals 'hyphenated suite is readable' 'PASS' \
     "$(f_test_results_case_status "$root" foo-bar test_first)"
   assertEquals 'dotted suite is readable' 'FAIL' \
@@ -324,6 +358,7 @@ test_archive_suite_names_round_trip() {
   f_test_results_batch_begin 'fixtures/names' 1
   f_test_results_tree_put 'new' 'test_second' 'PASS'
   f_test_results_batch_end 0
+
   assertEquals 'hyphenated suite survives merge' 'PASS' \
     "$(f_test_results_case_status "$root" foo-bar test_first)"
   assertEquals 'dotted suite survives merge' 'FAIL' \
@@ -337,17 +372,20 @@ test_archive_failed_partial_invalidates_attempted_suite() {
   local root
 
   mkdir -p fixtures
+
   f_test_results_batch_begin fixtures 0
   root="$test_results_root"
   f_test_results_tree_put 'example' test_old PASS
   f_test_results_tree_put 'example.other' test_keep PASS
   f_test_results_batch_end 0
+
   printf '#!/usr/bin/env bash\nexit 7\n' > fixtures/example.test.sh
   chmod +x fixtures/example.test.sh
 
   f_test_results_batch_begin fixtures 1
   f_test_file_exec fixtures/example.test.sh >/dev/null 2>&1 || :
   f_test_results_batch_end 7
+
   assertNotEquals 'attempted suite cannot retain prior PASS' 'PASS' \
     "$(f_test_results_case_status "$root" example test_old)"
   assertEquals 'other suite remains valid' 'PASS' \
@@ -358,6 +396,7 @@ test_archive_failed_partial_invalidates_attempted_suite() {
   f_test_results_batch_begin fixtures 1
   f_test_file_exec fixtures/example.test.sh >/dev/null 2>&1 || :
   f_test_results_batch_end 7
+
   assertEquals 'incomplete rerun remains unknown' 'UNKNOWN' \
     "$(f_test_results_case_status "$root" example test_new)"
   assertEquals 'unattempted suite still remains valid' 'PASS' \
@@ -369,6 +408,7 @@ test_archive_failed_partial_invalidates_attempted_suite() {
 #
 test_archive_concurrent_writer_rejected() {
   local status
+
   f_test_results_batch_begin fixtures/lock 0 || fail 'first writer should start'
   (
     ASC_TEST_SCOPE='test/core'
@@ -377,7 +417,9 @@ test_archive_concurrent_writer_rejected() {
     exit $?
   )
   status=$?
+
   assertNotEquals 'second writer rejected' 0 "$status"
+
   f_test_results_batch_end 0
 }
 
@@ -386,12 +428,18 @@ test_archive_concurrent_writer_rejected() {
 #
 test_archive_output_write_failures_propagate() {
   local status
+
   f_test_results_batch_begin fixtures/write_failure 0 || fail 'cannot initialize archive fixture'
+
   chmod a-w "${test_results_root}/attempts" || fail 'cannot lock attempts dir'
+
   f_test_results_tree_put example test_case PASS 2>/dev/null
   status=$?
+
   chmod u+w "${test_results_root}/attempts" 2>/dev/null || true
+
   assertNotEquals 'case capture failure propagates' 0 "$status"
+
   f_test_results_batch_end 1 2>/dev/null || true
 }
 
@@ -400,6 +448,7 @@ test_archive_output_write_failures_propagate() {
 #
 test_archive_capture_disabled() {
   local suite_test="test_"
+
   mkdir -p fixtures
   cat > fixtures/plain.test.sh <<SUITE
 #!/usr/bin/env bash
@@ -407,11 +456,16 @@ ${suite_test}ok() { assertEquals 1 1; }
 . '$test_results_self_root/asc/vendor/shunit2/shunit2'
 SUITE
   chmod +x fixtures/plain.test.sh
+
   ASC_TEST_RESULTS=0
   f_test_results_batch_begin fixtures 0
+
   assertEquals 'archiving inactive' 0 "${test_results_active:-0}"
+
   fixtures/plain.test.sh >/dev/null 2>&1
+
   assertEquals 'direct shunit2 passes' 0 $?
+
   ASC_TEST_RESULTS=1
 }
 
@@ -424,6 +478,7 @@ test_archive_incomplete_event_stream_not_trusted() {
   f_test_results_batch_begin fixtures/stream 0
   root="$test_results_root"
   f_test_results_suite_invalidate truncated
+
   events="$(mktemp)"
   cat > "$events" <<'EVENTS'
 v1 1 suite_begin - - - 4242
@@ -435,11 +490,15 @@ v1 6 phase_end test test_ok 0 4242
 v1 7 phase_end teardown test_ok 0 4242
 v1 8 case_end - test_ok 1 4242
 EVENTS
+
   f_test_results_consume_event_file truncated "$events" || true
   f_test_results_suite_publish truncated
   f_test_results_batch_end 0
+
   rm -f "$events"
+
   f_test_results_state_field "${root}/state/truncated" 'status' 'state_status'
+
   assertNotEquals 'truncated stream is not COMPLETE' 'COMPLETE' "$state_status"
   assertNotEquals 'truncated stream cannot yield trusted PASS' 'PASS' \
     "$(f_test_results_case_status "$root" truncated test_ok)"
@@ -497,11 +556,13 @@ oneTimeTearDown() { return 9; }
 . '$test_results_self_root/asc/vendor/shunit2/shunit2'
 SUITE
   chmod +x fixtures/suite_td.test.sh
+
   f_test_results_batch_begin fixtures 0
   root="$test_results_root"
   f_test_file_exec fixtures/suite_td.test.sh >/dev/null 2>&1 || :
   f_test_results_batch_end 1
   f_test_results_state_field "${root}/state/suite_td" 'status' 'state_status'
+
   assertNotEquals 'suite teardown failure is not COMPLETE' 'COMPLETE' "$state_status"
   assertNotEquals 'suite teardown failure cannot yield trusted PASS' 'PASS' \
     "$(f_test_results_case_status "$root" suite_td test_ok)"
@@ -539,9 +600,12 @@ printf 'SCOPE=%s\\nROOT=%s\\nRC=%s\\n' "\${ASC_TEST_SCOPE:-}" "\${test_results_r
 exit "\$rc"
 ENTRY
   chmod +x "$entry_script"
+
   out="$("$entry_script" 2>/dev/null)"
   status=$?
+
   export ASC_TEST_SCOPE='test/core'
+
   assertEquals 'legacy entry point exits cleanly' 0 "$status"
   assertTrue 'scope resolved to entry-point pair' \
     "[[ '$out' == *'SCOPE=test/legacy_scope'* ]]"
@@ -588,13 +652,17 @@ SUITE
     f_test_batch_dir_from_script() {
       printf -v "${2:-batch_dir}" '%s' "$fixture_batch"
     }
+
     f_test_run_case 'test-fb-scope' 'alpha' >/dev/null 2>&1
     rc=$?
+
     printf 'SCOPE=%s\nRC=%s\n' "${ASC_TEST_SCOPE:-}" "$rc"
     exit "$rc"
   )"
   status=$?
+
   export ASC_TEST_SCOPE='test/core'
+
   assertEquals 'fallback case run succeeds' 0 "$status"
   assertTrue 'fallback assigned discovered scope' \
     "[[ '$out' == *'SCOPE=test/fb_scope'* ]]"
@@ -612,7 +680,9 @@ test_archive_reader_derives_from_assertion_leaves() {
   f_test_results_batch_end 0
 
   case_dir="$(find "$root/attempts" -type d -name test_stale | head -n 1)"
+
   assertTrue 'case dir exists' "[[ -d '$case_dir' ]]"
+
   rm -f "$case_dir"/assertion-*.yml
   printf 'protocol: event-v1\nrun_id: x\noutcome: FAIL\nphase: test\nseq: 1\n' \
     > "$case_dir/assertion-000001.yml"
@@ -621,7 +691,9 @@ test_archive_reader_derives_from_assertion_leaves() {
     "$(f_test_results_case_status "$root" demo test_stale)"
 
   rm -f "$case_dir"/assertion-*.yml
+
   f_test_results_regenerate_summary "$root" 0
+
   assertEquals 'missing leaves yield UNKNOWN not stale PASS' 'UNKNOWN' \
     "$(f_test_results_case_status "$root" demo test_stale)"
   assertFalse 'summary must not keep stale PASS' \
@@ -640,6 +712,7 @@ test_archive_partial_assertion_leaves_not_trusted() {
   f_test_results_batch_end 0
 
   case_dir="$(find "$root/attempts" -type d -name test_partial | head -n 1)"
+
   assertTrue 'case dir exists' "[[ -d '$case_dir' ]]"
   # Writer claimed two assertions; only one PASS leaf remains on disk.
   printf 'protocol: event-v1\noutcome: PASS\ncomplete: 1\nassertion_count: 2\ncapture_ok: 1\nlifecycle_failed: 0\n' \
@@ -657,6 +730,7 @@ test_archive_event_sequence_gap_not_trusted() {
   f_test_results_batch_begin fixtures/seq_gap 0
   root="$test_results_root"
   f_test_results_suite_invalidate gapped
+
   events="$(mktemp)"
   cat > "$events" <<'EVENTS'
 v1 1 suite_begin - - - 4242
@@ -670,11 +744,15 @@ v1 9 case_end - test_ok 1 4242
 v1 10 phase_end suite_teardown - 0 4242
 v1 11 suite_end - - - 4242
 EVENTS
+
   f_test_results_consume_event_file gapped "$events" || true
   f_test_results_suite_publish gapped
   f_test_results_batch_end 0
+
   rm -f "$events"
+
   f_test_results_state_field "${root}/state/gapped" 'status' 'state_status'
+
   assertNotEquals 'sequence gap is not COMPLETE' 'COMPLETE' "$state_status"
   assertNotEquals 'sequence gap cannot yield trusted PASS' 'PASS' \
     "$(f_test_results_case_status "$root" gapped test_ok)"
@@ -713,10 +791,13 @@ printf 'RC=%s\\n' "\$rc"
 exit "\$rc"
 ENTRY
   chmod +x "$entry_script"
+
   out="$("$entry_script" 2>/dev/null)"
   status=$?
+
   export ASC_TEST_SCOPE='test/core'
   export ASC_TEST_RESULTS=1
+
   assertEquals 'disabled archives still run tests' 0 "$status"
   assertTrue 'exit status reported' "[[ '$out' == *'RC=0'* ]]"
 }
@@ -751,10 +832,13 @@ printf 'RC=%s\\n' "\$rc"
 exit "\$rc"
 ENTRY
   chmod +x "$entry_script"
+
   out="$("$entry_script" 2>/dev/null)"
   status=$?
+
   export ASC_TEST_SCOPE='test/core'
   export ASC_TEST_SUT='local'
+
   assertNotEquals 'explicit empty SUT is rejected' 0 "$status"
   assertTrue 'non-zero exit reported' "[[ '$out' == *'RC='* && '$out' != *'RC=0'* ]]"
 }
@@ -768,6 +852,7 @@ test_archive_capture_failure_fails_file_exec() {
   f_test_results_batch_begin fixtures/capture_rc 0
   root="$test_results_root"
   f_test_results_suite_invalidate truncated
+
   events="$(mktemp)"
   cat > "$events" <<'EVENTS'
 v1 1 suite_begin - - - 4242
@@ -779,11 +864,15 @@ v1 6 phase_end test test_ok 0 4242
 v1 7 phase_end teardown test_ok 0 4242
 v1 8 case_end - test_ok 1 4242
 EVENTS
+
   f_test_results_consume_event_file truncated "$events"
   status=$?
+
   rm -f "$events"
+
   f_test_results_suite_publish truncated 1 || true
   f_test_results_batch_end 1
+
   assertNotEquals 'invalid stream fails consume' 0 "$status"
   assertNotEquals 'invalid stream cannot yield trusted PASS' 'PASS' \
     "$(f_test_results_case_status "$root" truncated test_ok)"
@@ -795,10 +884,12 @@ printf 'v1 1 suite_begin - - - %s\n' "$$" > "$ASC_TEST_EVENT_FILE"
 exit 0
 SUITE
   chmod +x "$suite"
+
   f_test_results_batch_begin fixtures/capture_command 0
   f_test_file_exec "$suite" >/dev/null 2>&1
   status=$?
   f_test_results_batch_end "$status"
+
   assertNotEquals 'incomplete capture fails a successful test process' 0 "$status"
 }
 
@@ -838,8 +929,11 @@ SUITE
 
   f_test_batch_exec "$batch_dir" >/dev/null 2>&1
   status=$?
+
   assertNotEquals 'fail-fast batch is non-zero' 0 "$status"
+
   f_test_results_state_field "${root}/state/later" 'status' 'later_state'
+
   assertNotEquals 'unrun suite must keep live state' '' "$later_state"
   assertNotEquals 'unrun suite must not stay COMPLETE from a prior run' 'COMPLETE' "$later_state"
   assertNotEquals 'unrun suite must not revive frozen PASS' 'PASS' \
@@ -851,6 +945,7 @@ SUITE
 #
 test_archive_run_case_remote_without_resolver_fail_closed() {
   local batch_dir status before after out suite_test="test_"
+
   batch_dir='fixtures/remote_case_batch'
   mkdir -p "${batch_dir}/preprod"
   cat > "${batch_dir}/preprod/example.test.sh" <<SUITE
@@ -870,29 +965,40 @@ SUITE
   test_case_registry_scopes_arr=('browser/lighthouse')
   unset -f u_test_case_resolve_sut 2>/dev/null || true
   unset ASC_TEST_SUT
+
   ASC_TEST_SCOPE='browser/lighthouse'
+
   export ASC_TEST_SCOPE
+
   out="$(f_test_run_case 'browser-lighthouse' 'example' 'preprod' 2>&1)"
   status=$?
   after="$(find data/test/result -type f 2>/dev/null | sort | sha256sum)"
+
   assertNotEquals 'unresolved remote must fail closed' 0 "$status"
   assertEquals 'unresolved remote must not write archive files' "$before" "$after"
   assertTrue 'unresolved remote names the gap' \
     "[[ '$out' == *'requires ASC_TEST_SUT'* || '$out' == *'mismatches remote env'* ]]"
 
   ASC_TEST_SUT='local'
+
   export ASC_TEST_SUT
+
   out="$(f_test_run_case 'browser-lighthouse' 'example' 'preprod' 2>&1)"
   status=$?
+
   assertNotEquals 'local SUT vs remote env must fail' 0 "$status"
   assertTrue 'mismatch diagnostic' "[[ '$out' == *'mismatches remote env'* ]]"
 
   # Caller-established matching SUT is the generic identity path.
   ASC_TEST_SUT='preprod'
+
   export ASC_TEST_SUT
+
   f_test_run_case 'browser-lighthouse' 'example' 'preprod' >/dev/null 2>&1
   status=$?
+
   assertEquals 'matching caller SUT allows remote individual archive' 0 "$status"
+
   test_case_registry_loaded=0
   export ASC_TEST_SUT='local'
   export ASC_TEST_SCOPE='test/core'
@@ -931,9 +1037,11 @@ test_archive_frozen_regenerate_summary_after_conflict_and_leaf_edits() {
   keep_dir="$(find "$frozen/attempts" -type d -name test_keep | head -n 1)"
   edit_dir="$(find "$frozen/attempts" -type d -name test_edit | head -n 1)"
   delete_dir="$(find "$frozen/attempts" -type d -name test_delete | head -n 1)"
+
   assertTrue 'frozen keep case exists' "[[ -d '$keep_dir' ]]"
   assertTrue 'frozen edit case exists' "[[ -d '$edit_dir' ]]"
   assertTrue 'frozen delete case exists' "[[ -d '$delete_dir' ]]"
+
   generation="$(basename "$(dirname "$(dirname "$keep_dir")")")"
 
   rm -f "$edit_dir"/assertion-*.yml
@@ -976,6 +1084,7 @@ test_archive_frozen_regenerate_summary_after_conflict_and_leaf_edits() {
 #
 test_archive_custom_runner_owns_batch_lock() {
   local batch_dir runner slug lock_path status
+
   batch_dir='fixtures/browser'
   runner="${batch_dir}.case.sh"
   mkdir -p "$batch_dir/local"
@@ -998,7 +1107,9 @@ RUNNER
   test_case_registry_scopes_arr=('browser/lighthouse')
   f_test_run_case 'browser-lighthouse' 'example' 'local'
   status=$?
+
   assertEquals 'runner can acquire its archive lock' 0 "$status"
+
   unset TEST_CASE_LOCK_PATH
   test_case_registry_loaded=0
 }

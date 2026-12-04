@@ -16,7 +16,9 @@
 #
 test_f_print_current_user() {
   local user=''
+
   f_print_current_user 'user'
+
   assertNotNull 'f_print_current_user should print something' "$user"
   assertTrue 'f_print_current_user should look like a username' \
     "[[ \"$user\" =~ ^[A-Za-z0-9._-]+\$ ]]"
@@ -29,6 +31,7 @@ test_f_host_os_and_ip_output_vars() {
   local host_os='' host_ip=''
 
   f_host_os 'host_os'
+
   assertTrue 'f_host_os should write a non-empty slug' "[[ -n \"$host_os\" ]]"
   assertTrue 'f_host_os should be lowercase slug-ish' \
     "[[ \"$host_os\" =~ ^[a-z0-9._-]+\$ ]]"
@@ -54,7 +57,9 @@ test_i_am_su() {
 #
 test_wait_for() {
   local output
+
   output="$(wait_for 'shunit-ready' 'true' 3 0 0)"
+
   assertTrue 'wait_for should report started' \
     "[[ \"$output\" == *'has started'* ]]"
 }
@@ -97,7 +102,9 @@ test_notice_does_not_leak_defaults_when_unset() {
   # Run in the current shell (not a subshell) so leakage would be visible.
   notice 'notice-scope-unset' >"$out_file" 2>&1
   out="$(cat "$out_file")"
+
   rm -f -- "$out_file"
+
   assertTrue 'notice echo hook should print ARGS' \
     "[[ \"$out\" == *'notice-scope-unset'* ]]"
   assertFalse 'LV must remain unset after notice' '[[ -v LV ]]'
@@ -121,13 +128,16 @@ test_notice_preserves_existing_caller_values() {
   # Run in the current shell (not a subshell) so caller values are checked.
   notice 'notice-scope-keep' >"$out_file" 2>&1
   out="$(cat "$out_file")"
+
   rm -f -- "$out_file"
+
   assertTrue 'notice echo hook should print ARGS' \
     "[[ \"$out\" == *'notice-scope-keep'* ]]"
   assertEquals 'caller LV preserved' 'caller-lv' "$LV"
   assertEquals 'caller HANDLER preserved' 'echo' "$HANDLER"
   assertEquals 'caller VARIANTS preserved' 'LV HANDLER HOST_TYPE' "$VARIANTS"
   assertEquals 'caller ARGS preserved' 'caller-args' "$ARGS"
+
   unset LV HANDLER VARIANTS ARGS
 }
 
@@ -165,7 +175,9 @@ setUp() {
 test_error_returns_hook_status_and_allows_cleanup() {
   local status=0 cleaned=0
   local HANDLER='tmprobe' CODE=4
+
   error 'recoverable' || { status=$?; cleaned=1; }
+
   assertEquals 'error returns CODE' 4 "$status"
   assertEquals 'caller continues for cleanup' 1 "$cleaned"
   assertEquals 'pre, main and post hooks run in order' \
@@ -174,43 +186,57 @@ test_error_returns_hook_status_and_allows_cleanup() {
 
 test_error_honors_hook_code_and_rejects_zero() {
   local status=0 HANDLER='tmprobe' CODE=1
+
   export THROW_PROBE_MUTATE_CODE=9
+
   error 'mutate' || status=$?
+
   assertEquals 'hook CODE is returned' 9 "$status"
+
   THROW_PROBE_MUTATE_CODE=0
   status=0
   error 'zero' 2>/dev/null || status=$?
+
   assertEquals 'zero CODE fails closed' 2 "$status"
 }
 
 test_error_invalid_code_and_local_scope() {
   local status=0 output
+
   CODE='caller'
   output="$(
     local HANDLER='tmprobe' CODE='invalid'
+
     error 'invalid' 2>&1
   )" || status=$?
+
   assertEquals 'invalid CODE fails closed' 2 "$status"
   assertTrue 'invalid CODE diagnostic is present' \
     "[[ \"$output\" == *\"invalid or zero CODE 'invalid'\"* ]]"
   assertEquals 'caller CODE is preserved' 'caller' "$CODE"
+
   unset CODE
 }
 
 test_error_propagates_after_cleanup_with_errexit() {
   local status=0 output
+
   output="$(
     set -e
     local HANDLER='tmprobe' CODE=6
+
     error 'cleanup' || { status=$?; echo cleaned; return "$status"; }
   )" || status=$?
+
   assertEquals 'handled error propagates CODE under set -e' 6 "$status"
   assertEquals 'cleanup ran before propagation' 'cleaned' "$output"
 }
 
 test_throw_exits_after_error_hooks() {
   local status=0
+
   ( HANDLER='tmprobe' CODE=8; throw 'fatal'; echo SURVIVED ) || status=$?
+
   assertEquals 'throw exits with CODE' 8 "$status"
   assertEquals 'throw dispatches error hooks' \
     "$(printf 'pre:fatal\nmain:fatal\npost:fatal')" "$(cat "$THROW_PROBE_LOG")"
@@ -218,17 +244,23 @@ test_throw_exits_after_error_hooks() {
 
 test_error_default_handler_prints_exact_newline() {
   local output status=0 file
+
   file="$(mktemp "$PWD/data/tmp/error-output.XXXXXX")"
+
   error 'message' 2>"$file" || status=$?
   output="$(od -An -tx1 "$file" | tr -d ' \n')"
+
   rm -f -- "$file"
+
   assertEquals 'error returns default CODE' 1 "$status"
   assertEquals 'default handler writes message and newline' '6d6573736167650a' "$output"
 }
 
 test_throw_action_exits_with_code() {
   local status=0 output
+
   output="$(CODE=5 bash asc/instance/throw.sh 'action' 2>&1)" || status=$?
+
   assertEquals 'action exits with CODE' 5 "$status"
   assertEquals 'action prints diagnostic' 'action' "$output"
 }

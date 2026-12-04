@@ -34,7 +34,10 @@ oneTimeSetUp() {
 
   for s in $ASC_SUBJECTS; do
     # bootstrap/ holds phase includes, not a normal subject action namespace.
-    case "$s" in bootstrap) continue ;; esac
+    case "$s" in bootstrap)
+      continue
+    esac
+
     touch "asc/$s/nftaschhnc_dry_run.hook.sh"
 
     if [[ $? -ne 0 ]]; then
@@ -78,9 +81,11 @@ oneTimeSetUp() {
   if [[ -z "$INSTANCE_TYPE" ]]; then
     INSTANCE_TYPE='dev'
   fi
+
   if [[ -z "$HOST_TYPE" ]]; then
     HOST_TYPE='local'
   fi
+
   touch "asc/extensions/nftaschdehnc/test/nftaschhnc_dry_run.$INSTANCE_TYPE.hook.sh"
   touch "asc/extensions/nftaschdehnc/test/nftaschhnc_dry_run.$HOST_TYPE.hook.sh"
   touch "asc/extensions/nftaschdehnc/test/nftaschhnc_dry_run.$HOST_TYPE.$INSTANCE_TYPE.hook.sh"
@@ -103,9 +108,12 @@ test_asc_hook_single_action() {
   local s
 
   for s in $ASC_SUBJECTS; do
-    case "$s" in bootstrap) continue ;; esac
+    case "$s" in bootstrap)
+      continue
+    esac
     expected_list+="asc/$s/nftaschhnc_dry_run.hook.sh"$'\n'
   done
+
   expected_list+="asc/extensions/nftaschdehnc/instance/nftaschhnc_dry_run.hook.sh
 asc/extensions/nftaschdehnc/remote/nftaschhnc_dry_run.hook.sh
 asc/extensions/nftaschdehnc/test/nftaschhnc_dry_run.$INSTANCE_TYPE.hook.sh
@@ -113,6 +121,7 @@ asc/extensions/nftaschdehnc/stack/nftaschhnc_dry_run.hook.sh
 "
 
   rm -f data/asc/cache/hook/*nftaschhnc*
+
   hook -a 'nftaschhnc_dry_run' -t
 
   f_test_compare_expected_lookup_paths
@@ -128,6 +137,7 @@ test_asc_hook_subject() {
 asc/extensions/nftaschdehnc/test/nftaschhnc_dry_run.$INSTANCE_TYPE.hook.sh"
 
   rm -f data/asc/cache/hook/*nftaschhnc*
+
   hook -a 'nftaschhnc_dry_run' -s 'test' -t
 
   f_test_compare_expected_lookup_paths
@@ -145,6 +155,7 @@ asc/extensions/nftaschdehnc/test/nftaschhnc_dry_run.$HOST_TYPE.hook.sh
 "
 
   rm -f data/asc/cache/hook/*nftaschhnc*
+
   hook -a 'nftaschhnc_dry_run' -s 'test' -e 'nftaschdehnc' -v 'HOST_TYPE INSTANCE_TYPE' -t
 
   f_test_compare_expected_lookup_paths
@@ -159,6 +170,7 @@ test_asc_hook_prefix() {
   local expected_list="asc/extensions/nftaschdehnc/test/pre_nftaschhnc_dry_run.hook.sh"
 
   rm -f data/asc/cache/hook/*nftaschhnc*
+
   hook -a 'nftaschhnc_dry_run' -p 'pre' -t
 
   f_test_compare_expected_lookup_paths
@@ -175,6 +187,7 @@ asc/extensions/nftaschdehnc/test/post_nftaschhnc_dry_run.$INSTANCE_TYPE.hook.sh
 "
 
   rm -f data/asc/cache/hook/*nftaschhnc*
+
   hook -a 'nftaschhnc_dry_run' -s 'test' -e 'nftaschdehnc' -p 'post' -t
 
   f_test_compare_expected_lookup_paths
@@ -189,6 +202,7 @@ test_asc_hook_prefix_combinatory_variants() {
   local expected_list="asc/extensions/nftaschdehnc/test/undo_nftaschhnc_dry_run.$HOST_TYPE.$INSTANCE_TYPE.hook.sh"
 
   rm -f data/asc/cache/hook/*nftaschhnc*
+
   hook -a 'nftaschhnc_dry_run' -s 'test' -v 'HOST_TYPE INSTANCE_TYPE' -p 'undo' -t
 
   f_test_compare_expected_lookup_paths
@@ -212,6 +226,7 @@ test_f_hook_cache_key_canonical() {
   local hook_cache_key=''
 
   f_hook_cache_key
+
   assertEquals 'canonical key from parsed flags' \
     "s-site,instance.a-fs_perms_set.p-pre.v-${STACK_VERSION},${HOST_TYPE},${INSTANCE_TYPE}" \
     "$hook_cache_key"
@@ -234,6 +249,7 @@ test_f_hook_cache_key_flags() {
   local hook_cache_key=''
 
   f_hook_cache_key
+
   assertEquals 'custom + t + r; no d/w' 'a-global.c-vars.sh.t.r' "$hook_cache_key"
 }
 
@@ -245,6 +261,7 @@ test_hook_cache_debug_and_warmup_share_file() {
   local n2
 
   rm -f data/asc/cache/hook/*nftaschhnc*
+
   hook -a 'nftaschhnc_dry_run' -s 'test' -t
   n1=$(find data/asc/cache/hook -name '*nftaschhnc*' 2>/dev/null | wc -l)
 
@@ -275,28 +292,35 @@ test_hook_cache_warmup_hit_skips_body() {
   if [[ -f "$marker" ]]; then
     lines="$(wc -l < "$marker" | tr -d ' ')"
   fi
+
   n_cache="$(find data/asc/cache/hook -name "*${action}*" 2>/dev/null | wc -l | tr -d ' ')"
+
   assertEquals 'normal call runs the body once' '1' "$lines"
   assertEquals 'normal call writes one cache file' '1' "$n_cache"
 
   hook -w -a "$action" -s 'test'
   lines="$(wc -l < "$marker" | tr -d ' ')"
   n_cache="$(find data/asc/cache/hook -name "*${action}*" 2>/dev/null | wc -l | tr -d ' ')"
+
   assertEquals 'warmup hit does not run the body again' '1' "$lines"
   assertEquals 'warmup hit keeps the one cache file' '1' "$n_cache"
 
   rm -f data/asc/cache/hook/*"${action}"* "$marker"
+
   hook -w -a "$action" -s 'test'
   lines=0
   if [[ -f "$marker" ]]; then
     lines="$(wc -l < "$marker" | tr -d ' ')"
   fi
+
   n_cache="$(find data/asc/cache/hook -name "*${action}*" 2>/dev/null | wc -l | tr -d ' ')"
+
   assertEquals 'cold warmup does not run the body' '0' "$lines"
   assertEquals 'cold warmup writes the cache file' '1' "$n_cache"
 
   hook -a "$action" -s 'test'
   lines="$(wc -l < "$marker" | tr -d ' ')"
+
   assertEquals 'later normal call runs the cached body once' '1' "$lines"
 
   rm -f data/asc/cache/hook/*"${action}"* "$marker" "$hook_file"
@@ -450,36 +474,42 @@ test_hook_lookup_repeated_filters_keep_direct_candidates() {
 
   hook_dry_run_matches=''
   rm -f data/asc/cache/hook/*"${action}"*
+
   hook -a "$action" -s 'test' -t -d > "$dbg"
   ordinary="$(_hook_test_lookup_candidates "$dbg")"
   ordinary_m="${hook_dry_run_matches%$'\n'}"
 
   hook_dry_run_matches=''
   rm -f data/asc/cache/hook/*"${action}"*
+
   hook -a "$action $action" -s 'test' -t -d > "$dbg"
   repeated_a="$(_hook_test_lookup_candidates "$dbg")"
   repeated_a_m="${hook_dry_run_matches%$'\n'}"
 
   hook_dry_run_matches=''
   rm -f data/asc/cache/hook/*"${action}"*
+
   hook -a "$action" -s 'test test' -t -d > "$dbg"
   repeated_s="$(_hook_test_lookup_candidates "$dbg")"
   repeated_s_m="${hook_dry_run_matches%$'\n'}"
 
   hook_dry_run_matches=''
   rm -f data/asc/cache/hook/*"${action}"*
+
   hook -a "$action" -s 'test' -t -d -r > "$dbg"
   with_root="$(_hook_test_lookup_candidates "$dbg")"
   with_root_m="${hook_dry_run_matches%$'\n'}"
 
   hook_dry_run_matches=''
   rm -f data/asc/cache/hook/*"${action}"*
+
   hook -a "$action $action" -s 'test' -t -d -r > "$dbg"
   repeated_a_root="$(_hook_test_lookup_candidates "$dbg")"
   repeated_a_root_m="${hook_dry_run_matches%$'\n'}"
 
   hook_dry_run_matches=''
   rm -f data/asc/cache/hook/*"${action}"*
+
   hook -a "$action" -s 'test test' -t -d -r > "$dbg"
   repeated_s_root="$(_hook_test_lookup_candidates "$dbg")"
   repeated_s_root_m="${hook_dry_run_matches%$'\n'}"
@@ -522,14 +552,17 @@ test_f_provision_using_lookup_values() {
   local out=''
 
   f_provision_using_lookup_values 'compose' 'out'
+
   assertEquals 'compose dual-compat via printf -v' 'compose docker-compose' "$out"
 
   out=''
   f_provision_using_lookup_values 'docker-compose' 'out'
+
   assertEquals 'docker-compose dual-compat via printf -v' 'compose docker-compose' "$out"
 
   out=''
   f_provision_using_lookup_values 'asc' 'out'
+
   assertEquals 'plain provision value via printf -v' 'asc' "$out"
 
   # Stdout path kept for callers that still capture.
@@ -543,15 +576,19 @@ test_f_hook_variant_values_add() {
   local v_values=''
 
   f_hook_variant_values_add 'PROVISION_USING' 'compose' 'v_values'
+
   assertEquals 'compose expands to both tokens' 'compose docker-compose ' "$v_values"
 
   f_hook_variant_values_add 'PROVISION_USING' 'docker-compose' 'v_values'
+
   assertEquals 'second dual add is idempotent' 'compose docker-compose ' "$v_values"
 
   f_hook_variant_values_add 'INSTANCE_TYPE' 'dev' 'v_values'
+
   assertEquals 'normal variant appends once' 'compose docker-compose dev ' "$v_values"
 
   f_hook_variant_values_add 'INSTANCE_TYPE' 'dev' 'v_values'
+
   assertEquals 'normal variant dedupes' 'compose docker-compose dev ' "$v_values"
 }
 
@@ -566,14 +603,17 @@ test_f_hook_opt_inc_append_candidates() {
   touch "$dir/test.opt-inc.sh" "$dir/nftaschhnc_dry_run.opt-inc.sh"
 
   f_hook_opt_inc_append_candidates "$hook_path" opt_incs_arr
+
   assertEquals 'should find subject + action opt-incs' 2 "${#opt_incs_arr[@]}"
   assertTrue 'subject opt-inc' "[[ \" \${opt_incs_arr[*]} \" == *\" $dir/test.opt-inc.sh \"* ]]"
   assertTrue 'action opt-inc' "[[ \" \${opt_incs_arr[*]} \" == *\" $dir/nftaschhnc_dry_run.opt-inc.sh \"* ]]"
 
   f_hook_opt_inc_append_candidates "$hook_path" opt_incs_arr
+
   assertEquals 'second append must dedupe' 2 "${#opt_incs_arr[@]}"
 
   f_hook_opt_inc_append_candidates "$dir/not_a_hook.sh" opt_incs_arr
+
   assertEquals 'non-hook paths ignored' 2 "${#opt_incs_arr[@]}"
 
   rm -f "$dir/test.opt-inc.sh" "$dir/nftaschhnc_dry_run.opt-inc.sh"
@@ -596,13 +636,16 @@ test_hook_ms_rung_order() {
 
   for i in "${!paths[@]}"; do
     f_hook_ms_measure "${paths[$i]}"
+
     assertEquals "rung ${paths[$i]}" "${expect_rungs[$i]}" "$hook_ms_rung"
   done
 
   # Inside rung 0 the sum is unchanged: more slashes still beat a shallower core file.
   f_hook_ms_measure 'asc/db/dump.hook.sh'
   local core_sum=$hook_ms_sum
+
   f_hook_ms_measure 'asc/extensions/db/db/dump.hook.sh'
+
   assertTrue 'extension sum beats core sum' "[[ $hook_ms_sum -gt $core_sum ]]"
 
   # The old sum picked the deep ASC-shipped hook implementation (15) over extend (12 or 13).
@@ -611,6 +654,7 @@ test_hook_ms_rung_order() {
   local best_rung=-1
   local best_sum=-1
   local f
+
   for f in \
     'scripts/asc/contrib/asc/mysql/db/dump.mysql.hook.sh' \
     'scripts/asc/extend/db/dump.hook.sh'
@@ -623,12 +667,14 @@ test_hook_ms_rung_order() {
       best_sum=$hook_ms_sum
     fi
   done
+
   assertEquals 'extend beats asc-shipped contrib' \
     'scripts/asc/extend/db/dump.hook.sh' "$best"
 
   best=''
   best_rung=-1
   best_sum=-1
+
   for f in \
     'scripts/asc/contrib/asc/mysql/db/dump.mysql.aaa.bbb.hook.sh' \
     'scripts/asc/contrib/acme/mysql/db/dump.hook.sh'
@@ -641,6 +687,7 @@ test_hook_ms_rung_order() {
       best_sum=$hook_ms_sum
     fi
   done
+
   assertEquals 'other vendor beats asc-shipped contrib' \
     'scripts/asc/contrib/acme/mysql/db/dump.hook.sh' "$best"
 }
@@ -695,6 +742,7 @@ test_hook_ms_extend_beats_contrib() {
   f_asc_extend 'scripts/asc/extend'
 
   ASC_EXTENSIONS="$saved_ext asc/zzscorea zzvendor/zzscorev extend"
+
   rm -f data/asc/cache/hook/*zzscore*
 
   most_specific_match=''
@@ -710,6 +758,7 @@ test_hook_ms_extend_beats_contrib() {
   EXTEND_ACTIONS="$saved_extend_actions"
   EXTEND_OBJECTS="$saved_extend_objects"
   ASC_INC="$saved_inc"
+
   unset ZZSCOREA_SUBJECTS ZZSCOREA_ACTIONS ZZSCOREA_OBJECTS
   unset ZZSCOREV_SUBJECTS ZZSCOREV_ACTIONS ZZSCOREV_OBJECTS
 }
@@ -719,10 +768,14 @@ test_hook_ms_extend_beats_contrib() {
 #
 oneTimeTearDown() {
   local s
+
   for s in $ASC_SUBJECTS; do
-    case "$s" in bootstrap) continue ;; esac
+    case "$s" in bootstrap)
+      continue
+    esac
     rm -f "asc/$s/nftaschhnc_dry_run.hook.sh"
   done
+
   rm -fr "asc/extensions/nftaschdehnc"
   rm -f asc/test/nftaschw.hook.sh data/asc/nftaschw_marker.txt data/asc/cache/hook/*nftaschw*
   rm -f asc/test/nftasclook.hook.sh data/asc/nftasclook-dbg.txt data/asc/cache/hook/*nftasclook*

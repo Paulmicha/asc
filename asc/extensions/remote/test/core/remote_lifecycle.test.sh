@@ -5,11 +5,13 @@
 #
 
 . asc/bootstrap.sh
+
 . asc/extensions/remote/remote.inc.sh
 
 test_remote_purge_preserves_unrelated_files() {
   local fixture
   fixture="$(mktemp -d)"
+
   (
     cd "$fixture" || exit 1
     mkdir -p data/instance/remote
@@ -18,6 +20,7 @@ test_remote_purge_preserves_unrelated_files() {
     f_remote_purge_instances
     [[ -f data/instance/remote/README.md && ! -f data/instance/remote/old.sh ]]
   )
+
   local result=$?
   rm -rf "$fixture"
   assertEquals 'purge removes generated files and preserves maintained files' 0 "$result"
@@ -26,6 +29,7 @@ test_remote_purge_preserves_unrelated_files() {
 test_remote_refresh_rejects_collision_and_replaces_loaded_values() {
   local fixture
   fixture="$(mktemp -d)"
+
   (
     cd "$fixture" || exit 1
     mkdir -p data/instance/remote
@@ -78,6 +82,7 @@ YAML
     if f_remote_instance_load collision; then exit 8; fi
     if f_remote_definition_get_key missing host result; then exit 9; fi
   )
+
   local result=$?
   rm -rf "$fixture"
   assertEquals 'refresh preserves collisions and loads replace values' 0 "$result"
@@ -89,6 +94,7 @@ YAML
 test_remote_refresh_discovers_fallback_after_variant_removed() {
   local fixture
   fixture="$(mktemp -d)"
+
   (
     cd "$fixture" || exit 1
     [[ -n "$HOST_TYPE" ]] || exit 9
@@ -102,6 +108,7 @@ test_remote_refresh_discovers_fallback_after_variant_removed() {
     f_remote_instance_load alpha || exit 7
     [[ "$REMOTE_INSTANCE_HOST" == fallback.example.invalid ]] || exit 8
   )
+
   local result=$?
   rm -rf "$fixture"
   assertEquals 'refresh uses current YAML fallback' 0 "$result"

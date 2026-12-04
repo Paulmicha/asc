@@ -22,6 +22,7 @@ f_test_wait_yml() {
     if [[ -f "$p_yml" ]]; then
       return 0
     fi
+
     sleep 0.1
   done
   return 1
@@ -120,6 +121,7 @@ test_thread_wrap_starts_debug() {
     "[[ -f 'data/threads/${p_test_entry}.pid' ]]"
 
   unset thread_tree_arr
+
   f_thread_yml_load "$p_test_entry"
 
   assertTrue 'owner must be set' "[[ -n '$thread_owner' ]]"
@@ -186,6 +188,7 @@ test_log_wrap_pileup_skip_notice() {
     'import pathlib,sys; b=pathlib.Path(sys.argv[1]).read_bytes(); print(int(b.endswith(b"\n")), int(b.endswith(b"\n\n")))' \
     "$stdout_file")"
   local no_log=0
+
   [[ ! -f "data/log/${p_test_entry}.txt" ]] && no_log=1
 
   # Cleanup fixtures before asserts so a failure cannot leave a sleeper running.

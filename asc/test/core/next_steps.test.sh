@@ -19,6 +19,7 @@
 f_doc_next_steps_test_section() {
   local file="$1"
   local heading="$2"
+
   awk -v heading="$heading" '
     $0 == heading { p = 1; next }
     p && /^## / { exit }
@@ -35,7 +36,9 @@ test_doc_next_steps_lanes_from_fixture() {
   local parallel
 
   dir="$(mktemp -d)"
+
   out="$dir/NEXT_STEPS.agent.md"
+
   mkdir -p "$dir/docs/plans/2026/09" "$dir/docs/plans/2026/07"
 
   cat > "$dir/docs/plans/2026/09/19-live.md" <<'EOF'
@@ -81,6 +84,7 @@ EOF
     f_doc_next_steps_write
   )
   status=$?
+
   assertEquals 'fixture write failed.' 0 "$status"
   assertTrue 'human path must not be created by the writer.' "[ ! -f '$dir/NEXT_STEPS.md' ]"
 
@@ -90,26 +94,35 @@ EOF
 
   grep -q 'do the git shrink' <<< "$sequential"
   assertEquals 'sequential keeps the open git task.' 0 "$?"
+
   grep -q 'orphan headings' <<< "$sequential"
   assertEquals 'historical checkbox stays out of sequential.' 1 "$?"
+
   grep -q 'update the case table' <<< "$after"
   assertEquals 'after-chain keeps the After line.' 0 "$?"
+
   grep -q 'measure wrap cost' <<< "$after"
   assertEquals 'optional row is in the after section.' 0 "$?"
 
   local after_line optional_line
+
   after_line="$(grep -n 'update the case table' <<< "$after" | head -n 1 | cut -d: -f1)"
   optional_line="$(grep -n 'measure wrap cost' <<< "$after" | head -n 1 | cut -d: -f1)"
+
   assertTrue 'After sorts ahead of Optional.' "[ -n '$after_line' ] && [ -n '$optional_line' ] && [ '$after_line' -lt '$optional_line' ]"
 
   grep -q 'wave 4 focused pass' <<< "$parallel"
   assertEquals 'parallel keeps the partial wave.' 0 "$?"
+
   grep -q '20-later.md' "$out"
   assertEquals 'deferred note is awaiting approval.' 0 "$?"
+
   grep -q 'do not start this' "$out"
   assertEquals 'deferred task text is not an agent task.' 1 "$?"
+
   grep -q '04-old.md' "$out"
   assertEquals 'shipped note is do-not-re-run.' 0 "$?"
+
   grep -q 'orphan headings' "$out"
   assertEquals 'shipped checkbox text is omitted.' 1 "$?"
 
@@ -130,8 +143,10 @@ test_doc_next_steps_refuses_human_file() {
     f_doc_next_steps_write
   ) 2>/dev/null
   status=$?
+
   assertEquals 'writer must refuse NEXT_STEPS.md.' 1 "$status"
   assertTrue 'refused path must not exist.' "[ ! -e '$dir/NEXT_STEPS.md' ]"
+
   rm -rf "$dir"
 }
 
@@ -152,6 +167,7 @@ test_doc_next_steps_docroot_rung() {
   section="$(f_doc_next_steps_test_section NEXT_STEPS.agent.core.md '## Sequential, after the row above')"
   grep -q 'Optional: measure wrap vs action bootstrap cost' <<< "$section"
   assertEquals 'optional after-chain row is still listed.' 0 "$?"
+
   grep -q 'orphan headings' NEXT_STEPS.agent.core.md
   assertEquals 'pdf historical text is not copied.' 1 "$?"
 
@@ -165,7 +181,9 @@ test_doc_next_steps_docroot_rung() {
   before="$(md5sum "$human_file")"
   f_doc_next_steps_write
   assertEquals 'docroot write failed.' 0 "$?"
+
   after="$(md5sum "$human_file")"
+
   assertEquals "writer must not modify $human_file." "$before" "$after"
   assertTrue "writer refreshed $agent_file." "[ -f '$agent_file' ]"
 
@@ -174,12 +192,14 @@ test_doc_next_steps_docroot_rung() {
   hook_dry_run_matches=''
   most_specific_match=''
   hook_ms 'dry-run' -s 'doc' -a 'NEXT_STEPS' -c 'md' -v 'next_steps_actor STACK_VERSION HOST_TYPE INSTANCE_TYPE' -r
+
   assertEquals "agent ${INSTANCE_TYPE} variant wins rung 4." "$agent_file" "$most_specific_match"
 
   rm -f data/asc/cache/hook/*a-NEXT_STEPS*
   hook_dry_run_matches=''
   most_specific_match=''
   hook_ms 'dry-run' -s 'doc' -a 'NEXT_STEPS' -c 'md' -v 'STACK_VERSION HOST_TYPE INSTANCE_TYPE' -r
+
   assertEquals "human ${INSTANCE_TYPE} file wins without the agent variant." "$human_file" "$most_specific_match"
 
   if [[ "$human_staged" -eq 1 ]]; then
@@ -189,6 +209,7 @@ test_doc_next_steps_docroot_rung() {
 
 test_doc_next_steps_defaults_to_plans() {
   local dir status
+
   dir="$(mktemp -d)"
   mkdir -p "$dir/docs/plans/2026/11"
   printf '| **Status** | live |\n\n- [ ] default plan task\n' > "$dir/docs/plans/2026/11/29-example.md"
@@ -200,8 +221,10 @@ test_doc_next_steps_defaults_to_plans() {
     f_doc_next_steps_write
   )
   status=$?
+
   assertEquals 'default plan scan succeeds' 0 "$status"
   assertTrue 'default plan task is included' "grep -q 'default plan task' '$dir/NEXT_STEPS.agent.md'"
+
   rm -rf "$dir"
 }
 
@@ -213,6 +236,7 @@ test_gates_yml_docroot_rung() {
   assertTrue 'INSTANCE_TYPE is set for gates variants.' "[ -n '${INSTANCE_TYPE:-}' ]"
   assertTrue 'gates.core.yml is the core-instance registry.' "[ -f gates.core.yml ]"
   assertTrue 'SPECIMEN.gates.yml is the copy model.' "[ -s SPECIMEN.gates.yml ]"
+
   grep -q 'lazy-opt-inc-and-entry-point-extraction' SPECIMEN.gates.yml
   assertEquals 'specimen stays anonymized.' 1 "$?"
 
@@ -220,16 +244,22 @@ test_gates_yml_docroot_rung() {
   f_yaml_parse 'gates.core.yml' 'gate_' 'parsed'
   grep -q 'lazy-opt-inc-and-entry-point-extraction' <<< "$parsed"
   assertEquals 'gates.core.yml parses and names the wrap-measure changelog.' 0 "$?"
+
   grep -q 'nameref-clarity-candidates' <<< "$parsed"
   assertEquals 'gates.core.yml still lists the nameref discuss row.' 0 "$?"
+
   grep -q 'gates__go' <<< "$parsed"
   assertEquals 'gates.core.yml exposes a go field.' 0 "$?"
+
   grep -q 'gates__summary' <<< "$parsed"
   assertEquals 'gates.core.yml exposes a summary field.' 0 "$?"
+
   grep -q 'subshell-printf-v-candidates' <<< "$parsed"
   assertEquals 'printf -v / eval design row stays listed.' 0 "$?"
+
   grep -q 'deprecate-subject-asc-extensions' <<< "$parsed"
   assertEquals 'asc_extensions deprecation row is folded out of gates.core.yml.' 1 "$?"
+
   grep -q 'yml-structure' <<< "$parsed"
   assertEquals 'yml-structure discuss row stays listed.' 0 "$?"
 
@@ -244,6 +274,7 @@ test_gates_yml_docroot_rung() {
   hook_dry_run_matches=''
   most_specific_match=''
   hook_ms 'dry-run' -s 'doc' -a 'gates' -c 'yml' -v 'STACK_VERSION HOST_TYPE INSTANCE_TYPE' -r
+
   assertEquals "${gates_file} wins rung 4." "$gates_file" "$most_specific_match"
 
   if [[ "$gates_staged" -eq 1 ]]; then

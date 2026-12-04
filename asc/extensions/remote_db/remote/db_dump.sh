@@ -80,7 +80,6 @@ for db_id in "${db_ids_arr[@]}"; do
 
   # Allow other implementations to react to or alter the remote execution.
   db_type='mysql'
-
   if [[ -n "${dumps_dict["${db_id}.type"]}" ]]; then
     db_type="${dumps_dict["${db_id}.type"]}"
   fi

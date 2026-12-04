@@ -21,7 +21,6 @@ if [[ "$(type -t f_global_list)" != function ]]; then
   # shellcheck disable=SC1091
   . asc/core/global.manual-inc.sh
 fi
-
 f_global_list
 
 for var_name in "${asc_globals_var_names_arr[@]}"; do

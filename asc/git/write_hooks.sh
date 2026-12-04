@@ -210,7 +210,6 @@ EOF
     fi
 
     written_paths["$(realpath -- "$path")"]=1
-
     notice "(over)Writing git hook $path : done."
   done
 
@@ -242,5 +241,6 @@ EOF
 
 if [[ "${BASH_SOURCE[0]}" == "$0" ]]; then
   . asc/bootstrap.sh
+
   f_git_write_hooks "$@"
 fi

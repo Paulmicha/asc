@@ -55,6 +55,7 @@ f_asc_extensions_get_makefiles() {
 # Entry point (skipped when this file is sourced).
 if [[ "${BASH_SOURCE[0]}" == "$0" ]]; then
   . asc/bootstrap.sh
+
   f_asc_extensions_get_makefiles
   printf '\n'
 fi

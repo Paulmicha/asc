@@ -36,7 +36,6 @@ Aborting (1).
 # Otherwise, carry on with the initial git cloning - making sure beforehand that
 # the git host(s) are included in ~/.ssh/known_hosts on the remote.
 # This prevents errors due to first time connecting to this/those git host(s).
-
 # Use current git remote 'origin' in case the remote dir is empty.
 # Expected format : user@host.com:path/to/project.git
 git_origin="$(git config --get remote.origin.url)"

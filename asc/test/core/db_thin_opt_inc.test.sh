@@ -15,6 +15,7 @@
 #
 
 . asc/bootstrap.sh
+
 . asc/extensions/db/db.inc.sh
 
 ##
@@ -35,6 +36,7 @@ test_f_db_workflow_absent_from_eager_inc() {
 test_f_db_workflow_loads_from_caller_dir_opt_inc() {
   # shellcheck disable=SC1091
   . asc/extensions/db/db/db.opt-inc.sh
+
   assertEquals 'f_db_dump loads' 'function' "$(type -t f_db_dump)"
   assertEquals 'f_db_exec loads' 'function' "$(type -t f_db_exec)"
   assertEquals 'f_db_setup loads' 'function' "$(type -t f_db_setup)"

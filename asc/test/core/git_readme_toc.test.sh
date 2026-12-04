@@ -21,6 +21,7 @@ unset git_hook_args_nb
 
 f_git_readme_toc_repo() {
   local dir
+
   dir="$(mktemp -d)"
   git -C "$dir" init -q
   printf '%s\n' "$dir"
@@ -28,6 +29,7 @@ f_git_readme_toc_repo() {
 
 test_git_readme_toc_updates_staged_nav() {
   local dir readme rc
+
   dir="$(f_git_readme_toc_repo)"
   readme="$dir/README.md"
 
@@ -48,6 +50,7 @@ EOF
   git -C "$dir" add -- README.md
   f_git_pre_commit_readme_toc "$dir"
   rc=$?
+
   assertEquals 'toc refresh exits 0' 0 "$rc"
   assertTrue 'nav lists the heading' "grep -q '^- \[Hello\](#hello)$' '$readme'"
   assertTrue 'updated README is staged' \
@@ -58,6 +61,7 @@ EOF
 
 test_git_readme_toc_updates_clean_tracked_readme() {
   local dir readme rc
+
   dir="$(f_git_readme_toc_repo)"
   readme="$dir/README.md"
 
@@ -82,6 +86,7 @@ EOF
 
   f_git_pre_commit_readme_toc "$dir"
   rc=$?
+
   assertEquals 'clean README refresh exits 0' 0 "$rc"
   assertTrue 'nav lists the heading' "grep -q '^- \[Hello\](#hello)$' '$readme'"
   assertTrue 'TOC fix is staged' \
@@ -92,6 +97,7 @@ EOF
 
 test_git_readme_toc_skips_unstaged_edits() {
   local dir readme before
+
   dir="$(f_git_readme_toc_repo)"
   readme="$dir/README.md"
 
@@ -104,6 +110,7 @@ test_git_readme_toc_skips_unstaged_edits() {
   before="$(cat "$readme")"
 
   f_git_pre_commit_readme_toc "$dir"
+
   assertEquals 'unstaged README edits are left alone' "$before" "$(cat "$readme")"
 
   rm -rf "$dir"
@@ -111,6 +118,7 @@ test_git_readme_toc_skips_unstaged_edits() {
 
 test_git_readme_toc_skips_partially_staged_readme() {
   local dir readme before
+
   dir="$(f_git_readme_toc_repo)"
   readme="$dir/README.md"
 
@@ -154,6 +162,7 @@ EOF
   before="$(cat "$readme")"
 
   f_git_pre_commit_readme_toc "$dir"
+
   assertEquals 'partially staged README is left alone' "$before" "$(cat "$readme")"
   assertTrue 'index still holds the staged heading' \
     "git -C '$dir' diff --cached -- README.md | grep -q '## Staged'"
@@ -165,6 +174,7 @@ EOF
 
 test_git_readme_toc_skips_when_readme_is_not_staged() {
   local dir readme before
+
   dir="$(f_git_readme_toc_repo)"
   readme="$dir/README.md"
 
@@ -179,6 +189,7 @@ test_git_readme_toc_skips_when_readme_is_not_staged() {
 EOF
   before="$(cat "$readme")"
   f_git_pre_commit_readme_toc "$dir"
+
   assertEquals 'unstaged README is left alone' "$before" "$(cat "$readme")"
 
   rm -rf "$dir"
@@ -186,6 +197,7 @@ EOF
 
 test_git_write_hooks_zero_args_set_a_count() {
   local dir script rc
+
   dir="$(mktemp -d)"
   # shellcheck disable=SC1091
   . asc/git/write_hooks.sh
@@ -193,13 +205,16 @@ test_git_write_hooks_zero_args_set_a_count() {
   script="$dir/pre-commit"
 
   local needle rc
+
   needle='git_hook_args_nb="$#"'
   grep -F -q -- "$needle" "$script"
   rc=$?
+
   assertEquals 'wrapper records the argument count' 0 "$rc"
 
   bash -c 'git_hook_args_nb="$#"; git_hook_args=("$@"); [[ -n "${git_hook_args_nb+x}" && "$git_hook_args_nb" == 0 ]]'
   rc=$?
+
   assertEquals 'zero git arguments still set the count' 0 "$rc"
 
   rm -rf "$dir"
@@ -207,6 +222,7 @@ test_git_write_hooks_zero_args_set_a_count() {
 
 test_git_readme_toc_skips_when_nav_is_missing() {
   local dir readme before
+
   dir="$(f_git_readme_toc_repo)"
   readme="$dir/README.md"
 
@@ -214,6 +230,7 @@ test_git_readme_toc_skips_when_nav_is_missing() {
   before="$(cat "$readme")"
   git -C "$dir" add -- README.md
   f_git_pre_commit_readme_toc "$dir"
+
   assertEquals 'README without nav is left alone' "$before" "$(cat "$readme")"
 
   rm -rf "$dir"
@@ -221,6 +238,7 @@ test_git_readme_toc_skips_when_nav_is_missing() {
 
 test_git_readme_toc_fails_when_staging_fails() {
   local dir readme rc bin real_git
+
   dir="$(f_git_readme_toc_repo)"
   readme="$dir/README.md"
   real_git="$(command -v git)"
@@ -253,6 +271,7 @@ EOF
 
   PATH="$bin:$PATH" f_git_pre_commit_readme_toc "$dir"
   rc=$?
+
   assertEquals 'staging failure returns 1' 1 "$rc"
   assertTrue 'renderer still rewrote the working tree' \
     "grep -q '^- \[Hello\](#hello)$' '$readme'"
@@ -264,6 +283,7 @@ EOF
 
 test_git_readme_toc_leaves_unrelated_unstaged_files() {
   local dir
+
   dir="$(f_git_readme_toc_repo)"
 
   cat >"$dir/README.md" <<'EOF'
@@ -278,6 +298,7 @@ EOF
   printf 'keep\n' >"$dir/notes.txt"
   git -C "$dir" add -- README.md
   f_git_pre_commit_readme_toc "$dir"
+
   assertFalse 'unrelated unstaged file stays out of the index' \
     "git -C '$dir' diff --cached --name-only -- notes.txt | grep -qx notes.txt"
   assertTrue 'notes.txt remains untracked or unstaged' \
@@ -342,8 +363,10 @@ f_git_wire_case() (
       ;;
     context)
       f_git_write_hooks 'site:pre-commit'
+
       cp "$PROJECT_DOCROOT/README.md" before_readme
       cp "$PROJECT_DOCROOT/.git/index" before_index
+
       (cd "$SITE_DOCROOT" && bash .git/hooks/pre-commit) || exit $?
       cmp before_readme "$PROJECT_DOCROOT/README.md" || exit 1
       cmp before_index "$PROJECT_DOCROOT/.git/index"
@@ -366,6 +389,7 @@ f_git_wire_case() (
         write_failure) mkdir "$PROJECT_DOCROOT/.git/hooks/pre-commit" ;;
         chmod_failure) chmod() { return 1; } ;;
       esac
+
       f_git_write_hooks 'pre-commit'
       ;;
   esac
@@ -373,42 +397,52 @@ f_git_wire_case() (
 
 test_git_wire_validation_precedes_writes() {
   local wire_source="$PWD" wire_tmp mode rc
+
   for mode in invalid explicit missing collision instance_collision; do
     wire_tmp="$(mktemp -d)"
+
     f_git_wire_case "$mode" >/dev/null 2>&1
     rc=$?
     case "$mode" in invalid|explicit) assertEquals "$mode" 2 "$rc" ;; *) assertEquals "$mode" 1 "$rc" ;; esac
     assertFalse 'no instance hook written' "test -e '$wire_tmp/instance/.git/hooks/pre-commit'"
     assertFalse 'no app hook written' "test -e '$wire_tmp/instance/site/.git/hooks/pre-commit'"
+
     rm -rf -- "$wire_tmp"
   done
 }
 
 test_git_wire_contexts_and_path_alias() {
   local wire_source="$PWD" wire_tmp mode
+
   for mode in alias context merge bare; do
     wire_tmp="$(mktemp -d)"
+
     f_git_wire_case "$mode" >/dev/null
     assertEquals "$mode" 0 "$?"
+
     rm -rf -- "$wire_tmp"
   done
 }
 
 test_git_wire_legacy_cleanup_requires_success() {
   local wire_source="$PWD" wire_tmp mode rc
+
   for mode in cleanup unmarked write_failure chmod_failure; do
     wire_tmp="$(mktemp -d)"
+
     f_git_wire_case "$mode" >/dev/null 2>&1
     rc=$?
     case "$mode" in
       write_failure|chmod_failure) assertEquals "$mode fails" 1 "$rc" ;;
       *) assertEquals "$mode succeeds" 0 "$rc" ;;
     esac
+
     if [[ "$mode" == cleanup ]]; then
       assertFalse 'marked edited legacy hook removed' "test -e '$wire_tmp/legacy/.git/hooks/pre-commit'"
     else
       assertTrue 'legacy hook preserved' "test -f '$wire_tmp/legacy/.git/hooks/pre-commit'"
     fi
+
     rm -rf -- "$wire_tmp"
   done
 }
@@ -419,6 +453,7 @@ test_git_wire_legacy_cleanup_requires_success() {
 #
 test_git_readme_toc_native_commit_uses_generated_hook() {
   local dir status committed
+
   mkdir -p data/tmp
   dir="$(mktemp -d "$PWD/data/tmp/git-toc-native.XXXXXX")" || fail 'mktemp failed'
 
@@ -456,8 +491,11 @@ EOF
       -c commit.gpgsign=false commit -q -m 'native toc'
   )
   status=$?
+
   assertEquals "native generated-hook commit succeeds ($status)" 0 "$status"
+
   committed="$(git -C "$dir" show HEAD:README.md)"
+
   assertTrue 'committed README lists Hello' \
     "printf '%s\n' \"$committed\" | grep -q '^- \[Hello\](#hello)$'"
   assertFalse 'unrelated unstaged notes.txt stayed out of the commit' \
@@ -473,6 +511,7 @@ EOF
 #
 test_git_readme_toc_native_commit_aborts_on_render_failure() {
   local dir status
+
   mkdir -p data/tmp
   dir="$(mktemp -d "$PWD/data/tmp/git-toc-fail.XXXXXX")" || fail 'mktemp failed'
 
@@ -506,6 +545,7 @@ EOF
       -c commit.gpgsign=false commit -q -m 'cold fail'; then
       exit 20
     fi
+
     git -c user.email='test@example.com' -c user.name='test' \
       -c commit.gpgsign=false -c core.hooksPath=/dev/null \
       commit -q -m 'seed'
@@ -541,10 +581,12 @@ EOF
       -c commit.gpgsign=false commit -q -m 'warm fail'; then
       exit 23
     fi
+
     git rev-parse -q --verify HEAD^{/warm fail} >/dev/null 2>&1 && exit 24
     exit 0
   )
   status=$?
+
   assertEquals "render failure aborts cold and warm paths ($status)" 0 "$status"
 
   rm -rf "$dir"
@@ -556,6 +598,7 @@ EOF
 #
 test_git_readme_toc_stale_wrapper_self_heals_on_commit() {
   local dir status committed
+
   mkdir -p data/tmp
   dir="$(mktemp -d "$PWD/data/tmp/git-toc-stale-wrap.XXXXXX")" || fail 'mktemp failed'
 
@@ -622,8 +665,11 @@ EOF
     test ! -e data/asc/cache/hook/s-git.a-pre-commit.v-stale.sh || exit 53
   )
   status=$?
+
   assertEquals "stale wrapper self-heals and commits ($status)" 0 "$status"
+
   committed="$(git -C "$dir" show HEAD:README.md)"
+
   assertTrue 'self-healed native hook refreshed README' \
     "printf '%s\n' \"$committed\" | grep -q '^- \[Hello\](#hello)$'"
 
@@ -635,6 +681,7 @@ EOF
 #
 test_git_write_hooks_upgrades_old_wrapper_and_clears_stale_cache() {
   local dir status committed
+
   mkdir -p data/tmp
   dir="$(mktemp -d "$PWD/data/tmp/git-hook-upgrade.XXXXXX")" || fail 'mktemp failed'
 
@@ -691,6 +738,7 @@ EOF
 
     hook_dry_run_matches=''
     hook -s git -a pre-commit -c git-hook.sh -t >/dev/null
+
     printf '%s\n' "$hook_dry_run_matches" | grep -Fq 'asc/git/pre-commit.git-hook.sh' \
       || exit 35
     printf '%s\n' "$hook_dry_run_matches" | grep -Fq 'pre-commit.hook.sh' && exit 36
@@ -699,8 +747,11 @@ EOF
       -c commit.gpgsign=false commit -q -m 'upgraded wrapper toc' || exit 37
   )
   status=$?
+
   assertEquals "upgrade regenerates wrapper and clears stale cache ($status)" 0 "$status"
+
   committed="$(git -C "$dir" show HEAD:README.md)"
+
   assertTrue 'upgraded native hook refreshed README' \
     "printf '%s\n' \"$committed\" | grep -q '^- \[Hello\](#hello)$'"
 
@@ -712,6 +763,7 @@ EOF
 #
 test_git_write_hooks_post_merge_uses_git_hook_suffix() {
   local dir status
+
   mkdir -p data/tmp
   dir="$(mktemp -d "$PWD/data/tmp/git-post-merge.XXXXXX")" || fail 'mktemp failed'
 
@@ -742,14 +794,17 @@ EOF
 
     hook_dry_run_matches=''
     hook -s git -a post-merge -c git-hook.sh -t >/dev/null
+
     printf '%s\n' "$hook_dry_run_matches" | grep -Fq 'asc/git/post-merge.git-hook.sh' \
       || exit 42
 
     mkdir -p data/tmp
+
     bash .git/hooks/post-merge || exit 43
     grep -qx 'post-merge-ok' data/tmp/post-merge.marker || exit 44
   )
   status=$?
+
   assertEquals "post-merge wrapper discovers git-hook listener ($status)" 0 "$status"
 
   rm -rf "$dir"

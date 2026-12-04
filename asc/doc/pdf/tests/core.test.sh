@@ -13,6 +13,7 @@
 #
 
 . asc/bootstrap.sh
+
 . asc/doc/pdf/tests/common.manual-inc.sh
 
 test_render_html_same_process_resets_to_a4() {
@@ -200,11 +201,14 @@ test_export_tree_propagates_failure() {
     echo "skip tree failure propagation (md2pdf not on PATH)"
     return 0
   fi
+
   if [[ ! -f asc/vendor/mermaid.esm.min.mjs || ! -f asc/vendor/katex/katex.min.js ]]; then
     echo "skip tree failure propagation (asc/vendor mermaid/katex missing)"
     return 0
   fi
+
   local tmp status html_bad html_ok
+
   tmp="$(mktemp -d --tmpdir="${PWD}/data/tmp" tree-fail-XXXXXX)"
   html_bad="$("$PDF_PY" - <<PY
 from pathlib import Path
@@ -228,6 +232,7 @@ PY
   mkdir "$tmp/a-bad.pdf"
   ./asc/doc/pdf.sh --force "$tmp" >/dev/null 2>&1
   status=$?
+
   assertNotEquals 'tree export must fail when one conversion fails' 0 "$status"
   assertTrue 'successful sibling still exported' "[ -f \"$tmp/b-ok.pdf\" ]"
 }
@@ -263,22 +268,27 @@ test_no_target_loops_propagate_failure() {
   trap 'rm -rf "$tmp"' RETURN
 
   mkdir -p "$tmp/data/ideas" "$tmp/docs" "$tmp/bin" "$tmp/asc/doc"
+
   for item in "$root/asc"/*; do
     base="$(basename "$item")"
     [[ "$base" == doc ]] && continue
     ln -s "$item" "$tmp/asc/$base"
   done
+
   for item in "$root/asc/doc"/*; do
     base="$(basename "$item")"
     [[ "$base" == md || "$base" == pdf.sh ]] && continue
     ln -s "$item" "$tmp/asc/doc/$base"
   done
+
   mkdir -p "$tmp/asc/doc/md"
+
   for item in "$root/asc/doc/md"/*; do
     base="$(basename "$item")"
     [[ "$base" == md2pdf_asc.py ]] && continue
     ln -s "$item" "$tmp/asc/doc/md/$base"
   done
+
   cp "$root/asc/doc/pdf.sh" "$tmp/asc/doc/pdf.sh"
   cat >"$tmp/asc/doc/md/md2pdf_asc.py" <<'PY'
 import os
@@ -329,14 +339,17 @@ test_a3_landscape_page_and_rebuild() {
     echo "skip A3 page size (pdfinfo not on PATH)"
     return 0
   fi
+
   if ! command -v pdftotext >/dev/null 2>&1; then
     echo "skip A3 page size (pdftotext not on PATH)"
     return 0
   fi
-    if ! command -v md2pdf >/dev/null 2>&1; then
+
+  if ! command -v md2pdf >/dev/null 2>&1; then
     echo "skip A3 page size (md2pdf not on PATH)"
     return 0
   fi
+
   "$PDF_PY" - <<'PY'
 import re
 import shutil

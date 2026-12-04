@@ -96,11 +96,13 @@ test_asc_make_deeper_wins_same_namespace() {
   assertEquals 'deeper path wins' 'asc/foobar/baz/toto.sh' "$script"
 
   local count=0
+
   for i in "${!pivots_arr[@]}"; do
     if [[ "${pivots_arr[i]}" == 'foobar-baz-toto' ]]; then
       count=$((count + 1))
     fi
   done
+
   assertEquals 'single make target' '1' "$count"
 
   ASC_ACTIONS="$saved_actions"
@@ -157,6 +159,7 @@ test_asc_make_cross_namespace_prefixes() {
     if [[ "${pivots_arr[i]}" == 'foobar-baz-toto' ]]; then
       core_script="${real_scripts_arr[i]}"
     fi
+
     if [[ "${pivots_arr[i]}" == 'extend-foobar-baz-toto' ]]; then
       found_prefixed=1
     fi
@@ -176,6 +179,7 @@ test_asc_hook_unfiltered_skips_object_dir() {
   local hook_dry_run_matches=''
 
   ASC_EXTENSIONS="$saved_ext nftasoaep"
+
   rm -f data/asc/cache/hook/*nftasoaep*
 
   hook -e 'nftasoaep' -v 'INSTANCE_TYPE' -t
@@ -187,6 +191,7 @@ test_asc_hook_unfiltered_skips_object_dir() {
 
 test_asc_bootstrap_opt_inc_two_level() {
   local saved_ext="$ASC_EXTENSIONS"
+
   nftasoaep_subject_opt=''
   nftasoaep_run_opt=''
   nftasoaep_toto_opt=''
@@ -204,6 +209,7 @@ test_asc_bootstrap_opt_inc_two_level() {
 
 test_asc_bootstrap_opt_inc_three_level() {
   local saved_ext="$ASC_EXTENSIONS"
+
   nftasoaep_subject_opt=''
   nftasoaep_run_opt=''
   nftasoaep_toto_opt=''
@@ -226,6 +232,7 @@ test_asc_bootstrap_opt_inc_three_level() {
 #
 test_f_test_batch_exec_helpers_absent_from_kernel_bootstrap() {
   local out
+
   out="$(bash -c '. asc/bootstrap.sh
 printf "%s" "$(type -t f_test_batch_exec)"')"
   assertEquals 'f_test_batch_exec unset after kernel bootstrap' \

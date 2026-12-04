@@ -115,19 +115,19 @@ alias_n=0
 # ASC_HOST_SHELL_ALIASES defaults to 'ds gu gmp gacp ssk'.
 # @see asc/core/global.vars.sh
 for short_alias in $ASC_HOST_SHELL_ALIASES; do
-  case "$short_alias" in
-    ''|*[!a-zA-Z0-9_-]*)
-      echo "Skipping '$short_alias': not a pivot name." >&2
-      continue
-      ;;
+  case "$short_alias" in ''|*[!a-zA-Z0-9_-]*)
+    echo "Skipping '$short_alias': not a pivot name." >&2
+    continue
   esac
 
   matched=''
+
   for i in "${!real_scripts_arr[@]}"; do
     task="${pivots_arr[i]}"
     script="${real_scripts_arr[i]}"
 
     [[ "$task" == "$short_alias" ]] || continue
+
     matched=1
 
     if [[ "$script" == "asc/instance/${short_alias}.sh" ]]; then
@@ -137,6 +137,7 @@ for short_alias in $ASC_HOST_SHELL_ALIASES; do
     else
       echo "Skipping $short_alias: script is $script, not asc/instance/${short_alias}.sh." >&2
     fi
+
     break
   done
 

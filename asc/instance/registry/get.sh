@@ -18,5 +18,7 @@
 #
 
 . asc/bootstrap.sh
+
 f_instance_registry_get "$@"
+
 echo "$reg_val"

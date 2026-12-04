@@ -76,18 +76,21 @@ mkdir -p "$p_instance_path/data/doc/fonts" || throw \
 
 while IFS= read -r font_rel || [[ -n "$font_rel" ]]; do
   [[ -z "$font_rel" || "$font_rel" == \#* ]] && continue
-  case "$font_rel" in
-    /*|*..*)
-      throw "Error in $BASH_SOURCE line $LINENO: invalid font manifest path '$font_rel'."
-      ;;
+
+  case "$font_rel" in /*|*..*)
+    throw "Error in $BASH_SOURCE line $LINENO: invalid font manifest path '$font_rel'."
   esac
+
   font_src="data/doc/fonts/$font_rel"
+
   [[ -f "$font_src" ]] || throw \
     "Error in $BASH_SOURCE line $LINENO: font manifest entry missing at '$font_src'."
+
   if [[ "$font_rel" == */* ]]; then
     mkdir -p "$p_instance_path/data/doc/fonts/${font_rel%/*}" || throw \
       "Error in $BASH_SOURCE line $LINENO: unable to create parent for font '$font_rel'."
   fi
+
   cp -n "$font_src" "$p_instance_path/data/doc/fonts/$font_rel" || throw \
     "Error in $BASH_SOURCE line $LINENO: unable to copy font '$font_rel'."
 done < data/doc/fonts/SHARED.manifest
@@ -131,8 +134,10 @@ sidecars=(
 
 for file in "${sidecars[@]}"; do
   [[ -f "$file" ]] || continue
+
   mkdir -p "$p_instance_path/${file%/*}" || throw \
     "Error in $BASH_SOURCE line $LINENO: unable to create parent directory for '$p_instance_path/$file'."
+
   cp -n "$file" "$p_instance_path/$file" || throw \
     "Error in $BASH_SOURCE line $LINENO: unable to copy '$file' to '$p_instance_path/$file'."
 done

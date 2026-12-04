@@ -77,7 +77,6 @@ for db_id in "${db_ids_arr[@]}"; do
 
   # Debug.
   # echo "u_remote_download $remote_id ${dumps_dict["${db_id}.remote_dump_file_path"]} ${dumps_dict["${db_id}.local_dump_dir"]}/"
-
   f_remote_download "$remote_id" \
     "${dumps_dict[${db_id}.remote_dump_file_path]}" \
     "${dumps_dict[${db_id}.local_dump_dir]}/" || exit $?

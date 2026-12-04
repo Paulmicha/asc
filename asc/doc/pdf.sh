@@ -76,10 +76,14 @@ pdf_playwright_prepare() {
     export PLAYWRIGHT_BROWSERS_PATH="$HOME/.cache/ms-playwright"
     return 0
   fi
+
   local md2pdf_bin pw_bin
+
   md2pdf_bin="$(command -v md2pdf)" || return 0
   pw_bin="$(dirname "$md2pdf_bin")/playwright"
+
   [[ -x "$pw_bin" ]] || return 0
+
   export PLAYWRIGHT_BROWSERS_PATH="$HOME/.cache/ms-playwright"
   notice "Installing Playwright Chromium for md2pdf (one-time)…"
   "$pw_bin" install chromium
@@ -122,23 +126,28 @@ See https://github.com/rbutinar/md2pdf-mermaid"
 # Prefer the pipx venv Python so md2pdf imports resolve; fall back to PATH python3.
 pdf_md2pdf_python() {
   local md2pdf_bin md2pdf_dir candidate
+
   md2pdf_bin="$(command -v md2pdf)" || return 1
   md2pdf_dir="$(dirname "$md2pdf_bin")"
+
   for candidate in "$md2pdf_dir/python" "$md2pdf_dir/python3"; do
     if [[ -x "$candidate" ]]; then
       echo "$candidate"
       return 0
     fi
   done
+
   if [[ -x "${HOME}/.local/share/pipx/venvs/md2pdf-mermaid/bin/python" ]]; then
     echo "${HOME}/.local/share/pipx/venvs/md2pdf-mermaid/bin/python"
     return 0
   fi
+
   command -v python3
 }
 
 PDF_MD2PDF_PY="$(pdf_md2pdf_python)"
 PDF_ASC_WRAPPER="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/md/md2pdf_asc.py"
+
 [[ -f "$PDF_ASC_WRAPPER" ]] || throw \
   "ASC md2pdf wrapper not found: $PDF_ASC_WRAPPER"
 
@@ -150,18 +159,21 @@ PDF_ASC_WRAPPER="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/md/md2pdf_asc.py"
 
 doc_is_exportable_md() {
   local p_md="$1"
+
   [[ -f "$p_md" ]] || return 1
   [[ "${p_md##*.}" == 'md' ]] || return 1
 }
 
 doc_md_to_pdf() {
   local p_md="$1"
+
   echo "${p_md%.md}.pdf"
 }
 
 doc_pdf_needs_export() {
   local p_md="$1"
   local pdf
+
   pdf="$(doc_md_to_pdf "$p_md")"
   [[ ! -f "$pdf" ]] || [[ "$p_md" -nt "$pdf" ]]
 }
@@ -169,6 +181,7 @@ doc_pdf_needs_export() {
 doc_pdf_export_one() {
   local p_md="$1"
   local pdf cmd
+
   pdf="$(doc_md_to_pdf "$p_md")"
 
   # The sibling PDF does not record its paper, so --a3-l rebuilds a current file.
@@ -192,21 +205,25 @@ doc_pdf_export_tree() {
   local root="$1"
   local found=0
   local rc=0
+
   while IFS= read -r -d '' md; do
     md="${md#./}"
     found=1
     doc_pdf_export_one "$md" || rc=1
   done < <(find "$root" -type f -name '*.md' -print0 | sort -z)
+
   if [[ "$found" -eq 0 ]]; then
     notice "No *.md files under: $root"
     return 1
   fi
+
   return "$rc"
 }
 
 if [[ -n "$p_target" ]]; then
   p_target="${p_target#./}"
   p_target="${p_target%/}"
+
   if [[ -d "$p_target" ]]; then
     doc_pdf_export_tree "$p_target" || exit $?
   elif [[ -f "$p_target" ]]; then
@@ -219,6 +236,7 @@ if [[ -n "$p_target" ]]; then
 else
   local_found=0
   rc=0
+
   if [[ -d data/ideas ]]; then
     while IFS= read -r -d '' md; do
       md="${md#./}"
@@ -226,6 +244,7 @@ else
       doc_pdf_export_one "$md" || rc=1
     done < <(find data/ideas -type f -name '*.md' -print0 | sort -z)
   fi
+
   if [[ -d docs ]]; then
     while IFS= read -r -d '' md; do
       md="${md#./}"
@@ -233,6 +252,7 @@ else
       doc_pdf_export_one "$md" || rc=1
     done < <(find docs -type f -name '*.md' -print0 | sort -z)
   fi
+
   [[ "$local_found" -ne 0 ]] || throw \
     "No *.md files found under data/ideas or docs"
   exit "$rc"

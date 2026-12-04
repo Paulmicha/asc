@@ -49,6 +49,7 @@ host_type: local
 EOF
 
   f_instance_yaml_config_parse "$f"
+
   assertTrue 'globals declarations produced' "[[ \"$yaml_parsed_globals\" == *'global INSTANCE_TYPE'* ]]"
   assertTrue 'sp_init includes instance type' \
     "[[ \"$yaml_parsed_sp_init\" == *'YAML_INSTANCE_TYPE='* ]]"
@@ -67,7 +68,9 @@ pid: "1"
 EOF
 
   unset thread_entry thread_status thread_pid
+
   f_thread_yml_load 'nftascymlhnc'
+
   assertEquals 'thread entry' 'nftascymlhnc' "$thread_entry"
   assertEquals 'thread status' 'idle' "$thread_status"
 }
@@ -78,6 +81,7 @@ EOF
 test_f_crontab_load_base_templates() {
   . scripts/asc/contrib/asc/crontab/cron/cron.opt-inc.sh
   f_crontab_load_base_templates
+
   assertEquals 'cron default enabled' 'true' "$cron_tpl_defaults_enabled"
   assertEquals 'cron default wrap' 'lt' "$cron_tpl_defaults_wrap"
 }
@@ -95,6 +99,7 @@ apt_arr:
 EOF
 
   f_software_load_manifests
+
   assertTrue 'local apt id loaded' \
     "[[ \" \${sw_apt_arr[*]} \" == *' nftascymlhnc-pkg '* ]]"
 }
@@ -136,6 +141,7 @@ EOF
 
   f_yaml_parse "$f" "$dwt_vars_prefix" 'sites_parsed_yaml_str'
   eval "$sites_parsed_yaml_str"
+
   assertEquals 'site dir' 'web/sites/alpha' "$dwt_sites_alpha_dir"
 }
 
@@ -151,8 +157,10 @@ test_f_yaml_parse_reinit_and_monitor_prefixes() {
 stack_version: nftascymlhnc
 asc_apps: site
 EOF
+
   f_yaml_parse "$envf" 'yaml_' 'parsed'
   eval "$parsed"
+
   assertEquals 'reinit stack_version' 'nftascymlhnc' "$yaml_stack_version"
   assertEquals 'reinit asc_apps' 'site' "$yaml_asc_apps"
 
@@ -165,6 +173,7 @@ EOF
   parsed=''
   f_yaml_parse "$hostf" 'thread_host_' 'parsed'
   eval "$parsed"
+
   assertEquals 'monitor docroot' '/tmp/nftascymlhnc' "$thread_host_docroot"
   assertEquals 'monitor entry' 'nftascymlhnc' "$thread_host_entry"
 }

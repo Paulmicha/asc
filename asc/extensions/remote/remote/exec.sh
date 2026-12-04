@@ -38,7 +38,6 @@ f_remote_check_id "$remote_id"
 
 cmd="$2"
 args=''
-
 shift 2
 
 # Sanitize the arguments of this script for hook call below (the variable 'args'

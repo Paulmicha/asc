@@ -25,6 +25,7 @@
 #
 oneTimeSetUp() {
   local f='data/asc/_tmphnc.txt'
+
   echo 'This is a test for ASC filesystem compression-related utilities.' > "$f"
 }
 
@@ -38,21 +39,25 @@ test_u_str_sanitize() {
   sanitized_str=''
   f_str_sanitize 'test space'
   expected_output='test-space'
+
   assertEquals 'u_str_sanitize() simple space test failed.' "$expected_output" "$sanitized_str"
 
   sanitized_str=''
   f_str_sanitize 'custom replacement: underscore' '_'
   expected_output='custom_replacement__underscore'
+
   assertEquals 'u_str_sanitize() custom replacement: underscore test failed.' "$expected_output" "$sanitized_str"
 
   sanitized_str=''
   f_str_sanitize 'custom replacement: empty string' ''
   expected_output='customreplacementemptystring'
+
   assertEquals 'u_str_sanitize() custom replacement: empty string test failed.' "$expected_output" "$sanitized_str"
 
   sanitized_str=''
   f_str_sanitize "test&special@chars#with|numbers^123~and[brackets]and\\backslashes\$and/slashes+plus quotes'single'and\"double\""
   expected_output='test-special-chars-with-numbers-123-and-brackets-and-backslashes-and-slashes-plus-quotes-single-and-double-'
+
   assertEquals 'u_str_sanitize() special chars test failed.' "$expected_output" "$sanitized_str"
 }
 
@@ -66,6 +71,7 @@ test_u_str_sanitize_var_name() {
   sanitized_var_name=''
   f_str_sanitize_var_name 'the.var-name Test' 'sanitized_var_name'
   expected_output='the_var_name_Test'
+
   assertEquals 'u_str_sanitize_var_name() space test failed.' "$expected_output" "$sanitized_var_name"
 }
 
@@ -76,6 +82,7 @@ test_u_str_sanitize_var_name() {
 #
 test_u_fs_compress_in_place() {
   f_fs_compress_in_place 'data/asc/_tmphnc.txt'
+
   assertTrue 'Failed to compress test file.' "[ -f 'data/asc/_tmphnc.txt.tgz' ]"
 }
 
@@ -89,7 +96,9 @@ test_u_fs_extract_in_place() {
   if [[ -f 'data/asc/_tmphnc.txt' ]]; then
     rm 'data/asc/_tmphnc.txt'
   fi
+
   f_fs_extract_in_place 'data/asc/_tmphnc.txt.tgz'
+
   assertTrue 'Failed to extract test file.' "[ -f 'data/asc/_tmphnc.txt' ]"
 }
 
@@ -145,6 +154,7 @@ test_f_array_add_once_with_index() {
 test_f_array_qsort() {
   sorted_arr=()
   f_array_qsort a c b f 3 5
+
   assertEquals 'f_array_qsort length mismatch.' '6' "${#sorted_arr[@]}"
   assertEquals 'f_array_qsort[0]' '3' "${sorted_arr[0]}"
   assertEquals 'f_array_qsort[1]' '5' "${sorted_arr[1]}"
@@ -155,6 +165,7 @@ test_f_array_qsort() {
 
   sorted_arr=('stale')
   f_array_qsort
+
   assertEquals 'empty f_array_qsort should leave sorted_arr untouched.' \
     'stale' "${sorted_arr[0]}"
 }
@@ -165,6 +176,7 @@ test_f_array_qsort() {
 test_f_array_reverse() {
   reversed_arr=()
   f_array_reverse a 'b c' d
+
   assertEquals 'f_array_reverse length mismatch.' '3' "${#reversed_arr[@]}"
   assertEquals 'f_array_reverse[0]' 'd' "${reversed_arr[0]}"
   assertEquals 'f_array_reverse[1]' 'b c' "${reversed_arr[1]}"
@@ -172,6 +184,7 @@ test_f_array_reverse() {
 
   reversed_arr=('stale')
   f_array_reverse
+
   assertEquals 'empty f_array_reverse should yield empty result.' \
     '0' "${#reversed_arr[@]}"
 }
@@ -183,12 +196,14 @@ test_f_str_split1() {
   local parts_arr=()
 
   f_str_split1 'parts_arr' 'one,two three,four' ','
+
   assertEquals 'f_str_split1 length mismatch.' '3' "${#parts_arr[@]}"
   assertEquals 'f_str_split1[0]' 'one' "${parts_arr[0]}"
   assertEquals 'f_str_split1[1]' 'two three' "${parts_arr[1]}"
   assertEquals 'f_str_split1[2]' 'four' "${parts_arr[2]}"
 
   f_str_split1 'parts_arr' 'a,,b' ','
+
   assertEquals 'f_str_split1 empty-segment length.' '3' "${#parts_arr[@]}"
   assertEquals 'f_str_split1 empty middle.' '' "${parts_arr[1]}"
 }
@@ -203,6 +218,7 @@ test_f_str_convert_tokens_nested() {
   local dump_pattern=''
 
   f_str_convert_tokens DUMP_PATTERN 'dump_pattern'
+
   assertEquals 'nested tokens should fully resolve.' \
     'backup-paul-db.sql' "$dump_pattern"
 }
@@ -219,7 +235,9 @@ test_f_str_convert_tokens_datestamp() {
 
   # Same formatter as f_str_convert_tokens; allow either second if the clock ticks.
   printf -v before '%(%Y-%m-%d.%H-%M-%S)T' -1
+
   f_str_convert_tokens ASC_DB_DUMPS_LOCAL_PATTERN 'dump_pattern'
+
   printf -v after '%(%Y-%m-%d.%H-%M-%S)T' -1
 
   assertTrue 'datestamp token should match YYYY-mm-dd.HH-MM-SS_local-site.sql' \
@@ -236,23 +254,31 @@ test_f_str_case_join_escape_append() {
   local lowercase='' uppercase='' joined_str='' escaped_arg='' sed_escaped='' str_append_once=''
 
   f_str_lowercase 'AbC_X'
+
   assertEquals 'f_str_lowercase' 'abc_x' "$lowercase"
 
   f_str_uppercase 'AbC_X' 'uppercase'
+
   assertEquals 'f_str_uppercase' 'ABC_X' "$uppercase"
 
   f_str_join '|' one 'two three' four
+
   assertEquals 'f_str_join' 'one|two three|four' "$joined_str"
 
   f_str_escape_single_quotes "it's a test" 'escaped_arg'
+
   assertEquals 'f_str_escape_single_quotes' "'it'\"'\"'s a test'" "$escaped_arg"
 
   f_str_sed_escape 'a,b.c*/d' 'sed_escaped'
+
   assertEquals 'f_str_sed_escape' 'a\,b\.c\*\/d' "$sed_escaped"
 
   f_str_append_once '--B' 'Foo--A' 'str_append_once'
+
   assertEquals 'f_str_append_once first' 'Foo--A--B' "$str_append_once"
+
   f_str_append_once '--B' "$str_append_once" 'str_append_once'
+
   assertEquals 'f_str_append_once idempotent' 'Foo--A--B' "$str_append_once"
 }
 
@@ -264,6 +290,7 @@ test_f_str_case_join_escape_append() {
 #
 test_f_str_slug_helpers_absent_from_kernel_bootstrap() {
   local out
+
   out="$(bash -c '. asc/bootstrap.sh
 printf "%s" "$(type -t f_str_slug)"
 printf " %s" "$(type -t f_str_snake)"
@@ -289,22 +316,30 @@ test_f_str_subsequences_slug_random() {
   local rnd rnd2
 
   f_str_subsequences 'a b c'
+
   assertEquals 'f_str_subsequences' 'a ab abc ac b bc c ' "$str_subsequences"
 
   f_transliterate_char 'É'
+
   assertEquals 'f_transliterate_char É' 'e' "$transliterated_char"
+
   f_transliterate_char '~'
+
   assertEquals 'f_transliterate_char ~' '' "$transliterated_char"
 
   f_str_slug 'Hello, Été!'
+
   assertEquals 'f_str_slug' 'hello-ete' "$slug_val"
 
   f_str_snake 'Hello, Été!'
+
   assertEquals 'f_str_snake' 'hello_ete' "$snake_val"
 
   rnd="$(f_str_random 12)"
+
   assertEquals 'f_str_random length' '12' "${#rnd}"
   assertTrue 'f_str_random charset' "[[ \"$rnd\" =~ ^[A-Za-z0-9]+\$ ]]"
+
   rnd2="$(f_str_random 12)"
   # Extremely unlikely to collide; still a weak uniqueness smoke check.
   assertNotEquals 'f_str_random should vary' "$rnd" "$rnd2"
@@ -319,6 +354,7 @@ test_f_str_basic_auth_credentials() {
 
   f_instance_registry_set "$key" 'alice:s3cret'
   creds="$(f_str_basic_auth_credentials "$key")"
+
   assertTrue 'basic auth should start with alice:' "[[ \"$creds\" == alice:* ]]"
   assertNotEquals 'basic auth should include a hash suffix' 'alice:' "$creds"
 }
@@ -334,28 +370,44 @@ test_f_software_status_output_vars() {
   . asc/extensions/software/host/provision.opt-inc.sh
 
   f_software_ensure_status 'bash' 'st'
+
   assertEquals 'ensure bash is ok' 'ok' "$st"
+
   f_software_ensure_status 'asc-no-such-cmd-$$'
+
   assertEquals 'ensure missing default var' 'missing' "$software_ensure_status"
 
   dir="$(mktemp -d)"
+
   f_software_tarball_status "$dir" '1.0' 'bin' 'st'
+
   assertEquals 'tarball missing without binary' 'missing' "$st"
+
   printf 'x' > "${dir}/bin"
   chmod +x "${dir}/bin"
+
   f_software_tarball_status "$dir" '1.0' 'bin' 'st'
+
   assertEquals 'tarball ok without marker' 'ok' "$st"
+
   printf '1.0' > "${dir}/.asc-software-version"
+
   f_software_tarball_status "$dir" '1.0' 'bin' 'st'
+
   assertEquals 'tarball ok with matching marker' 'ok' "$st"
+
   f_software_tarball_status "$dir" '2.0' 'bin' 'st'
+
   assertEquals 'tarball outdated on version mismatch' 'outdated' "$st"
+
   rm -rf "$dir"
 
   f_software_appimage_status '/no/such/app.AppImage' '' 'st'
+
   assertEquals 'appimage missing' 'missing' "$st"
 
   f_software_unit_status 'asc-no-such-unit-$$' 'st'
+
   assertEquals 'unit missing' 'missing' "$st"
 }
 
@@ -370,21 +422,30 @@ test_f_git_and_test_helper_output_vars() {
     # shellcheck disable=SC1091
     . asc/git/git.opt-inc.sh
   fi
+
   if [[ "$(type -t f_test_case_make_target)" != function ]]; then
     # shellcheck disable=SC1091
     . asc/test/test.opt-inc.sh
   fi
 
   f_git_get_staged_files "$PROJECT_DOCROOT" '' 'staged'
+
   assertTrue 'f_git_get_staged_files sets output var' "[[ \"\$staged\" != 'unset' ]]"
 
   f_test_case_stem_to_suffix 'search_results' 'suffix'
+
   assertEquals 'stem to suffix' 'search-results' "$suffix"
+
   f_test_case_make_target 'test-browser' 'impersonation' 'target'
+
   assertEquals 'make target' 'test-browser-impersonation' "$target"
+
   f_test_case_runner_path 'asc/test/core' 'runner'
+
   assertEquals 'runner path' 'asc/test/core.case.sh' "$runner"
+
   f_test_batch_dir_from_script 'asc/test/core.sh' 'batch_dir'
+
   assertEquals 'batch dir from script' 'asc/test/core' "$batch_dir"
 }
 
@@ -397,6 +458,7 @@ oneTimeTearDown() {
   if [[ -f 'data/asc/_tmphnc.txt' ]]; then
     rm 'data/asc/_tmphnc.txt'
   fi
+
   if [[ -f 'data/asc/_tmphnc.txt.tgz' ]]; then
     rm 'data/asc/_tmphnc.txt.tgz'
   fi

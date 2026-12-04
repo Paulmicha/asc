@@ -106,11 +106,13 @@ EOF
   python3 - "$stderr_file" <<'PY' || fail 'rm-fail throw framing mismatch'
 import pathlib, sys
 text = pathlib.Path(sys.argv[1]).read_bytes()
+
 assert b'unable to delete file' in text
 assert b'Aborting (1).' in text
 # blank-framed throw ARGS: leading + trailing newlines around the two lines
 assert text.startswith(b'\n')
 assert text.endswith(b'\n')
+
 sys.exit(0)
 PY
 
@@ -122,6 +124,7 @@ PY
 #
 test_instance_registry_set_empty_key_throws() {
   local status=0 stderr_file
+
   stderr_file="$(mktemp "$PWD/data/tmp/regset-err.XXXXXX")"
 
   (f_instance_registry_set '' 'x') >/dev/null 2>"$stderr_file" || status=$?
@@ -141,6 +144,7 @@ test_instance_registry_set_empty_key_throws() {
 #
 test_fs_ownership_set_chown_failure_throws() {
   local fixture bindir status=0 stderr_file
+
   mkdir -p data/tmp
   fixture="$(mktemp -d "$PWD/data/tmp/own-throw.XXXXXX")" || fail 'mktemp'
   bindir="$(mktemp -d "$PWD/data/tmp/own-bin.XXXXXX")"
@@ -178,6 +182,7 @@ EOF
 #
 test_fs_perms_set_chmod_failure_throws_code_1() {
   local fixture bindir status=0 stderr_file
+
   mkdir -p data/tmp
   fixture="$(mktemp -d "$PWD/data/tmp/perms-throw.XXXXXX")" || fail 'mktemp'
   bindir="$(mktemp -d "$PWD/data/tmp/perms-bin.XXXXXX")"
@@ -215,6 +220,7 @@ EOF
 #
 test_setup_requires_uninit_prebootstrap_exit_2() {
   local fixture status=0 stderr_file
+
   mkdir -p data/tmp
   fixture="$(mktemp -d "$PWD/data/tmp/setup-retain.XXXXXX")" || fail 'mktemp'
   stderr_file="$(mktemp "$PWD/data/tmp/setup-retain-err.XXXXXX")"
@@ -270,6 +276,7 @@ EOF
   if [[ "$(type -t f_cache_clear)" == 'function' ]]; then
     f_cache_clear >/dev/null 2>&1 || true
   fi
+
   rm -f data/asc/cache/hooks/*notice*lifecycleprobe* 2>/dev/null || true
 
   HANDLER=lifecycleprobe notice "Warming up a bunch of ASC hooks cache ..." \
@@ -291,6 +298,7 @@ EOF
 #
 test_list_extensions_invalid_filter_retained_return() {
   local status=0 stderr_file
+
   stderr_file="$(mktemp "$PWD/data/tmp/list-ext-err.XXXXXX")"
 
   # shellcheck disable=SC1091

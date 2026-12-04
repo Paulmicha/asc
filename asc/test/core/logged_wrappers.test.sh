@@ -19,6 +19,7 @@
 # Extract PID from "Log started (PID N)." lines.
 f_test_log_pid() {
   local output="$1"
+
   echo "$output" | sed -n 's/.*PID \([0-9][0-9]*\).*/\1/p' | head -1
 }
 
@@ -27,10 +28,12 @@ f_test_wait_pid() {
   local i
 
   [[ -n "$pid" ]] || return 1
+
   for i in $(seq 1 80); do
     if ! kill -0 "$pid" 2>/dev/null; then
       return 0
     fi
+
     sleep 0.25
   done
   return 1
@@ -65,6 +68,7 @@ test_logged_chain_parent_observability() {
     "[[ '$output' == *'data/log/chain.txt'* ]]"
 
   pid="$(f_test_log_pid "$output")"
+
   assertTrue 'PID parsed' "[[ -n '$pid' ]]"
   assertTrue 'background chain finished' "f_test_wait_pid '$pid'"
 
@@ -96,6 +100,7 @@ test_logged_batch_parent_observability() {
     "[[ '$output' == *'data/log/thread-batch.txt'* ]]"
 
   pid="$(f_test_log_pid "$output")"
+
   assertTrue 'PID parsed' "[[ -n '$pid' ]]"
   assertTrue 'background batch finished' "f_test_wait_pid '$pid'"
 
@@ -128,6 +133,7 @@ test_logged_pipe_shell_stages_observability() {
     "[[ '$output' == *'data/log/thread-pipe.txt'* ]]"
 
   pid="$(f_test_log_pid "$output")"
+
   assertTrue 'PID parsed' "[[ -n '$pid' ]]"
   assertTrue 'background pipe finished' "f_test_wait_pid '$pid'"
 

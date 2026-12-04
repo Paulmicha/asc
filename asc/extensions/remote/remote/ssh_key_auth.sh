@@ -53,7 +53,6 @@ if [[ -z "$SSH_AUTH_SOCK" ]]; then
 
   eval `ssh-agent -s`
   ssh-add "$public_key_path"
-
   if [[ $? -ne 0 ]]; then
     CODE=3 throw "
 Error in $BASH_SOURCE line $LINENO: the command 'ssh-add' exited with a non-zero status.

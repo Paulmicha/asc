@@ -322,10 +322,8 @@ EOF
     NEWS_DB_USER='news-user'
     EXTRA_DB_USER='extra-user'
 
-    case "$1" in
-      news)
-        DB_USER='news-user'
-        ;;
+    case "$1" in news)
+      DB_USER='news-user'
     esac
   }
 

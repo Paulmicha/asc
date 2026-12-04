@@ -64,6 +64,7 @@ if [[ -n "$p_entry" ]]; then
 
   for p_log_dir in data/log data/logs; do
     [[ -d "$p_log_dir" ]] || continue
+
     f_log_rotate_file "${p_log_dir}/${p_entry}.txt"
   done
 
@@ -78,8 +79,8 @@ for p_log_dir in data/log data/logs; do
   log_files_arr=("${p_log_dir}"/*.txt)
 
   for p_log_file in "${log_files_arr[@]}"; do
-    case "$p_log_file" in
-      *.sidecar.txt) continue;;
+    case "$p_log_file" in *.sidecar.txt)
+      continue
     esac
 
     f_log_rotate_file "$p_log_file"

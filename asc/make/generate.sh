@@ -51,6 +51,7 @@ f_make_generate() {
 
   # Discover, then drop names reserved by hardcoded default.mk entries.
   f_make_list_entry_points
+
   discovered_pivots_arr=("${pivots_arr[@]}")
   discovered_scripts_arr=("${real_scripts_arr[@]}")
   discovered_sp_pairs_arr=("${sp_pairs_arr[@]}")
@@ -78,6 +79,7 @@ f_make_generate() {
   fi
 
   pivots_mk_dir="${pivots_mk%/*}"
+
   if [[ "$pivots_mk_dir" != "$pivots_mk" && -n "$pivots_mk_dir" ]]; then
     mkdir -p "$pivots_mk_dir"
   fi
@@ -135,6 +137,7 @@ $make_entry_point:
   local test_cases_file="${ASC_MAKE_GENERATE_TEST_CASES:-${ASC_TEST_CASE_CACHE:-data/asc/cache/test-cases.sh}}"
 
   pivots_sh_dir="${cache_file%/*}"
+
   if [[ "$pivots_sh_dir" != "$cache_file" && -n "$pivots_sh_dir" ]]; then
     mkdir -p "$pivots_sh_dir" || return $?
   fi
@@ -170,6 +173,7 @@ SHELL_SCRIPT_HEAD
   if [[ -f "$test_cases_file" ]]; then
     # shellcheck disable=SC1090
     . "$test_cases_file"
+
     for make_entry_point in "${test_case_registry_targets_arr[@]}"; do
       make_entries_code_gen+="pivots_arr+=('$make_entry_point')
 "
@@ -227,6 +231,7 @@ f_make_generate_test_cases() {
   # Filename-only destinations have no parent component; do not mkdir the file
   # name itself (bash ${path%/*} returns the whole string when there is no /).
   cache_dir="${cache_file%/*}"
+
   if [[ "$cache_dir" != "$cache_file" && -n "$cache_dir" ]]; then
     mkdir -p "$cache_dir" || return $?
   fi
@@ -310,5 +315,6 @@ EOF
 # Entry point (skipped when this file is sourced).
 if [[ "${BASH_SOURCE[0]}" == "$0" ]]; then
   . asc/bootstrap.sh
+
   f_make_generate
 fi

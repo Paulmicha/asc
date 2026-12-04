@@ -14,6 +14,7 @@
 
 test_md_toc_readme_without_nav_is_unchanged() {
   local dir readme before rc out
+
   dir="$(mktemp -d)"
   mkdir -p "$dir/docs"
   readme="$dir/docs/README.md"
@@ -32,6 +33,7 @@ test_md_toc_readme_without_nav_is_unchanged() {
 
 test_md_toc_readme_with_nav_is_updated() {
   local dir readme rc
+
   dir="$(mktemp -d)"
   readme="$dir/README.md"
   cat >"$readme" <<'EOF'
@@ -57,6 +59,7 @@ EOF
 
 test_md_toc_github_slug_keeps_underscore_and_double_hyphen() {
   local dir readme rc
+
   dir="$(mktemp -d)"
   readme="$dir/README.md"
   cat >"$readme" <<'EOF'
@@ -93,6 +96,7 @@ EOF
 
 test_md_toc_other_markdown_without_nav_errors() {
   local dir notes before rc out
+
   dir="$(mktemp -d)"
   notes="$dir/notes.md"
   printf '%s\n' '# Title' '' '## Hello' >"$notes"

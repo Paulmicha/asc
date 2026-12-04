@@ -14,6 +14,7 @@
 #
 test_install_copies_upstream_to_instance_paths() {
   local test_dir target relative_target dir status
+
   test_dir="$(mktemp -d "$PWD/data/tmp/install-test.XXXXXX")"
   mkdir -p "$test_dir/absolute target" "$test_dir/relative target"
   relative_target="${test_dir#"$PWD/"}/relative target"
@@ -28,8 +29,10 @@ test_install_copies_upstream_to_instance_paths() {
     printf 'legacy frozen evidence\n' > "$target/data/test-results/frozen/result.txt"
     printf 'saved report\n' > "$target/data/test/report/local/report.txt"
     printf 'local readme\n' > "$target/data/test/report/local/README.md"
+
     bash asc/core/install.sh "$target" > "$test_dir/output" 2>&1
     status=$?
+
     assertEquals "installation succeeds for $target: $(cat "$test_dir/output")" 0 "$status"
 
     for dir in asc docs/specs/asc scripts/asc/contrib/asc \
@@ -45,6 +48,7 @@ test_install_copies_upstream_to_instance_paths() {
     done
 
     assertFalse 'old core is replaced' "[ -f '$target/asc/old' ]"
+
     cmp -s AGENTS.asc.md "$target/AGENTS.asc.md"
     assertEquals 'shared instructions are copied' 0 "$?"
     assertEquals 'instance instructions are preserved' 'local' "$(cat "$target/AGENTS.md")"
@@ -52,12 +56,16 @@ test_install_copies_upstream_to_instance_paths() {
     assertEquals 'legacy frozen evidence is preserved' 'legacy frozen evidence' "$(cat "$target/data/test-results/frozen/result.txt" 2>/dev/null)"
     assertEquals 'test report is preserved' 'saved report' "$(cat "$target/data/test/report/local/report.txt" 2>/dev/null)"
     assertEquals 'existing sidecar is preserved' 'local readme' "$(cat "$target/data/test/report/local/README.md")"
+
     cmp -s data/test/result/local/README.md "$target/data/test/result/local/README.md"
     assertEquals 'missing result sidecar is installed' 0 "$?"
+
     cmp -s data/log/README.md "$target/data/log/README.md"
     assertEquals 'missing log sidecar is installed' 0 "$?"
+
     cmp -s data/doc/fixtures/graphviz-er.md "$target/data/doc/fixtures/graphviz-er.md"
     assertEquals 'missing document fixture is installed' 0 "$?"
+
     cmp -s scripts/asc/local/README.md "$target/scripts/asc/local/README.md"
     assertEquals 'missing local scripts sidecar is installed' 0 "$?"
 
@@ -91,6 +99,7 @@ test_install_copies_upstream_to_instance_paths() {
 #
 test_install_does_not_copy_unmanifested_fonts() {
   local test_dir source target status
+
   test_dir="$(mktemp -d "$PWD/data/tmp/install-fonts-test.XXXXXX")"
   source="$test_dir/source-asc"
   target="$test_dir/instance"
@@ -117,11 +126,13 @@ test_install_does_not_copy_unmanifested_fonts() {
   [[ -f scripts/asc/local/README.md ]] && cp scripts/asc/local/README.md "$source/scripts/asc/local/"
 
   printf 'not-shared\n' > "$source/data/doc/fonts/instance-only.ttf"
+
   assertFalse 'precondition: instance-only font is not in manifest' \
     "grep -qx 'instance-only.ttf' '$source/data/doc/fonts/SHARED.manifest'"
 
   (cd "$source" && bash asc/core/install.sh "$target") > "$test_dir/output" 2>&1
   status=$?
+
   assertEquals "install from source with extra font: $(cat "$test_dir/output")" 0 "$status"
   assertFalse 'unmanifested font must not be installed' \
     "[ -f '$target/data/doc/fonts/instance-only.ttf' ]"
@@ -136,6 +147,7 @@ test_install_does_not_copy_unmanifested_fonts() {
 #
 test_upgrade_copies_reference_files_and_preserves_local_configuration() {
   local test_dir target upstream status
+
   test_dir="$(mktemp -d "$PWD/data/tmp/upgrade-test.XXXXXX")"
   target="$test_dir/instance"
   upstream="$target/data/tmp/upstream-asc"
@@ -157,15 +169,18 @@ test_upgrade_copies_reference_files_and_preserves_local_configuration() {
 
   (cd "$target" && bash asc/core/upgrade.sh n k) > "$test_dir/output" 2>&1
   status=$?
+
   assertEquals "upgrade succeeds: $(cat "$test_dir/output")" 0 "$status"
   assertEquals 'local extension settings preserved' 'local settings' "$(cat "$target/.asc_extensions_ignore")"
   assertEquals 'local ignore preserved' 'local ignore' "$(cat "$target/.gitignore")"
   assertEquals 'local Makefile preserved' "$(printf 'fix-perms:\n\t@bash asc/instance/fix_perms.sh')" "$(cat "$target/Makefile")"
   assertEquals 'local instructions preserved' 'local instructions' "$(cat "$target/AGENTS.md")"
   assertEquals 'local font preserved' 'local font' "$(cat "$target/data/doc/fonts/Spectral/Spectral-Bold.ttf")"
+
   cmp -s "$upstream/data/doc/fonts/Spectral/Spectral-Regular.ttf" "$target/data/doc/fonts/Spectral/Spectral-Regular.ttf"
   assertEquals 'missing PDF font installed on upgrade' 0 "$?"
   assertEquals 'test report preserved' 'saved report' "$(cat "$target/data/test/report/local/report.txt" 2>/dev/null)"
+
   cmp -s "$upstream/data/test/result/local/README.md" "$target/data/test/result/local/README.md"
   assertEquals 'missing result sidecar installed on upgrade' 0 "$?"
 
@@ -176,6 +191,7 @@ test_upgrade_copies_reference_files_and_preserves_local_configuration() {
 
   cmp -s "$upstream/README.asc.md" "$target/README.asc.md"
   assertEquals 'upstream README.asc.md is available' 0 "$?"
+
   rm -rf "$test_dir"
 }
 
@@ -185,14 +201,17 @@ test_upgrade_copies_reference_files_and_preserves_local_configuration() {
 #
 test_install_gitignore_fresh_install_intended_ignore_policy() {
   local test_dir target status probe
+
   test_dir="$(mktemp -d "$PWD/data/tmp/install-ignore-fresh.XXXXXX")"
   target="$test_dir/instance"
   mkdir -p "$target"
 
   bash asc/core/install.sh "$target" > "$test_dir/output" 2>&1
   status=$?
+
   assertEquals "fresh install succeeds: $(cat "$test_dir/output")" 0 "$status"
   assertTrue 'fresh install writes .gitignore' "[ -f '$target/.gitignore' ]"
+
   cmp -s .gitignore "$target/.gitignore"
   assertEquals 'fresh install copies mother .gitignore' 0 "$?"
 
@@ -232,6 +251,7 @@ test_install_gitignore_fresh_install_intended_ignore_policy() {
 #
 test_upgrade_gitignore_post_merge_intended_ignore_policy() {
   local test_dir target upstream status probe
+
   test_dir="$(mktemp -d "$PWD/data/tmp/install-ignore-upgrade.XXXXXX")"
   target="$test_dir/instance"
   upstream="$target/data/tmp/upstream-asc"
@@ -251,8 +271,10 @@ test_upgrade_gitignore_post_merge_intended_ignore_policy() {
 
   (cd "$target" && bash asc/core/upgrade.sh n k) > "$test_dir/output" 2>&1
   status=$?
+
   assertEquals "upgrade succeeds: $(cat "$test_dir/output")" 0 "$status"
   assertEquals 'stale ignore preserved before merge' '/data/test/' "$(cat "$target/.gitignore")"
+
   cmp -s "$upstream/.gitignore" "$target/.gitignore.asc-upstream-copy"
   assertEquals 'upstream ignore copy written' 0 "$?"
 
@@ -301,10 +323,12 @@ test_upgrade_gitignore_post_merge_intended_ignore_policy() {
 #
 test_install_rejects_nonexistent_target() {
   local test_dir status
+
   test_dir="$(mktemp -d "$PWD/data/tmp/install-missing-target.XXXXXX")"
 
   bash asc/core/install.sh "$test_dir/does-not-exist" > "$test_dir/output" 2>&1
   status=$?
+
   assertEquals "nonexistent target exits 2: $(cat "$test_dir/output")" 2 "$status"
   assertTrue 'nonexistent target diagnostic names the missing path' \
     "grep -q 'new instance folder path does not exist' '$test_dir/output'"
@@ -317,6 +341,7 @@ test_install_rejects_nonexistent_target() {
 #
 test_install_rejects_failed_directory_copy() {
   local test_dir target bin status
+
   test_dir="$(mktemp -d "$PWD/data/tmp/install-cp-fail.XXXXXX")"
   target="$test_dir/instance"
   bin="$test_dir/bin"
@@ -333,6 +358,7 @@ EOF
 
   PATH="$bin:$PATH" bash asc/core/install.sh "$target" > "$test_dir/output" 2>&1
   status=$?
+
   assertEquals "failed directory copy exits 6: $(cat "$test_dir/output")" 6 "$status"
   assertTrue 'failed directory copy diagnostic mentions unable to copy' \
     "grep -q \"unable to copy the new sources from 'asc'\" '$test_dir/output'"
@@ -345,6 +371,7 @@ EOF
 #
 test_install_rejects_copy_success_without_required_directory() {
   local test_dir target bin status
+
   test_dir="$(mktemp -d "$PWD/data/tmp/install-dir-postcond.XXXXXX")"
   target="$test_dir/instance"
   bin="$test_dir/bin"
@@ -361,6 +388,7 @@ EOF
 
   PATH="$bin:$PATH" bash asc/core/install.sh "$target" > "$test_dir/output" 2>&1
   status=$?
+
   assertEquals "missing directory postcondition exits 6: $(cat "$test_dir/output")" 6 "$status"
   assertFalse 'noop directory copy must not create asc' "[ -d '$target/asc' ]"
 
@@ -372,6 +400,7 @@ EOF
 #
 test_install_rejects_copy_success_without_required_file() {
   local test_dir target bin status
+
   test_dir="$(mktemp -d "$PWD/data/tmp/install-file-postcond.XXXXXX")"
   target="$test_dir/instance"
   bin="$test_dir/bin"
@@ -388,6 +417,7 @@ EOF
 
   PATH="$bin:$PATH" bash asc/core/install.sh "$target" > "$test_dir/output" 2>&1
   status=$?
+
   assertEquals "missing file postcondition exits 7: $(cat "$test_dir/output")" 7 "$status"
   assertFalse 'noop AGENTS.asc.md copy must leave the file absent' \
     "[ -f '$target/AGENTS.asc.md' ]"
@@ -400,6 +430,7 @@ EOF
 #
 test_upgrade_maps_install_failure_to_status_2() {
   local test_dir target upstream status
+
   test_dir="$(mktemp -d "$PWD/data/tmp/upgrade-install-fail.XXXXXX")"
   target="$test_dir/instance"
   upstream="$target/data/tmp/upstream-asc"
@@ -410,6 +441,7 @@ test_upgrade_maps_install_failure_to_status_2() {
 
   (cd "$target" && bash asc/core/upgrade.sh n k) > "$test_dir/output" 2>&1
   status=$?
+
   assertEquals "upgrade maps install failure to 2: $(cat "$test_dir/output")" 2 "$status"
   assertTrue 'upgrade failure diagnostic names the upstream tree' \
     "grep -q \"unable to install ASC from 'data/tmp/upstream-asc'\" '$test_dir/output'"

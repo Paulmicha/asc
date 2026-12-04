@@ -18,5 +18,6 @@
 #
 
 . asc/bootstrap.sh
+
 f_host_registry_get "$@"
 echo "$reg_val"
