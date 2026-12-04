@@ -137,6 +137,23 @@ if [[ ${#BASH_SOURCE[@]} -gt 1 && -n "${BASH_SOURCE[1]}" ]]; then
     fi
   done
 
+  # Native Git wrappers generated before `*.git-hook.sh` omit `-c 'git-hook.sh'`.
+  # That lookup misses the listener, caches an empty hit, and skips work such as
+  # the README TOC refresh. Upgrade ASC-generated wrappers in place, then re-exec.
+  # @see asc/git/write_hooks.sh
+  case "$bootstrap_caller" in
+    */.git/hooks/*|.git/hooks/*)
+      if [[ -n "${ASC_GIT_HOOKS_WIRED:-}" ]] \
+        && grep -Fq 'automatically generated during "instance init"' "$bootstrap_caller" \
+        && ! grep -Fq " -c 'git-hook.sh'" "$bootstrap_caller"; then
+        # shellcheck disable=SC1091
+        . asc/git/write_hooks.sh
+        f_git_write_hooks "$ASC_GIT_HOOKS_WIRED" || exit $?
+        exec "$bootstrap_caller" "$@"
+      fi
+      ;;
+  esac
+
   unset bootstrap_caller_dir bootstrap_subject bootstrap_action \
     bootstrap_subject_dir bootstrap_parent_dir bootstrap_object \
     bootstrap_subject_candidate bootstrap_subject_opt bootstrap_action_opt \

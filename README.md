@@ -50,6 +50,8 @@ The main README (this file) is authoritative on the meaning associated with ASC 
 - [Documentation](#documentation)
   - [Main `README.md` and `README.asc.md`](#main-readmemd-and-readmeascmd)
   - [Agnostic "namespaces"](#agnostic-namespaces)
+  - [Subject-oriented convention ("*the ASC way*")](#subject-oriented-convention-the-asc-way)
+  - [Physical North pole](#physical-north-pole)
   - [Things to avoid](#things-to-avoid)
     - [Over-concentration in too abstract choices of words](#over-concentration-in-too-abstract-choices-of-words)
     - [Editing core ASC ("mother") upstream-synced files directly](#editing-core-asc-mother-upstream-synced-files-directly)
@@ -297,11 +299,13 @@ In this logic, we could even have an even more generic abstraction level with br
 - `X580GD`
 - `N750JV`
 
-Or even more specific, if the need arises :
+Or even more specific, if the need arises - i.e. in the same family of examples :
 
+- `debian-13-X580GD-paul`
+- `debian-13-N750JV-paul`
 - `debian-13.8`
-- `debian-13.8-X580GD`
-- `debian-13.8-N750JV`
+- `debian-13.8-X580GD-paul`
+- `debian-13.8-N750JV-paul`
 
 ### Things to avoid
 

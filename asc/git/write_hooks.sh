@@ -30,8 +30,13 @@
 # lookup entries for each written event so a warm cache cannot keep sourcing a
 # retired `$name.hook.sh` path. Native listeners must live at `$name.git-hook.sh`
 # (rename any former `$name.hook.sh` event listeners before relying on them).
-# Make pivot: `make git-write-hooks`. Script: `asc/git/write_hooks.sh` with the
-# same tokens init would pass (defaults write the legacy six-event list).
+# Stale ASC-generated wrappers (missing `-c`) are also upgraded automatically
+# the next time they run: `asc/bootstrap.sh` detects that caller, rewrites via
+# this writer when ASC_GIT_HOOKS_WIRED is set, and re-execs the wrapper so
+# listeners such as the README TOC refresh are not skipped behind an empty
+# no-`-c` hook cache. Make pivot: `make git-write-hooks`. Script:
+# `asc/git/write_hooks.sh` with the same tokens init would pass (defaults write
+# the legacy six-event list).
 #
 # @param 1 [Optional] String : space-separated tokens. Empty uses the legacy six
 #   defaults. Instance init calls this only when ASC_GIT_HOOKS_WIRED is
