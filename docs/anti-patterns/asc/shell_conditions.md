@@ -36,6 +36,10 @@ if ! (cd "$tmp_dir" && bash asc/core/install.sh "$instance_path"); then
 fi
 ```
 
+## 3. Print any feedback without notice()
+
+
+
 # Correct example (do)
 
 ## 1. Use inline syntax
@@ -75,4 +79,30 @@ longer feedback lines ; anything, including indenting, must work fine.
 "
 ```
 
+This applies to DSL calls too :
+
+```sh
+(\
+  asc/dsl.sh "
+
+ext-sync
+cache-sync
+data-sync
+skills-sync
+host-sync
+remote-hosts-sync
+stack-sync
+
+"
+) || CODE=2 throw "
+Error in $BASH_SOURCE line $LINENO: unable to install ASC from '$tmp_dir' with
+longer feedback lines ; anything, including indenting, must work fine.
+  Example of indented feedback line.
+"
+```
+
 Multi-line feedback enclosed in `"` quotes start and end with a blank line by design.
+
+## 3. Deprecate echo everywhere in a systematic refactor
+
+TODO

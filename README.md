@@ -175,7 +175,7 @@ See :
 
 ## Current status of the ASC project
 
-*Massive rewrite* ☢️ to shrink it to bare essentials, rethink things through.
+*Mostly done rewrite* ☢️ to shrink it to bare essentials, rethink things through.
 
 Potential collisions in filesystem :
 
@@ -258,6 +258,50 @@ to choose the reader intent; use that specification to choose the path. Strict
 Diátaxis directory names remain optional and undecided.
 
 &lt;/proposal-2026-11-27&gt;
+
+### Subject-oriented convention ("*the ASC way*")
+
+[Atomic Design](https://atomicdesign.bradfrost.com/chapter-2/) vocabulary must be reserved for front-end work, otherwise the overlap would turn the prose in some projects too hard to follow (the *Go* game and internet *domain names squatting* analogies come with a disambiguation price), so we need our own designations of a similar pattern for thinking about and talking about "standard parts" of projects using ASC.
+
+We already ship special low-level (high-genericity) function names like hook(), global(), str(), tpl(), gen(), doc(), throw(), notice(), commit(), push(), fork() in ASC core.
+
+By comparison with *Atomic Design*, this is roughly how ASC organizes and thinks about projects :
+
+1. scripts / any active file ~ atoms
+1. functions ~ molecules
+1. "wrappers" ~ organisms
+1. instance ~ templates
+1. host ~ pages
+
+It always matters to follow ASC subject-oriented convention for refactoring work because it allows for a better separation of responsabilities across implementations, in a very broad sense.
+
+### Physical North pole
+
+The "North pole" of any kind of designation (choice of word) must remain a traçable reference of the entity being addressed in simple english (DSL, filesystem path, symlink, ramfs, network drives, mount points, hardware - laptop, pendrive, etc).
+
+As an example, for linux home dir project instances (see the [`DNA` global](asc/core/global.vars.sh) preset value : `home`), ASC encourages a git branching convention suffixed by a machine model identifying string, for example on my laptop :
+
+`debian-13-X580GD`
+
+with a "parent" git branch continuously updated named :
+
+`debian-13`
+
+in order to allow shared synchronization with another laptop in branch :
+
+`debian-13-N750JV`
+
+In this logic, we could even have an even more generic abstraction level with branches like :
+
+- `debian`
+- `X580GD`
+- `N750JV`
+
+Or even more specific, if the need arises :
+
+- `debian-13.8`
+- `debian-13.8-X580GD`
+- `debian-13.8-N750JV`
 
 ### Things to avoid
 
@@ -757,7 +801,7 @@ fi
 
 # Instead of a full, slow "make reinit", target specific diffed trees only.
 # "Wireable" as a git hook or anything.
-asc/dsl.sh << DSL
+asc/dsl.sh "
 
 ext-sync
 cache-sync
@@ -767,7 +811,7 @@ host-sync
 remote-hosts-sync
 stack-sync
 
-DSL
+"
 
 exit $?
 ```
