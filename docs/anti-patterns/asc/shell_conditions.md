@@ -57,7 +57,22 @@ exit status must differ from the default `1`.
 
 ```sh
 (cd "$tmp_dir" && bash asc/core/install.sh "$instance_path") || CODE=2 throw \
-  "Error in $BASH_SOURCE line $LINENO: unable to install ASC from '$tmp_dir'.
-
--> Aborting (2)."
+  "Error in $BASH_SOURCE line $LINENO: unable to install ASC from '$tmp_dir'."
 ```
+
+Both the amount of text of the feedback or the amount of code to wrap determine
+where line breaks occur :
+
+```sh
+(\
+  cd "$tmp_dir"
+  echo 'testing multiple lines of wrapped code'
+  bash asc/core/install.sh "$instance_path" \
+) || CODE=2 throw "
+Error in $BASH_SOURCE line $LINENO: unable to install ASC from '$tmp_dir' with
+longer feedback lines ; anything, including indenting, must work fine.
+  Example of indented feedback line.
+"
+```
+
+Multi-line feedback enclosed in `"` quotes start and end with a blank line by design.
