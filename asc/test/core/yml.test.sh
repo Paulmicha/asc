@@ -14,7 +14,7 @@
 . asc/bootstrap.sh
 
 oneTimeSetUp() {
-  mkdir -p data/tmp/nftascymlhnc data/threads data/asc/software
+  mkdir -p data/tmp/nftascymlhnc data/thread data/asc/software
   # Real software overlay path — backup before consumer rewrite.
   if [[ -f data/asc/software/apps.manifest.local.yml ]]; then
     cp -a data/asc/software/apps.manifest.local.yml \
@@ -26,7 +26,7 @@ oneTimeSetUp() {
 
 oneTimeTearDown() {
   rm -rf data/tmp/nftascymlhnc
-  rm -f data/threads/nftascymlhnc.yml
+  rm -f data/thread/nftascymlhnc.yml
   if [[ -f data/tmp/nftascymlhnc.apps.manifest.local.yml.bak ]]; then
     mv -f data/tmp/nftascymlhnc.apps.manifest.local.yml.bak \
       data/asc/software/apps.manifest.local.yml
@@ -59,7 +59,7 @@ EOF
 # f_thread_yml_load evals parse output into thread_* vars.
 #
 test_f_thread_yml_load() {
-  local f='data/threads/nftascymlhnc.yml'
+  local f='data/thread/nftascymlhnc.yml'
 
   cat > "$f" <<'EOF'
 entry: "nftascymlhnc"

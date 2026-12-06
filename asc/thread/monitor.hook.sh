@@ -34,9 +34,9 @@ f_thread_monitor_default() {
   mkdir -p "$thread_host_index_dir"
 
   # Heal / refresh from this instance's YAML records.
-  if [[ -d data/threads ]]; then
+  if [[ -d data/thread ]]; then
     shopt -s nullglob
-    for yml in data/threads/*.yml; do
+    for yml in data/thread/*.yml; do
       entry="${yml##*/}"
       entry="${entry%.yml}"
       if f_thread_yml_load "$entry"; then
@@ -68,7 +68,7 @@ f_thread_monitor_default() {
     if [[ -z "$entry" ]]; then
       continue
     fi
-    if [[ ! -f "data/threads/${entry}.yml" ]]; then
+    if [[ ! -f "data/thread/${entry}.yml" ]]; then
       rm -f "$host_file"
       echo "Host index prune: $entry (no local YAML)"
       continue

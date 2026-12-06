@@ -83,10 +83,9 @@ other file types, such as YAML configuration, when the caller requests them.
 - A file override substitutes a selected implementation. Use project hook
   implementations for normal customization. Where an existing file must be
   replaced, check the resolver in the installed version and verify which file
-  actually runs. For files under `asc/`, the current `hook` resolver uses
-  `scripts/asc/override/`. The autoload resolver used by `hook_ms` hook bodies
-  and bootstrap includes uses `scripts/overrides/`. A lookup-only result can
-  show the original candidate before substitution.
+  actually runs. For files under `asc/`, replace the leading `asc/` with
+  `scripts/asc/override/` for both hook and autoloaded files. A lookup-only
+  result can show the original candidate before substitution.
 
 Keep backend commands, formats, and dependencies with the concrete extension.
 For example, `cron` owns the abstract operations and `crontab` supplies one
@@ -471,8 +470,7 @@ data/                                     ← runtime / generated (mostly gitign
     result/                               ← also contains browser summaries by kind and instance (git-ignored except local README.md)
       $kind/
         $instance_id.txt
-  thread/                                 ← [optional] intended default place for storing threads info (git-ignored except README.md)
-  threads/                                ← [git-ignored] current wrapper thread state
+  thread/                                 ← wrapper thread state (git-ignored except README.md)
     $pivot.lock
     $pivot.yml
   tmp/                                    ← [optional] default place for temporary files (git-ignored except README.md)
@@ -511,10 +509,8 @@ scripts/                                  ← project scripts and overrides
       $subject/
       instance/                           ← [optional] active dir allowing unprefixed entry points
     local/                                ← manual debug scripts (git-ignored except README.md)
-    override/                             ← allows to swap regular hook implementations
+    override/                             ← counterparts of selected files under asc/
       $source_path
-  overrides/                              ← allows to swap autoloaded includes
-    $source_path
 .$variant.asc_extensions_ignore           ← [optional] conditional disabled extensions
 .asc_extensions_ignore                    ← lists disabled core and contrib extensions
 .asc_extensions_ignore.asc-upstream-copy  ← [git-ignored] upstream copy for review

@@ -3,11 +3,7 @@
 ##
 # Downloads traefik logs from a remote 'dev' type instance.
 #
-# Prefers remote data/log/traefik.log. Falls back to legacy
-# data/logs/traefik.log when the remote still mounts the old host path
-# (Compose override ./data/logs:/logs until the remote upgrades ASC and
-# reapplies the stack with ./data/log:/logs). Local copies always land
-# under data/log/remote/$remote_id/.
+# Downloads remote data/log/traefik.log into data/log/remote/$remote_id/.
 #
 # @param 1 [optional] String : the remote instance ID. Defaults to 'prod'.
 #
@@ -43,14 +39,10 @@ remote_download_skip_errors='true'
 if ! f_remote_download "$p_remote_id" \
   "data/log/traefik.log" \
   "$local_tmp"; then
-  if ! f_remote_download "$p_remote_id" \
-    "data/logs/traefik.log" \
-    "$local_tmp"; then
-    rm -f "$local_tmp"
-    unset remote_download_skip_errors
-    throw \
-      "Error in $BASH_SOURCE line $LINENO: remote traefik log not found at data/log/traefik.log or legacy data/logs/traefik.log on '$p_remote_id'."
-  fi
+  rm -f "$local_tmp"
+  unset remote_download_skip_errors
+  throw \
+    "Error in $BASH_SOURCE line $LINENO: remote traefik log not found at data/log/traefik.log on '$p_remote_id'."
 fi
 
 unset remote_download_skip_errors

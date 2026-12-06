@@ -26,7 +26,7 @@
 #   # Or :
 #   asc/instance/logged/thread.sh transcribe-all
 #   # Yields :
-#   #   data/log/transcribe-all.txt (+ sidecar); PID in data/threads/
+#   #   data/log/transcribe-all.txt (+ sidecar); PID in data/thread/
 #   # Equivalent (without pre-process and post-process hooks) :
 #   asc/log/wrap.sh asc/thread/wrap.sh transcribe-all
 #

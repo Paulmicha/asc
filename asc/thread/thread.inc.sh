@@ -74,8 +74,8 @@ f_thread_yml_write() {
   local y_keys
   declare -A y_sc_dict=()
 
-  p_yml="data/threads/${p_entry}.yml"
-  mkdir -p data/threads
+  p_yml="data/thread/${p_entry}.yml"
+  mkdir -p data/thread
 
   y_sc_dict[entry]="${ASC_THREAD_ENTRY:-${thread_entry:-$p_entry}}"
   local _thread_owner="${ASC_THREAD_OWNER:-${thread_owner:-}}"
@@ -133,7 +133,7 @@ f_thread_yml_write() {
 #
 f_thread_yml_load() {
   local p_entry="$1"
-  local p_yml="data/threads/${p_entry}.yml"
+  local p_yml="data/thread/${p_entry}.yml"
 
   if [[ ! -f "$p_yml" ]]; then
     return 1
@@ -272,7 +272,7 @@ f_thread_chown_human() {
 #
 f_thread_pileup_should_skip() {
   local p_entry="$1"
-  local yml="data/threads/${p_entry}.yml"
+  local yml="data/thread/${p_entry}.yml"
 
   if [[ ! -f "$yml" ]]; then
     return 1
@@ -300,9 +300,9 @@ f_thread_pileup_should_skip() {
 f_thread_lock_acquire() {
   local p_entry="$1"
   local p_mode="${2:-skip}"
-  local lock="data/threads/${p_entry}.lock"
+  local lock="data/thread/${p_entry}.lock"
 
-  mkdir -p data/threads
+  mkdir -p data/thread
   eval "exec 9>\"$lock\""
   f_thread_chown_human "$lock"
 

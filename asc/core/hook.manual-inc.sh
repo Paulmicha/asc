@@ -830,10 +830,9 @@ hook_ms() {
     # @see f_hook_source_opt_incs_for_path()
     f_hook_source_opt_incs_for_path "$most_specific_match"
 
-    f_autoload_override "$most_specific_match" 'continue'
-    eval "$inc_override_evaled_code"
-
-    . "$most_specific_match"
+    local src
+    f_hook_resolve_source_path "$most_specific_match" 'src'
+    . "$src"
   fi
 }
 
@@ -957,7 +956,7 @@ f_hook_opt_inc_append_candidates() {
 #
 # Writes the override path when it exists, otherwise the original.
 #
-# @param 1 String : filepath relative to PROJECT_DOCROOT
+# @param 1 String : original filepath, with the project root as working directory.
 # @param 2 [optional] String : output var name (default: hook_resolve_source_path).
 #
 # @see f_autoload_override()
@@ -965,10 +964,12 @@ f_hook_opt_inc_append_candidates() {
 f_hook_resolve_source_path() {
   local p_path="$1"
   local p_output_var_name="${2:-hook_resolve_source_path}"
-  local override="${p_path/asc/scripts/asc/override}"
+  local lookup_path="${p_path#"$PWD"/}"
+  lookup_path="${lookup_path#./}"
+  local override_path="scripts/asc/override/${lookup_path#asc/}"
 
-  if [[ -f "$override" ]]; then
-    printf -v "$p_output_var_name" '%s' "$override"
+  if [[ "$lookup_path" == asc/* && -f "$override_path" ]]; then
+    printf -v "$p_output_var_name" '%s' "$override_path"
   else
     printf -v "$p_output_var_name" '%s' "$p_path"
   fi

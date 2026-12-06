@@ -39,7 +39,7 @@ YAML, DSL, TOC, and Git ignore.
 - Extension inventory: `remote_asc` (not `remote_instance`); Workflow no longer
   cites the removed `rules` extension; lazy-include example paths updated.
 - Test results noted as Git-ignored; data-dir table marks proposed
-  host-qualified / nested layouts vs flat generated remotes; `data/logs` noted.
+  host-qualified / nested layouts vs flat generated remotes, plus log storage.
 - Diátaxis guides reader intent. The
   [documentation specification](../../../specs/asc/documentation.md) records
   optional reader-intent directories and the established `docs/plans/` path.
@@ -89,7 +89,7 @@ Qualify absolute multi-OS filename-embedding claims as proposed.
 
 ### Active and proposed data paths
 
-- Logs still go to `data/logs` (and threads to `data/threads`).
+- At the time of this review, log and thread storage still had plural directory references. The active paths are now `data/log` and `data/thread`.
 - Test results under `data/test/result` are Git-ignored.
 - Host-qualified remote YAML and report/frozen paths in the data-dir table are
   **proposed layouts**; flat `data/instance/remote/<id>.sh` is current

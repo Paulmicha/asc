@@ -59,7 +59,7 @@ if [[ $ASC_BS_FLAG -ne 1 ]]; then
   # Load additional includes (including extensions').
   if [[ -n "$ASC_INC" ]]; then
     for file in $ASC_INC; do
-      # Any additional include may be overridden.
+      # Includes under asc/ can have counterparts in scripts/asc/override/.
       f_autoload_override "$file" 'continue'
       if [[ -n "$inc_override_evaled_code" ]]; then
         eval "$inc_override_evaled_code"

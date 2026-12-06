@@ -4,7 +4,7 @@
 # Thread wrapper to run a make entry point in the background.
 #
 # Backgrounds the wrapped command under a supervised subshell that records
-# lifecycle data in data/threads/{entrypoint}.yml. Output capture is log-wrap's
+# lifecycle data in data/thread/{entrypoint}.yml. Output capture is log-wrap's
 # job when composed via logged-thread (asc/log/wrap.sh asc/thread/wrap.sh …).
 #
 # Supports pile-up skip (flock + YAML), optional inner retry, dual identity when
@@ -106,7 +106,7 @@ else
   p_output='nohup.out'
 fi
 
-mkdir -p data/threads
+mkdir -p data/thread
 
 # Pile-up prevention (P1 + P5) via YAML/PID before backgrounding.
 if f_thread_pileup_should_skip "$p_entry"; then
@@ -168,7 +168,7 @@ f_thread_supervised_run() {
   while true; do
     export ASC_THREAD_ATTEMPT="$attempt"
     f_thread_yml_write "$ASC_THREAD_ENTRY"
-    f_thread_chown_human "data/threads/${ASC_THREAD_ENTRY}.yml"
+    f_thread_chown_human "data/thread/${ASC_THREAD_ENTRY}.yml"
 
     # Noninteractive: no stdin (fail-fast on prompts).
     "$p_script_real" "$@" </dev/null
@@ -203,10 +203,10 @@ p_pid=$!
 # Brief wait so supervisor can create the YAML before we print its path.
 sleep 0.05
 
-f_thread_chown_human "data/threads/${p_entry}.yml"
-f_thread_chown_human "data/threads/${p_entry}.lock"
+f_thread_chown_human "data/thread/${p_entry}.yml"
+f_thread_chown_human "data/thread/${p_entry}.lock"
 
 notice "Thread started (PID $p_pid).
   script    : $p_script_real $*
-  thread    : data/threads/${p_entry}.yml
+  thread    : data/thread/${p_entry}.yml
   output    : $p_output"

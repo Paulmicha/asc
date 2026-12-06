@@ -5,17 +5,13 @@ the [README definition](../../../README.md#overrides).
 
 ## Paths in this checkout
 
-The following paths apply to counterparts of files under `asc/`.
+Replace the leading `asc/` of the selected file with `scripts/asc/override/`.
+Bootstrap includes, hook-local optional includes, `hook`, `hook_ms`, and
+aggregated global declarations use this directory. Lookup-only hook calls
+return the original path.
 
-| Caller | Where it looks for a counterpart |
-|---|---|
-| `hook` and hook-local optional includes using `f_hook_resolve_source_path` | `scripts/asc/override/` |
-| Bootstrap include loading and `hook_ms` hook-body lookup using `f_autoload_override` | `scripts/overrides/` |
-
-The two resolvers disagree on the base directory. A single override path
-for both mechanisms remains unresolved.
-[`f_hook_resolve_source_path`](../../../asc/core/hook.manual-inc.sh),
-[`f_autoload_override`](../../../asc/core/autoload.manual-inc.sh).
+Run `asc/core/cache_clear.sh` after adding or removing a counterpart to refresh
+cached hook selections.
 
 ## Example using `hook`
 

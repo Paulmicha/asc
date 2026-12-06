@@ -21,7 +21,7 @@ Aborting (1).
 "
 
 p_entry=${p_entry#'e:'}
-thread_yml="data/threads/${p_entry}.yml"
+thread_yml="data/thread/${p_entry}.yml"
 
 if [[ ! -f "$thread_yml" ]]; then
   notice "Thread '$p_entry' : not started (no YAML record)."

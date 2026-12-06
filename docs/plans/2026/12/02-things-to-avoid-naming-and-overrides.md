@@ -17,6 +17,10 @@ install TODO in `asc/core/install.sh`; upgrade → selected upstream
 [11/06 include vs hook override note](../11/06-simplify-disk-entities-contracts.md);
 uncommitted skills + anti-patterns (working tree)
 
+**2026-12-06 update.** The runtime override cutover supersedes the runtime
+proposals below. ASC now uses one counterpart directory for selected files
+under `asc/`. See the [current override contract](../../../../scripts/asc/override/README.md).
+
 **Goal:** Make the README “Things to avoid” guidance accurate without changing
 the meaning of runtime overrides: concrete-first naming as a preference,
 unified forward override resolution for code, and optional preservation only
@@ -82,23 +86,23 @@ Leading-prefix rules, longest match first (no bare substring replace):
 | Collision | A file cannot be both under `asc/` and `scripts/asc/contrib/` with the same relative meaning for one selection; if an ill-formed path matches neither prefix, leave the original path (no override). Do not invent a third prefix. |
 | Tests | Cover: `asc/…` hit, `asc/…` miss, `scripts/asc/contrib/…` hit, `scripts/asc/contrib/…` miss, and that an `asc/foo` override does not satisfy a `scripts/asc/contrib/foo` selection (and the reverse). |
 
-### C3 — Legacy `scripts/overrides/` migration
+### C3 — Former override directory migration
 
 Mother-only `rg` cannot inventory installed instances. Chosen behavior:
 
 | Choice | **Fallback with new-root precedence (recommended)** |
 |---|---|
-| Lookup order | For a mapped counterpart under C2, if `scripts/asc/override/…` exists, use it. Else if the legacy path under `scripts/overrides/…` exists (same relative suffix the **old** autoload mapping would have used: `asc/$rel` → `scripts/overrides/$rel`), use that and emit a one-line `notice` that the legacy root is deprecated. |
+| Lookup order | The proposal would have checked `scripts/asc/override/…` before the former override directory and emitted a deprecation notice when the fallback was selected. |
 | Collision | If both exist, **new root wins**; no merge; optional `notice` that the legacy file was ignored. |
-| Contrib | Legacy autoload never had a clean contrib map; fallback applies only to the historical `asc/` → `scripts/overrides/` shape. Contrib looks only under `scripts/asc/override/contrib/`. |
+| Contrib | The proposed fallback applied only to counterparts of files under `asc/`. The proposal would have checked `scripts/asc/override/contrib/` for contrib. |
 | Duration | Keep fallback until a later dated decision removes it; document in `scripts/asc/override/README.md`. |
-| Rejected alternatives | Silent break with no fallback (loses instance overrides). Installer moving files from `scripts/overrides/` into `scripts/asc/override/` (mutates instance layout during upgrade; out of scope here). |
+| Alternatives considered | Remove fallback resolution or migrate former counterparts during upgrades. |
 
 ### C4 — Test isolation and acceptance cases
 
 | Suite | Requirements |
 |---|---|
-| Resolver / bootstrap | Disposable project fixture (`mktemp` under `data/tmp/…`), not writes into the live instance’s `scripts/asc/override/` or `scripts/overrides/`. Teardown removes only the fixture. Cover actual selection, no-match, both resolvers, C2 prefix pairs, and C3 fallback / precedence. |
+| Resolver / bootstrap | Use a disposable project fixture (`mktemp` under `data/tmp/…`). Teardown removes only the fixture. Cover actual selection, no-match, both resolvers, C2 prefix pairs, and C3 fallback / precedence. |
 | Install | Disposable source + target (existing install-test pattern). Doc override survives install; non-overridden sibling matches upstream; override under `scripts/asc/override/git/…` (or similar code path) does **not** rewrite `asc/git/…` on disk. |
 | Upgrade | Drive upgrade through the **selected upstream installer** pattern (`install.sh` invoked from a fixture tree as upgrade does). Assert doc re-apply still works; repeat upgrade twice; assert code override files are left in `scripts/asc/override/` without replacing `asc/` contents; failure path when a doc re-apply copy fails (if testable without root hacks). |
 
@@ -215,7 +219,6 @@ $fixture/asc/sample.inc.sh
 $fixture/scripts/asc/contrib/sample/x.inc.sh
 $fixture/scripts/asc/override/sample.inc.sh          # core hit
 $fixture/scripts/asc/override/contrib/sample/x.inc.sh  # contrib hit
-$fixture/scripts/overrides/sample.inc.sh             # legacy only cases
 ```
 
 Assert through both `f_autoload_override` and `f_hook_resolve_source_path`
@@ -349,7 +352,7 @@ upstream installer revision.
 
 - Renaming `test-core` or archive scopes `test/core`
 - Installer flattening of code overrides onto `asc/` or contrib
-- Automatic migration moving `scripts/overrides/` → `scripts/asc/override/`
+- Automatic migration of former override files into `scripts/asc/override/`
 - Runtime documentation loader
 - Changing Diátaxis / documentation-spec path naming
 - Assuming mother HEAD behavior on upgrades from older tags

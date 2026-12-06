@@ -19,7 +19,7 @@ They need different answers. Mixing them is how a central state manager gets inv
 
 | Thing | What it is | Who already tracks it | What ASC needs |
 |---|---|---|---|
-| **Thread** | An OS process tree started from a make entry point on one host. | ASC: `data/threads/$action.yml`. | A record. This is the only one ASC owns. |
+| **Thread** | An OS process tree started from a make entry point on one host. | ASC: `data/thread/$action.yml`. | A record. This is the only one ASC owns. |
 | **Session** | A conversation held by a product (Cursor, Codex, Claude Code). It outlives processes and may have none. | The product, in its own store. | A pointer (`provider_session_id`) in the thread or chat result. No copy. |
 | **Model server** | A long-lived service answering requests (Ollama, Ollaya, a LAN endpoint). | Its service manager and its own `ps` / `status` verb. | A status probe. No run record. |
 
@@ -63,7 +63,7 @@ Add `run_id` and `host` to the thread record and the host index. Write timestamp
 One JSON line when a thread starts, one when it ends. Never rewritten.
 
 - Where, two candidates:
-  - per instance, by making the existing launch line in `data/logs/$action.sidecar.txt` structured and adding an end line. No new file. Cross-project view needs a walk over known instances.
+  - per instance, by making the existing launch line in `data/log/$action.sidecar.txt` structured and adding an end line. No new file. Cross-project view needs a walk over known instances.
   - per host, `$XDG_STATE_HOME/asc/runs/YYYY/MM/DD.$host.jsonl`. One glob answers "what ran today". One more location to explain.
 - One file per day per writing host means no lock, no rotation job, and merging two machines is `cat`.
 - The host index YAML files become a derived view (last line per `docroot` + `entry`) and could be dropped.

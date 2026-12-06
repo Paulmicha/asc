@@ -12,7 +12,7 @@
 
 ---
 
-Living **agent** write-watcher notes go to gitignored `data/changes/agent/review/watcher-*.md` (tree already ignores that dir except `README.md`). Changelog only when a durable **human** decision. Not `data/logs/` — that is `log.wrap` pivot capture.
+Living **agent** write-watcher notes go to gitignored `data/changes/agent/review/watcher-*.md` (tree already ignores that dir except `README.md`). Changelog only when a durable **human** decision. Not `data/log/` — that is `log.wrap` pivot capture.
 
 Do **not** fill empty `asc/data/store.able.yml` / `asc/sidecar/sidecar.able.yml`. Do not mint `stdout.able` / `gap.able`. Those YAML copies are 0-byte stubs.
 

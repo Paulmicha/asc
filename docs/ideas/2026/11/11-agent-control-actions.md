@@ -23,7 +23,7 @@ A missing verb is first a question: which existing tool already does it? An ASC 
 | List, this host | host index files exist; no action prints them | no reader | `systemctl --user list-units 'asc-*'` if runs are units | `host-thread-list` |
 | List, other host | none | — | `ssh $host make thread-list` | no new action |
 | Status | `thread-status e:$action` (exit 0 running, 2 not running, 1 no record) | pid reuse | unit state | — |
-| Read output | `data/logs/$action.txt` | truncated each run | `tail -f`; `journalctl --user -fu` | no new action |
+| Read output | `data/log/$action.txt` | truncated each run | `tail -f`; `journalctl --user -fu` | no new action |
 | **Stop** | none | whole verb | `systemctl --user stop`; else `kill` on a process group | `thread-stop e:$action` |
 | **Stop all** | none | whole verb | `systemctl --user stop 'asc-*'` | `thread-stop-all`, or a hold file |
 | Pause / resume | none | — | `systemctl --user freeze` / `thaw`; `kill -STOP` / `-CONT` | probably none |

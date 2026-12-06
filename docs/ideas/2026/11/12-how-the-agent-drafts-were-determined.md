@@ -87,13 +87,13 @@ The session did not write first and read second. The order was:
 
 Documentation and orientation:
 
-- `README.md`, in full. Used for the open status items (workflow stabilization, agents not implemented), the TODO data directories (`data/entities/queue`, `data/entities/thread`, `data/logs`, `data/skills`, `data/prompts`), the canonical dated-file pattern, the non-goals, and the skills section. Disagreements with the code were listed, not fixed.
+- `README.md`, in full. Used for the open status items (workflow stabilization, agents not implemented), the TODO data directories (queue, thread, log, skills, and prompts), the canonical dated-file pattern, the non-goals, and the skills section. Disagreements with the code were listed, not fixed.
 - `docs/specs/asc/documentation.md`. Document homes, status words, the rule that readiness is not authorization, and the stale relative links noted in §9.
 - `AGENTS.md`, `AGENTS.asc.md`.
 - `.agents/skills/asc-actions-priority/SKILL.md`, `asc-author-code/SKILL.md`, `asc-author-docs/SKILL.md`, `asc-mother-guard/SKILL.md`. Front matter and line counts only, plus the routing text of `AGENTS.asc.md`.
 - `asc/core/upgrade.sh`. Swap list and the `AGENTS.md` / `AGENTS.asc.md` behavior. The `.claude/skills` link is present as comments.
 - `.asc_extensions_ignore`. `agent`, `crontab`, `workflow`, and others are ignored in the mother.
-- `.gitignore`, enough to confirm `data/threads/` and `data/logs/` are ignored.
+- `.gitignore`, enough to confirm that generated thread and log files are ignored.
 - `gates.core.yml`, `SPECIMEN.gates.yml`. The specimen is the shape quoted in the plans spec. `gates.core.yml` was read far enough to see that real rows already use `docs/plans/...` in the `changelog:` key, while the specimen still says `docs/plans/YYYY/MM/DD-example.md`. The spec quotes the specimen and then says the key still names a note path that now lives under `docs/plans/`. Both are true. The specimen was not "fixed" to match the live file.
 - `NEXT_STEPS.core.md`, `NEXT_STEPS.agent.core.md`, `NEXT_STEPS.agent.dev.md`. Presence and the generated-section names. Not every row.
 - `asc/doc/next_steps.sh`. Default scan directory `changelog`, taken from the variable default near the top of the file.
@@ -535,7 +535,7 @@ What it takes from the drafts and makes specific:
 | Offset | `date +%Y-%m-%dT%H:%M:%S.%3N%:z` on `started_ms`, `ended_ms`, and the index `mtime` |
 | Pid reuse | New key `pid_start`, field 22 of `/proc/$pid/stat`. Liveness requires the start field to match. Empty means liveness `unknown` |
 | Stop | `thread-stop`, two forms: with `run:` and without. Exit 0 means the procedure finished, including when completeness is `degraded` or `unknown`. Exit 2 means the named run is no longer current |
-| Hold | `data/threads/hold`, taken under a new `data/threads/admit.lock`, in the foreground, before the supervisor is backgrounded. Exit 3 on refusal. A hold does not cancel a start that has already passed that point |
+| Hold | `data/thread/hold`, taken under a new `data/thread/admit.lock`, in the foreground, before the supervisor is backgrounded. Exit 3 on refusal. A hold does not cancel a start that has already passed that point |
 | Final record | `final`, `final_writer` (`supervisor` or `stop`), `stop_reason`, `completeness` (`cgroup`, `degraded`, `unknown`). The supervisor trap is not trusted to survive `SIGKILL` |
 | Systemd | A probe task, using `sleep` and `setsid`, with `KillMode=control-group`. Not the default supervisor. A failed probe does not authorize the long loop under a process-group fallback |
 | No queue, no ledger, no chat copy, no `agent-*` rename, no gates change | Stated as global constraints |

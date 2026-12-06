@@ -24,7 +24,7 @@
 #
 # @var inc_override_evaled_code
 #
-# @param 1 String the original file include path relative to PROJECT_DOCROOT.
+# @param 1 String the original include path, with the project root as working directory.
 # @param 2 [optional] String the statement to use when an override is found.
 # @param 3 [optional] String custom statement allowing to react differently.
 #
@@ -45,37 +45,31 @@
 #     fi
 #   done
 #
-#   # Only get the override filepath to customize reaction.
-#   local override_file=''
-#   local extensions_declaration="asc/asc_extensions.txt"
-#   f_autoload_override "$extensions_declaration" '' 'override_file="$override"'
+#   # Detect a counterpart without sourcing it.
+#   local override_found=0
+#   f_autoload_override 'asc/git/init.hook.sh' '' 'override_found=1'
 #   eval "$inc_override_evaled_code"
-#   if [[ -n "$override_file" ]]; then
-#     echo "An override has been found : $override_file"
+#   if [[ "$override_found" -eq 1 ]]; then
+#     echo 'An override was found.'
 #   fi
 #
 f_autoload_override() {
   local p_script_path="$1"
-  local p_operand="$2"
-  local p_reaction="$3"
+  local p_operand="${2:-return}"
+  local p_reaction="${3:-}"
+  local override
 
-  local operand='return'
-  local base_dir='scripts'
-  local override=${p_script_path/asc/"$base_dir/overrides"}
-
-  if [[ -n "$p_operand" ]]; then
-    operand="$p_operand"
-  fi
+  f_hook_resolve_source_path "$p_script_path" 'override'
 
   inc_override_evaled_code=''
 
-  if [[ -f "$override" ]]; then
+  if [[ "$override" != "$p_script_path" ]]; then
     # Allows to react to the presence of an override differently.
     if [[ -n "$p_reaction" ]]; then
       inc_override_evaled_code="$p_reaction"
     # Normal behavior (see examples in function docblock).
     else
-      inc_override_evaled_code=". $override ; $operand"
+      printf -v inc_override_evaled_code '. %q ; %s' "$override" "$p_operand"
     fi
   fi
 }

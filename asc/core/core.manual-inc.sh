@@ -283,8 +283,8 @@ f_asc_extensions_ignore_load() {
 ##
 # Builds the discovery stamp for primitives + hook lookup cache.
 #
-# Inputs: instance identity, selected extensions-ignore path, ignore-file
-# mtimes, and directory mtimes of discovery roots. Not hook file contents.
+# Inputs: hook cache format, instance identity, selected extensions-ignore
+# path, ignore-file mtimes, and directory mtimes of discovery roots.
 #
 # @param 1 [optional] String output variable name. Defaults to asc_cache_stamp.
 #
@@ -299,7 +299,8 @@ f_asc_cache_stamp_compute() {
 
   f_asc_extensions_ignore_filepath 'selected_ignore'
 
-  stamp="HOST_TYPE=${HOST_TYPE}
+  stamp="hook_cache_version=2
+HOST_TYPE=${HOST_TYPE}
 INSTANCE_TYPE=${INSTANCE_TYPE}
 STACK_VERSION=${STACK_VERSION}
 extensions_ignore=${selected_ignore}

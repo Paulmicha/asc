@@ -30,10 +30,10 @@ f_test_wait_yml() {
 
 oneTimeTearDown() {
   rm -f \
-    "data/threads/${p_test_entry}.txt" \
-    "data/threads/${p_test_entry}.sidecar.txt" \
-    "data/threads/${p_test_entry}.pid" \
-    "data/threads/${p_test_entry}.yml" \
+    "data/thread/${p_test_entry}.txt" \
+    "data/thread/${p_test_entry}.sidecar.txt" \
+    "data/thread/${p_test_entry}.pid" \
+    "data/thread/${p_test_entry}.yml" \
     "data/log/${p_test_entry}.txt" \
     "data/log/${p_test_entry}.sidecar.txt"
 }
@@ -106,9 +106,9 @@ test_log_wrap_rejects_invalid_entry() {
 test_thread_wrap_starts_debug() {
   local output=''
   local exit_code=0
-  local p_yml="data/threads/${p_test_entry}.yml"
+  local p_yml="data/thread/${p_test_entry}.yml"
 
-  rm -f "$p_yml" "data/threads/${p_test_entry}.pid"
+  rm -f "$p_yml" "data/thread/${p_test_entry}.pid"
 
   output="$(asc/thread/wrap.sh "$p_test_entry" 2>&1)" || exit_code=$?
 
@@ -116,9 +116,9 @@ test_thread_wrap_starts_debug() {
   assertTrue 'yaml record must exist' "f_test_wait_yml '$p_yml'"
   assertTrue 'output mentions PID' "[[ '$output' == *'Thread started'* ]]"
   assertFalse 'thread output file must not exist' \
-    "[[ -f 'data/threads/${p_test_entry}.txt' ]]"
+    "[[ -f 'data/thread/${p_test_entry}.txt' ]]"
   assertFalse 'legacy pid file must not exist' \
-    "[[ -f 'data/threads/${p_test_entry}.pid' ]]"
+    "[[ -f 'data/thread/${p_test_entry}.pid' ]]"
 
   unset thread_tree_arr
 
@@ -135,7 +135,7 @@ test_thread_wrap_starts_debug() {
 test_log_wrap_chains_thread_wrap() {
   local output=''
   local exit_code=0
-  local p_yml="data/threads/${p_test_entry}.yml"
+  local p_yml="data/thread/${p_test_entry}.yml"
 
   rm -f \
     "data/log/${p_test_entry}.txt" \
@@ -152,7 +152,7 @@ test_log_wrap_chains_thread_wrap() {
   assertTrue 'output mentions PID' "[[ '$output' == *'Log started'* ]]"
   assertTrue 'yaml record must exist' "f_test_wait_yml '$p_yml'"
   assertFalse 'thread output file must not exist' \
-    "[[ -f 'data/threads/${p_test_entry}.txt' ]]"
+    "[[ -f 'data/thread/${p_test_entry}.txt' ]]"
 }
 
 ##
@@ -171,7 +171,7 @@ test_log_wrap_pileup_skip_notice() {
   rm -f \
     "data/log/${p_test_entry}.txt" \
     "data/log/${p_test_entry}.sidecar.txt" \
-    "data/threads/${p_test_entry}.yml"
+    "data/thread/${p_test_entry}.yml"
 
   sleep 120 &
   sleeper_pid=$!
@@ -194,7 +194,7 @@ test_log_wrap_pileup_skip_notice() {
   # Cleanup fixtures before asserts so a failure cannot leave a sleeper running.
   kill "$sleeper_pid" 2>/dev/null || true
   wait "$sleeper_pid" 2>/dev/null || true
-  rm -f -- "data/threads/${p_test_entry}.yml"
+  rm -f -- "data/thread/${p_test_entry}.yml"
 
   assertEquals 'pile-up skip must exit 0' 0 "$exit_code"
   assertEquals 'stderr empty on pile-up skip' '' "$(cat "$stderr_file")"
@@ -223,7 +223,7 @@ test_log_wrap_missing_storage_throws() {
   rm -f \
     "data/log/${p_test_entry}.txt" \
     "data/log/${p_test_entry}.sidecar.txt" \
-    "data/threads/${p_test_entry}.yml"
+    "data/thread/${p_test_entry}.yml"
 
   mv -- asc/log/storage.hook.sh "$hook_bak"
   rm -f data/asc/cache/hooks/*log*storage* 2>/dev/null || true

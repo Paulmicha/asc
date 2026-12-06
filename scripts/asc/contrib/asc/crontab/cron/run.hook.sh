@@ -27,7 +27,7 @@ f_crontab_run_default() {
   local cmd
   local lock_mode="${ASC_CRON_LOCK:-skip}"
   local entry="${ASC_CRON_ENTRY:-}"
-  local yml="data/threads/${entry}.yml"
+  local yml="data/thread/${entry}.yml"
   local run_id="${ASC_CRON_RUN:-}"
   local interval="${ASC_CRON_SUBMINUTE:-}"
   local runs=1

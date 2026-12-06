@@ -20,7 +20,7 @@ The `agent` extension is ignored by default, so none of this fails a default boo
 ## Records without a keeper
 
 - **Host thread index.** Written on each thread record write. Read and healed only by the `thread` `monitor` hook. The only caller of that hook is the `crontab` extension, which is ignored by default. With defaults, the index is written and never corrected.
-- **No action prints the host index.** `thread-list` and `thread-status` read `data/threads/` only.
+- **No action prints the host index.** `thread-list` and `thread-status` read `data/thread/` only.
 - **Empty files.** `asc/thread/thread.entity.yml`, `asc/thread/sidecar.able.yml`, `asc/thread/sidecar.sh` and `asc/extensions/agent/llm/llm.entity.yml` are 0 bytes. The simplify plan lists the first two kinds as removal candidates.
 - **Log sidecar** records who started what and when, and nothing about the end.
 
@@ -28,7 +28,7 @@ The `agent` extension is ignored by default, so none of this fails a default boo
 
 - `agent-stop` unloads a model. A reader expects it to stop a run.
 - Chat entry points use the variant name `chat_TYPE` (mixed case). The agent-plan plan renames it `CHAT_TYPE` on `read` and `archive` and adds `CHAT_ROLE` on `new` and `reply`.
-- The README lists `data/entities/thread/` and `data/entities/queue/`. Thread records are in `data/threads/`. Nothing writes a queue.
+- The README lists `data/entities/thread/` and `data/entities/queue/`. Thread records are in `data/thread/`. Nothing writes a queue.
 - The README says the upgrade overwrites an instance's `AGENTS.md`. `asc/core/upgrade.sh` replaces `AGENTS.asc.md` and leaves `AGENTS.md` alone.
 - The README names three skills in the mother; the tree and the upgrade list have four.
 - The host thread index lives under `.local/share`; the host registry and the proposed needs inbox live under `.local/state`.

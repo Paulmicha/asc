@@ -15,9 +15,9 @@ laptop or Raspberry Pi.
 
 | Thing | Purpose | Proposed or current home |
 |-------|---------|--------------------------|
-| Wrapper log | Combined stdout and stderr of one logged launch, for inspection and troubleshooting | Proposed dated file under `data/logs/` |
+| Wrapper log | Combined stdout and stderr of one logged launch, for inspection and troubleshooting | Proposed dated file under `data/log/` |
 | Chat archive | Prompts and replies handled by ASC, for a human to read as a conversation | Proposed Markdown under `data/agent/chats/` |
-| Thread state | Identify attempted or active thread-wrapped work on the host | Proposed active-only files under `data/threads/`; exact layout and coordination remain open |
+| Thread state | Identify attempted or active thread-wrapped work on the host | Proposed active-only files under `data/thread/`; exact layout and coordination remain open |
 | Action work product | Whatever the action itself creates, such as a plan or an export | Owned by that action, not by the log wrapper |
 
 One launch can have all four. A wrapper log is an **additional file**; it does
@@ -31,8 +31,8 @@ The direction for every `logged-*` action, including `logged-thread` (`lt`), is
 to capture stdout and stderr together in a new local text file:
 
 ```text
-data/logs/YYYY/MM/DD/$action/HH-MM-SS-MS.txt
-data/logs/2026/11/13/agent-plan/14-05-09-123.txt
+data/log/YYYY/MM/DD/$action/HH-MM-SS-MS.txt
+data/log/2026/11/13/agent-plan/14-05-09-123.txt
 ```
 
 `$action` identifies the wrapped entry point, not the `lt` alias. Each launch
@@ -51,8 +51,8 @@ change its own work products.
 
 **Current code:** the default [storage hook](../../../../asc/log/storage.hook.sh)
 backgrounds the wrapped call with `nohup`, redirects both streams to
-`data/logs/$action.txt`, and appends a launch line to
-`data/logs/$action.sidecar.txt`. A later launch normally truncates that output;
+`data/log/$action.txt`, and appends a launch line to
+`data/log/$action.sidecar.txt`. A later launch normally truncates that output;
 the log wrapper first skips a start it detects as already running. `make lt`
 returns after starting the background wrapper and does not return the eventual
 wrapped action's exit status. The existing
@@ -135,8 +135,8 @@ this mother note does not migrate them.
 
 ## Thread state and concurrency: advice
 
-**Current shape.** `data/threads/$action.yml` is a latest-only record and
-`data/threads/$action.lock` is an entry lock within one project instance. The
+**Current shape.** `data/thread/$action.yml` is a latest-only record and
+`data/thread/$action.lock` is an entry lock within one project instance. The
 wrapper uses PID-based checks. A host index under the user's home is keyed by
 project docroot and entry, but the mother configuration does not run its
 monitor automatically. The [thread spec](../../../specs/asc/agent-threads.md)
@@ -188,10 +188,10 @@ independently concurrent runs:
 
 | Case | Target active files |
 |------|---------------------|
-| An entry that cannot have concurrent instances | `data/threads/singleton/$action.yml` |
-| Children of a parallel batch | `data/threads/parallel/$action/index.yml`, `data/threads/parallel/$action/thread-1.yml`, and further child files |
-| Steps of a sequence | `data/threads/sequence/$action/index.yml`, `data/threads/sequence/$action/step-1.yml`, and further step files |
-| Concurrent runs without a specific batch or sequence | `data/threads/$action-1.yml`, `data/threads/$action-2.yml`, and further run files |
+| An entry that cannot have concurrent instances | `data/thread/singleton/$action.yml` |
+| Children of a parallel batch | `data/thread/parallel/$action/index.yml`, `data/thread/parallel/$action/thread-1.yml`, and further child files |
+| Steps of a sequence | `data/thread/sequence/$action/index.yml`, `data/thread/sequence/$action/step-1.yml`, and further step files |
+| Concurrent runs without a specific batch or sequence | `data/thread/$action-1.yml`, `data/thread/$action-2.yml`, and further run files |
 
 The numbered names illustrate separate active files. Their exact allocation,
 including multiple concurrent batches or sequences with the same `$action`, is
@@ -237,7 +237,7 @@ slice. The rewrite does not authorize a real long-running `agent-plan` loop.
 
 ## Git and remaining decisions
 
-- `data/logs/` and `data/threads/` are already ignored, including nested
+- `data/log/` and `data/thread/` are already ignored, including nested
   paths. Retain those rules for the proposed files.
 - Add a narrow ignore rule for `data/agent/chats/` when implementing the
   archive; it is not currently ignored by the root `.gitignore`. Do not infer

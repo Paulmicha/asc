@@ -39,8 +39,8 @@ that the current rules never re-open, including local instance and host
 READMEs, `data/doc` fixtures, and fonts.
 
 So the earlier “restore missing producer exclusions” inventory is stale for
-coverage of generated content: `/data` already ignores `data/logs/`,
-`data/threads/`, `data/db/dumps/`, `data/private/`, `data/files/`, and generated
+coverage of generated content: `/data` already ignores `data/log/`,
+`data/thread/`, `data/db/dumps/`, `data/private/`, `data/files/`, and generated
 remote paths. What remains broken is **maintained-path exceptions**, including
 READMEs that the file already lists **and** tracked paths that only
 `git ls-files data` surfaces.
@@ -71,7 +71,7 @@ dump, a thread file), verify with `git check-ignore --no-index -v`.
    and add the missing `!` / re-open rules so the parent-rule fix does not hide
    them. Explicit groups to cover (not optional):
    - existing README exceptions under re-opened trees (`data/asc`, `data/cron`,
-     `data/log` / active `data/logs`, dumps, test trees, etc.)
+     `data/log`, `data/thread`, dumps, test trees, etc.)
    - `data/instance/local/` (and any other tracked instance paths)
    - `data/host/local/` (and any other tracked host paths)
    - maintained non-generated files under `data/instance/remote/` (at least
@@ -81,7 +81,7 @@ dump, a thread file), verify with `git check-ignore --no-index -v`.
      paths)
 3. Keep intentional README exceptions under re-opened trees actually effective.
 4. Align singular vs plural producer paths with what this tree still writes
-   (`data/logs`, `data/threads`, `data/db/dumps`) when re-opening parents.
+   (`data/log`, `data/thread`, `data/db/dumps`) when re-opening parents.
 5. Do not design install-time propagation into other projects.
 
 ## Acceptance

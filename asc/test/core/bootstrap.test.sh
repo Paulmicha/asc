@@ -29,21 +29,31 @@ test_asc_has_essential_globals() {
 # Does the 'override' alteration mechanism work ?
 #
 test_asc_autoload_override_works() {
+  local fixture
   local override_flag
   local override_source='asc/test/self.sh'
+  local override_path='scripts/asc/override/test/self.sh'
+
+  if ! fixture="$(mktemp -d)"; then
+    fail 'could not create override fixture'
+    return
+  fi
+  if ! pushd "$fixture" >/dev/null; then
+    rmdir "$fixture"
+    fail 'could not enter override fixture'
+    return
+  fi
 
   # Test without match.
   override_flag=''
   f_autoload_override "$override_source" 'override_flag="NOK"'
   eval "$inc_override_evaled_code"
 
-  assertTrue 'Flag should be empty at this stage ("override" alteration mechanism failed)' "[ -e $override_flag ]"
+  assertEquals 'Missing counterpart leaves the flag empty' '' "$override_flag"
 
   # Test with match (populates the local override_flag variable).
-  local base_dir='scripts'
-
-  mkdir -p "$base_dir/overrides/test"
-  cat > ${override_source/asc/"$base_dir/overrides"} <<'EOF'
+  mkdir -p "${override_path%/*}"
+  cat > "$override_path" <<'EOF'
 #!/usr/bin/env bash
 override_flag='not-empty'
 EOF
@@ -51,7 +61,10 @@ EOF
   f_autoload_override "$override_source" '# (we have to pass some inoperant code here to carry on with the test)'
   eval "$inc_override_evaled_code"
 
-  assertFalse 'Flag should not be empty at this stage ("override" alteration mechanism failed)' "[ -e $override_flag ]"
+  assertEquals 'Canonical counterpart sets the flag' 'not-empty' "$override_flag"
+
+  popd >/dev/null
+  rm -rf "$fixture"
 }
 
 ##
@@ -295,7 +308,6 @@ oneTimeTearDown() {
   local base_dir='scripts'
 
   rm -rf "$base_dir/complements/test"
-  rm -rf "$base_dir/overrides/test"
 }
 
 # Load and run shUnit2.

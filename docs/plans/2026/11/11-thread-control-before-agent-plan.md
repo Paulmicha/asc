@@ -11,19 +11,19 @@
 
 **Architecture:** Control stays on the thread wrapper in `asc/thread/`. A thread claim is an **active file** while a start is claimed or the associated work may still be active. On confirmed completion, remove that file; do not keep completed YAML as thread history. Wrapper logs and chat archives are separate (see [local action records](../../../ideas/2026/11/13-local-action-records.md)). The plan file is the work product the loop edits; stop does not roll it back. `agent-plan` consumes this control by being started as a wrapped entry. It does not grow its own supervisor.
 
-**Tech stack:** Bash, active claim YAML under `data/threads/`, atomic claim creation, `flock` where a short critical section is required, and, if a later probe supports it, one transient `systemd-run --user` unit per run. No queue tool, no retained thread ledger, no listener.
+**Tech stack:** Bash, active claim YAML under `data/thread/`, atomic claim creation, `flock` where a short critical section is required, and, if a later probe supports it, one transient `systemd-run --user` unit per run. No queue tool, no retained thread ledger, no listener.
 
 **Orientation:** [local action records](../../../ideas/2026/11/13-local-action-records.md) (authoritative for file lifecycle). [preliminary minimal agent control](../../../ideas/2026/11/11-preliminary-minimal-agent-control.md). Draft record of today's wrapper: [agent threads](../../../specs/asc/agent-threads.md). Sibling implementation plan: [agent-plan](10-agent-plan-cursor-codex-ollaya-impl.md). Clone clues: [clone clues for open decisions](../../../ideas/2026/11/12-clone-clues-for-open-decisions.md). How earlier drafts relate: [how the agent drafts were determined](../../../ideas/2026/11/12-how-the-agent-drafts-were-determined.md).
 
 ## Global constraints
 
-- Proposed behavior is labeled proposed. Observed behavior is what the mother code did on 2026-11-11 (reconfirm at Task 1).
+- Proposed behavior is labeled proposed. Observed behavior is what the mother code did on 2026-11-11 (reconfirm at Task 1). Path examples use the current log and thread directory names.
 - Direction for logs, chats, and `data/changes/` lives in the local-action-records idea. This plan does **not** redesign the log wrapper, chat archives, or ignore rules.
 - A run id distinguishes claims. It does not, by itself, prove that a pid is still that run, and it does not, by itself, make a signal safe.
 - Exit 0 from wrap, hold, stop, or clear means the command finished the branch it documents. It does not mean a new run started, a tree exited, or a workload is authorized.
 - The model, the writer, and the reviewer do not stop or replace the supervising thread. Sandbox profiles do not grant that.
 - No queue, pause, resume, cross-host listing, central ledger, chat copy, `agent-*` rename, or gates change. No daemon. Clone examples that use random ids, leases, or HTTP cancel codes do not replace `$started_compact-$pid` plus `pid_start` and the two local stop forms.
-- First slice: **one concurrent instance per entry** via `data/threads/singleton/$action.yml`. Parallel, sequence, and independently numbered concurrent layouts remain open in the idea; do not implement them here.
+- First slice: **one concurrent instance per entry** via `data/thread/singleton/$action.yml`. Parallel, sequence, and independently numbered concurrent layouts remain open in the idea; do not implement them here.
 - `data/asc/pivots.mk` is generated. Add action files, then `make make-generate`. Do not hand-edit the include. `make cc` keeps the previous include.
 - Commit only when asked. Do not enable `agent` on the mother as part of this plan.
 
@@ -35,7 +35,7 @@ This rewrite removes the earlier proposal's incompatible assumptions:
 |-----------|-----|
 | Retained final YAML after completion | Thread files are active claims, not history |
 | `reuse_allowed` and `thread-release` as flag-on-final clearance | Clearance is remove the claim (or refuse until an operator clears it) |
-| One forever path `data/threads/$action.yml` as the only layout | Target layout distinguishes singleton / parallel / sequence / numbered runs |
+| One forever path `data/thread/$action.yml` as the only layout | Target layout distinguishes singleton / parallel / sequence / numbered runs |
 | Today's `$action.lock` as a permanent design goal | Coordination mechanism remains open; first slice uses atomic claim create plus a short critical section where needed |
 | Stop result that exists only as a durable final record | Caller-visible stop outcome and fields on the **active** claim; history, if wanted, belongs in a wrapper log |
 
@@ -86,7 +86,7 @@ Read on 2026-11-11. Confirm again at the start of Task 1; line numbers can move.
 | The function that writes `status: exited` is `f_thread_supervisor_exit` | `asc/thread/thread.inc.sh` |
 | No definition of `u_thread_supervisor_exit` was found under `asc/` | search on 2026-11-11 |
 | Liveness is `kill -0` on the recorded pid | `f_thread_pileup_should_skip` and `asc/thread/status.sh` |
-| One YAML file per entry under `data/threads/$action.yml`, replaced on the next write | `f_thread_yml_write` |
+| One YAML file per entry under `data/thread/$action.yml`, replaced on the next write | `f_thread_yml_write` |
 | The host index repeats a latest-only subset | `f_thread_host_publish` |
 | Mother default path does not call the monitor hook | `.asc_extensions_ignore` lists `crontab` |
 
@@ -103,7 +103,7 @@ Today's retained `status: exited` write is **observation of current code**, not 
 | Phase | Proposed meaning |
 |-------|------------------|
 | Absent | No singleton claim. A new start may attempt atomic create (unless hold is on). |
-| Create | Atomically create `data/threads/singleton/$action.yml`. Failure means another claim won or the path could not be created; do not clobber. |
+| Create | Atomically create `data/thread/singleton/$action.yml`. Failure means another claim won or the path could not be created; do not clobber. |
 | Active | File exists. Presence is the claim. Fields describe the attempt; they are not proof the tree is healthy. |
 | Stop requested | `stop_requested: true` on that same active file. Still a claim. |
 | Confirmed complete | Supervisor identity gone **and** completion class is one this plan treats as safe to drop (below). **Remove** the claim file promptly. |
@@ -115,11 +115,11 @@ Unlogged calls need not leave historical thread YAML. If output history is wante
 
 | Path | Role |
 |------|------|
-| `data/threads/singleton/$action.yml` | Active singleton claim for `$action` |
-| `data/threads/hold` | Present means new starts are refused |
-| `data/threads/admit.lock` | Project-wide lock for hold changes and the short admission critical section |
+| `data/thread/singleton/$action.yml` | Active singleton claim for `$action` |
+| `data/thread/hold` | Present means new starts are refused |
+| `data/thread/admit.lock` | Project-wide lock for hold changes and the short admission critical section |
 
-Legacy `data/threads/$action.yml` and `$action.lock` remain today's on-disk shape until migration in Task 2. Parallel / sequence / numbered-run trees from the idea are **out of scope** for this plan.
+Legacy `data/thread/$action.yml` and `$action.lock` remain today's on-disk shape until migration in Task 2. Parallel / sequence / numbered-run trees from the idea are **out of scope** for this plan.
 
 Migration: when singleton claims ship, stop writing the legacy flat path for new starts; decide in the task whether to move, ignore, or refuse over an existing legacy file for the same `$action`. Do not silently treat a legacy completed `exited` file as an active claim or as clearance.
 
@@ -145,7 +145,7 @@ Add or keep these keys while the claim is active. After removal, they are gone w
 
 | Outcome | When | Direct wrap |
 |---------|------|-------------|
-| hold | `data/threads/hold` exists under admit | Exit 3; no `Thread started` |
+| hold | `data/thread/hold` exists under admit | Exit 3; no `Thread started` |
 | live | Claim exists; supervisor identity still matches | `skip`: exit 0 with skip line. `wait`: wait for claim removal, then retry admission. |
 | blocked | Claim exists; identity gone/unknown, stop unfinished, or uncertain end — and not yet cleared | Exit 4. Status may report; must not remove the claim. |
 | clear | No singleton claim (and no conflicting legacy policy from Task 2) | May attempt atomic create under admit |
@@ -211,7 +211,7 @@ Unfinished stop (`stop_requested` set, identity not confirmed gone): leave the c
 
 ### Hold and start handshake
 
-`thread-hold on` / `off` take `admit.lock`, create or remove `data/threads/hold`, and release. Exit 0 when the file matches the request. An already committed run keeps running.
+`thread-hold on` / `off` take `admit.lock`, create or remove `data/thread/hold`, and release. Exit 0 when the file matches the request. An already committed run keeps running.
 
 Before workload work:
 
@@ -274,8 +274,8 @@ Unit supervision additionally needs a separate occupy/unit handoff feasibility n
 **Isolation (required):**
 
 - Use only fixture entries (`thread-probe-sleep`, `zzthreadctlfixt`). Never delete live project entry claims.
-- Run hold-sensitive and claim-mutating tests under an **isolated temporary project docroot**. Do not create, delete, or rewrite the live checkout's `data/threads/hold`.
-- Before any required full `make test-core` batch: run that batch under the same isolation class, **or** first make `wrap.test.sh` (and any other core test that mutates real `data/threads/` / `data/logs/` for shared entries) fixture-safe. Otherwise stop and revise — do not run the batch against the live tree.
+- Run hold-sensitive and claim-mutating tests under an **isolated temporary project docroot**. Do not create, delete, or rewrite the live checkout's `data/thread/hold`.
+- Before any required full `make test-core` batch: run that batch under the same isolation class, **or** first make `wrap.test.sh` (and any other core test that mutates real `data/thread/` / `data/log/` for shared entries) fixture-safe. Otherwise stop and revise — do not run the batch against the live tree.
 
 - [ ] **Step 1:** Add and register `asc/thread/probe_sleep.sh` (`thread-probe-sleep`). `make make-generate`. Confirm the entry is recognized.
 - [ ] **Step 2:** Failing tests in `asc/test/core/thread_control.test.sh` under the isolated docroot:

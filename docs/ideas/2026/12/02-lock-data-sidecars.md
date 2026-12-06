@@ -31,7 +31,7 @@ and replace `lock.yml` while holding that lock.
 
 ## Existing paths and migration
 
-The current thread wrapper uses `data/threads/$action.lock`. The earlier
+The current thread wrapper uses `data/thread/$action.lock`. The earlier
 plan promotion design describes a lock beside the live plan. Check each
 producer and the project's ignore rules before moving a lock. Switch cooperating
 callers together, after holders and waiters on the old path have drained.

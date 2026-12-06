@@ -896,9 +896,8 @@ Path naming: plural collection names for document categories under `docs/`
 top-level `data/` pivots (`data/test/`, `data/doc/`, `data/host/`). Deeper
 names follow their role (e.g. `data/test/result/`, `data/doc/fonts/`). Guide
 new shared paths; do not rename existing paths for spelling alone when
-producers, ignore rules, or evidence depend on them. Intended singular pivots
-and observed plural producers (e.g. `data/threads/` vs `data/thread/`) may
-still differ. Wrapper logs use `data/log/`. Full text:
+producers, ignore rules, or evidence depend on them. Wrapper logs use
+`data/log/` and thread records use `data/thread/`. See the
 [documentation specification](docs/specs/asc/documentation.md#path-naming-for-docs-and-data).
 
 &lt;/proposal-2026-11-30&gt;
@@ -990,7 +989,6 @@ For proposed test paths, `$scope` is `$subject/$action` or `$subject/$object/$ac
 4. **Browser summaries are outside the batch cutover.** They need either a follow-up alignment or a documented permanent exception.
 5. **Report paths lack a defined producer and artifact contract.** The local README reserves a location, but it does not establish filenames, remote behavior, or generation.
 6. **Host and instance examples remain design sketches.** The placeholder READMEs do not establish that the proposed YAML files are generated or consumed. The existing remote instance cache is a separate, flat `.sh` layout.
-7. **Singular thread pivot differs from the live producer.** `data/thread/` is the intended placeholder; current code writes to `data/threads/`. Wrapper logs use the singular pivot `data/log/`. Any thread migration needs to account for existing readers and retained data.
 
 &lt;/proposal-2026-11-30&gt;
 
@@ -1008,8 +1006,6 @@ contract and limitations.
 
 &lt;proposal-2026-11-27&gt;
 
-Active thread producers still use the plural path `data/threads/` (not only the
-singular `data/thread/` tree listed elsewhere). Wrapper logs use `data/log/`.
 Label local and host-qualified frozen/report archive paths as proposed (README
 placeholders; tests do not write the example files). Generated remote
 definitions today are flat `data/instance/remote/<id>.sh`.
@@ -1330,11 +1326,11 @@ The default extensions provided by the main ASC repo are all *disabled* by defau
 
 #### Overrides
 
-Overrides are specific file paths allowing to swap includes provided by core and contrib implementations. They are not a lookup slot.
-
-If the "counterpart" of a given file exists in the folder `scripts/asc/override`, it will be used instead of the original file. It's a mechanism that applies to both "autoload" includes (`*.inc.sh` and `*.opt-inc.sh`) and hook implementations.
-
-The matching is done by replacing the leading `asc/` or `scripts/asc/contrib/` in filepaths with `scripts/asc/override/`.
+An override replaces a file after ASC selects it under `asc/`. To create its
+counterpart, replace the leading `asc/` with `scripts/asc/override/`. This
+applies to autoloaded includes (`*.inc.sh` and `*.opt-inc.sh`), implementations
+selected by `hook` and `hook_ms`, and global declarations selected during
+aggregation.
 
 [Override a regular ASC hook](docs/how-to/asc/override-asc-hook.md).
 
@@ -1993,8 +1989,7 @@ data/                                     ← runtime / generated (mostly gitign
       $remote_id.sh
     remote_ids.sh                         ← [git-ignored] generated remote instance IDs
     remote_refresh_failed                 ← [git-ignored] remote refresh failure marker
-  log/                                    ← [optional] intended default place for logs (git-ignored except README.md; see also log-rotate)
-  logs/                                   ← [git-ignored] current wrapper log output
+  log/                                    ← wrapper log output (git-ignored except README.md; see also log-rotate)
     $pivot.sidecar.txt
     $pivot.txt
   private/                                ← [optional, git-ignored] default place for private files
@@ -2019,8 +2014,7 @@ data/                                     ← runtime / generated (mostly gitign
     result/                               ← also contains browser summaries by kind and instance (git-ignored except local README.md)
       $kind/
         $instance_id.txt
-  thread/                                 ← [optional] intended default place for storing threads info (git-ignored except README.md)
-  threads/                                ← [git-ignored] current wrapper thread state
+  thread/                                 ← wrapper thread state (git-ignored except README.md)
     $pivot.lock
     $pivot.yml
   tmp/                                    ← [optional] default place for temporary files (git-ignored except README.md)
@@ -2059,10 +2053,8 @@ scripts/                                  ← project scripts and overrides
       $subject/
       instance/                           ← [optional] active dir allowing unprefixed entry points
     local/                                ← manual debug scripts (git-ignored except README.md)
-    override/                             ← allows to swap regular hook implementations
+    override/                             ← counterparts of selected files under asc/
       $source_path
-  overrides/                              ← allows to swap autoloaded includes
-    $source_path
 .$variant.asc_extensions_ignore           ← [optional] conditional disabled extensions
 .asc_extensions_ignore                    ← lists disabled core and contrib extensions
 .asc_extensions_ignore.asc-upstream-copy  ← [git-ignored] upstream copy for review
@@ -2109,21 +2101,6 @@ retired.
 
 &lt;/proposal-2026-12-03&gt;
 
-&lt;proposal-2026-12-02&gt;
-
-Wrapper logs use the singular pivot. Replace the `log/` / `logs/` split above with:
-
-```txt
-  log/                                    ← wrapper log output (git-ignored except README.md; see also log-rotate)
-    $pivot.sidecar.txt
-    $pivot.txt
-```
-
-Legacy `data/logs/` may remain until operators finish the cutover; see
-`data/log/README.md` and `asc/log/rotate.sh`.
-
-&lt;/proposal-2026-12-02&gt;
-
 &lt;proposal-2026-09-22&gt;
 
 This checkout's next-steps files are `NEXT_STEPS.core.md` and `NEXT_STEPS.agent.core.md` (`INSTANCE_TYPE` `core`), same variant lookup as `env.yml`.
@@ -2166,9 +2143,8 @@ and the [case study](#example-project-demo--case-study).
   extensions, and project implementations. A subject can group actions under
   an object. Make names use `$subject-$action` or `$subject-$object-$action`.
   `hook` sources matching implementations. `hook_ms` selects one implementation.
-  Hook and include overrides follow the resolver used by the caller. In the
-  current core paths, regular hook overrides use `scripts/asc/override/` and
-  autoload uses `scripts/overrides/`. See [ASC discovery recap](#asc-discovery-recap)
+  Hook and include overrides use the same `scripts/asc/override/` directory.
+  See [ASC discovery recap](#asc-discovery-recap)
   and [Override a regular ASC hook](docs/how-to/asc/override-asc-hook.md).
 - **Bootstrap and lifecycle.** Bash bootstrap loads core and eager includes.
   Actions and hooks can load optional includes. Manual includes are sourced
@@ -2234,8 +2210,8 @@ and the [case study](#example-project-demo--case-study).
   root is `data/db/dumps/`, with local and remote source folders. The host
   file registry defaults to `$HOME/.local/state/asc/registry` and can be
   configured through `$FILE_REGISTRY_HOST_LEVEL_PATH`. Wrapper logs use
-  `data/log/`. The intended singular `data/thread/` pivot still coexists with
-  current output in `data/threads/`. See [Data dirs](#data-dirs--data-pivots),
+  `data/log/` and thread records use `data/thread/`.
+  See [Data dirs](#data-dirs--data-pivots),
   [Instances](#projet-instances), and the [thread spec](docs/specs/asc/agent-threads.md).
 - **Tests and retained evidence.** Core and enabled extensions can supply
   shUnit2 suites. The batch archive records the system under test, action

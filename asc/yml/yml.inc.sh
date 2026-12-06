@@ -254,7 +254,7 @@ f_yaml_escape_double() {
 #   declare -A y_sc_dict=([entry]="foo" [status]="running")
 #   y_keys=(entry status)
 #   y_tree=("123:bash" "1:systemd")
-#   f_yaml_write 'data/threads/foo.yml' y_sc_dict y_keys tree y_tree
+#   f_yaml_write 'data/thread/foo.yml' y_sc_dict y_keys tree y_tree
 #
 f_yaml_write() {
   local p_yml_file="$1"

@@ -16,6 +16,8 @@
 
 **Spec:** The inventories below. They were read from this tree on 2026-11-06. Mother init was not re-run. A later deletion slice re-runs `entity_discover.test.sh` and `skill_entity.test.sh` before any file leaves.
 
+Log and thread path examples use the current directory names.
+
 `$` in this note is an ASC placeholder (`$subject`, `$action`, `$extension`), except `$HOME`, `$PROJECT_DOCROOT`, and `$PWD`.
 
 ## Sources and evidence boundaries
@@ -57,7 +59,7 @@ This direction is proposed. It becomes a deletion only after review.
 | `.env`, `data/asc/globals.sh`, `data/asc/pivots.mk` | Instance state. `make cc` leaves them. `make reinit` rewrites them. |
 | `data/asc/cache/` | Lookup only: discovery, hook matches, pivot list, test-case list. |
 | `data/asc/registry/` and `$HOME/.local/state/asc/registry/` | One string per key. The host path is the accepted decision in the 2026-09-22 note. |
-| `data/logs/`, `data/threads/` | Run records. |
+| `data/log/`, `data/thread/` | Run records. |
 | The four `SKILL.md` directories | Procedures. Hand-written. |
 | `docs/anti-patterns/**/*.md` | Authoring catalog. A path under `data/entities/` with a Markdown body. The checker scripts that would parse it are still TODO. The files stay. |
 | `gates.core.yml`, `SPECIMEN.gates.yml`, `SPECIMEN.env.yml` | Human approval registry and the copy models. |
@@ -106,11 +108,11 @@ Paths are relative to `$PROJECT_DOCROOT` unless they start with `$HOME`. `make c
 
 | Artifact | Path | Writer | Disposition |
 |----------|------|--------|-------------|
-| Log body | `data/logs/$entrypoint.txt` | `asc/log/storage.hook.sh` via `asc/log/wrap.sh` | Keep. The entry name is the make pivot. |
-| Log sidecar | `data/logs/$entrypoint.sidecar.txt` | same hook | Keep. One line per run. |
-| Rotated logs | `data/logs/$action.txt.1` and `.2` | `f_log_rotate_file` in `asc/log/rotate.sh` | Keep. Size rotation, on `make log-rotate`. |
-| Thread record | `data/threads/$action.yml` | `f_thread_yml_write` in `asc/thread/thread.inc.sh` | Keep. |
-| Thread lock | `data/threads/$action.lock` | `f_thread_lock_acquire` | Keep. |
+| Log body | `data/log/$entrypoint.txt` | `asc/log/storage.hook.sh` via `asc/log/wrap.sh` | Keep. The entry name is the make pivot. |
+| Log sidecar | `data/log/$entrypoint.sidecar.txt` | same hook | Keep. One line per run. |
+| Rotated logs | `data/log/$action.txt.1` and `.2` | `f_log_rotate_file` in `asc/log/rotate.sh` | Keep. Size rotation, on `make log-rotate`. |
+| Thread record | `data/thread/$action.yml` | `f_thread_yml_write` in `asc/thread/thread.inc.sh` | Keep. |
+| Thread lock | `data/thread/$action.lock` | `f_thread_lock_acquire` | Keep. |
 | Host thread index | `$HOME/.local/share/asc/threads/$hash.yml` | `f_thread_host_publish` | Keep while thread monitoring stays. This is `$HOME/.local/share`, a different tree from the registry’s `$HOME/.local/state`. Off when `ASC_MONITORING` or `ASC_HOST_THREAD_MONITOR` is `0`, `false`, or `off`. |
 | Agent next-steps | `NEXT_STEPS.agent.md` or `NEXT_STEPS.agent.$INSTANCE_TYPE.md` | `f_doc_next_steps_write` in `asc/doc/next_steps.sh` | Keep. The script refuses to write the human `NEXT_STEPS*.md` file and refuses to write gates. |
 | Print HTML | `data/tmp/doc-print/$name.html` | `asc/doc/md/md2pdf_asc.py`, `asc/doc/md/to_html.sh` | Keep with the print pipeline. |
@@ -141,7 +143,7 @@ These scripts contain writes. The extension that owns them is listed in `.asc_ex
 | Skill projection | `$SKILL_RENDER_ROOT/.cursor/skills/$id/SKILL.md` and the `.codex` and `.claude` twins | `scripts/asc/contrib/asc/{cursor,codex,claude}/skill/render.hook.sh` via `f_skill_render` | `agent`, `asc/cursor`, `asc/codex`, `asc/claude` |
 | Software manifest state | `data/asc/software/managed.list` | `asc/extensions/software/host/provision.opt-inc.sh` | `software` |
 | Traefik files | `data/asc/traefik.yml`, `data/asc/acme.json` | `scripts/asc/contrib/asc/remote_traefik/` | `asc/remote_traefik` |
-| Fetched Traefik log | `data/logs/remote/$remote_id/$stamp.traefik.log` | `scripts/asc/contrib/asc/remote_traefik/remote/traefik_logs_fetch.sh` | `asc/remote_traefik` |
+| Fetched Traefik log | `data/log/remote/$remote_id/$stamp.traefik.log` | `scripts/asc/contrib/asc/remote_traefik/remote/traefik_logs_fetch.sh` | `asc/remote_traefik` |
 | Drupal / Moodle trees and settings | app docroots, `data/tmp`, `data/private`, `config.php` / `settings.php` | `scripts/asc/contrib/asc/drupalwt/`, `scripts/asc/contrib/asc/moodle_d4php/` | those contrib ids |
 | Apache vhost | `/etc/apache2/sites-available/$INSTANCE_DOMAIN.conf` | `scripts/asc/contrib/asc/apache/apache.inc.sh` | `asc/apache` |
 | Transcription | `data/media/YYYY/MM/` and `transcribed.txt` | `scripts/asc/contrib/asc/transcription/transcribe/all.sh` | `asc/transcription` |
@@ -161,7 +163,7 @@ These scripts contain writes. The extension that owns them is listed in `.asc_ex
 | `$HOME/.local/state/asc/needs/` | Named in the 2026-11-06 needs plan | Proposed there. No shell writer in this tree. |
 | `gates.yml` / `gates.$variant.yml` | Human-authored. `next_steps.sh` says it does not write them. | Keep as the approval registry. |
 | `NEXT_STEPS.md` and `NEXT_STEPS.$variant.md` | Human-authored | Keep. |
-| `data/entities/queue/`, `data/entities/thread/` | README headings are `TODO` | No directory. Thread records are `data/threads/`. |
+| `data/entities/queue/`, `data/entities/thread/` | README headings are `TODO` | No directory. Thread records are `data/thread/`. |
 | `data/skills/`, `data/prompts/`, `data/event/` | README headings or the long-process example | No reader and no writer found. |
 | `data/loops/`, `data/cronjobs/`, `data/changes/` | `.gitignore` only | No shell reference found. |
 | Builder render output | `asc/extensions/builder/template/hydrate.sh` is `# TODO`. `asc/extensions/builder/instance/generate.sh` is empty. | Templates under `asc/extensions/builder/subject/` are source, not a generated tree. |
@@ -190,7 +192,7 @@ There is no variable named `ASC_CACHE` and no generic `DATA_DIR`. Project paths 
 | `docs/anti-patterns/$group/*.md` | Catalog. Discovery globs `*.yml` only, so these files are outside the entity loader. | Keep the Markdown. A later path rename is a separate README proposal. |
 | `data/asc/registry/.$slug.reg` | Instance registry. | Keep. |
 | `$HOME/.local/state/asc/registry/host/.$slug.reg` | Host registry. Accepted 2026-09-24. | Keep. |
-| `data/logs/`, `data/threads/` | Run records. | Keep. The README data-dir heading `data/entities/thread` and the file-tree comment that calls `data/entities/` the log place describe other paths. |
+| `data/log/`, `data/thread/` | Run records. | Keep. The README data-dir heading `data/entities/thread` and the file-tree comment that calls `data/entities/` the log place describe other paths. |
 | `data/db-dumps` | `ASC_DB_DUMPS_DIR`. | Keep the dump feature where `db` is enabled. Two subdirectory orders are written in comments and in code; see §4.2. |
 | `data/tmp/`, `data/tmp/upstream-asc`, `data/tmp/doc-print/` | Scratch, upgrade clone, print HTML. | Keep. |
 | `docs/plans/YYYY/MM/DD-$name.md` | This tree’s plan spelling. | Keep for changelogs. |
@@ -205,7 +207,7 @@ These are the collisions a simplification has to pick from. Each row is a fact i
 | Topic | Layouts found | Proposed pick |
 |-------|----------------|---------------|
 | Generated globals name | Code writes `data/asc/globals.sh`. Sources in active dirs are `global.vars.sh`. The README cache diagram says `data/asc/global.vars.sh`. | `data/asc/globals.sh`. A later README proposal corrects the diagram. |
-| Include override vs hook override | Hooks swap through `scripts/asc/override/` (`asc/core/hook.manual-inc.sh`). Includes swap through `scripts/overrides/` (`asc/core/autoload.manual-inc.sh`). The autoload comment and the README both say `scripts/asc/override`. | One prefix, chosen when that code is next touched. This note does not change it. |
+| Include override vs hook override | Hook and include resolution used separate directories at the time of this audit. | Both now use [the shared override directory](../../../../scripts/asc/override/README.md). |
 | Remote rows vs sidecars | Sidecars are `data/entities/$type/$id.yml`. Remote rows are a `remote_instances*.yml` hook file compiled into `data/asc/cache/entities/remote_instance/`. | Leave the remote compiler as its own hook until someone enables `remote`. Do not add `data/entities/remote_instance/` in the name of consistency. |
 | Skills | `SKILL.md` under `.agents/skills/`. Product copies under `.cursor`, `.codex`, `.claude`. A skill type would be `data/entities/skill/$id.yml`. `data/skills/` is a TODO heading. `*.able.yml` is a third spelling of “skill” in the README synonym list. | One source: hand-written `SKILL.md`. Render hooks stay available for a later instance that enables them. `data/skills/` stays uncreated. |
 | Host state vs host share | Registry: `$HOME/.local/state/asc/registry`. Thread index: `$HOME/.local/share/asc/threads`. Needs, if implemented as the other plan says: `$HOME/.local/state/asc/needs/`. | Three directories with three jobs. Do not fold them into the registry’s one-string files. Do not derive needs from `FILE_REGISTRY_HOST_LEVEL_PATH`. |
@@ -224,7 +226,7 @@ These are different conventions. This note adds none.
 | `data/$name/YYYY/MM/DD/HH.MM.SS.MS.$file.md` | README long-process example, `data/event/…` | No writer found. |
 | `data/$name/YYYY/MM/DD/HH-II-SS-$file.txt` | `docs/plans/2026/09/25-concert-order.md` | Proposal. `sidecar.able.yml` at `asc/sidecar/` is absent. |
 | `YYYY/MM/DD/HHhMM-$slug-need.md` | Needs plan, under `$HOME/.local/state/asc/needs/` | No writer. A review on 2026-11-06 asked for zero-padded hours. |
-| `%Y-%m-%d.%H-%M-%S` | DB dump token, and `data/logs/remote/$id/$stamp.traefik.log` | Used when those actions run. |
+| `%Y-%m-%d.%H-%M-%S` | DB dump token, and `data/log/remote/$id/$stamp.traefik.log` | Used when those actions run. |
 | `%Y-%m-%dT%H:%M:%S.%3N` | Inside log sidecar lines and thread YAML | File contents, not directories. |
 | `YYYY/MM` | `data/media/` in the transcription script | Used when that contrib runs. |
 | `.1` / `.2` | `asc/log/rotate.sh` | Used. A rotation suffix, not a date. |
@@ -369,7 +371,7 @@ After the deletion slice, a stranger reading the tree should be able to say:
 5. The entity loader, if it remains for one more slice, knows type `host` and one fixture file. It does not know twenty empty types.
 6. Capability files that remain are the ones a test or a person opens: `render.able.yml` while the skill test needs it, and the human registries in §6.3.
 
-README edits that follow are dated proposals beside the Entities, Data dirs, and File structure passages: correct `globals.sh`, point thread storage at `data/threads/`, and shorten the contract chain to the stem the loader matches. Those proposals are a later slice.
+README edits that follow are dated proposals beside the Entities, Data dirs, and File structure passages: correct `globals.sh`, point thread storage at `data/thread/`, and shorten the contract chain to the stem the loader matches. Those proposals are a later slice.
 
 ## 9. Open questions
 

@@ -56,12 +56,9 @@ evidence may depend on the current name.
 | Top-level pivots under `data/` | Singular ASC subject (or namespace) names | `data/test/`, `data/doc/`, `data/host/`, `data/log/`, `data/thread/` |
 | Deeper segments under a `data/` pivot | Names that fit their role | Singular category such as `data/test/result/`; plural collection such as `data/doc/fonts/` |
 
-Tracked top-level directories largely follow that split (plural under `docs/`,
-singular under `data/`). Generated trees are often Git-ignored, so the
-checkout can still hold a producer on a plural path such as `data/threads/`
-while the intended singular pivot is `data/thread/`. Wrapper logs use the
-singular pivot `data/log/`. Label intended versus observed when they differ;
-migrating a producer is a separate, justified change.
+Tracked top-level directories largely follow that split. Wrapper logs use
+`data/log/` and thread records use `data/thread/`. Generated files in both
+pivots are Git-ignored. Label intended and observed paths when they differ.
 
 This guideline supports keeping the singular pivot `data/test/result/` (and
 `data/test/frozen/`) while making instance and batch segments explicit. It does

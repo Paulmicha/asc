@@ -191,7 +191,7 @@ f_global_aggregate() {
   f_global_lookup_paths
 
   for inc in $global_lookup_paths; do
-    # Allow overrides for any "global.vars.sh" lookup path.
+    # Resolve counterparts for declarations selected under asc/.
     f_autoload_override "$inc" 'continue'
     eval "$inc_override_evaled_code"
 
