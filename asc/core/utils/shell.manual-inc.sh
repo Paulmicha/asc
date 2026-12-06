@@ -72,7 +72,7 @@ throw() {
 #   # Return instead of exit (when in function scope) :
 #   path/to/foobar.sh || { error "Hello world" ; return $? ; }
 #
-function error() {
+error() {
   export ARGS="$@"
 
   # TODO support global() prefix ASC_ERROR_*
