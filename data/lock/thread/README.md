@@ -1,3 +1,0 @@
-# data/lock/thread
-
-TODO

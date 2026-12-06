@@ -86,12 +86,13 @@ The main README (this file) is authoritative on the meaning associated with ASC 
   - [Logs : `data/log`](#logs--datalog)
   - [Temporary files : `data/tmp`](#temporary-files--datatmp)
 - [Tests](#tests)
-    - [Pre and post test suite execution (shunit2) functions](#pre-and-post-test-suite-execution-shunit2-functions)
-    - [Test results](#test-results)
+  - [Pre and post test suite execution (shunit2) functions](#pre-and-post-test-suite-execution-shunit2-functions)
+  - [Test results](#test-results)
 - [Code generation (builder extension)](#code-generation-builder-extension)
   - [Rendering : str()](#rendering--str)
   - [Template instanciation : tpl()](#template-instanciation--tpl)
   - [Design patterns instanciation : gen()](#design-patterns-instanciation--gen)
+- [Locks](#locks)
 - [ASC concepts](#asc-concepts)
   - [General notes](#general-notes)
   - [Vendor (= third-party) libs](#vendor--third-party-libs)
@@ -1083,11 +1084,11 @@ ASC tests are integrated in levels, and ASC core provides its own coverage :
 - test **case** (level 3) : a single test case is a function named like `test_$case()`, ex : `test_asc_has_essential_globals()` in `asc/core/tests/bootstrap.test.sh`
 - **assertions** (level 4) : individual calls to shunit2 functions like `assertFalse()` or `assertTrue()` inside test case functions (see `asc/vendor/shunit2/shunit2`).
 
-#### Pre and post test suite execution (shunit2) functions
+### Pre and post test suite execution (shunit2) functions
 
 [Set up a shared test suite fixture](docs/how-to/asc/set-up-test-suite-fixture.md).
 
-#### Test results
+### Test results
 
 &lt;proposal-2026-11-27&gt;
 
@@ -1246,6 +1247,30 @@ In the example above, the following hydration data files must already exist (mus
 
 - `data/build/tpl/scripts/asc/extend/foobar/baz.sh.yml`
 - `data/build/tpl/scripts/asc/extend/foobar/toto.sh.yml`
+
+## Locks
+
+Locks can target folders or files for write-protection, including other data sidecars paths, or even entry points.
+
+- file lock = prevent modification in given file
+- folder lock = prevent modification in given folder
+- thread lock = prevent any new launch of same thread = thread-wrapped operation
+- test lock = prevent any new launch of same test
+
+Like `data/build/tpl`, the data sidecar folder `data/lock` acts as a "docroot swap".
+
+The matching is done by appending the desired relative path from PROJECT_DOCROOT with the `data/lock` prefix.
+
+If we compare with the builder template instanciation pattern :
+
+|  | target path | lock path |
+|--|-------------|---------------|
+| Builder templates | `scripts/asc/extend/foobar/toto.sh` | `data/build/tpl/scripts/asc/extend/foobar/toto.sh.yml` |
+| Folder lock | `scripts/asc/extend/foobar` | `data/lock/scripts/asc/extend/foobar.lock.yml` |
+| File lock | `scripts/asc/extend/foobar/toto.sh` | `data/lock/scripts/asc/extend/foobar/toto.sh.lock.yml` |
+| Thread lock | `data/thread/instance/build.yml` | `data/lock/data/thread/instance/build.yml.lock.yml` |
+| Test batch lock | `asc/core/tests` | `data/lock/asc/core/tests.lock.yml` |
+| Test suite lock | `asc/core/tests/autoload.test.sh` | `data/lock/asc/core/tests/autoload.test.sh.lock.yml` |
 
 ## ASC concepts
 

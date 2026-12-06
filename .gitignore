@@ -72,12 +72,7 @@ data/build/tpl/*
 !/data/instance/remote/README.md
 !/data/lock/
 /data/lock/*
-!/data/lock/thread/
-/data/lock/thread/*
-!/data/lock/thread/README.md
-!/data/lock/write-protected/
-/data/lock/write-protected/*
-!/data/lock/write-protected/README.md
+!/data/lock/README.md
 !/data/log
 /data/log/*
 !/data/log/README.md
