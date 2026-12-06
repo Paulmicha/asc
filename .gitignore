@@ -35,6 +35,14 @@
 !/data/asc/README.md
 
 # ASC core file sidecars.
+!/data/build
+/data/build/*
+!data/build/pattern
+data/build/pattern/*
+!data/build/pattern/README.md
+!data/build/tpl
+data/build/tpl/*
+!data/build/tpl/README.md
 !/data/cron
 /data/cron/*
 !/data/cron/README.md
