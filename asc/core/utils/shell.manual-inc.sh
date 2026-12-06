@@ -75,6 +75,8 @@ throw() {
 function error() {
   export ARGS="$@"
 
+  # TODO support global() prefix ASC_ERROR_*
+  # i.e. fallback to ASC_ERROR_HANDLER if no HANDLER mutable env var is present.
   export LV="${LV:-error}"
   export CODE=${CODE:-1}
   export HANDLER="${HANDLER:-printf}"
