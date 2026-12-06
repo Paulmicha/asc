@@ -89,6 +89,10 @@ The main README (this file) is authoritative on the meaning associated with ASC 
     - [ASC core tests](#asc-core-tests)
     - [Pre and post test suite execution (shunit2) functions](#pre-and-post-test-suite-execution-shunit2-functions)
     - [Test results](#test-results)
+- [Code generation (builder extension)](#code-generation-builder-extension)
+  - [Rendering : str()](#rendering--str)
+  - [Template instanciation : tpl()](#template-instanciation--tpl)
+  - [Design patterns instanciation : gen()](#design-patterns-instanciation--gen)
 - [ASC concepts](#asc-concepts)
   - [General notes](#general-notes)
   - [Vendor (= third-party) libs](#vendor--third-party-libs)
@@ -1156,6 +1160,107 @@ description above is historical. See the
 - Results `data/test/result`
 - "Frozen" results `data/test/frozen`
 - Reports `data/test/report`
+
+## Code generation (builder extension)
+
+ASC ships the `builder` core extension to orient and enforce certain implementations. It mainly provides 3 functions :
+
+- str() : takes given string or template file path and prints the "hydrated" resulting string
+- tpl() : (over)writes given file path based on given template and "(Yaml) hydration data file" (from the default `data/build/tpl` "docroot swap" path)
+- gen() : (over)writes multiple files comprising a specifi design pattern
+
+### Rendering : str()
+
+TODO explain + include examples in DSL like : `tpl-render(docblock_example,foobar-toto)`
+
+### Template instanciation : tpl()
+
+The folder `data/build/tpl` acts as a "docroot swap", like overrides, but it is used to generate files from templates.
+
+The matching is done by appending the desired file relative path from PROJECT_DOCROOT with the `data/build/tpl` prefix.
+
+If we compare the builder template instanciation pattern with the overrides pattern :
+
+|  | target path | matching path |
+|--|-------------|---------------|
+| Overrides | `asc/git/init.hook.sh` | `scripts/asc/override/git/init.hook.sh` |
+| Builder templates | `scripts/asc/extend/foobar/toto.sh` | `data/build/tpl/scripts/asc/extend/foobar/toto.sh.yml` |
+
+In the example above, running :
+
+```sh
+make tpl asc/extensions/builder/subject/action.tpl.sh scripts/asc/extend/foobar/toto.sh
+```
+
+Will generate (overwrite) file `scripts/asc/extend/foobar/toto.sh`from the template file `asc/extensions/builder/subject/action.tpl.sh` using (by default) the "docroot swapped" hydration data from `data/build/tpl/scripts/asc/extend/foobar/toto.sh.yml`.
+
+That Yaml file provides the values used to hydrate the template, and the variables parsing works like the PROJECT_DOCROOT `env.yml` (+ optional variants) file(s).
+
+In our example, the template file contains :
+
+```txt
+#!/usr/bin/env bash
+
+##
+# {{ docblock }}
+#
+# @example
+#   {{ example }}
+#
+
+{{ slot }}
+
+```
+
+Providing a "(Yaml) hydration data file" like :
+
+```yml
+docblock: Foobar Toto docblock lines go here.
+example: tpl-render(docblock_example,foobar-toto)
+slot: 'echo "Hello world"'
+```
+
+Would generate the file `scripts/asc/extend/foobar/toto.sh` with contents :
+
+```sh
+#!/usr/bin/env bash
+
+##
+# Foobar Toto docblock lines go here.
+#
+# @example
+#   make foobar-toto
+#   # Or :
+#   scripts/asc/extend/foobar/toto.sh
+#
+
+echo "Hello world"
+
+```
+
+### Design patterns instanciation : gen()
+
+It's almost the same as tpl() but it generates more than one file :
+
+```sh
+make gen data/build/pattern/2026/12/06/14.33.23.1234-foobar.gen.yml
+```
+
+Thanks to a custom Yaml syntax :
+
+```yml
+scripts:
+  asc:
+    extend:
+      foobar:
+        baz.sh: asc/extensions/builder/subject/action.tpl.sh
+        toto.sh: asc/extensions/builder/subject/action.tpl.sh
+```
+
+In the example above, the following hydration data files must already exist (must be prepared beforehand) :
+
+- `data/build/tpl/scripts/asc/extend/foobar/baz.sh.yml`
+- `data/build/tpl/scripts/asc/extend/foobar/toto.sh.yml`
 
 ## ASC concepts
 
