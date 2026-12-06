@@ -32,3 +32,31 @@ fi
 [[ -z "$DB_NAME" ]] && throw \
   "Error in f_db_set() - $BASH_SOURCE line $LINENO: DB_NAME is empty."
 ```
+
+The general, basic shape for handling scripts or functions errors is :
+
+```sh
+# Defaults to : printf '%s\n' "Hello world" >&2 ; exit 1
+# @see asc/instance/error.printf.hook.sh
+path/to/foobar.sh || throw "Hello world"
+```
+
+Customize the exit code :
+
+```sh
+path/to/foobar.sh || CODE=3 throw "Hello world"
+```
+
+Return instead of exit when in function scope (the final semicolon in curly
+braces is mandatory) :
+
+```sh
+path/to/foobar.sh || { error "Hello world" ; return $? ; }
+```
+
+Customize the handler (in this example, a writer hook implementation named
+`error.rustrak.hook.sh` needs to exist) :
+
+```sh
+path/to/foobar.sh || HANDLER=rustrak throw "Hello world"
+```

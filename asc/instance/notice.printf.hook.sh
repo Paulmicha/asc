@@ -11,4 +11,6 @@
 #   asc/instance/notice.sh
 #
 
-echo "$ARGS"
+# TODO Should we sanitize output and/or limit length ?
+# notice() is not meant to print massive amounts of text...
+printf '%s\n' "$ARGS"

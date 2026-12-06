@@ -62,11 +62,15 @@ throw() {
 # $ make hook-debug s:instance p:post a:error v:LV HANDLER HOST_TYPE
 #
 # @example
-#   # Defaults to : printf '%s\n' "Hello world" >&2
+#   # Defaults to : printf '%s\n' "Hello world" >&2 ; exit 1
 #   # @see asc/instance/error.printf.hook.sh
-#   path/to/foobar.sh || { error "Hello world" || return $?; }
 #   path/to/foobar.sh || throw "Hello world"
+#
+#   # Customize the exit code :
 #   path/to/foobar.sh || CODE=3 throw "Hello world"
+#
+#   # Return instead of exit (when in function scope) :
+#   path/to/foobar.sh || { error "Hello world" ; return $? ; }
 #
 function error() {
   export ARGS="$@"
@@ -120,14 +124,14 @@ function error() {
 # @see asc/instance/notice.sh
 #
 # @example
-#   # Defaults to : echo "Hello world"
-#   # @see asc/instance/notice.echo.hook.sh
+#   # Defaults to : printf '%s\n' "Hello world"
+#   # @see asc/instance/notice.printf.hook.sh
 #   notice "Hello world"
 #
 notice() {
   local ARGS
   local LV="${LV:-v}"
-  local HANDLER="${HANDLER:-echo}"
+  local HANDLER="${HANDLER:-printf}"
   local VARIANTS="${VARIANTS:-LV HANDLER HOST_TYPE}"
 
   ARGS="$*"
