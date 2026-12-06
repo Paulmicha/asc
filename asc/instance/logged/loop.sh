@@ -22,7 +22,7 @@ logged_loop_variants='STACK_VERSION PROVISION_USING HOST_OS'
 hook -s 'log' -p 'pre' -a 'logged_loop' -v "$logged_loop_variants"
 hook -s 'loop' -p 'pre' -a 'logged_loop' -v "$logged_loop_variants"
 
-asc/log/log.wrap.sh asc/loop/loop.wrap.sh "$@"
+asc/log/wrap.sh asc/loop/loop.wrap.sh "$@"
 
 hook -s 'log' -p 'post' -a 'logged_loop' -v "$logged_loop_variants"
 hook -s 'loop' -p 'post' -a 'logged_loop' -v "$logged_loop_variants"

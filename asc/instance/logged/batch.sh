@@ -20,7 +20,7 @@ logged_batch_variants='STACK_VERSION PROVISION_USING HOST_OS'
 hook -s 'log' -p 'pre' -a 'logged_batch' -v "$logged_batch_variants"
 hook -s 'batch' -p 'pre' -a 'logged_batch' -v "$logged_batch_variants"
 
-asc/log/log.wrap.sh asc/thread/batch.sh "$@"
+asc/log/wrap.sh asc/thread/batch.sh "$@"
 
 hook -s 'log' -p 'post' -a 'logged_batch' -v "$logged_batch_variants"
 hook -s 'batch' -p 'post' -a 'logged_batch' -v "$logged_batch_variants"

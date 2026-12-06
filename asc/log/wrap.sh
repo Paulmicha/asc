@@ -13,13 +13,13 @@
 #   # data/log/transcribe-all.txt
 #   # And also add a new line in its corresponding "registry file" :
 #   # data/log/transcribe-all.sidecar.txt
-#   asc/log/log.wrap.sh \
+#   asc/log/wrap.sh \
 #     asc/extensions/transcription/transcribe/all.sh
 #
 #   # Works with raw make entry points too :
 #   make log-wrap e:test-asc
 #   # Or :
-#   asc/log/log.wrap.sh test-asc
+#   asc/log/wrap.sh test-asc
 #
 #   # Works with thread-wrap inner wrapper (log captures, thread backgrounds) :
 #   make lt e:transcribe-all
@@ -28,7 +28,7 @@
 #   # Yields :
 #   #   data/log/transcribe-all.txt (+ sidecar); PID in data/threads/
 #   # Equivalent (without pre-process and post-process hooks) :
-#   asc/log/log.wrap.sh asc/thread/thread.wrap.sh transcribe-all
+#   asc/log/wrap.sh asc/thread/wrap.sh transcribe-all
 #
 
 . asc/bootstrap.sh

@@ -17,7 +17,7 @@
 # will be sourced when the hook is triggered, run (in this order) :
 # $ make hook-debug s:log p:pre a:logged_thread v:STACK_VERSION HOST_TYPE INSTANCE_TYPE
 # $ make hook-debug s:thread p:pre a:logged_thread v:STACK_VERSION HOST_TYPE INSTANCE_TYPE
-# $ asc/log/log.wrap.sh asc/thread/thread.wrap.sh $@
+# $ asc/log/wrap.sh asc/thread/wrap.sh $@
 # $ make hook-debug s:log p:post a:logged_thread v:STACK_VERSION HOST_TYPE INSTANCE_TYPE
 # $ make hook-debug s:thread p:post a:logged_thread v:STACK_VERSION HOST_TYPE INSTANCE_TYPE
 #
@@ -47,7 +47,7 @@ hook -s 'log' -p 'pre' -a 'logged_thread' -v "$logged_thread_variants"
 hook -s 'thread' -p 'pre' -a 'logged_thread' -v "$logged_thread_variants"
 
 # 2. Process (log, then thread).
-. asc/log/log.wrap.sh asc/thread/thread.wrap.sh $@
+. asc/log/wrap.sh asc/thread/wrap.sh $@
 
 # 3. Post-process (log, then thread).
 hook -s 'log' -p 'post' -a 'logged_thread' -v "$logged_thread_variants"

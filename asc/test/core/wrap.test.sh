@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 
 ##
-# Smoke tests for asc/log/log.wrap.sh and asc/thread/thread.wrap.sh.
+# Smoke tests for asc/log/wrap.sh and asc/thread/wrap.sh.
 #
 # @requires asc/vendor/shunit2
 #
@@ -46,13 +46,13 @@ test_wrap_rejects_invalid_entry() {
   stdout_file="$(mktemp "$PWD/data/tmp/thread-wrap-stdout.XXXXXX")"
   stderr_file="$(mktemp "$PWD/data/tmp/thread-wrap-stderr.XXXXXX")"
 
-  asc/thread/thread.wrap.sh '__not_a_make_entry__' >"$stdout_file" 2>"$stderr_file" \
+  asc/thread/wrap.sh '__not_a_make_entry__' >"$stdout_file" 2>"$stderr_file" \
     || exit_code=$?
 
   assertEquals 'invalid entry point must abort' 1 "$exit_code"
   assertEquals 'thread.wrap invalid entry keeps stdout empty' '' "$(cat "$stdout_file")"
   assertTrue 'stderr names thread.wrap source' \
-    "grep -q 'asc/thread/thread.wrap.sh' '$stderr_file'"
+    "grep -q 'asc/thread/wrap.sh' '$stderr_file'"
   assertTrue 'stderr explains valid make entry points' \
     "grep -q 'only supports valid make entry points' '$stderr_file'"
   assertTrue 'stderr includes Aborting (1)' \
@@ -80,13 +80,13 @@ test_log_wrap_rejects_invalid_entry() {
   stdout_file="$(mktemp "$PWD/data/tmp/log-wrap-stdout.XXXXXX")"
   stderr_file="$(mktemp "$PWD/data/tmp/log-wrap-stderr.XXXXXX")"
 
-  asc/log/log.wrap.sh '__not_a_make_entry__' >"$stdout_file" 2>"$stderr_file" \
+  asc/log/wrap.sh '__not_a_make_entry__' >"$stdout_file" 2>"$stderr_file" \
     || exit_code=$?
 
   assertEquals 'log.wrap invalid entry must abort with 1' 1 "$exit_code"
   assertEquals 'log.wrap invalid entry keeps stdout empty' '' "$(cat "$stdout_file")"
   assertTrue 'stderr names log.wrap source' \
-    "grep -q 'asc/log/log.wrap.sh' '$stderr_file'"
+    "grep -q 'asc/log/wrap.sh' '$stderr_file'"
   assertTrue 'stderr explains valid make entry points' \
     "grep -q 'only supports valid make entry points' '$stderr_file'"
   assertTrue 'stderr includes Aborting (1)' \
@@ -110,7 +110,7 @@ test_thread_wrap_starts_debug() {
 
   rm -f "$p_yml" "data/threads/${p_test_entry}.pid"
 
-  output="$(asc/thread/thread.wrap.sh "$p_test_entry" 2>&1)" || exit_code=$?
+  output="$(asc/thread/wrap.sh "$p_test_entry" 2>&1)" || exit_code=$?
 
   assertEquals 'thread wrap must succeed' 0 "$exit_code"
   assertTrue 'yaml record must exist' "f_test_wait_yml '$p_yml'"
@@ -142,7 +142,7 @@ test_log_wrap_chains_thread_wrap() {
     "data/log/${p_test_entry}.sidecar.txt" \
     "$p_yml"
 
-  output="$(asc/log/log.wrap.sh asc/thread/thread.wrap.sh "$p_test_entry" 2>&1)" || exit_code=$?
+  output="$(asc/log/wrap.sh asc/thread/wrap.sh "$p_test_entry" 2>&1)" || exit_code=$?
 
   assertEquals 'log wrap chain must succeed' 0 "$exit_code"
   assertTrue 'log sidecar must exist' \
@@ -180,7 +180,7 @@ test_log_wrap_pileup_skip_notice() {
     ASC_THREAD_STATUS='running' \
     f_thread_yml_write "$p_test_entry"
 
-  asc/log/log.wrap.sh "$p_test_entry" >"$stdout_file" 2>"$stderr_file" \
+  asc/log/wrap.sh "$p_test_entry" >"$stdout_file" 2>"$stderr_file" \
     || exit_code=$?
 
   expected="Log/thread '${p_test_entry}' already running (PID ${sleeper_pid}); skip."
@@ -228,7 +228,7 @@ test_log_wrap_missing_storage_throws() {
   mv -- asc/log/storage.hook.sh "$hook_bak"
   rm -f data/asc/cache/hooks/*log*storage* 2>/dev/null || true
 
-  asc/log/log.wrap.sh "$p_test_entry" >"$stdout_file" 2>"$stderr_file" \
+  asc/log/wrap.sh "$p_test_entry" >"$stdout_file" 2>"$stderr_file" \
     || exit_code=$?
 
   # Restore production hook before any assert can leave the tree broken.
@@ -238,7 +238,7 @@ test_log_wrap_missing_storage_throws() {
   assertEquals 'missing storage must abort with 1' 1 "$exit_code"
   assertEquals 'missing storage keeps stdout empty' '' "$(cat "$stdout_file")"
   assertTrue 'stderr names log.wrap source' \
-    "grep -q 'asc/log/log.wrap.sh' '$stderr_file'"
+    "grep -q 'asc/log/wrap.sh' '$stderr_file'"
   assertTrue 'stderr explains no implementation match' \
     "grep -q 'no implementation match' '$stderr_file'"
   assertTrue 'stderr includes Aborting (1)' \

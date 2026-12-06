@@ -5,7 +5,7 @@
 #
 # Backgrounds the wrapped command under a supervised subshell that records
 # lifecycle data in data/threads/{entrypoint}.yml. Output capture is log-wrap's
-# job when composed via logged-thread (asc/log/log.wrap.sh asc/thread/thread.wrap.sh …).
+# job when composed via logged-thread (asc/log/wrap.sh asc/thread/wrap.sh …).
 #
 # Supports pile-up skip (flock + YAML), optional inner retry, dual identity when
 # sudoing, and noninteractive stdin (/dev/null).
@@ -14,7 +14,7 @@
 #
 # @example
 #   make thread-wrap e:transcribe-all
-#   asc/thread/thread.wrap.sh transcribe-all
+#   asc/thread/wrap.sh transcribe-all
 #
 
 . asc/bootstrap.sh

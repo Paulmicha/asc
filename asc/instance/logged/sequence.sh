@@ -20,7 +20,7 @@ logged_sequence_variants='STACK_VERSION PROVISION_USING HOST_OS'
 hook -s 'log' -p 'pre' -a 'logged_sequence' -v "$logged_sequence_variants"
 hook -s 'sequence' -p 'pre' -a 'logged_sequence' -v "$logged_sequence_variants"
 
-asc/log/log.wrap.sh asc/thread/sequence.sh "$@"
+asc/log/wrap.sh asc/thread/sequence.sh "$@"
 
 hook -s 'log' -p 'post' -a 'logged_sequence' -v "$logged_sequence_variants"
 hook -s 'sequence' -p 'post' -a 'logged_sequence' -v "$logged_sequence_variants"

@@ -22,7 +22,7 @@ logged_pipe_variants='STACK_VERSION PROVISION_USING HOST_OS'
 hook -s 'log' -p 'pre' -a 'logged_pipe' -v "$logged_pipe_variants"
 hook -s 'pipe' -p 'pre' -a 'logged_pipe' -v "$logged_pipe_variants"
 
-asc/log/log.wrap.sh asc/thread/pipe.sh "$@"
+asc/log/wrap.sh asc/thread/pipe.sh "$@"
 
 hook -s 'log' -p 'post' -a 'logged_pipe' -v "$logged_pipe_variants"
 hook -s 'pipe' -p 'post' -a 'logged_pipe' -v "$logged_pipe_variants"

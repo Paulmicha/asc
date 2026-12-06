@@ -106,7 +106,7 @@ Paths are relative to `$PROJECT_DOCROOT` unless they start with `$HOME`. `make c
 
 | Artifact | Path | Writer | Disposition |
 |----------|------|--------|-------------|
-| Log body | `data/logs/$entrypoint.txt` | `asc/log/storage.hook.sh` via `asc/log/log.wrap.sh` | Keep. The entry name is the make pivot. |
+| Log body | `data/logs/$entrypoint.txt` | `asc/log/storage.hook.sh` via `asc/log/wrap.sh` | Keep. The entry name is the make pivot. |
 | Log sidecar | `data/logs/$entrypoint.sidecar.txt` | same hook | Keep. One line per run. |
 | Rotated logs | `data/logs/$action.txt.1` and `.2` | `f_log_rotate_file` in `asc/log/rotate.sh` | Keep. Size rotation, on `make log-rotate`. |
 | Thread record | `data/threads/$action.yml` | `f_thread_yml_write` in `asc/thread/thread.inc.sh` | Keep. |

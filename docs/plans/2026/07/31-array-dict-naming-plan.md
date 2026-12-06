@@ -79,8 +79,8 @@ Type inference: explicit `-a`/`-A` wins; `declare -n` / `local -n` → nameref (
 | Variable | Type | Sites | Suggested | Primary file(s) |
 |----------|------|-------|-----------|-----------------|
 | `db_ids` | indexed | 38 | `db_ids_arr` | `asc/extensions/db/app/install.hook.sh`, `asc/extensions/db/db.inc.sh`… |
-| `make_entries` | indexed | 32 | `pivots_arr` | `asc/log/log.wrap.sh`, `asc/loop/loop.wrap.sh`… |
-| `real_scripts` | indexed | 27 | `real_scripts_arr` | `asc/log/log.wrap.sh`, `asc/loop/loop.wrap.sh`… |
+| `make_entries` | indexed | 32 | `pivots_arr` | `asc/log/wrap.sh`, `asc/loop/loop.wrap.sh`… |
+| `real_scripts` | indexed | 27 | `real_scripts_arr` | `asc/log/wrap.sh`, `asc/loop/loop.wrap.sh`… |
 | `keys` | indexed | 24 | `keys_arr` | `asc/extensions/remote/remote.inc.sh`, `asc/extensions/remote_db/remote/remote.opt-inc.sh` |
 | `git_hooks_whitelist` | indexed | 23 | `git_hooks_whitelist_arr` | `asc/git/git.inc.sh` |
 | `cmds` | indexed | 14 | `cmds_arr` | `asc/extensions/remote_db/remote/db_download.sh`, `asc/extensions/remote_db/remote/db_dump.sh`… |
@@ -498,7 +498,7 @@ Grouped by path. **OK:** ✓ compliant, ✗ needs rename, ⚠ wrong suffix, — 
 |----------|------|----|-----------|------------|----------|-------|-------|
 | `purge_list_arr` | indexed | ✓ | — | L92 | `(top-level)` | 15 | — |
 
-### `asc/log/log.wrap.sh`
+### `asc/log/wrap.sh`
 
 | Variable | Type | OK | Suggested | First line | Function | Sites | Notes |
 |----------|------|----|-----------|------------|----------|-------|-------|
@@ -603,7 +603,7 @@ Grouped by path. **OK:** ✓ compliant, ✗ needs rename, ⚠ wrong suffix, — 
 | `thread_tree` | indexed | ✗ | `thread_tree_arr` | L53 | `(top-level)`, `f_thread_proc_tree` | 7 | — |
 | `y_sc` | associative | ✗ | `y_sc_dict` | L75 | `f_thread_host_publish`, `f_thread_yml_write` | 2 | YAML scalar cache dict; used in thread + yml |
 
-### `asc/thread/thread.wrap.sh`
+### `asc/thread/wrap.sh`
 
 | Variable | Type | OK | Suggested | First line | Function | Sites | Notes |
 |----------|------|----|-----------|------------|----------|-------|-------|

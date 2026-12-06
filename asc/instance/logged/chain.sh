@@ -20,7 +20,7 @@ logged_chain_variants='STACK_VERSION PROVISION_USING HOST_OS'
 hook -s 'log' -p 'pre' -a 'logged_chain' -v "$logged_chain_variants"
 hook -s 'chain' -p 'pre' -a 'logged_chain' -v "$logged_chain_variants"
 
-asc/log/log.wrap.sh asc/instance/chain.sh "$@"
+asc/log/wrap.sh asc/instance/chain.sh "$@"
 
 hook -s 'log' -p 'post' -a 'logged_chain' -v "$logged_chain_variants"
 hook -s 'chain' -p 'post' -a 'logged_chain' -v "$logged_chain_variants"

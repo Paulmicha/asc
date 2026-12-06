@@ -105,10 +105,14 @@ cp -n data/doc/fonts/SHARED.manifest "$p_instance_path/data/doc/fonts/SHARED.man
 # contain every sidecar.
 sidecars=(
   data/asc/README.md
+  data/build/pattern/README.md
+  data/build/tpl/README.md
   data/cron/README.md
   data/db/dumps/local/README.md
   data/host/local/README.md
   data/instance/local/README.md
+  data/lock/thread/README.md
+  data/lock/write-protected/README.md
   data/log/README.md
   data/test/frozen/local/README.md
   data/test/report/local/README.md

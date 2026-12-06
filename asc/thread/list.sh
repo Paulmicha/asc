@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 
 ##
-# Lists background threads started via asc/thread/thread.wrap.sh.
+# Lists background threads started via asc/thread/wrap.sh.
 #
 # @example
 #   make thread-list

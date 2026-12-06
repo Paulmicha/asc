@@ -79,10 +79,10 @@ Read on 2026-11-11. Confirm again at the start of Task 1; line numbers can move.
 
 | Fact | Where |
 |------|--------|
-| Pile-up skip runs in the foreground and exits 0 | `asc/thread/thread.wrap.sh` around the `f_thread_pileup_should_skip` call |
+| Pile-up skip runs in the foreground and exits 0 | `asc/thread/wrap.sh` around the `f_thread_pileup_should_skip` call |
 | The per-entry lock is taken inside `f_thread_supervised_run`, after that function is backgrounded | same file: the function calls `f_thread_lock_acquire`; the caller backgrounds it with `&` |
 | The foreground parent then prints `Thread started` and returns | same file, after `p_pid=$!` |
-| The `EXIT` trap command is `u_thread_supervisor_exit` | `asc/thread/thread.wrap.sh` |
+| The `EXIT` trap command is `u_thread_supervisor_exit` | `asc/thread/wrap.sh` |
 | The function that writes `status: exited` is `f_thread_supervisor_exit` | `asc/thread/thread.inc.sh` |
 | No definition of `u_thread_supervisor_exit` was found under `asc/` | search on 2026-11-11 |
 | Liveness is `kill -0` on the recorded pid | `f_thread_pileup_should_skip` and `asc/thread/status.sh` |
@@ -253,7 +253,7 @@ Unit supervision additionally needs a separate occupy/unit handoff feasibility n
 | Path | Responsibility |
 |------|----------------|
 | `asc/thread/thread.inc.sh` | Claim paths, identity/liveness classify, atomic create/update/remove helpers |
-| `asc/thread/thread.wrap.sh` | Foreground admission, claim create before begin, remove on confirmed normal completion, trap calls the function that exists |
+| `asc/thread/wrap.sh` | Foreground admission, claim create before begin, remove on confirmed normal completion, trap calls the function that exists |
 | `asc/thread/probe_sleep.sh` | Test-only `thread-probe-sleep`. Exits 1 unless `ASC_THREAD_PROBE=1`. Optional exit-sequence env for sticky-retry tests |
 | `asc/thread/hold.sh` | `thread-hold on` / `off` |
 | `asc/thread/clear.sh` | `thread-clear e:$action run:$run_id` — operator removes a blocked claim after investigation |
@@ -267,7 +267,7 @@ Unit supervision additionally needs a separate occupy/unit handoff feasibility n
 
 ## Task 1: Normal completion removes the claim
 
-**Files:** `asc/thread/thread.inc.sh`, `asc/thread/thread.wrap.sh`, `asc/thread/probe_sleep.sh`, `asc/thread/list.sh`, `asc/thread/status.sh`, `asc/test/core/thread_control.test.sh`
+**Files:** `asc/thread/thread.inc.sh`, `asc/thread/wrap.sh`, `asc/thread/probe_sleep.sh`, `asc/thread/list.sh`, `asc/thread/status.sh`, `asc/test/core/thread_control.test.sh`
 
 **Produces:** a fixture entry whose successful wrap creates then **removes** the singleton claim; status can report a dead supervisor without clearing a kept claim. No stop action yet.
 
@@ -287,7 +287,7 @@ Unit supervision additionally needs a separate occupy/unit handoff feasibility n
 
 ## Task 2: Hold, admission, clear, and start handshake
 
-**Files:** `asc/thread/hold.sh`, `asc/thread/clear.sh`, `asc/thread/probe_sleep.sh`, `asc/thread/thread.inc.sh`, `asc/thread/thread.wrap.sh`, `asc/thread/status.sh`, `asc/thread/monitor.hook.sh`, `asc/test/core/thread_control.test.sh`
+**Files:** `asc/thread/hold.sh`, `asc/thread/clear.sh`, `asc/thread/probe_sleep.sh`, `asc/thread/thread.inc.sh`, `asc/thread/wrap.sh`, `asc/thread/status.sh`, `asc/thread/monitor.hook.sh`, `asc/test/core/thread_control.test.sh`
 
 **Produces:** hold visible to direct wrap; atomic singleton create; blocked claims until `thread-clear`; publish-before-begin. No unit supervision.
 
@@ -326,7 +326,7 @@ Unit supervision additionally needs a separate occupy/unit handoff feasibility n
 
 **Depends on:** Task 1, Task 2, and the Task 3 stop-scope note. Unit supervision also depends on Task 3 step 7.
 
-**Files:** `asc/thread/stop.sh`, `asc/thread/clear.sh`, `asc/thread/thread.inc.sh`, `asc/thread/thread.wrap.sh`, `asc/test/core/thread_control.test.sh`
+**Files:** `asc/thread/stop.sh`, `asc/thread/clear.sh`, `asc/thread/thread.inc.sh`, `asc/thread/wrap.sh`, `asc/test/core/thread_control.test.sh`
 
 **Produces:** both stop forms; unfinished-stop retry against the same `run_id`; uncertain stop leaves the claim until clear; executable supervisor remains `subshell` unless handoff passed.
 

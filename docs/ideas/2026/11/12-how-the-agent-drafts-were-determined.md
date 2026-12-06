@@ -119,10 +119,10 @@ Plans and files identified, then not re-read line by line. They are linked from 
 
 Code read or searched:
 
-- `asc/thread/thread.wrap.sh`, `asc/thread/thread.inc.sh` (`f_thread_yml_write` key list, `f_thread_host_publish`, `f_thread_host_index_dir`, `f_thread_pileup_should_skip`, the exit codes 75, 126, 130).
+- `asc/thread/wrap.sh`, `asc/thread/thread.inc.sh` (`f_thread_yml_write` key list, `f_thread_host_publish`, `f_thread_host_index_dir`, `f_thread_pileup_should_skip`, the exit codes 75, 126, 130).
 - `asc/thread/list.sh`, `asc/thread/status.sh` (exit 0, 2, 1), `asc/thread/batch.sh` (exit 1 on bad invocation only; the "worst exit of the wave" claim comes from the file's own contract comment and was not re-executed).
 - `asc/thread/monitor.hook.sh`, `asc/extensions/crontab/thread/monitor.every-1m.crontab.yml`, `asc/extensions/crontab/cron/run.hook.sh` (the `thread-monitor` branch and the call to `hook_ms` on `thread` / `monitor`).
-- `asc/log/log.wrap.sh`, `asc/log/storage.hook.sh` (the sidecar line and the `nohup` launch), `asc/log/rotate.sh` (default 1048576 bytes, rotation to `.1` and `.2`).
+- `asc/log/wrap.sh`, `asc/log/storage.hook.sh` (the sidecar line and the `nohup` launch), `asc/log/rotate.sh` (default 1048576 bytes, rotation to `.1` and `.2`).
 - `asc/instance/logged/thread.sh`, `loop.sh`, `batch.sh`, `chain.sh`, `pipe.sh`, `sequence.sh`.
 - `asc/instance/chain.sh` exists. `asc/loop/` does not. `asc/extensions/agent/agent/wrap.sh` does not. Confirmed by listing.
 - `asc/extensions/agent/` tree: `agent/*.sh`, `chat/*.sh`, `prompt/generate.sh`, `prompt/refine.sh`, `instance/logged_agent.sh`, `llm/llm.entity.yml` (empty), `agent/agent.entity.yml` (not empty; synonyms only, not treated as a contract).

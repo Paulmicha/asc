@@ -17,8 +17,8 @@ or exposed, and no remediation has been implemented by this document.
 
 | Current path | Current producer or contract | Regression |
 | --- | --- | --- |
-| `data/logs/` | `asc/log/storage.hook.sh` and `asc/thread/thread.wrap.sh` | The new rule covers `data/log/`, not `data/logs/`. |
-| `data/threads/` | `asc/thread/thread.inc.sh` and `asc/thread/thread.wrap.sh` | The new rule covers `data/thread/`, not `data/threads/`. |
+| `data/logs/` | `asc/log/storage.hook.sh` and `asc/thread/wrap.sh` | The new rule covers `data/log/`, not `data/logs/`. |
+| `data/threads/` | `asc/thread/thread.inc.sh` and `asc/thread/wrap.sh` | The new rule covers `data/thread/`, not `data/threads/`. |
 | `data/db-dumps/` | `ASC_DB_DUMPS_DIR` in `asc/extensions/db/global.vars.sh` | The new rule covers `data/db/`; compressed dumps under the active default no longer match the removed directory rule. |
 | `data/private/` | README private-files section and the Drupal contrib default | The previous directory exclusion was removed. |
 | `data/files/` | Moodle contrib data defaults | The previous directory exclusion was removed. |
