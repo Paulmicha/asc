@@ -37,7 +37,7 @@
 | `docs/plans/README.md` | Retain useful context; update its links; add old→new map / pointers |
 | `docs/plans/2026/...` | Empty after verified moves |
 | `gates.core.yml`, `SPECIMEN.gates.yml`, `NEXT_STEPS*`, `@see` comments | Path string updates |
-| Directory exclusions (e.g. `asc/test/core/yml.test.sh`) | Inspect and update so historical notes are not accidentally re-included or wrongly excluded after the move |
+| Directory exclusions (e.g. `asc/core/tests/yml.test.sh`) | Inspect and update so historical notes are not accidentally re-included or wrongly excluded after the move |
 | `asc/doc/next_steps.sh` | **Unchanged here** — deferred to gates/next-steps idea |
 | `README.md` | Fix live link targets; convention prose via proposals only |
 | Appendix A | Old→new map used for move confirmation |
@@ -92,7 +92,7 @@ wc -l /tmp/asc-changelog-consumers.txt
 
 Review the **full** list. Tag each hit: rewrite path, update directory exclusion, leave intentional, README live-link, or defer (next-steps scanner → idea).
 
-Explicitly include inspection of `asc/test/core/yml.test.sh` (`!**/docs/plans/**` exclusion around the `f_yaml_parse` caller search). After notes live under `docs/plans/`, that exclusion no longer covers them; decide the maintenance edit (e.g. also exclude `docs/plans/**`, or equivalent) so the existing test’s search scope stays intentional. **Do not run** that test as part of this plan.
+Explicitly include inspection of `asc/core/tests/yml.test.sh` (`!**/docs/plans/**` exclusion around the `f_yaml_parse` caller search). After notes live under `docs/plans/`, that exclusion no longer covers them; decide the maintenance edit (e.g. also exclude `docs/plans/**`, or equivalent) so the existing test’s search scope stays intentional. **Do not run** that test as part of this plan.
 
 ---
 
@@ -169,7 +169,7 @@ Rewrite pointers that targeted dated notes under `docs/plans/2026/...` to their 
 
 **Files:**
 - Consumers from Task 1 inventory: gates, NEXT_STEPS, `@see`, skills, etc.
-- Directory-level references such as `asc/test/core/yml.test.sh`
+- Directory-level references such as `asc/core/tests/yml.test.sh`
 - **Not** `asc/doc/next_steps.sh` (deferred)
 
 - [x] **Step 1: Rewrite live path strings**

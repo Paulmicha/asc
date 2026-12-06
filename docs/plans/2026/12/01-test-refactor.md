@@ -29,8 +29,8 @@ Distinguish three layers; do not collapse them:
 | Layer | State at `b0c0c622` |
 | --- | --- |
 | **(a) Implementation** | Coordinated cutover landed: event-v1 leaves + lifecycle, shUnit2 adapter/hooks, hierarchical `$sut/$scope/$batch` writer/reader, suite `state/` + generation publication, owner-relative SUT/`ASC_TEST_SCOPE`, same-qualifier frozen lookup, mother ignore cutover. |
-| **(b) Recorded test results** | Prior agent sessions reported focused `asc/test/core/test_results.test.sh` **13/13** after initial cutover, then **19/19** after the six-issue trust pass, then **23/23** after the four later trust fixes (agent-reported; includes new regressions for those fixes). `asc/test/core/install.test.sh` **3/3** after initial cutover. |
-| **(c) Acceptance / re-verification** | **Incomplete.** User has **not** re-verified the four latest trust fixes in this docs pass. Full `make test-core` soak not recorded. Several subplan acceptance cases lack demonstrated tests (see subplans). |
+| **(b) Recorded test results** | Prior agent sessions reported focused `asc/core/tests/test_results.test.sh` **13/13** after initial cutover, then **19/19** after the six-issue trust pass, then **23/23** after the four later trust fixes (agent-reported; includes new regressions for those fixes). `asc/core/tests/install.test.sh` **3/3** after initial cutover. |
+| **(c) Acceptance / re-verification** | **Incomplete.** User has **not** re-verified the four latest trust fixes in this docs pass. Full `make core-test` soak not recorded. Several subplan acceptance cases lack demonstrated tests (see subplans). |
 
 **Four latest trust fixes (code + new tests in tree; not re-verified here):** missing assertion leaves vs `assertion_count`; consecutive event sequence numbers; `ASC_TEST_RESULTS=0` skips scope discovery; explicit empty `ASC_TEST_SUT` rejected. Treat (b) agent counts as historical session claims, not this-pass acceptance.
 
@@ -230,7 +230,7 @@ Historical sequence (for context):
 | Registry scope + run-case fallback | Focused cases + generator records scopes | Present |
 | Fresh-install / upgrade ignore policy via `git check-ignore` | Install suite preserves ignore + writes `.gitignore.asc-upstream-copy`; **no** intended-policy `check-ignore` / post-merge fixture | **Unchecked** |
 | Remote collection / browser summaries / instance resume | Deferred by design | Out of cutover |
-| Full `make test-core` soak | Not recorded for this cutover | **Unchecked** |
+| Full `make core-test` soak | Not recorded for this cutover | **Unchecked** |
 
 Do not mark this parent plan **completed** until subplan acceptance cases that
 matter for trust are demonstrated and the unreverified trust fixes are

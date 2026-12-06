@@ -36,7 +36,7 @@
 #   make hook-debug s:instance a:start v:STACK_VERSION PROVISION_USING HOST_TYPE INSTANCE_TYPE
 #
 #   # Run low-level ASC base-stack tests (core + enabled extensions) :
-#   make test-core
+#   make core-test
 #
 #   # DSL (expression / *.dsl.txt path) is a Make goal :
 #   E='slug(foobar)' make dsl

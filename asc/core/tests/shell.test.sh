@@ -1,0 +1,269 @@
+#!/usr/bin/env bash
+
+##
+# ASC shell utility tests (asc/core/utils/shell.manual-inc.sh).
+#
+# @requires asc/vendor/shunit2
+#
+# This file may be dynamically executed.
+# @see asc/core/test.sh
+#
+
+. asc/bootstrap.sh
+
+##
+# f_print_current_user should write a non-empty username via printf -v.
+#
+test_f_print_current_user() {
+  local user=''
+
+  f_print_current_user 'user'
+
+  assertNotNull 'f_print_current_user should print something' "$user"
+  assertTrue 'f_print_current_user should look like a username' \
+    "[[ \"$user\" =~ ^[A-Za-z0-9._-]+\$ ]]"
+}
+
+##
+# f_host_os / f_host_ip write via printf -v (wave 6).
+#
+test_f_host_os_and_ip_output_vars() {
+  local host_os='' host_ip=''
+
+  f_host_os 'host_os'
+
+  assertTrue 'f_host_os should write a non-empty slug' "[[ -n \"$host_os\" ]]"
+  assertTrue 'f_host_os should be lowercase slug-ish' \
+    "[[ \"$host_os\" =~ ^[a-z0-9._-]+\$ ]]"
+
+  f_host_ip 'host_ip'
+  # May be empty on hosts without a global-scope IPv4; still must not echo.
+  assertTrue 'f_host_ip output var is set (possibly empty)' "[[ -n \"\${host_ip+x}\" ]]"
+}
+
+##
+# i_am_su reflects whether the effective user is root.
+#
+test_i_am_su() {
+  if [[ "$(id -u)" -eq 0 ]]; then
+    assertTrue 'root should satisfy i_am_su' 'i_am_su'
+  else
+    assertFalse 'non-root should not satisfy i_am_su' 'i_am_su'
+  fi
+}
+
+##
+# wait_for should succeed quickly when the command is already true.
+#
+test_wait_for() {
+  local output
+
+  output="$(wait_for 'shunit-ready' 'true' 3 0 0)"
+
+  assertTrue 'wait_for should report started' \
+    "[[ \"$output\" == *'has started'* ]]"
+}
+
+##
+# throw defaults must be bare names/values (no literal quotes in ${var:-…}).
+#
+# A quoted default inside double quotes made VARIANTS start with 'LV, which
+# broke hook cache-key indirect expansion (${!name}).
+#
+test_throw_default_variants_are_bare() {
+  local err
+
+  err="$(
+    (
+      unset LV CODE HANDLER VARIANTS ARGS
+      throw 'hello-from-throw-test' 2>&1
+    )
+    echo "status:$?"
+  )"
+
+  assertFalse 'throw must not hit invalid variable name' \
+    "[[ \"$err\" == *'invalid variable name'* ]]"
+  assertTrue 'throw echo hook should print ARGS' \
+    "[[ \"$err\" == *'hello-from-throw-test'* ]]"
+  assertTrue 'throw should exit with default CODE 1' \
+    "[[ \"$err\" == *'status:1'* ]]"
+}
+
+##
+# notice must not leave default LV/HANDLER/VARIANTS/ARGS in the caller when
+# those names were unset on entry (later throw would inherit LV=v).
+#
+test_notice_does_not_leak_defaults_when_unset() {
+  local out=''
+  local out_file
+
+  out_file="$(mktemp "$PWD/data/tmp/notice-scope.XXXXXX")"
+  unset LV HANDLER VARIANTS ARGS
+  # Run in the current shell (not a subshell) so leakage would be visible.
+  notice 'notice-scope-unset' >"$out_file" 2>&1
+  out="$(cat "$out_file")"
+
+  rm -f -- "$out_file"
+
+  assertTrue 'notice echo hook should print ARGS' \
+    "[[ \"$out\" == *'notice-scope-unset'* ]]"
+  assertFalse 'LV must remain unset after notice' '[[ -v LV ]]'
+  assertFalse 'HANDLER must remain unset after notice' '[[ -v HANDLER ]]'
+  assertFalse 'VARIANTS must remain unset after notice' '[[ -v VARIANTS ]]'
+  assertFalse 'ARGS must remain unset after notice' '[[ -v ARGS ]]'
+}
+
+##
+# notice must restore caller-provided LV/HANDLER/VARIANTS/ARGS after return.
+#
+test_notice_preserves_existing_caller_values() {
+  local out=''
+  local out_file
+
+  out_file="$(mktemp "$PWD/data/tmp/notice-scope.XXXXXX")"
+  LV='caller-lv'
+  HANDLER='echo'
+  VARIANTS='LV HANDLER HOST_TYPE'
+  ARGS='caller-args'
+  # Run in the current shell (not a subshell) so caller values are checked.
+  notice 'notice-scope-keep' >"$out_file" 2>&1
+  out="$(cat "$out_file")"
+
+  rm -f -- "$out_file"
+
+  assertTrue 'notice echo hook should print ARGS' \
+    "[[ \"$out\" == *'notice-scope-keep'* ]]"
+  assertEquals 'caller LV preserved' 'caller-lv' "$LV"
+  assertEquals 'caller HANDLER preserved' 'echo' "$HANDLER"
+  assertEquals 'caller VARIANTS preserved' 'LV HANDLER HOST_TYPE' "$VARIANTS"
+  assertEquals 'caller ARGS preserved' 'caller-args' "$ARGS"
+
+  unset LV HANDLER VARIANTS ARGS
+}
+
+##
+# Real error hooks record the dispatch sequence and may change CODE.
+#
+oneTimeSetUp() {
+  THROW_PROBE_DIR="$(mktemp -d "$PWD/data/tmp/error-probe.XXXXXX")" || return 1
+  export THROW_PROBE_DIR THROW_PROBE_LOG="$THROW_PROBE_DIR/probe.log"
+  cat >asc/instance/pre_error.tmprobe.hook.sh <<'EOF'
+printf 'pre:%s\n' "$ARGS" >>"$THROW_PROBE_LOG"
+EOF
+  cat >asc/instance/error.tmprobe.hook.sh <<'EOF'
+printf 'main:%s\n' "$ARGS" >>"$THROW_PROBE_LOG"
+EOF
+  cat >asc/instance/post_error.tmprobe.hook.sh <<'EOF'
+printf 'post:%s\n' "$ARGS" >>"$THROW_PROBE_LOG"
+[[ -z "${THROW_PROBE_MUTATE_CODE:-}" ]] || CODE="$THROW_PROBE_MUTATE_CODE"
+EOF
+}
+
+oneTimeTearDown() {
+  rm -f -- asc/instance/pre_error.tmprobe.hook.sh \
+    asc/instance/error.tmprobe.hook.sh asc/instance/post_error.tmprobe.hook.sh
+  rm -f -- data/asc/cache/hook/s-instance.a-error*tmprobe* 2>/dev/null || true
+  [[ -z "${THROW_PROBE_DIR:-}" ]] || rm -rf -- "$THROW_PROBE_DIR"
+  unset THROW_PROBE_DIR THROW_PROBE_LOG THROW_PROBE_MUTATE_CODE
+}
+
+setUp() {
+  : >"$THROW_PROBE_LOG"
+  unset THROW_PROBE_MUTATE_CODE LV CODE HANDLER VARIANTS ARGS
+}
+
+test_error_returns_hook_status_and_allows_cleanup() {
+  local status=0 cleaned=0
+  local HANDLER='tmprobe' CODE=4
+
+  error 'recoverable' || { status=$?; cleaned=1; }
+
+  assertEquals 'error returns CODE' 4 "$status"
+  assertEquals 'caller continues for cleanup' 1 "$cleaned"
+  assertEquals 'pre, main and post hooks run in order' \
+    "$(printf 'pre:recoverable\nmain:recoverable\npost:recoverable')" "$(cat "$THROW_PROBE_LOG")"
+}
+
+test_error_honors_hook_code_and_rejects_zero() {
+  local status=0 HANDLER='tmprobe' CODE=1
+
+  export THROW_PROBE_MUTATE_CODE=9
+
+  error 'mutate' || status=$?
+
+  assertEquals 'hook CODE is returned' 9 "$status"
+
+  THROW_PROBE_MUTATE_CODE=0
+  status=0
+  error 'zero' 2>/dev/null || status=$?
+
+  assertEquals 'zero CODE fails closed' 2 "$status"
+}
+
+test_error_invalid_code_and_local_scope() {
+  local status=0 output
+
+  CODE='caller'
+  output="$(
+    local HANDLER='tmprobe' CODE='invalid'
+
+    error 'invalid' 2>&1
+  )" || status=$?
+
+  assertEquals 'invalid CODE fails closed' 2 "$status"
+  assertTrue 'invalid CODE diagnostic is present' \
+    "[[ \"$output\" == *\"invalid or zero CODE 'invalid'\"* ]]"
+  assertEquals 'caller CODE is preserved' 'caller' "$CODE"
+
+  unset CODE
+}
+
+test_error_propagates_after_cleanup_with_errexit() {
+  local status=0 output
+
+  output="$(
+    set -e
+    local HANDLER='tmprobe' CODE=6
+
+    error 'cleanup' || { status=$?; echo cleaned; return "$status"; }
+  )" || status=$?
+
+  assertEquals 'handled error propagates CODE under set -e' 6 "$status"
+  assertEquals 'cleanup ran before propagation' 'cleaned' "$output"
+}
+
+test_throw_exits_after_error_hooks() {
+  local status=0
+
+  ( HANDLER='tmprobe' CODE=8; throw 'fatal'; echo SURVIVED ) || status=$?
+
+  assertEquals 'throw exits with CODE' 8 "$status"
+  assertEquals 'throw dispatches error hooks' \
+    "$(printf 'pre:fatal\nmain:fatal\npost:fatal')" "$(cat "$THROW_PROBE_LOG")"
+}
+
+test_error_default_handler_prints_exact_newline() {
+  local output status=0 file
+
+  file="$(mktemp "$PWD/data/tmp/error-output.XXXXXX")"
+
+  error 'message' 2>"$file" || status=$?
+  output="$(od -An -tx1 "$file" | tr -d ' \n')"
+
+  rm -f -- "$file"
+
+  assertEquals 'error returns default CODE' 1 "$status"
+  assertEquals 'default handler writes message and newline' '6d6573736167650a' "$output"
+}
+
+test_throw_action_exits_with_code() {
+  local status=0 output
+
+  output="$(CODE=5 bash asc/instance/throw.sh 'action' 2>&1)" || status=$?
+
+  assertEquals 'action exits with CODE' 5 "$status"
+  assertEquals 'action prints diagnostic' 'action' "$output"
+}
+
+# Load and run shUnit2.
+. asc/vendor/shunit2/shunit2

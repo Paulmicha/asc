@@ -172,10 +172,10 @@ Type inference: explicit `-a`/`-A` wins; `declare -n` / `local -n` → nameref (
 | `contents_list_arr` | indexed | `asc/core/utils/fs/fs.opt-inc.sh` | — |
 | `deduo_arr` | indexed | `asc/core/hook.inc.sh` | — |
 | `depending_var_split_arr` | indexed | `asc/core/global.inc.sh` | — |
-| `GLOBALS` | associative | `asc/core/global.inc.sh`, `asc/instance/instance.inc.sh`, `asc/test/core/global.test.sh` | Capitalized global — excluded; keep `GLOBALS` as-is (see § Exclusions) |
+| `GLOBALS` | associative | `asc/core/global.inc.sh`, `asc/instance/instance.inc.sh`, `asc/core/tests/global.test.sh` | Capitalized global — excluded; keep `GLOBALS` as-is (see § Exclusions) |
 | `GLOBALS_DEFERRED` | indexed | `asc/core/global.inc.sh` | Capitalized global — excluded (see § Exclusions) |
 | `GLOBALS_UNIQUE_KEYS` | indexed | `asc/core/global.inc.sh` | Capitalized global — excluded (see § Exclusions) |
-| `GLOBALS_UNIQUE_NAMES` | indexed | `asc/core/global.inc.sh`, `asc/instance/instance.inc.sh`, `asc/test/core/global.test.sh` | Capitalized global — excluded (see § Exclusions) |
+| `GLOBALS_UNIQUE_NAMES` | indexed | `asc/core/global.inc.sh`, `asc/instance/instance.inc.sh`, `asc/core/tests/global.test.sh` | Capitalized global — excluded (see § Exclusions) |
 | `dumps_dict` | associative | `asc/extensions/remote_db/remote/db_download.sh`, `asc/extensions/remote_db/remote/db_dump.sh`, `asc/extensions/remote_db/remote/db_list_dumps.sh` | Already compliant; remote_db scripts |
 | `ei_override_lookup_arr` | indexed | `asc/core/core.inc.sh` | — |
 | `exclusions_arr` | indexed | `asc/core/core.inc.sh` | — |
@@ -553,7 +553,7 @@ Grouped by path. **OK:** ✓ compliant, ✗ needs rename, ⚠ wrong suffix, — 
 | `test_case_registry_stems` | indexed | ✗ | `test_case_registry_stems_arr` | L473 | `f_make_generate_test_cases`, `f_test_run_case` | 4 | Emitted into generated cache `data/asc/cache/test-cases.sh` |
 | `test_case_registry_targets` | indexed | ✗ | `test_case_registry_targets_arr` | L471 | `f_make_generate`, `f_make_generate_test_cases` | 5 | Emitted into generated cache `data/asc/cache/test-cases.sh` |
 
-### `asc/test/core/global.test.sh`
+### `asc/core/tests/global.test.sh`
 
 | Variable | Type | OK | Suggested | First line | Function | Sites | Notes |
 |----------|------|----|-----------|------------|----------|-------|-------|

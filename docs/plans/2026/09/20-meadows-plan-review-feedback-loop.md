@@ -357,7 +357,7 @@ Do not “fix” that by pinning only `db/db/db.opt-inc.sh`. If caller opt-inc d
 
 ## Monitoring, judgement, testing, quality
 
-No new harness, test agent, dashboard, or include. Reuse `make test-core`, `type -t`, `hook -t` / `hook_ms -t`, and grep. This loop watches **plans**; implementation (outside this loop) watches **runtime**.
+No new harness, test agent, dashboard, or include. Reuse `make core-test`, `type -t`, `hook -t` / `hook_ms -t`, and grep. This loop watches **plans**; implementation (outside this loop) watches **runtime**.
 
 ### Monitoring strategy
 
@@ -373,7 +373,7 @@ No new harness, test agent, dashboard, or include. Reuse `make test-core`, `type
 **After implementation (each source plan’s own tasks):**
 
 1. **Absence first.** In a shell that only did kernel + `ASC_INC` (not the moved caller), `type -t f_fs_extract` / `f_db_dump` is empty. Then `.` the opt-inc (or run the real action) and it is a function. Today’s `*.test.sh` files all `. asc/bootstrap.sh` at the top — they **cannot** see absence until a test starts a nested bash or skips `ASC_INC`.
-2. **Caller still works.** `make test-core`. Then one real action per slice: non-db `make` (fs not pulled), `make db-list-ids` (eager only), `make db-dump` only if this instance has a driver (instance-coupled — do not fake it in mother tests).
+2. **Caller still works.** `make core-test`. Then one real action per slice: non-db `make` (fs not pulled), `make db-list-ids` (eager only), `make db-dump` only if this instance has a driver (instance-coupled — do not fake it in mother tests).
 3. **Hook path.** `hook -t` does not define opt-inc symbols; a non-dry `hook` / `hook_ms` does. After adding a colocated opt-inc: `make cc` (or wipe `data/asc/cache/hook/`) or the cache still sources the old list (parent caveat 5).
 4. **Mirror.** `$extension/$extension.opt-inc.sh` next to `$extension/$extension.inc.sh` must load for the same bootstraps that load the eager file **or** the plans must say it is explicit `.` — same as utils. `primitives.test.sh` today only checks **caller-dir** 2-level vs 3-level (`foobar.opt-inc.sh` next to `run.sh`), not the eager twin.
 5. **Do not monitor** README row counts, parse-line dashboards, or a standing agent roster. Parse win is a follow-up `wc -l` on the moved files if someone cares; it is not a gate.
@@ -402,14 +402,14 @@ Already on disk and useful: `test_f_fs_compress_and_extract`, `test_f_hook_opt_i
 Missing, one example each:
 
 - **No absence test.** Compress tests pass today because `fs.inc.sh` is kernel. After the move they will fail until the test `.`s `fs.opt-inc.sh` — that fail-then-pass is the fs plan’s claim, and it is not written yet.
-- **No kernel-only process.** `make test-core` → `asc/test/core.sh` → hook, full bootstrap. A “non-db action must not define `f_fs_extract`” needs a nested script whose caller is e.g. `asc/git/…`, not the test file itself.
+- **No kernel-only process.** `make core-test` → `asc/core/test.sh` → hook, full bootstrap. A “non-db action must not define `f_fs_extract`” needs a nested script whose caller is e.g. `asc/git/…`, not the test file itself.
 - **Db wrappers are not sourcable.** No `BASH_SOURCE` guard; you cannot `. dump.sh` to define `f_db_dump` without dumping.
 - **`make db-dump` / restore** need a live driver and a dump file. Mother `test-core` does not replace that. Mysql plan’s “still produces a dump” is instance QA, not a unit test. Restore/exec can be destructive — not a casual `make`.
 - **Mysql exec tar workaround** (`exec.mysql.hook.sh`) is untested relative to `f_fs_extract_in_place` + `tar czf` in `f_db_dump`. Format unification has three sites, tests name two.
 - **Mirror path** has no test. Candidate discovery for `dump.mysql.hook.sh` is specified; loading `$extension/$extension.opt-inc.sh` on `make db-dump` is not.
 - **Hook cache / `-w`.** Parent caveat 13: warmup writes `. opt-inc` lines without defining functions in that shell. Easy to false-pass.
 - **Remaining-core** has no tests of its own (yaml duplicate, `hook -s asc -a bootstrap -t` before moving `global()`).
-- **No CI.** `make test-core` is local. Nothing fails a PR if an agent “reviews” a test claim without running it.
+- **No CI.** `make core-test` is local. Nothing fails a PR if an agent “reviews” a test claim without running it.
 - **This loop** explicitly has **no test agent**. Coordinator (or later implementation) must run or mark **unverified**. Incomplete-and-honest.
 
 ### Other quality (easy to miss)
@@ -418,7 +418,7 @@ Missing, one example each:
 - **Wrap ≠ action.** `call_wrap.make.sh` is another bash; caller opt-inc in the wrap does not see `db/dump.sh`’s opt-inc. In-process tests ≠ `make`.
 - **Stale `@see`.** Wrappers still point at `db.inc.sh` and `asc/extensions/mysql` (contrib lives under `scripts/asc/contrib/`). Comment drift will teach the wrong path after the move.
 - **Overrides.** Single-segment `asc` → `scripts/asc/override`. A lazy file that only exists under contrib is not found from a core hook path (parent caveat 4).
-- **Other trees.** Parent caveat 9: CWT twins / `u_*` in other repos. This workspace is mother ASC only; a move can break a project instance without failing `make test-core` here.
+- **Other trees.** Parent caveat 9: CWT twins / `u_*` in other repos. This workspace is mother ASC only; a move can break a project instance without failing `make core-test` here.
 - **Process eating the goal.** Memory-upgrade + six agents can become the work. Success is four clearer plans (and maybe one rule line), then **stop**. Parse-line counts and README matrices are not success.
 
 ---

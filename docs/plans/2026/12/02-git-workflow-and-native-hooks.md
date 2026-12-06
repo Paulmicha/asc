@@ -28,7 +28,7 @@ renames native listeners to `*.git-hook.sh` so they cannot collide with workflow
 - Decide operation meanings, subjects, phases, variants, failure, and worktree/index mutation rules for the stubbed names worth keeping.
 - Record the native `pre-commit` mapping, arguments, context, working directory, and failure behavior.
 - Restore README TOC refresh on the native `pre-commit` path.
-- Fix `asc/test/core/git_readme_toc.test.sh` sources and fixtures to match the chosen wiring.
+- Fix `asc/core/tests/git_readme_toc.test.sh` sources and fixtures to match the chosen wiring.
 - Distinguish ASC workflow ops from [09/22-gitflow.md](../09/22-gitflow.md) (branch topology between mother/buffer/machines).
 - Document and wire the `*.git-hook.sh` / `-c 'git-hook.sh'` native-listener contract.
 
@@ -54,7 +54,7 @@ renames native listeners to `*.git-hook.sh` so they cannot collide with workflow
 | Native dispatch (pre-Wave 1) | Called action **`pre-commit`** with default `*.hook.sh` suffix |
 | Empty stubs | `asc/git/{branch,commit,fork,push,review,sync}.hook.sh`; `asc/instance/{branch,commit,fork,push,review}.sh` |
 | `asc/instance/sync.sh` | Bootstrap + TODOs (not empty); name collides with other “sync” meanings |
-| Tests | `asc/test/core/git_readme_toc.test.sh` still sourced the old path before Wave 1 |
+| Tests | `asc/core/tests/git_readme_toc.test.sh` still sourced the old path before Wave 1 |
 
 **Prefix naming:** `-p pre -a commit` resolves to `pre_commit.hook.sh`, not `pre-commit.hook.sh`.
 
@@ -69,7 +69,7 @@ is not a new discovery subsystem.
 | Wave | Paths |
 |---|---|
 | Contracts | This plan. |
-| TOC restore + git-hook rename | `asc/git/pre-commit.git-hook.sh`, `asc/git/write_hooks.sh`, `asc/git/pre_commit.hook.sh` stub, retired `pre-commit-hook.hook.sh` / `pre-commit.hook.sh` native names, and `asc/test/core/git_readme_toc.test.sh`. |
+| TOC restore + git-hook rename | `asc/git/pre-commit.git-hook.sh`, `asc/git/write_hooks.sh`, `asc/git/pre_commit.hook.sh` stub, retired `pre-commit-hook.hook.sh` / `pre-commit.hook.sh` native names, and `asc/core/tests/git_readme_toc.test.sh`. |
 | First workflow operation | `asc/instance/commit.sh`, `asc/git/commit.hook.sh`, optional `pre_commit.hook.sh` body, and a core test for the workflow contract. |
 
 ## Suggested execution waves
@@ -172,7 +172,7 @@ resolves through `pre_commit.hook.sh`.
   Update the file header to describe native `pre-commit`.
 - [x] Check the callers and retire the temporary `pre-commit-hook.hook.sh` name
   in the same change.
-- [x] Repair the helper fixtures in `asc/test/core/git_readme_toc.test.sh`. Add
+- [x] Repair the helper fixtures in `asc/core/tests/git_readme_toc.test.sh`. Add
   a real Git commit in an isolated ASC checkout using the generated wrapper and
   real hook lookup. Assert that Git commits the refreshed README and the
   configured action and context reach the listener.
@@ -191,7 +191,7 @@ resolves through `pre_commit.hook.sh`.
   `asc/git/pre-commit-hook.hook.sh`. Retired native `pre-commit.hook.sh`.
   Added header-only `asc/git/pre_commit.hook.sh` for the workflow pre phase.
 - `f_git_write_hooks` generates wrappers with `-c 'git-hook.sh'`.
-- `bash asc/test/core/git_readme_toc.test.sh` — 14 tests, OK (after
+- `bash asc/core/tests/git_readme_toc.test.sh` — 14 tests, OK (after
   `.git-hook.sh` rename). Covers staged and clean-tracked refresh; skips for
   missing `<nav>`, untracked README, unstaged edits, **partially staged**
   README, and unrelated unstaged files; helper **staging failure** returns 1
@@ -213,7 +213,7 @@ resolves through `pre_commit.hook.sh`.
 - Mother checkout: old `.git/hooks/pre-commit` (no `-c`) regenerated to include
   `-c 'git-hook.sh'`; seeded stale `s-git.a-pre-commit.v-mother-stale.sh` removed;
   dry-run lookup resolves `asc/git/pre-commit.git-hook.sh`.
-- `bash asc/test/core/git_readme_toc.test.sh` — 16 tests, OK (upgrade +
+- `bash asc/core/tests/git_readme_toc.test.sh` — 16 tests, OK (upgrade +
   `post-merge` coverage added). Mother tree has no remaining native-event
   `*.hook.sh` listeners to rename (`pre-commit.hook.sh` already retired).
 - Commit pivot contract + stub headers updated for `GIT_MSG` / local push

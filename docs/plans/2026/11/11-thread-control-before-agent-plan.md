@@ -260,14 +260,14 @@ Unit supervision additionally needs a separate occupy/unit handoff feasibility n
 | `asc/thread/stop.sh` | Two stop forms; unfinished-stop retry against the same `run_id` |
 | `asc/thread/list.sh`, `asc/thread/status.sh` | Print `run_id`; report dead supervisor without removing the claim; unfinished stop is not "cleared" |
 | `asc/thread/monitor.hook.sh` | Existing host-index consumer; must not clear claims or authorize reuse by rewrite |
-| `asc/test/core/thread_control.test.sh` | New core tests under an isolated docroot |
-| `asc/test/core/wrap.test.sh` | Existing smokes keep passing; must not mutate live thread/log state when the full core batch is required |
+| `asc/core/tests/thread_control.test.sh` | New core tests under an isolated docroot |
+| `asc/core/tests/wrap.test.sh` | Existing smokes keep passing; must not mutate live thread/log state when the full core batch is required |
 | `docs/plans/2026/11/11-thread-control-probe.md` | Created by Task 3 when the probe runs |
 | `docs/plans/2026/11/11-thread-control-unit-occupy-handoff.md` | Optional; required before `systemd-user` supervision |
 
 ## Task 1: Normal completion removes the claim
 
-**Files:** `asc/thread/thread.inc.sh`, `asc/thread/wrap.sh`, `asc/thread/probe_sleep.sh`, `asc/thread/list.sh`, `asc/thread/status.sh`, `asc/test/core/thread_control.test.sh`
+**Files:** `asc/thread/thread.inc.sh`, `asc/thread/wrap.sh`, `asc/thread/probe_sleep.sh`, `asc/thread/list.sh`, `asc/thread/status.sh`, `asc/core/tests/thread_control.test.sh`
 
 **Produces:** a fixture entry whose successful wrap creates then **removes** the singleton claim; status can report a dead supervisor without clearing a kept claim. No stop action yet.
 
@@ -275,10 +275,10 @@ Unit supervision additionally needs a separate occupy/unit handoff feasibility n
 
 - Use only fixture entries (`thread-probe-sleep`, `zzthreadctlfixt`). Never delete live project entry claims.
 - Run hold-sensitive and claim-mutating tests under an **isolated temporary project docroot**. Do not create, delete, or rewrite the live checkout's `data/thread/hold`.
-- Before any required full `make test-core` batch: run that batch under the same isolation class, **or** first make `wrap.test.sh` (and any other core test that mutates real `data/thread/` / `data/log/` for shared entries) fixture-safe. Otherwise stop and revise — do not run the batch against the live tree.
+- Before any required full `make core-test` batch: run that batch under the same isolation class, **or** first make `wrap.test.sh` (and any other core test that mutates real `data/thread/` / `data/log/` for shared entries) fixture-safe. Otherwise stop and revise — do not run the batch against the live tree.
 
 - [ ] **Step 1:** Add and register `asc/thread/probe_sleep.sh` (`thread-probe-sleep`). `make make-generate`. Confirm the entry is recognized.
-- [ ] **Step 2:** Failing tests in `asc/test/core/thread_control.test.sh` under the isolated docroot:
+- [ ] **Step 2:** Failing tests in `asc/core/tests/thread_control.test.sh` under the isolated docroot:
   1. Wrap `thread-probe-sleep` 1 with `ASC_THREAD_PROBE=1`. While running (or immediately after publish), the singleton claim exists with matching `run_id` / `pid_start`. After successful completion, the claim file is **gone**.
   2. Fixture claim with dead/mismatched supervisor identity: `thread-status` reports stale/orphaned and does **not** remove the file. A following direct wrap exits 4.
 - [ ] **Step 3:** Run the failing tests under isolation. Confirm failures are missing remove-on-success / report-without-clear behavior, not invalid entry.
@@ -287,7 +287,7 @@ Unit supervision additionally needs a separate occupy/unit handoff feasibility n
 
 ## Task 2: Hold, admission, clear, and start handshake
 
-**Files:** `asc/thread/hold.sh`, `asc/thread/clear.sh`, `asc/thread/probe_sleep.sh`, `asc/thread/thread.inc.sh`, `asc/thread/wrap.sh`, `asc/thread/status.sh`, `asc/thread/monitor.hook.sh`, `asc/test/core/thread_control.test.sh`
+**Files:** `asc/thread/hold.sh`, `asc/thread/clear.sh`, `asc/thread/probe_sleep.sh`, `asc/thread/thread.inc.sh`, `asc/thread/wrap.sh`, `asc/thread/status.sh`, `asc/thread/monitor.hook.sh`, `asc/core/tests/thread_control.test.sh`
 
 **Produces:** hold visible to direct wrap; atomic singleton create; blocked claims until `thread-clear`; publish-before-begin. No unit supervision.
 
@@ -326,7 +326,7 @@ Unit supervision additionally needs a separate occupy/unit handoff feasibility n
 
 **Depends on:** Task 1, Task 2, and the Task 3 stop-scope note. Unit supervision also depends on Task 3 step 7.
 
-**Files:** `asc/thread/stop.sh`, `asc/thread/clear.sh`, `asc/thread/thread.inc.sh`, `asc/thread/wrap.sh`, `asc/test/core/thread_control.test.sh`
+**Files:** `asc/thread/stop.sh`, `asc/thread/clear.sh`, `asc/thread/thread.inc.sh`, `asc/thread/wrap.sh`, `asc/core/tests/thread_control.test.sh`
 
 **Produces:** both stop forms; unfinished-stop retry against the same `run_id`; uncertain stop leaves the claim until clear; executable supervisor remains `subshell` unless handoff passed.
 

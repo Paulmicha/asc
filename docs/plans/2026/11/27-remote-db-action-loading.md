@@ -162,4 +162,4 @@ and `remote-exec` wiring are the only blockers under test.
 
 All three actions load their dependencies and forward the selected DB to the relevant dump and restore operations. Explicit remote source paths are downloaded by basename into the selected remote/DB directory; explicit local uploads use the selected remote DB directory. Isolated action fixtures cover both DBs and injected failures; no real SSH or database operation was run.
 
-The integrated `make test-core` passed in an initialized disposable checkout with the remote extension enabled. This was local fixture acceptance; no live remote, database, or host crontab operation was performed.
+The integrated `make core-test` passed in an initialized disposable checkout with the remote extension enabled. This was local fixture acceptance; no live remote, database, or host crontab operation was performed.

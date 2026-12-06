@@ -42,7 +42,7 @@ That follows the [README hierarchy](/home/paul/Documents/asc/README.md) and keep
 
 ### 1. Establish the scope once
 
-Have each public test action set its own scope before it runs its batches or dispatches its hooks. For example, `asc/test/core.sh` establishes `test/core`, which is then available to its `test core` hook implementations.
+Have each public test action set its own scope before it runs its batches or dispatches its hooks. For example, `asc/core/test.sh` establishes `test/core`, which is then available to its `test core` hook implementations.
 
 That distinction matters: `test-core` invokes multiple hook implementations, each with a different batch directory. The entry point is `test/core`; the batch directory identifies the contributing batch beneath it. The scope should therefore **not** be inferred from each batch directory.
 

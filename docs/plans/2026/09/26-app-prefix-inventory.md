@@ -79,7 +79,7 @@ A context matches `^[A-Za-z_][A-Za-z0-9_]*$`, so the `_DOCROOT` name is a valid 
 
 A bare name and `asc:` for the same hook name are one file. Either order (`pre-commit asc:pre-commit` or the reverse) sets `git_hook_context=asc`. Before comparing directories, the writer resolves each one with `realpath` (relative segments, `..`, and symlinks). `APP_DOCROOT=site` and `SITE_DOCROOT` set to the absolute path of that same directory are one directory. Two contexts that resolve to one directory, including a subject whose `_DOCROOT` resolves to `$PROJECT_DOCROOT`, `exit 1` before any write. Different contexts that resolve to different directories are different files.
 
-Argument 2 of `f_git_write_hooks` stays the explicit hooks directory for bare names. `f_git_write_hooks 'pre-commit' "$dir"` in `asc/test/core/git_readme_toc.test.sh` keeps that meaning, and `git_hook_context` in that file is empty. A non-empty argument 2 together with any `context:name` token `exit 2`s before a write. Init calls the function with the list only.
+Argument 2 of `f_git_write_hooks` stays the explicit hooks directory for bare names. `f_git_write_hooks 'pre-commit' "$dir"` in `asc/core/tests/git_readme_toc.test.sh` keeps that meaning, and `git_hook_context` in that file is empty. A non-empty argument 2 together with any `context:name` token `exit 2`s before a write. Init calls the function with the list only.
 
 The writer drops `APP_DOCROOT` as a destination. A hook name is written only when creating the file and the following `chmod` both return 0. The current writer reports completion without checking either. Cleanup for that name runs only after both succeed. It then deletes `$APP_DOCROOT/.git/hooks/<name>` when that path is set and its resolved path is not a destination just written for that name. Comparison uses the resolved paths, so a relative `APP_DOCROOT` that is the directory just written is kept. A failed create or `chmod` leaves the legacy file in place and `exit 1`s. The marker `automatically generated during "instance init"` shows that ASC wrote the file. It does not show that the file is still unmodified. This pass deletes a marked file at a non-destination even when someone has edited the body. An instance that wants to keep that edited file removes the marker sentence before reinit. A file without the marker stays. An old generated hook whose directory is no longer `APP_DOCROOT` is not found by this pass. The instance removes that file itself before reinit.
 
@@ -106,13 +106,13 @@ Recommendation: make the hook call and delete the clone block. Do not leave a co
 3. In `f_git_write_hooks`, parse each token as a bare hook name or `context:name`. Drop the `APP_DOCROOT` write destination. Argument 2 applies only to bare names. A context token with argument 2 set `exit 2`s. Resolve each hooks directory with `realpath` before collision checks and before cleanup. Write bare names and `asc:` into `$PROJECT_DOCROOT/.git/hooks` unless argument 2 set a directory for the bare names. Write any other context into `$SUBJECT_DOCROOT/.git/hooks`. Reject a context that is not `^[A-Za-z_][A-Za-z0-9_]*$`, and reject two contexts that resolve to one directory. Set `git_hook_context` in the generated script. Keep `cd "$PROJECT_DOCROOT"` and `hook -s 'git'`. `exit 1` when a listed context has no hooks directory. A name is eligible for cleanup only after its file was created and `chmod` returned 0. Then delete a marked hook at `$APP_DOCROOT/.git/hooks/<name>` whose resolved path is not one of those destinations. A marked file that was edited in place is still deleted. Removing the marker sentence keeps it.
 4. In `asc/git/pre-commit.hook.sh`, when `git_hook_args_nb` is set and `git_hook_context` is neither empty nor `asc`, `return 0` before updating the instance README.
 5. Rewrite the two comments in `scripts/asc/contrib/asc/drupalwt/new/project.sh` that still say instance init clones when `APP_GIT_INIT_CLONE` is `yes`. Leave that script's directory handling as it is.
-6. Add `asc/test/core/clone_hook.test.sh`. `make test-core` already runs `asc/test/core/*.test.sh`. Run the behavior in a subshell, with fixtures (temporary active dirs and `clone.hook.sh` files, hook cache cleared). Assert:
+6. Add `asc/core/tests/clone_hook.test.sh`. `make core-test` already runs `asc/core/tests/*.test.sh`. Run the behavior in a subshell, with fixtures (temporary active dirs and `clone.hook.sh` files, hook cache cleared). Assert:
    - with no `clone.hook.sh`, the call sources nothing
    - two app subjects each run their own `hook_ms` winner
    - the dry-run path does not source an ordinary `clone.hook.sh`
    - a fixture that `return 7`s makes `hook_ms` status `7`, and `|| return` stops before the next subject
    - a second call leaves an existing `.git` directory in place
-7. Extend `asc/test/core/git_readme_toc.test.sh`. Keep `f_git_write_hooks 'pre-commit' "$dir"` writing that directory with `git_hook_context` empty. Assert, in a subshell, with two git repositories:
+7. Extend `asc/core/tests/git_readme_toc.test.sh`. Keep `f_git_write_hooks 'pre-commit' "$dir"` writing that directory with `git_hook_context` empty. Assert, in a subshell, with two git repositories:
    - `my-site:pre-commit` exits 2 and writes nothing
    - `pre-commit` plus a non-empty argument 2 with `site:pre-commit` in the same list exits 2 and writes nothing
    - `site:pre-commit` and `app:pre-commit` whose directories are the same after `realpath`, including a relative path and a symlink to it, exit 1 and write nothing
@@ -122,7 +122,7 @@ Recommendation: make the hook call and delete the clone block. Do not leave a co
    - a destination that cannot be written leaves the marked legacy file in place
    - a marked legacy file that is not a resolved destination is removed, including one whose body was edited
    - a legacy file without the marker sentence stays
-8. Run `make test-core`. The new tests pass. Unrun stays unverified.
+8. Run `make core-test`. The new tests pass. Unrun stays unverified.
 
 No new global, no new include. The cold-order note is the README proposal beside the warming list. Implementation leaves the human lines as they are.
 
@@ -135,7 +135,7 @@ and completes all writes before cleaning up any legacy hooks.
 - Clone behavior: 4 tests passed.
 - README and Git hook writing: 9 tests passed, including validation, path aliases,
   context isolation, legacy cleanup and failed writes/chmod.
-- `make test-core` was run. It passes these suites and the globals suite, then
+- `make core-test` was run. It passes these suites and the globals suite, then
   stops at the existing `next_steps.test.sh` assumption that `INSTANCE_TYPE` is
   `core`; this instance's generated globals set it to `dev` (6 assertions fail).
 - The full run exposed a globals fixture that overwrote/deleted the real core

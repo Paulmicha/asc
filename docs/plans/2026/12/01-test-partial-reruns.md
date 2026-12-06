@@ -67,7 +67,7 @@ The reader checks suite state **before** published leaves, summaries, or frozen:
 
 ### Required regression cases — evidence
 
-Extend/retain coverage relative to `asc/test/core/test_results.test.sh`:
+Extend/retain coverage relative to `asc/core/tests/test_results.test.sh`:
 
 | # | Case | Evidence at `b0c0c622` | Acceptance |
 | --- | --- | --- | --- |

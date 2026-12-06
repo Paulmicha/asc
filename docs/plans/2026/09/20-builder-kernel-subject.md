@@ -42,7 +42,7 @@ Today the extension’s **subjects** (`prototype`, `template`, `code`, `test`) b
 | `…/builder/template/$action.sh` | `asc/builder/template/$action.sh` | `$object` = `template`. Pivot `builder-template-hydrate`. |
 | `…/builder/template/core/` | `asc/builder/template/core/` | Scaffold payload. Deeper than `$subject/$object/$action` → not discovered. |
 | `…/builder/code/` | `asc/builder/code/` | **Data**, not objects. Do not ship `code-var-is` / `code-function-is`. `.asc_objects_ignore` only if an immediate valid `*.sh` appears. |
-| `…/builder/test/core.hook.sh` + `test/core/template.test.sh` | `asc/test/core/builder_template.test.sh` | Object dirs cannot hold hooks. [`asc/test/core.hook.sh`](../../../../asc/test/core.hook.sh) already batches `asc/test/core`. Delete the extra `hook -s test -a core` implementation. |
+| `…/builder/test/core.hook.sh` + `test/core/template.test.sh` | `asc/core/tests/builder_template.test.sh` | Object dirs cannot hold hooks. [`asc/core/tests.hook.sh`](../../../../asc/core/tests.hook.sh) already batches `asc/core/tests`. Delete the extra `hook -s test -a core` implementation. |
 
 **Rejected:** `asc/prototype`, `asc/template`, `asc/code` as peer kernel subjects. `test/` already exists at [`asc/test/`](../../../../asc/test). `template` / `code` as peers of `host` do not say *ASC self-build*. Client stacks would inherit un-namespaced pivots they cannot turn off with `.asc_extensions_ignore`.
 
@@ -169,9 +169,9 @@ Stamp watches `asc/` and `asc/extensions/` mtimes. A `git mv` rewrites primitive
 
 Unrun stays unverified. After `git mv`:
 
-- `make reinit` then `make test-core`.
+- `make reinit` then `make core-test`.
 - `make make-list-entry-points` (or `make list-actions`) prints `builder-prototype-build` and `builder-template-hydrate`. Does **not** print `code-var-is` / `code-function-is`. Does **not** discover `template/core/[subject]/…`.
-- `make test-core` still runs the relocated `builder_template.test.sh` via [`asc/test/core.hook.sh`](../../../../asc/test/core.hook.sh) only. No second `*/test/core.hook.sh` under `asc/builder/`.
+- `make core-test` still runs the relocated `builder_template.test.sh` via [`asc/core/tests.hook.sh`](../../../../asc/core/tests.hook.sh) only. No second `*/test/core.hook.sh` under `asc/builder/`.
 - `data/asc/active.sh` / `ASC_INC` does **not** gain `builder.inc.sh`.
 - `asc/builder/template.able.yml` and `asc/builder/literal.able.yml` exist (stubs from the sketches). `asc/builder/template/template.able.yml` does **not**. No `asc/builder/literal/` object dir.
 - Existing kernel subjects (`host`, `instance`, `test`, …) unchanged.
@@ -181,12 +181,12 @@ Unrun stays unverified. After `git mv`:
 ## Open tasks
 
 - [ ] Later: `git mv` `asc/extensions/builder` → `asc/builder`; keep `prototype/` and `template/` as `$object` dirs; leave `template/core/` in place.
-- [ ] Move `asc/builder/test/core/template.test.sh` → `asc/test/core/builder_template.test.sh`. Delete `asc/builder/test/core.hook.sh` (and the emptied `asc/builder/test/` tree). Same PR as the `git mv`.
+- [ ] Move `asc/builder/test/core/template.test.sh` → `asc/core/tests/builder_template.test.sh`. Delete `asc/builder/test/core.hook.sh` (and the emptied `asc/builder/test/` tree). Same PR as the `git mv`.
 - [ ] `asc/builder/code/` as data; `.asc_objects_ignore` only if immediate valid `*.sh` appears.
 - [ ] Grep for `prototype-build` / `template-hydrate` / `builder-` callers before adding `ASC_SYNONYMS`. Skip if none.
 - [ ] Add `asc/builder/template.able.yml` and `asc/builder/literal.able.yml` from the sketches above (stubs). Do **not** put `*.able.yml` under the `template/` object dir. Do **not** invent `literal/`. Do **not** wire a YAML loader. Do **not** fill hydrate/build `TODO` in the same PR.
 - [x] Detail plan for `instance/generate.sh` (2026-09-22). No code.
-- [ ] `make reinit` then `make test-core`.
+- [ ] `make reinit` then `make core-test`.
 
 ---
 
@@ -206,6 +206,6 @@ Unrun stays unverified. After `git mv`:
 
 **Not this script:** kernel `git mv`, filling `template/hydrate.sh` TODOs, entity “builder code entity”, writing `*.able.yml` loaders, host-scan / instance discover.
 
-**Tests (when filled):** fixture dest under `mktemp`; generate writes expected `$subject/$action.sh` from a trimmed template subset; second run on non-empty dest fails; `make test-core` still green. Unrun stays unverified.
+**Tests (when filled):** fixture dest under `mktemp`; generate writes expected `$subject/$action.sh` from a trimmed template subset; second run on non-empty dest fails; `make core-test` still green. Unrun stays unverified.
 
 **Order:** fill generate **after** the `git mv` and stub able files, and **after** hydrate can substitute at least filename tokens. Empty file stays until then.

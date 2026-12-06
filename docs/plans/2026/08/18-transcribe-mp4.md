@@ -351,7 +351,7 @@ Run: `asc/extensions/transcription/transcribe/asc/transcribe.test.sh`
 
 ### Extra (needed for option A to actually dispatch)
 
-`hook_ms` declared `local most_specific_match`, which hid the dry-run result from callers — including `transcribe.hook.sh` looking up `transcribe.py`. Removed that `local` so dry-run writes the caller-scope variable documented on `hook_ms`. Core `asc/test/core/hook.test.sh`: 6/6 OK.
+`hook_ms` declared `local most_specific_match`, which hid the dry-run result from callers — including `transcribe.hook.sh` looking up `transcribe.py`. Removed that `local` so dry-run writes the caller-scope variable documented on `hook_ms`. Core `asc/core/tests/hook.test.sh`: 6/6 OK.
 
 This instance had `transcription` in `.asc_extensions_ignore`, so hook lookup never saw the extension. Removed that line and regenerated `data/asc/cache/asc.sh` (`TRANSCRIPTION_SUBJECTS='convert instance transcribe '`). After changing ignore lists, run `make cc` (or delete `data/asc/cache`) so primitives refresh.
 
@@ -361,7 +361,7 @@ This instance had `transcription` in `.asc_extensions_ignore`, so hook lookup ne
 bash asc/extensions/transcription/transcribe/asc/transcribe.test.sh
 # Ran 9 tests. OK
 
-bash asc/test/core/hook.test.sh
+bash asc/core/tests/hook.test.sh
 # Ran 6 tests. OK
 
 bash asc/extensions/transcription/convert/to_wav.sh /tmp/…/clip.mp4

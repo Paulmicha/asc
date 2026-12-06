@@ -23,7 +23,7 @@ Mother `main` was already up to date with `origin/main` when this note was writt
 
 **Architecture:** One entry point, `asc/host/asc_core_sync.sh`. No new include. The invoking process bootstraps only its own docroot. Other trees are filesystem paths. The mother is `$ASC_MOTHER_DOCROOT` or else `$HOME/Documents/asc`. With no instance path, the script runs `$ASC_MOTHER_DOCROOT/asc/host/instance/discover.sh` and reads one docroot per line. The file is a stub (bootstrap and `# TODO`). A stub that prints nothing is not the catalog. A missing executable is a hard error, not an inlined `find`.
 
-**Tech Stack:** Bash 4+, GNU `diff`, `realpath`, `cp -a`, shunit2 via `asc/test/core/host_asc_core_sync.test.sh`.
+**Tech Stack:** Bash 4+, GNU `diff`, `realpath`, `cp -a`, shunit2 via `asc/core/tests/host_asc_core_sync.test.sh`.
 
 ## Global Constraints
 
@@ -88,7 +88,7 @@ Discovered paths that resolve to the mother are skipped. An explicit argument th
 | File | Responsibility |
 |------|----------------|
 | `asc/host/asc_core_sync.sh` | Parse args, resolve mother and targets, report, optional mirror. |
-| `asc/test/core/host_asc_core_sync.test.sh` | Temp docroots only. |
+| `asc/core/tests/host_asc_core_sync.test.sh` | Temp docroots only. |
 | `gates.core.yml` | This note’s approval row. Already added with `go: "no"`. |
 
 No `host.opt-inc.sh`. Logic stays in the entry point (one caller).
@@ -111,7 +111,7 @@ No `host.opt-inc.sh`. Logic stays in the entry point (one caller).
 ### Task 1: Report one instance
 
 **Files:**
-- Create: `asc/test/core/host_asc_core_sync.test.sh`
+- Create: `asc/core/tests/host_asc_core_sync.test.sh`
 - Modify: `asc/host/asc_core_sync.sh`
 
 **Interfaces:**
@@ -120,7 +120,7 @@ No `host.opt-inc.sh`. Logic stays in the entry point (one caller).
 
 - [ ] **Step 1: Write the failing test**
 
-Create `asc/test/core/host_asc_core_sync.test.sh` with mode `0755`:
+Create `asc/core/tests/host_asc_core_sync.test.sh` with mode `0755`:
 
 ```bash
 #!/usr/bin/env bash
@@ -131,7 +131,7 @@ Create `asc/test/core/host_asc_core_sync.test.sh` with mode `0755`:
 # @requires asc/vendor/shunit2
 #
 # @example
-#   asc/test/core/host_asc_core_sync.test.sh
+#   asc/core/tests/host_asc_core_sync.test.sh
 #
 
 . asc/bootstrap.sh
@@ -275,7 +275,7 @@ test_default_mother_is_home_documents_asc() {
 Run from the mother docroot:
 
 ```bash
-asc/test/core/host_asc_core_sync.test.sh
+asc/core/tests/host_asc_core_sync.test.sh
 ```
 
 Expected: FAIL. The current script prints no `Differ:` line (it bootstraps and stops at the TODO).
@@ -483,7 +483,7 @@ fi
 Run:
 
 ```bash
-asc/test/core/host_asc_core_sync.test.sh
+asc/core/tests/host_asc_core_sync.test.sh
 ```
 
 Expected: PASS (5 tests).
@@ -493,7 +493,7 @@ Expected: PASS (5 tests).
 From `$HOME`:
 
 ```bash
-scripts/asc/extend/asc/git.sh add asc/host/asc_core_sync.sh asc/test/core/host_asc_core_sync.test.sh
+scripts/asc/extend/asc/git.sh add asc/host/asc_core_sync.sh asc/core/tests/host_asc_core_sync.test.sh
 scripts/asc/extend/asc/git.sh commit -m "$(cat <<'EOF'
 Report asc core drift against the local mother.
 
@@ -504,7 +504,7 @@ EOF
 ### Task 2: Forward mirror (`apply`)
 
 **Files:**
-- Modify: `asc/test/core/host_asc_core_sync.test.sh` (append tests before the shunit2 source line)
+- Modify: `asc/core/tests/host_asc_core_sync.test.sh` (append tests before the shunit2 source line)
 - Modify: `asc/host/asc_core_sync.sh`
 
 **Interfaces:**
@@ -582,7 +582,7 @@ test_apply_refuses_path_under_mother() {
 Run:
 
 ```bash
-asc/test/core/host_asc_core_sync.test.sh
+asc/core/tests/host_asc_core_sync.test.sh
 ```
 
 Expected: FAIL in `test_apply_mirrors_managed_dirs_and_leaves_extend`. The word `apply` is still parsed as a second path (`too many paths`) or as the only path (`not a directory`).
@@ -679,7 +679,7 @@ The main function’s target section becomes:
 Run:
 
 ```bash
-asc/test/core/host_asc_core_sync.test.sh
+asc/core/tests/host_asc_core_sync.test.sh
 ```
 
 Expected: PASS (8 tests).
@@ -689,7 +689,7 @@ Expected: PASS (8 tests).
 From `$HOME`:
 
 ```bash
-scripts/asc/extend/asc/git.sh add asc/host/asc_core_sync.sh asc/test/core/host_asc_core_sync.test.sh
+scripts/asc/extend/asc/git.sh add asc/host/asc_core_sync.sh asc/core/tests/host_asc_core_sync.test.sh
 scripts/asc/extend/asc/git.sh commit -m "$(cat <<'EOF'
 Mirror mother core directories onto one instance when apply is set.
 
@@ -700,7 +700,7 @@ EOF
 ### Task 3: No-arg list from discover
 
 **Files:**
-- Modify: `asc/test/core/host_asc_core_sync.test.sh`
+- Modify: `asc/core/tests/host_asc_core_sync.test.sh`
 - Modify: `asc/host/asc_core_sync.sh`
 
 **Interfaces:**
@@ -788,7 +788,7 @@ EOF
 Run:
 
 ```bash
-asc/test/core/host_asc_core_sync.test.sh
+asc/core/tests/host_asc_core_sync.test.sh
 ```
 
 Expected: FAIL in `test_missing_discover_exits_1` or `test_discover_skips_mother_and_reports_two`. No-arg still exits 1 with the Task 1 sentence, or does not print `2 instance(s)`.
@@ -891,7 +891,7 @@ Explicit paths still go through `f_host_asc_core_sync_targets`, which does not s
 Run:
 
 ```bash
-asc/test/core/host_asc_core_sync.test.sh
+asc/core/tests/host_asc_core_sync.test.sh
 ```
 
 Expected: PASS (11 tests).
@@ -901,7 +901,7 @@ Expected: PASS (11 tests).
 From `$HOME`:
 
 ```bash
-scripts/asc/extend/asc/git.sh add asc/host/asc_core_sync.sh asc/test/core/host_asc_core_sync.test.sh
+scripts/asc/extend/asc/git.sh add asc/host/asc_core_sync.sh asc/core/tests/host_asc_core_sync.test.sh
 scripts/asc/extend/asc/git.sh commit -m "$(cat <<'EOF'
 Read host instance paths for core sync from discover.
 
@@ -913,4 +913,4 @@ EOF
 
 - [ ] Approve the gates row when this report-and-forward-mirror contract is the one to build.
 - [ ] Keep instance-to-mother copies out of this script until a later row names a single-file, guard-checked writer.
-- [ ] After `asc/host/instance/discover.sh` exists, re-run `asc/test/core/host_asc_core_sync.test.sh` against the fixture discover, then `make host-asc-core-sync` on a real host only as a report.
+- [ ] After `asc/host/instance/discover.sh` exists, re-run `asc/core/tests/host_asc_core_sync.test.sh` against the fixture discover, then `make host-asc-core-sync` on a real host only as a report.

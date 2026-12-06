@@ -14,7 +14,7 @@
 
 **Architecture:** Type files (`*.entity.yml`) are definitions. Contract files (`*.able.yml`) are capabilities a type may `include`. When a **type** includes the **sidecar.able contract**, its concrete instances are YAML files under `data/entities/<type>/`. Init walks types, then instances, then writes `data/asc/cache/entities/<type>/<id>.sh`. Load only sources the cache (the stub already does this; the cache path in the stub is wrong — see below).
 
-**Tech Stack:** Bash 4+, existing `f_yaml_parse` / bash-yaml, shunit2 (`make test-core`), hook `post` / `init`, eager include `asc/extensions/entity/entity.inc.sh`.
+**Tech Stack:** Bash 4+, existing `f_yaml_parse` / bash-yaml, shunit2 (`make core-test`), hook `post` / `init`, eager include `asc/extensions/entity/entity.inc.sh`.
 
 ## Vocabulary (do not mix)
 
@@ -76,7 +76,7 @@ Then: `f_remote_instance_load` → `f_entity_load remote_instance "$id"`, and th
 |------|------|
 | Modify: `asc/extensions/entity/entity.inc.sh` | Fix load/purge paths; add discover types, discover instances, generate cache; adapt spec getters. |
 | Create: `asc/extensions/entity/instance/post_init.hook.sh` | `hook -p post -a init`: types → instances → cache. |
-| Create: `asc/extensions/entity/test/core.hook.sh` | `make test-core` batch. |
+| Create: `asc/extensions/entity/test/core.hook.sh` | `make core-test` batch. |
 | Create: `asc/extensions/entity/test/core/entity_discover.test.sh` | Types + instances + cache + load. |
 | Modify: `asc/host/host.entity.yml` | Type file: `include: [sidecar.able]` only (contract include, not a rewrite of sidecar.able). Optional `map.hostname: filename` + `hostname` field as in README. |
 | Modify: `asc/extensions/remote/host/remote_host.entity.yml` | Type file: `include: [host.entity]` so it inherits sidecar.able. |
@@ -177,7 +177,7 @@ test_entity_cache_purge_removes_type_dir_files() {
 
 - [x] **Step 3: Run — expect FAIL** on `test_entity_load_sources_data_asc_cache` (stub looks at `asc/cache/entities/`).
 
-Run: `make reinit && make test-core`
+Run: `make reinit && make core-test`
 
 - [x] **Step 4: Fix paths in `entity.inc.sh`**
 
@@ -199,7 +199,7 @@ done
 
 If `p_entity_type` is empty, fail (same pattern as load). If the dir is missing, return 0 (nothing to purge).
 
-- [x] **Step 5: Run — expect PASS** for Task 1 tests. `make test-core`
+- [x] **Step 5: Run — expect PASS** for Task 1 tests. `make core-test`
 
 - [x] **Step 6: Commit** (only if the user asked)
 
@@ -329,9 +329,9 @@ required:
 
 Do **not** copy this shape into `sidecar.able.yml`.
 
-- [x] **Step 5: `make test-core` — expect PASS** for type-discovery tests.
+- [x] **Step 5: `make core-test` — expect PASS** for type-discovery tests.
 
-Isolated entity batch only (Wave-B / cache collision; do not `make test-core` / `make reinit` this slice): `f_test_batch_exec 'asc/extensions/entity/test/core'` — 8/8 OK.
+Isolated entity batch only (Wave-B / cache collision; do not `make core-test` / `make reinit` this slice): `f_test_batch_exec 'asc/extensions/entity/test/core'` — 8/8 OK.
 
 - [ ] **Step 6: Commit** (only if the user asked)
 
@@ -427,7 +427,7 @@ f_entity_instances_discover() {
 
 Types that do not include sidecar.able are skipped here. Their instances may come from other storage later (`f_entity_instanciate` / memory). **remote_instance** rows still live in `remote_instances.yml` this slice — they are **not** required to appear in `data/entities/remote_instance/` yet. Task 5 feeds their cache from the existing compiler.
 
-- [x] **Step 4: `make test-core` — expect PASS.**
+- [x] **Step 4: `make core-test` — expect PASS.**
 
 - [ ] **Step 5: Commit** (only if the user asked)
 
@@ -524,7 +524,7 @@ f_entity_cache_generate_all() {
 }
 ```
 
-- [x] **Step 4: `make test-core` — expect PASS.** Isolated entity batch only (do not `make test-core` / `make reinit` this slice): `f_test_batch_exec 'asc/extensions/entity/test/core'` — 12/12 OK.
+- [x] **Step 4: `make core-test` — expect PASS.** Isolated entity batch only (do not `make core-test` / `make reinit` this slice): `f_test_batch_exec 'asc/extensions/entity/test/core'` — 12/12 OK.
 
 - [ ] **Step 5: Commit** (only if the user asked)
 
@@ -578,7 +578,7 @@ test -f data/asc/cache/entities/host/foobar.home.arpa.sh
 # expected: foobar.home.arpa
 ```
 
-- [x] **Step 3: `make test-core` still PASS.**
+- [x] **Step 3: `make core-test` still PASS.**
 
 - [ ] **Step 4: Commit** (only if the user asked)
 
@@ -632,7 +632,7 @@ Hardcoded remote dump/file keys stay in `f_remote_definition_get_keys` until sch
 
 - [x] **Step 2: Test** `f_entity_spec_get_key host foobar.home.arpa hostname out` → `foobar.home.arpa`. Keys test: `hostname` / `id` appear for type `host`.
 
-- [x] **Step 3: `make test-core` — PASS.** Isolated entity batch only (do not `make test-core` / `make reinit` this slice): `f_test_batch_exec 'asc/extensions/entity/test/core'` — 16/16 OK.
+- [x] **Step 3: `make core-test` — PASS.** Isolated entity batch only (do not `make core-test` / `make reinit` this slice): `f_test_batch_exec 'asc/extensions/entity/test/core'` — 16/16 OK.
 
 - [ ] **Step 4: Commit** (only if the user asked)
 
@@ -703,7 +703,7 @@ f_remote_instance_load() {
 
 Do **not** invent `data/entities/remote_instance/*.yml` this slice. Catalog YAML remains how remote rows are authored.
 
-- [x] **Step 4: `make test-core` — PASS.** Isolated entity batch only (do not `make test-core` / `make reinit` this slice): `f_test_batch_exec 'asc/extensions/entity/test/core'` — 17/17 OK. On a project with `remote` enabled and `remote_instances.yml`, `make reinit` then `f_remote_instance_load <id>` still sets `REMOTE_INSTANCE_HOST` (unrun here: remote stays ignored).
+- [x] **Step 4: `make core-test` — PASS.** Isolated entity batch only (do not `make core-test` / `make reinit` this slice): `f_test_batch_exec 'asc/extensions/entity/test/core'` — 17/17 OK. On a project with `remote` enabled and `remote_instances.yml`, `make reinit` then `f_remote_instance_load <id>` still sets `REMOTE_INSTANCE_HOST` (unrun here: remote stays ignored).
 
 - [ ] **Step 5: Commit** (only if the user asked)
 
@@ -738,7 +738,7 @@ Proposal already in root README (`&lt;proposal-2026-09-20&gt;` Instantiation tab
 
 ```sh
 make reinit
-make test-core
+make core-test
 (. asc/bootstrap.sh && f_entity_load host foobar.home.arpa && printf '%s\n' "$HOST_HOSTNAME")
 ```
 

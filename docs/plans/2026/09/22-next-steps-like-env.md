@@ -30,4 +30,4 @@ hook_ms 'dry-run' -s 'doc' -a 'NEXT_STEPS' -c 'md' \
 
 ## Check
 
-`asc/test/core/next_steps.test.sh` — `test_doc_next_steps_docroot_rung`.
+`asc/core/tests/next_steps.test.sh` — `test_doc_next_steps_docroot_rung`.

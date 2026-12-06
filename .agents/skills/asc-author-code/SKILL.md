@@ -214,7 +214,7 @@ placeholders remain, and run checks appropriate to the change.
 A syntax check of this skill is not evidence the function rule holds. After a
 change to this guidance, replay a small representative shell task in a fresh
 agent session and read the functions it created.
-Support runtime claims with `make test-core`, a file under `asc/test/`, or the
+Support runtime claims with `make core-test`, a file under `asc/test/`, or the
 action under test, actually executed, and report its result. Static inspection
 or syntax checks alone do not prove runtime behavior. Unrun stays unverified.
 

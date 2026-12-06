@@ -221,7 +221,7 @@ As of 2026-09-22, callers use the output-var form (`f_yaml_parse path prefix 'pa
 | `asc/extensions/entity/entity.inc.sh` | **selective** line `eval` (only `einc_include*=`) |
 | `asc/extensions/remote/remote.inc.sh` | write assignment text to a file (later consume) |
 | `scripts/asc/contrib/asc/drupalwt/drupalwt.inc.sh` | full-blob + per-line `eval` (contrib) |
-| `asc/test/core/yml.test.sh` | exercises the current contract |
+| `asc/core/tests/yml.test.sh` | exercises the current contract |
 
 **Definition:** `asc/yml/yml.inc.sh` — delegates to vendor `parse_yaml`, emits shell assign / `+=` statements. Optional 3rd arg writes that text via `printf -v` (no caller capture subshell). Vendor pipeline still forks internally.
 
@@ -371,7 +371,7 @@ Not `f_*` captures, but common in ASC — usually **not** `printf -v` candidates
 ### Wave 4 implementation notes (2026-09-22)
 
 - `f_software_apt_status` / `pipx` / `tarball` / `appimage` / `ensure` / `unit` write via `printf -v`.
-- Tests: `test_f_software_status_output_vars` in `asc/test/core/utilities.test.sh`.
+- Tests: `test_f_software_status_output_vars` in `asc/core/tests/utilities.test.sh`.
 
 ### Waves 5–8 implementation notes (2026-09-22)
 

@@ -36,9 +36,9 @@ a provisional `asc-test` name. Candidates such as `test-all` under the existing
 extensions; the name should describe the **selected set**. Discovery
 establishes which public actions can be invoked and under what selection rules.
 
-`asc/test/core/` concentrates suites for bootstrap, discover, hooks, Git, YAML,
+`asc/core/tests/` concentrates suites for bootstrap, discover, hooks, Git, YAML,
 remote DB, install, DSL, and other subjects. That makes the broad `test/core`
-category a meeting place for otherwise unrelated work and keeps `make test-core`
+category a meeting place for otherwise unrelated work and keeps `make core-test`
 from being a quick heartbeat.
 
 The idea asks for a lightweight `test-core` heartbeat, with substantial coverage
@@ -66,7 +66,7 @@ not final heartbeat duration. See
 **This plan authorizes no aggregate wiring, heartbeat cutover, registry
 deletion, README rewrite, or commits** unless a later request says so.
 **YAML parser pilot is implemented** (2026-12-03): `asc/yml/test.sh` +
-`asc/yml/test/parser.test.sh`; consumers remain in `asc/test/core/yml.test.sh`.
+`asc/yml/test/parser.test.sh`; consumers remain in `asc/core/tests/yml.test.sh`.
 
 Stage 0 records the direction actually given (lighter defaults, more opt-in,
 builder placeholder untouched; **`yml-test` accepted as pilot direction**;
@@ -94,7 +94,7 @@ traces, builder emptiness, mixed-contract cases, fixture side effects) come from
 note records executed suites. Apparent overlaps (for example compression helpers
 vs `file_system` archive checks) are **candidates**, not proven fully redundant.
 
-Disposable measurement (2026-12-03) timed abort-truncated `make test-core` and
+Disposable measurement (2026-12-03) timed abort-truncated `make core-test` and
 **PROXY** individual suites; see
 [03-tests-near-owned-subjects-measurement.md](03-tests-near-owned-subjects-measurement.md).
 That pass is **not** a final heartbeat duration.
@@ -138,8 +138,8 @@ that failure is **not** treated as blocking for this plan.
 
 | Piece | State |
 |---|---|
-| Core batch | `asc/test/core.sh` sets `ASC_TEST_SCOPE=test/core`, calls `hook -s test -a core`; `asc/test/core.hook.sh` runs `f_test_batch_exec 'asc/test/core'` |
-| Suites on disk | **26** `*.test.sh` under `asc/test/core/` (+ `dsl_probe.fixture.sh`; `clone_hook.test.sh-wip.txt` WIP) |
+| Core batch | `asc/core/test.sh` sets `ASC_TEST_SCOPE=test/core`, calls `hook -s test -a core`; `asc/core/tests.hook.sh` runs `f_test_batch_exec 'asc/core/tests'` |
+| Suites on disk | **26** `*.test.sh` under `asc/core/tests/` (+ `dsl_probe.fixture.sh`; `clone_hook.test.sh-wip.txt` WIP) |
 | Individual pivots | `data/asc/pivots.mk` has **25** `test-core-$stem` targets + aggregate `test-core` |
 | Missing pivot | `tree_write.test.sh` is on disk but **absent** from current pivots (verified) |
 | Registry | `data/asc/cache/test-cases.sh` is **absent** in this checkout (drift vs generator contract) |
@@ -151,7 +151,7 @@ that failure is **not** treated as blocking for this plan.
 
 | Contributor | Hook / batch | Enabled on this mother? | Notes |
 |---|---|---|---|
-| Core | `asc/test/core.hook.sh` → `asc/test/core` | yes | Main batch |
+| Core | `asc/core/tests.hook.sh` → `asc/core/tests` | yes | Main batch |
 | builder | `asc/extensions/builder/test/core.hook.sh` → `…/test/core` | yes (not in `.asc_extensions_ignore`) | `template.test.sh` — TODO with no assertions (**source inspection**) |
 | compose | `…/compose/test/core.hook.sh` | **no** (ignored) | `required_programs.test.sh` |
 | remote | `…/remote/test/core.hook.sh` | **no** (ignored) | `remote_lifecycle.test.sh` |
@@ -177,7 +177,7 @@ that failure is **not** treated as blocking for this plan.
 |---|---|---|
 | Case count / file size | `required_programs` (1), `tree_write` (1), `db_thin_opt_inc` (2), `wrap` (3), `caller_opt_inc` (3), `md_toc` (4), `autoload` (4) | `test_results` (30 / ~1000 LOC), `dsl` (16 / ~1000), `hook` (16 / ~732), `git_readme_toc` (16 / ~678), `cron` (13 / fixture clone), `install`, `remote_db`, `global` |
 | Likely deps | Host programs; thin includes | Disposable ASC clones, Git fixtures, remote/DB stubs, archive self-tests |
-| Disposable timed **PROXY** (not heartbeat) | `test-core-required-programs` ≈ **1.3 s** OK; `test-core-bootstrap` ≈ **6.0 s** OK | Abort-truncated full `make test-core` ≈ **64–65 s** cold/warm before fail-fast at `dsl` |
+| Disposable timed **PROXY** (not heartbeat) | `test-core-required-programs` ≈ **1.3 s** OK; `test-core-bootstrap` ≈ **6.0 s** OK | Abort-truncated full `make core-test` ≈ **64–65 s** cold/warm before fail-fast at `dsl` |
 
 Inventory proxies inform **candidate** membership and budget aims only. Timed
 rows above are **proxies / abort-truncated**, not a proposed smoke-set duration.
@@ -197,14 +197,14 @@ have.”
 |---|---|---|
 | 1 | **Heartbeat membership** | Behavior-defined lean set: (a) required host programs; (b) bootstrap supplies essential context to run ASC; (c) a representative autoload works; (d) a minimal hook is discovered and invoked. Full bootstrap, autoload, and hook suites stay with their owners. Smokes are **slices**, not whole-file retain. Measure the proposed smoke group with archives enabled under normal configuration; use timing to trim or adjust smoke details, not to reopen this behavior definition. |
 | 2 | **Naming** | Prefer `$subject-test` using existing subject/action conventions. Keep `test-core` as the established exception. **`yml-test` implemented** (`asc/yml/test.sh` + sibling batch). Broader aggregate: **settle selected-configuration contract before locking a name**. Do **not** create an `asc` subject solely for `asc-test`. Avoid names that imply ignored extensions are included (e.g. `test-all`); name the **selected set**. Verify each proposed action against actual active-path and pivot discovery before committing to name/location. |
-| 3 | **Cross-cutting ownership** | `test_results` → test harness. **DSL suite + `dsl_probe.fixture.sh` → core DSL** (interpreter/resolver in `asc/core/dsl.manual-inc.sh`), even though the suite also checks the Make carrier. **`db_dumps_alias` → instance initialization** (primarily `f_instance_yaml_alias_db_dumps_paths` and generated-config effect per `asc/test/core/db_dumps_alias.test.sh`); keep the DB-oriented suite **filename** for findability. Confirm both destinations have valid public action discovery during implementation (gate, not a precondition that blocks planning). |
+| 3 | **Cross-cutting ownership** | `test_results` → test harness. **DSL suite + `dsl_probe.fixture.sh` → core DSL** (interpreter/resolver in `asc/core/dsl.manual-inc.sh`), even though the suite also checks the Make carrier. **`db_dumps_alias` → instance initialization** (primarily `f_instance_yaml_alias_db_dumps_paths` and generated-config effect per `asc/core/tests/db_dumps_alias.test.sh`); keep the DB-oriented suite **filename** for findability. Confirm both destinations have valid public action discovery during implementation (gate, not a precondition that blocks planning). |
 | 4 | **Individual targets** | Temporary aliases where practical, with clear deprecation message and replacement target. Check collisions; aliases must not cause duplicate execution or write results under a misleading scope. If reliable aliases need disproportionate machinery, fail with explicit migration guidance instead. |
 | 5 | **Evidence** | Leave old result/frozen trees intact and read-only under old identities. New evidence under new scopes/batches. No automatic copy/remap of old PASS. Explicit migration tool only if a real need appears. |
 | 6 | **Extensions / builder** | As a general direction, `test/core` hooks contain cheap essential checks. Leave the existing builder placeholder and its heartbeat contribution untouched for now, as requested. `asc/extensions/builder/test/core/template.test.sh` is a TODO with no assertions (**source inspection**). Substantial extension tests get their own entry points, including currently disabled contributors. |
 | 7 | **MySQL / PostgreSQL** | Investigate and repair hook/path mismatch as part of assigning those tests an owner. Do **not** wire an unexamined suite into the heartbeat just because an old comment says `test/core`. |
 | 8 | **Broader aggregate** | **Contract before name** — see [Aggregate contract (proposal)](#aggregate-contract-proposal). Explicitly selected set of public test actions; each runs once under its own scope/archive; missing selected action or failure → aggregate fails; ignored extensions stay opt-in; name/mechanism deferred; **no** auto `*/test/` scan; **no** inventing an `asc` subject only for `asc-test`; avoid “all”-implying names. YAML pilot independent of aggregate existence. |
 | 9 | **Budget** | Measure in a **disposable checkout or fixture** only. Measure current baseline and proposed heartbeat first. Aim for **under 30 seconds** on the reference warm disposable checkout; record machine/configuration, archive setting, enabled extensions, and warm/cold. Treat **60 seconds as a signal to reduce the heartbeat**, not an automatic target. Measure cold startup separately so it does not hide costs. The prior 30–60s band in an earlier draft was a **hypothesis with no timings**. |
-| 10 | **Pilot** | **Implemented (2026-12-03):** YAML **parser subset** via `yml-test` (`asc/yml/test.sh` + `asc/yml/test/parser.test.sh`). Consumer-specific checks stay in `asc/test/core/yml.test.sh` / ledger until destinations are ready. Prove action, individual target, failure propagation, and `yml/test` archive scope in a disposable checkout. Exercise aggregate **only after** contract+name chosen. DSL fixture relocation stays out of this experiment. |
+| 10 | **Pilot** | **Implemented (2026-12-03):** YAML **parser subset** via `yml-test` (`asc/yml/test.sh` + `asc/yml/test/parser.test.sh`). Consumer-specific checks stay in `asc/core/tests/yml.test.sh` / ledger until destinations are ready. Prove action, individual target, failure propagation, and `yml/test` archive scope in a disposable checkout. Exercise aggregate **only after** contract+name chosen. DSL fixture relocation stays out of this experiment. |
 | 11 | **Disposition before delete** | Leave the builder placeholder untouched. Elsewhere, treat possible consolidation or repair as candidates for review. Do **not** retire meaningful assertions from a quick inspection alone. Overlaps must preserve any unique behavior in an isolated check before removing a redundant assertion. Do **not** invent `retire` without a stated reason and replacement (or an explicit “no replacement needed” reason such as empty TODO). |
 | 12 | **Public actions for helpers** | When consolidating helper checks (utilities, Git staged-files helpers, test-runner helpers), distribute to suites for **actual owners** without creating a public action for every helper. |
 
@@ -290,15 +290,15 @@ Consumer integration assertions stay on the ledger until dispositioned.
 | Case / group | Disposition | Reason | Replacement / owner decision |
 |---|---|---|---|
 | Parser core: `test_f_yaml_parse_printf_v`, stdout fallback, `test_f_yaml_get_keys`, write roundtrip, no-caller-capture, pipeline failure | **moved** (YAML pilot, 2026-12-03) | YAML parser / writer contract | `asc/yml/test/parser.test.sh` via `make yml-test` / `asc/yml/test.sh`; fixtures under `data/tmp/nftascymlparser` |
-| `test_f_instance_yaml_config_parse` | **pending ownership** | Instance config consumer of YAML | Still in `asc/test/core/yml.test.sh` — explicit instance (or init) ownership later |
-| `test_f_thread_yml_load` | **pending ownership** | Thread YAML consumer | Still in `asc/test/core/yml.test.sh` |
-| `test_f_crontab_load_base_templates` | **pending ownership** | Cron templates via YAML | Still in `asc/test/core/yml.test.sh` |
-| `test_f_software_load_manifests` | **pending ownership** | Software manifests via YAML | Still in `asc/test/core/yml.test.sh` |
-| `test_f_yaml_parse_remote_instances_pattern` | **pending ownership** | Remote-configuration pattern | Still in `asc/test/core/yml.test.sh` |
-| `test_f_yaml_parse_dwt_sites_pattern` | **pending ownership** | DrupalWT sites pattern | Still in `asc/test/core/yml.test.sh`; DrupalWT opt-in when owned |
-| `test_f_yaml_parse_reinit_and_monitor_prefixes` | **pending ownership** | reinit / monitor prefix patterns | Still in `asc/test/core/yml.test.sh` |
+| `test_f_instance_yaml_config_parse` | **pending ownership** | Instance config consumer of YAML | Still in `asc/core/tests/yml.test.sh` — explicit instance (or init) ownership later |
+| `test_f_thread_yml_load` | **pending ownership** | Thread YAML consumer | Still in `asc/core/tests/yml.test.sh` |
+| `test_f_crontab_load_base_templates` | **pending ownership** | Cron templates via YAML | Still in `asc/core/tests/yml.test.sh` |
+| `test_f_software_load_manifests` | **pending ownership** | Software manifests via YAML | Still in `asc/core/tests/yml.test.sh` |
+| `test_f_yaml_parse_remote_instances_pattern` | **pending ownership** | Remote-configuration pattern | Still in `asc/core/tests/yml.test.sh` |
+| `test_f_yaml_parse_dwt_sites_pattern` | **pending ownership** | DrupalWT sites pattern | Still in `asc/core/tests/yml.test.sh`; DrupalWT opt-in when owned |
+| `test_f_yaml_parse_reinit_and_monitor_prefixes` | **pending ownership** | reinit / monitor prefix patterns | Still in `asc/core/tests/yml.test.sh` |
 
-Consumer cases remain in `asc/test/core/yml.test.sh` (ledger) until moved or
+Consumer cases remain in `asc/core/tests/yml.test.sh` (ledger) until moved or
 consolidated; they were not dropped when the parser subset piloted.
 
 #### `test_results.test.sh` (~L43)
@@ -318,7 +318,7 @@ without duplicating expensive setup.
 
 | Suite | Disposition status |
 |---|---|
-| Remaining `asc/test/core/*.test.sh` not seeded above | **Pending case-level review** during their reliability/placement wave — default framing: keep meaningful coverage; move by clear owner; consolidate only with stated contract match; repair fixture/assertion weaknesses when found; retire only with reason + replacement |
+| Remaining `asc/core/tests/*.test.sh` not seeded above | **Pending case-level review** during their reliability/placement wave — default framing: keep meaningful coverage; move by clear owner; consolidate only with stated contract match; repair fixture/assertion weaknesses when found; retire only with reason + replacement |
 
 ---
 
@@ -345,7 +345,7 @@ do not promote whole heavy suites back into the heartbeat. Other light-looking
 candidates (`shell`, `caller_opt_inc`, `db_thin_opt_inc`, `tree_write`, etc.)
 stay out until measured essential — a small file ≠ useful heartbeat.
 
-### Core suites under `asc/test/core/`
+### Core suites under `asc/core/tests/`
 
 | Suite | Owner | Class | Notes |
 |---|---|---|---|
@@ -365,7 +365,7 @@ stay out until measured essential — a small file ≠ useful heartbeat.
 | `extensions.test.sh` | core extension discovery | **M / R** | Keep coverage; move fixtures to disposable instance |
 | `file_system.test.sh` | core utils / fs | **M / R** | Substantial; compression overlap candidate with utilities (not proven redundant) |
 | `primitives.test.sh` | core discovery | **M** | Substantial S/O/A; pending case-level review |
-| `yml.test.sh` (consumers) + `asc/yml/test/parser.test.sh` | **split by contract** | **parser moved / R consumers** | Parser → `make yml-test`; consumers remain in `asc/test/core/yml.test.sh` |
+| `yml.test.sh` (consumers) + `asc/yml/test/parser.test.sh` | **split by contract** | **parser moved / R consumers** | Parser → `make yml-test`; consumers remain in `asc/core/tests/yml.test.sh` |
 | `db_dumps_alias.test.sh` | **instance initialization** | **M** | Proposed owner; keep suite name for findability |
 | `install.test.sh` | core install | **M** | Heavy fixture; pending case-level review |
 | `remote_db.test.sh` | `remote_db` / `remote_asc` | **M** | Extension/stack; pending case-level review |
@@ -398,7 +398,7 @@ and micro-adds come from measurement + pilot — not from reopening owners.
 
 **Shape (proposal)**
 
-1. Keep `make test-core` / `asc/test/core.sh` / `test/core` hook as the heartbeat.
+1. Keep `make core-test` / `asc/core/test.sh` / `test/core` hook as the heartbeat.
 2. Leave only the proposed lean heartbeat set (required programs + focused smokes; intentional cheap extension heartbeat hooks only when justified) in the core batch directory or an explicitly slim sibling batch.
 3. For each substantial owner, add a public action that sets `ASC_TEST_SCOPE` and runs that subject’s batch (anti-pattern-aligned: e.g. `asc/yml/test.sh` → `make yml-test`, batch `asc/yml/test/`).
 4. Ship a **documented aggregate** in the same migration wave: settle **selected configuration** first, then name it; invoke each selected subject’s public test action **once**, propagate failure, keep per-subject archive scopes explicit. Enabled or explicitly selected extensions participate only per that configuration — not “all extension tests.” Ignored extensions remain opt-in. Prefer existing ASC mechanisms over new machinery. **No automatic `*/test/` scanning** in the first cut — explicit inventory. Do not create an `asc` subject solely for naming.
@@ -490,7 +490,7 @@ explicit reliability/coverage track.**
 - More public test actions to author and document than a single aggregate-only design.
 - Case-level disposition adds planning/execution steps before some deletes or consolidations.
 - Aggregate design must keep per-subject scopes explicit or archives re-concentrate.
-- `make test-core-$stem` compatibility needs careful aliases or explicit fail-with-guidance.
+- `make core-test-$stem` compatibility needs careful aliases or explicit fail-with-guidance.
 - Archive paths change when batch directories or scopes change; old frozen evidence stays under old identities (read-only); no auto-remap.
 - Instances must regenerate pivots/registry after upgrade (`make reinit` / equivalent).
 
@@ -507,7 +507,7 @@ explicit reliability/coverage track.**
 | 7 | mysql/pgsql mismatch | **Proposed** — repair as part of owner assignment; never unexamined into heartbeat |
 | 8 | Broader aggregate | **Proposed contract drafted** — see [Aggregate contract (proposal)](#aggregate-contract-proposal); selected public test actions; once-each under own scope; fail on missing/failure; ignored extensions opt-in; name/mechanism deferred; independent of YAML pilot; **no** auto `*/test/` scan; **no** new `asc` subject only for naming |
 | 9 | Heartbeat time budget | **Proposed aim** — disposable checkout only; &lt;30s warm reference; 60s = reduce signal; record config/extensions/archive/warm-cold; abort-truncated baseline ~64–65s recorded as **proxy context**, not heartbeat |
-| 10 | Pilot | **Implemented** — YAML **parser subset** → `yml-test` (`asc/yml/test.sh` + `parser.test.sh`); consumers stay in `asc/test/core/yml.test.sh`; aggregate exercise only after contract+name |
+| 10 | Pilot | **Implemented** — YAML **parser subset** → `yml-test` (`asc/yml/test.sh` + `parser.test.sh`); consumers stay in `asc/core/tests/yml.test.sh`; aggregate exercise only after contract+name |
 | 11 | Disposition before delete | **Proposed** — builder placeholder untouched; elsewhere consolidate/repair candidates; no retire without reason + replacement |
 | 12 | Helpers vs public actions | **Proposed** — distribute helper checks to owners; no public action per helper |
 
@@ -524,11 +524,11 @@ marked; path strings remain proposals until discovery confirms.
 
 | Owner | Example public action | Example batch dir | Suites / notes |
 |---|---|---|---|
-| Heartbeat | `asc/test/core.sh` (`test-core`, established exception) | `asc/test/core/` (slim) | `required_programs` + focused bootstrap / autoload / hook **smokes** (after bootstrap repair); existing builder contribution unchanged for now |
+| Heartbeat | `asc/core/test.sh` (`test-core`, established exception) | `asc/core/tests/` (slim) | `required_programs` + focused bootstrap / autoload / hook **smokes** (after bootstrap repair); existing builder contribution unchanged for now |
 | core (substantial) | `asc/core/test.sh` → `core-test` (verify discovery) | `asc/core/test/` | Full bootstrap/autoload/hook suites; `extensions` (disposable-instance repair), `primitives`, `file_system`, `global`, utils after utilities disposition, `install`, etc. as assigned |
 | core DSL | under core subject test action / batch (verify layout during wave) | with core DSL owner’s `test/` | `dsl.test.sh` + `dsl_probe.fixture.sh` — **proposed** to `asc/core/dsl.manual-inc.sh` |
 | test (harness) | verify discovery before naming (e.g. harness-oriented `$subject-test`) | harness batch under `test` subject | `test_results` (**proposed** with harness); optional focused splits later |
-| yml | `asc/yml/test.sh` → `yml-test` | `asc/yml/test/` | **Pilot implemented**: `parser.test.sh` only; consumers stay in `asc/test/core/yml.test.sh` until destinations ready |
+| yml | `asc/yml/test.sh` → `yml-test` | `asc/yml/test/` | **Pilot implemented**: `parser.test.sh` only; consumers stay in `asc/core/tests/yml.test.sh` until destinations ready |
 | instance initialization | `$subject-test` after discovery (likely `instance-test`) | instance-owned `test/` | `db_dumps_alias.test.sh` — **proposed** owner; keep DB-oriented suite name; likely home for `tree_write` sorting + some YAML consumer cases after disposition |
 | git | `asc/git/test.sh` → `git-test` | `asc/git/test/` | `git_readme_toc`; Git half of utilities helper split |
 | doc | `asc/doc/test.sh` → `doc-test` | `asc/doc/test/` | `md_toc`, `next_steps` |
@@ -553,9 +553,9 @@ justified exception), not an accidental double-extension or colliding stem.
 
 ## 5. Migration and compatibility strategy (proposal)
 
-1. **Coverage ledger** — see [03-tests-near-owned-subjects-ledger.md](03-tests-near-owned-subjects-ledger.md). Every suite (and, for mixed suites, every seeded case group) records owner, how to run, default vs opt-in, and disposition (keep/move/consolidate/repair/retire/pending) before any delete from `asc/test/core/`. Record disabled-extension tests as intentional opt-in absences from default/broader when that is the direction. Update the ledger as waves land; track **moved / dispositioned vs remaining**.
-2. **Measure in parallel with direction** — only in a **disposable checkout or fixture**. Time current full `make test-core` (baseline) and, when a proposed lean smoke group exists, that group (archives enabled, recorded configuration); record machine/configuration, archive setting, enabled extensions, warm/cold. Until the smoke set exists, label selected existing-suite timings as **proxies**. Adjust smoke **details** toward the &lt;30s warm aim; treat ≥60s as a reduce signal. Measurement does **not** reopen owners, accepted `yml-test` direction, or aggregate **contract** shape. **Recorded:** see [measurement note](03-tests-near-owned-subjects-measurement.md).
-3. **Pilot = YAML parser subset E2E** — **implemented 2026-12-03** (authorized). `yml-test` action + sibling `asc/yml/test/parser.test.sh`; parser cases moved; consumers remain in `asc/test/core/yml.test.sh`. Verify action, individual target, failure propagation, and `yml/test` archive scope in a disposable checkout. Exercise aggregate **only after** contract+name chosen. Do **not** relocate the DSL fixture in this experiment. Do **not** wire the aggregate or cut over heartbeat.
+1. **Coverage ledger** — see [03-tests-near-owned-subjects-ledger.md](03-tests-near-owned-subjects-ledger.md). Every suite (and, for mixed suites, every seeded case group) records owner, how to run, default vs opt-in, and disposition (keep/move/consolidate/repair/retire/pending) before any delete from `asc/core/tests/`. Record disabled-extension tests as intentional opt-in absences from default/broader when that is the direction. Update the ledger as waves land; track **moved / dispositioned vs remaining**.
+2. **Measure in parallel with direction** — only in a **disposable checkout or fixture**. Time current full `make core-test` (baseline) and, when a proposed lean smoke group exists, that group (archives enabled, recorded configuration); record machine/configuration, archive setting, enabled extensions, warm/cold. Until the smoke set exists, label selected existing-suite timings as **proxies**. Adjust smoke **details** toward the &lt;30s warm aim; treat ≥60s as a reduce signal. Measurement does **not** reopen owners, accepted `yml-test` direction, or aggregate **contract** shape. **Recorded:** see [measurement note](03-tests-near-owned-subjects-measurement.md).
+3. **Pilot = YAML parser subset E2E** — **implemented 2026-12-03** (authorized). `yml-test` action + sibling `asc/yml/test/parser.test.sh`; parser cases moved; consumers remain in `asc/core/tests/yml.test.sh`. Verify action, individual target, failure propagation, and `yml/test` archive scope in a disposable checkout. Exercise aggregate **only after** contract+name chosen. Do **not** relocate the DSL fixture in this experiment. Do **not** wire the aggregate or cut over heartbeat.
 4. **Reliability/coverage track (parallelizable)** — schedule seeded review items: utilities consolidate-by-contract (incl. Git+test helper split; compression isolate-then-consolidate); bootstrap essential-globals repair; extensions disposable-instance repair; `tree_write` outside heartbeat under instance/tree; `test_results` keep trust/failure cases and consider focused splits only for diagnosis. Leave the builder placeholder and its current contribution untouched.
 5. **Repeat by owner** — apply the proven pattern owner-by-owner (core DSL, instance init / `db_dumps_alias`, harness, git, doc, …); keep the coverage ledger current; regenerate pivots/registry as waves land. Confirm DSL and instance destinations have valid public action discovery during their waves. Pending suites get case-level review in their wave.
 6. **Individual target compatibility** — prefer temporary aliases with deprecation message + replacement target where practical. Check collisions. Aliases must not double-execute suites or write results under a misleading scope. If reliable aliases need disproportionate machinery, fail with explicit migration guidance instead.
@@ -595,7 +595,7 @@ authorizes further execution (no aggregate, heartbeat cutover, or commits here).
 |---|---|---|
 | **0 — Review direction** | Record direction: lighter defaults, more opt-in, builder placeholder untouched; **accept `yml-test` as pilot direction**; aggregate **contract before name**; consumer YAML stays until destinations ready; ledger proposals labeled | Direction bullets recorded; `yml-test` accepted then piloted; discovery/ledger/measurement unblocked; builder untouched |
 | **1 — Measure (adjust details)** | In a **disposable checkout/fixture** only: baseline `test-core`; when smoke set exists, time it with archives enabled; until then label selected existing suites as **PROXY**; cold/warm; record configuration, archive, extensions | Numbers + conditions recorded ([measurement note](03-tests-near-owned-subjects-measurement.md)); smoke **details** later trim toward &lt;30s warm aim; ≥60s reduce signal — direction unchanged |
-| **2 — Pilot YAML parser E2E** | **Done (source + disposable verify).** `asc/yml/test.sh` + `asc/yml/test/parser.test.sh`; consumers remain in `asc/test/core/yml.test.sh`; no aggregate; no heartbeat cutover; instances need reinit for pivots/registry | Generation/sibling layout proven; consumers not silently dropped; aggregate wiring still gated on contract+name |
+| **2 — Pilot YAML parser E2E** | **Done (source + disposable verify).** `asc/yml/test.sh` + `asc/yml/test/parser.test.sh`; consumers remain in `asc/core/tests/yml.test.sh`; no aggregate; no heartbeat cutover; instances need reinit for pivots/registry | Generation/sibling layout proven; consumers not silently dropped; aggregate wiring still gated on contract+name |
 | **2b — Reliability/coverage track** | Schedule/seeded items: utilities by-contract (Git+test split; compression isolate-then-consolidate); bootstrap essential-globals repair; extensions disposable instance; `tree_write` outside heartbeat; `test_results` retain trust/failure + optional diagnosis splits | Seeded items dispositioned with reasons/replacements; no meaningful assertion deleted from inspection alone; overlaps not claimed fully redundant without isolation |
 | **3 — Slim heartbeat** | Leave the proposed lean set in `test/core`, preserving the existing builder contribution; land focused smokes (meaningful bootstrap check; isolated hook check) | Heartbeat matches behavior definition, with the existing builder placeholder retained; weak essential-globals not counted as heartbeat; duration aim held or smoke detail reduced |
 | **4 — Repeat by owner + consumer YAML dispositions** | Apply proven pattern per owner (core DSL + fixture, instance/`db_dumps_alias`, harness, git, doc, …); disposition remaining YAML consumers before or during these waves; coverage ledger; regenerate pivots/registry; discovery check per destination; pending suites get case-level review | Every suite/case group mapped and runnable via heartbeat or named entry, or explicitly retired with reason; no silent loss |
@@ -619,11 +619,11 @@ Mark results **unchecked** until an execution wave runs them.
 |---|---|
 | Coverage ledger | Every pre-move suite/case group has owner, how-to-run, default vs opt-in, and disposition; ignored-extension coverage may be intentional opt-in absence from default/broader |
 | Disposition discipline | No `retire` without reason + replacement (or empty-TODO reason); consolidations only after unique behavior preserved; overlaps not assumed fully redundant from inspection alone |
-| Heartbeat duration | Measured in disposable checkout; warm `make test-core` aims &lt;30s on reference host; ≥60s → reduce membership/smoke detail; cold measured separately; record config/extensions/archive/warm-cold; archives-on under recorded config for proposed smoke group |
+| Heartbeat duration | Measured in disposable checkout; warm `make core-test` aims &lt;30s on reference host; ≥60s → reduce membership/smoke detail; cold measured separately; record config/extensions/archive/warm-cold; archives-on under recorded config for proposed smoke group |
 | Heartbeat content | Behavior-defined essentials only; full behavioral suites with owners; builder placeholder unchanged; weak bootstrap assertion not counted as heartbeat |
 | Heartbeat failures | Nonzero failure still fails the action; exit codes forwarded |
 | Smoke cautions | Bootstrap smoke uses a meaningful populated-context check; hook smoke is isolated/minimal (no full-suite fixture + cache-clear path) |
-| YAML parser pilot proof | Implemented: discovery → action → individual target → failure propagation → `yml/test` archive scope (disposable); aggregate still gated; **parser** under `yml-test`; consumers in `asc/test/core/yml.test.sh` |
+| YAML parser pilot proof | Implemented: discovery → action → individual target → failure propagation → `yml/test` archive scope (disposable); aggregate still gated; **parser** under `yml-test`; consumers in `asc/core/tests/yml.test.sh` |
 | Reliability track | Utilities contracts split (esp. Git vs test helpers); compression unique in-place preserved before redundant removal; extensions run in disposable instance; `tree_write` outside heartbeat; `test_results` trust/failure retained |
 | Subject entry smoke | Each new public action runs its batch green (or known failures documented) |
 | Individual targets | Representative `make $action-$stem` for moved suites; registry present and scoped |
@@ -634,7 +634,7 @@ Mark results **unchecked** until an execution wave runs them.
 | Result archives | New runs land under `data/test/result/$sut/$scope/$batch/`; scope matches owning public action — not a collapsed generic aggregate scope |
 | Frozen / partial rerun | Old identities untouched read-only; rerun under **new** identity replaces suite evidence there only |
 | Aggregate | Defined by selected configuration; explicit inventory; calls selected subject public test actions; extensions only when selected; once-each; propagates failure; fails if required entry cannot run; CI-useful; no auto `*/test/` scan; no accidental one-scope dump |
-| Fixtures | DSL probe (and any hard-coded `asc/test/core/…` references) work after relocation with core DSL owner (post-pilot) |
+| Fixtures | DSL probe (and any hard-coded `asc/core/tests/…` references) work after relocation with core DSL owner (post-pilot) |
 | Instance regen | Fresh reinit writes pivots + `test-cases.sh`; missing registry drift closed |
 | Naming gate | Each new `$subject-test` (incl. `yml-test` at implementation, aggregate name after contract, DSL/instance destinations) verified against active-path / pivot discovery before lock-in |
 | No helper-action sprawl | Helper consolidations do not create a public action per helper |
@@ -645,14 +645,14 @@ Mark results **unchecked** until an execution wave runs them.
 
 | Item | Value |
 |---|---|
-| **Aim** | **Under 30 seconds** wall time for warm `make test-core` on a reference **disposable** checkout |
+| **Aim** | **Under 30 seconds** wall time for warm `make core-test` on a reference **disposable** checkout |
 | **Reduce signal** | **60 seconds** means shrink the heartbeat — not an automatic acceptable target |
 | **Where** | Disposable checkout or fixture only — live mother tree is not the mutation target |
 | **Record with every timing** | Configuration identity, archive setting (on/off / default), enabled extensions, warm vs cold, machine |
 | **Proposed smoke group** | Measure as a group with **archives enabled under the recorded configuration** |
 | **Cold startup** | Measure separately; do not let cold cost hide suite cost |
 | **Prior draft band** | An earlier 30–60s proposal was a **hypothesis with no timings** — discarded as a claimed target |
-| **Recorded disposable (2026-12-03)** | Abort-truncated `make test-core` ≈ **64.6 s cold / 63.6 s warm** (fail-fast at `dsl`); **PROXY** `required_programs` ≈ **1.3 s**, `bootstrap` ≈ **6.0 s** — see [measurement note](03-tests-near-owned-subjects-measurement.md). **Not** a final heartbeat duration |
+| **Recorded disposable (2026-12-03)** | Abort-truncated `make core-test` ≈ **64.6 s cold / 63.6 s warm** (fail-fast at `dsl`); **PROXY** `required_programs` ≈ **1.3 s**, `bootstrap` ≈ **6.0 s** — see [measurement note](03-tests-near-owned-subjects-measurement.md). **Not** a final heartbeat duration |
 | **Adjust rule** | If measured lean set exceeds the aim, trim smoke **detail** before raising the budget; avoid restoring whole heavy suites to meet a narrative of “coverage in heartbeat”; leave the builder placeholder untouched |
 
 ---
@@ -686,7 +686,7 @@ Authoritative direction for this planning/measurement pass (not every design det
 - Leave the builder placeholder and its current heartbeat contribution untouched
 - Read-only discovery, ledger, and **disposable measurement** proceed without waiting for every implementation choice
 - **`yml-test` pilot implemented** (`asc/yml/test.sh` + `asc/yml/test/parser.test.sh`); disposable E2E required for proof
-- Remaining YAML **consumer** cases stay in `asc/test/core/yml.test.sh` until destinations are ready; ledger records opt-in proposals
+- Remaining YAML **consumer** cases stay in `asc/core/tests/yml.test.sh` until destinations are ready; ledger records opt-in proposals
 - Broader aggregate: **settle selected-configuration contract before name**; do **not** create an `asc` subject solely for `asc-test`; avoid names that imply ignored extensions are included; name must describe the **selected set**
 - YAML pilot may prove action + archive scope independently of the aggregate (aggregate need not exist for that proof)
 - “Preserve complete coverage” = ledger + reachable opt-in entry points, not everything in default / broader aggregate
@@ -708,7 +708,7 @@ Pilot sources landed later the same day; pivots/registry regen stays instance-/d
 | Subject exists | **Yes** — `yml` is in `ASC_SUBJECTS` |
 | Public action | **`asc/yml/test.sh`** — sets `ASC_TEST_SCOPE=yml/test`, runs `f_test_batch_exec 'asc/yml/test'` |
 | Sibling batch | **`asc/yml/test/parser.test.sh`** — parser contract cases only |
-| Consumers | Remain in **`asc/test/core/yml.test.sh`** (no double-run of parser cases) |
+| Consumers | Remain in **`asc/core/tests/yml.test.sh`** (no double-run of parser cases) |
 | Fixtures | Parser: `data/tmp/nftascymlparser`; consumers: `data/tmp/nftascymlhnc` (+ threads/software) |
 | Make name | `yml/test` → `yml-test`; individual `yml-test-parser` after instance reinit |
 | Generated state | `data/asc/pivots.mk` + `data/asc/cache/test-cases.sh` are **gitignored** — regenerate via `make init` / `make reinit` in each instance / disposable |

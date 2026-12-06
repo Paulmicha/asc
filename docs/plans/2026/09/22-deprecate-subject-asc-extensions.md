@@ -32,7 +32,7 @@ July 24’s own amendment already flagged a README tension: once `$subject` / `$
 | Nested recursion | `f_asc_extensions_discover` only walks `asc/extensions/*`, `scripts/asc/contrib/$vendor/*`, and `scripts/asc/extend`. It does **not** open `$subject/.asc_extensions` or re-enter ignored nest dirs as extension points. |
 | Object model | `ASC_OBJECTS` in `data/asc/active.sh` includes pairs such as `host/dependency`, `instance/registry`. Object dirs are not active dirs (no hook implementations there) — changelog 12. |
 | On-disk “nest” leftovers | `.asc_subjects_ignore` still lists `nested_hardware`, `nested_software`, `nested_docker`, `gitflow`; `asc/.asc_subjects_ignore` lists `env` / `extensions` / `vendor`. `entity/field` has **no** subjects-ignore and appears in `ENTITY_SUBJECTS`. `asc/dir/nested_dir` is YAML-only (not an object). |
-| Tests | `asc/test/core/extensions.test.sh` covers **top-level** contrib discovery + `.asc_extensions_ignore` prefixes — not `$subject/.asc_extensions` files. No test was run for this proposal (no behavior change). |
+| Tests | `asc/core/tests/extensions.test.sh` covers **top-level** contrib discovery + `.asc_extensions_ignore` prefixes — not `$subject/.asc_extensions` files. No test was run for this proposal (no behavior change). |
 | Able stubs | `asc/dir/asc_extensions_ignore.able.yml` / `asc/file/…` name the **ignore** able, not a positive-list entity. |
 
 **Verdict:** the positive-list declaration is **documented / planned only**. Runtime does **not** read `$subject/.asc_extensions`. Removing the *wording* (and rejecting the plan) does not change bootstrap, pivots, or hook lookup.

@@ -81,14 +81,14 @@ actions with the caller's privileges.
    spaces, empty arguments, literal wildcard characters, `=`, `$`, arguments
    that match action names, unknown actions, and exact nonzero status. Check
    working directory, environment, interactive input and output, and signal
-   behavior before making a migration decision. [Probe fixture](../../../../asc/test/core/dsl_probe.fixture.sh) · [Runner evaluation](../../../ideas/2026/11/28-rust-action-runner.md#suggested-evaluation)
+   behavior before making a migration decision. [Probe fixture](../../../../asc/core/tests/dsl_probe.fixture.sh) · [Runner evaluation](../../../ideas/2026/11/28-rust-action-runner.md#suggested-evaluation)
 4. **Verify the Bash DSL boundary before considering a port.** Run
-   `asc/test/core/dsl.test.sh`. When adopting shared resolution, retain the
+   `asc/core/tests/dsl.test.sh`. When adopting shared resolution, retain the
    existing behavior for inline and file input and exact argv binding. Check
    that a preparation error in a later call prevents every dispatch, that an
    action's nonzero exit allows the next call to run, and that the last call
    determines the program status. Verify `make dsl` separately from
-   the direct CLI and in-process function. [DSL suite](../../../../asc/test/core/dsl.test.sh)
+   the direct CLI and in-process function. [DSL suite](../../../../asc/core/tests/dsl.test.sh)
 
 ## Baseline evidence
 
@@ -97,4 +97,4 @@ disposable ASC root and a probe that records argv and call order and returns a
 configurable exit status.
 Separate checks confirmed the `test-core-dsl` lookup difference, the stdin-only
 CLI diagnostic, and the unmatched `doc` DSL hook. The runner trial and
-cross-instance compatibility checks are pending. [DSL suite setup](../../../../asc/test/core/dsl.test.sh#L17) · [Probe fixture](../../../../asc/test/core/dsl_probe.fixture.sh)
+cross-instance compatibility checks are pending. [DSL suite setup](../../../../asc/core/tests/dsl.test.sh#L17) · [Probe fixture](../../../../asc/core/tests/dsl_probe.fixture.sh)

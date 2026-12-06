@@ -594,7 +594,7 @@ make agent-plan plan:<path> prompt:<file> named_step:"'Task 0'"
 | Step | Work | Done when |
 |------|------|-----------|
 | 0 | Host feasibility: providers, optional Ollaya, **sandbox profile draft** | Host note; enforced vs weakened chosen honestly |
-| 1 | Use existing `hook_ms` variants in plain chat actions | Variant and fallback tests via `make test-core` (agent enabled) |
+| 1 | Use existing `hook_ms` variants in plain chat actions | Variant and fallback tests via `make core-test` (agent enabled) |
 | 2 | Staging / promotion / inventory | §3–§4a tests green |
 | 2b | Writer/reviewer bwrap profiles + runner | Prohibited-write tests; auth binds; no false `enforced` |
 | 3 | Cursor writer + Codex reviewer hooks (sandboxed) | Auto / Terra 6.1 High |

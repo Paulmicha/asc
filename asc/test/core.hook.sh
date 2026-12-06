@@ -8,12 +8,13 @@
 #
 # @requires running the tests with the same user that will use ASC.
 #
+# @see asc/core/test.sh
 # @see f_test_batch_exec() in asc/test/test.opt-inc.sh
 #
 # @example
-#   make test-core
+#   make core-test
 #   # Or :
-#   asc/test/core.sh
+#   asc/core/test.sh
 #
 
-f_test_batch_exec 'asc/test/core' || exit $?
+f_test_batch_exec 'asc/core/tests' || exit $?

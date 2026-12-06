@@ -3,7 +3,7 @@
 | Field | Value |
 |-------|--------|
 | **Date** | 2026-09-19 |
-| **Status** | **implemented** (2026-09-20). Creds/flags stay in eager `db.inc.sh`. Workflow cluster at `asc/extensions/db/db/db.opt-inc.sh` (pick A). Tests: `asc/test/core/db_thin_opt_inc.test.sh`. |
+| **Status** | **implemented** (2026-09-20). Creds/flags stay in eager `db.inc.sh`. Workflow cluster at `asc/extensions/db/db/db.opt-inc.sh` (pick A). Tests: `asc/core/tests/db_thin_opt_inc.test.sh`. |
 | **Scope** | `asc/extensions/db/db.inc.sh` (~1501 lines) is `$extension/$extension.inc.sh` → **every** bootstrap when db is enabled. Most of it is dump/exec/restore orchestration only needed for `db-*` actions (and two setup hooks). |
 | **Parent** | [11-lazy-opt-inc-and-entry-point-extraction.md](11-lazy-opt-inc-and-entry-point-extraction.md) function drill + Wave C (this extension only). |
 | **Examples SoT** | [19-eager-vs-lazy-include-cases.md](19-eager-vs-lazy-include-cases.md) |

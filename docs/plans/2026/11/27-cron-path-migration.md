@@ -40,7 +40,7 @@ job files left in other ASC project instances.
    `crontab` path.
 5. **Downstream callers on the old tree:**
    - `scripts/asc/contrib/asc/crontab/instance/post_init.hook.sh`
-   - `test_f_cron_load_base_templates` in `asc/test/core/yml.test.sh`
+   - `test_f_cron_load_base_templates` in `asc/core/tests/yml.test.sh`
    - `asc/extensions/cron/cron/run.debian-13.hook.sh`
 6. **`cron-run` diagnostic still names `.crontab.yml`.**
 
@@ -114,13 +114,13 @@ job files left in other ASC project instances.
 ## Order
 
 Independent of remote ownership and archive work; after globals fixture if
-running full `make test-core` as the gate.
+running full `make core-test` as the gate.
 
 ## Implementation and verification (27 November)
 
 Cron discovery and dispatch use the current extension layout. Refresh uses a lock and staged generation; a failed installation rolls back, while an interrupted swap preserves recovery files and the lock for manual inspection. Isolated tests exercise discovery, duplicate and invalid jobs, dispatch, host-write failures, rollback and interruption; no host crontab was changed.
 
-The integrated `make test-core` passed in an initialized disposable checkout with the remote extension enabled. This was local fixture acceptance; no live remote, database, or host crontab operation was performed.
+The integrated `make core-test` passed in an initialized disposable checkout with the remote extension enabled. This was local fixture acceptance; no live remote, database, or host crontab operation was performed.
 
 ### Backend boundary follow-up
 

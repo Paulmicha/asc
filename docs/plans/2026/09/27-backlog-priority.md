@@ -72,7 +72,7 @@ These are the leftovers named by the four references. The 2026-10-02 reinit timi
 | Nameref inventory | Re-audit [31-nameref-clarity-candidates.md](../07/31-nameref-clarity-candidates.md). Retain only candidates that are still unimplemented. |
 | Category C | Deferred. Optional `f_yaml_parse` helper or pilot, after its own gates row. The design in the subshell inventory keeps `eval` until then. |
 
-On 2026-09-27, `f_in_array` and `f_array_add_once` in `asc/core/utils/arr.manual-inc.sh`, and `f_str_split1` in `asc/core/utils/str.manual-inc.sh`, already use `local -n`. `asc/test/core/utilities.test.sh` covers them (`test_f_in_array_and_add_once`, `test_f_str_split1`). That is a reading of the code and the test file. The tests were not run. The earlier “nameref pilots” line repeated a stale inventory. The nameref `discuss` / `go: yes` row is a gates contradiction. It is not authorization for a repo-wide rewrite.
+On 2026-09-27, `f_in_array` and `f_array_add_once` in `asc/core/utils/arr.manual-inc.sh`, and `f_str_split1` in `asc/core/utils/str.manual-inc.sh`, already use `local -n`. `asc/core/tests/utilities.test.sh` covers them (`test_f_in_array_and_add_once`, `test_f_str_split1`). That is a reading of the code and the test file. The tests were not run. The earlier “nameref pilots” line repeated a stale inventory. The nameref `discuss` / `go: yes` row is a gates contradiction. It is not authorization for a repo-wide rewrite.
 
 ---
 

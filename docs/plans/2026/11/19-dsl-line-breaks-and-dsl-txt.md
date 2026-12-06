@@ -42,7 +42,7 @@ Mother checkout on branch `dsl-interpreter`. Parser facts below are from
 | [`asc/dsl.sh`](../../../../asc/dsl.sh) | Bootstraps and forwards argv to `f_asc_dsl`. |
 | [`asc/make/dsl.make.sh`](../../../../asc/make/dsl.make.sh) | Requires `E`; calls `asc/dsl.sh "$E"`. No file-path branch. Bound argv not carried by Make. |
 | [`default.mk`](../../../../asc/make/default.mk) | `make dsl` sole goal; expression never a Make goal. |
-| Probe | Fixture [`dsl_probe.fixture.sh`](../../../../asc/test/core/dsl_probe.fixture.sh) installed as `asc/instance/dsl_probe.sh`; discovered pivot name **`dsl-probe`**. Argv capture is **NUL-delimited** (`ASC_DSL_PROBE_ARGV`). |
+| Probe | Fixture [`dsl_probe.fixture.sh`](../../../../asc/core/tests/dsl_probe.fixture.sh) installed as `asc/instance/dsl_probe.sh`; discovered pivot name **`dsl-probe`**. Argv capture is **NUL-delimited** (`ASC_DSL_PROBE_ARGV`). |
 | Combinators in [`dsl.md`](../../../specs/asc/dsl.md) | Draft table only. `;` / top-level newline sequencing **not** implemented. |
 
 Unsupported today: top-level multi-expression input (newline or `;`), treating
@@ -173,7 +173,7 @@ when that token lands later):
    before first dispatch.
 5. [x] **Carrier usage text** — `f_asc_dsl_usage`, `ds.make.sh` help examples for
    file paths; keep expression-not-a-goal.
-6. [x] **Tests** — acceptance below in `asc/test/core/dsl.test.sh` (+ temp
+6. [x] **Tests** — acceptance below in `asc/core/tests/dsl.test.sh` (+ temp
    `*.dsl.txt` fixtures). Use pivot **`dsl-probe`**. Prefer one append-only
    sequencing log with distinct call IDs.
 7. [x] **Living docs** — keep [`dsl.md`](../../../specs/asc/dsl.md) observed vs

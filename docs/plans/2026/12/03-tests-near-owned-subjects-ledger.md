@@ -34,8 +34,8 @@ Therefore:
 
 | Entry style | Generated? | Works on live mother today? |
 |---|---|---|
-| `make test-core` → `asc/test/core.sh` (batch via `test/core` hook) | yes (pivot) | **Yes** (batch path; does not need the registry) |
-| `make test-core-$stem` → `asc/test/single_case.make.sh` | yes (pivot) | **No** — fails with missing `data/asc/cache/test-cases.sh` until `make reinit` (or equivalent) regenerates the registry |
+| `make core-test` → `asc/core/test.sh` (batch via `test/core` hook) | yes (pivot) | **Yes** (batch path; does not need the registry) |
+| `make core-test-$stem` → `asc/test/single_case.make.sh` | yes (pivot) | **No** — fails with missing `data/asc/cache/test-cases.sh` until `make reinit` (or equivalent) regenerates the registry |
 | Extension `test/core` hooks when enabled | hook discovery | Only for **enabled** extensions (builder yes; compose/remote/… ignored) |
 
 Disposable measurement after `make init` temporarily had a working registry; `bootstrap.test.sh` cache-clear removes it again. See measurement note.
@@ -51,11 +51,11 @@ remote, cron, db, agent, mysql, pgsql, drupalwt, and many other contribs are
 
 ---
 
-## Core batch — `asc/test/core/` (via `make test-core` / `asc/test/core.sh`)
+## Core batch — `asc/core/tests/` (via `make core-test` / `asc/core/test.sh`)
 
 | Suite / path | Owner (proposal) | How to run (today) | Default vs opt-in (proposal) | Disposition (proposal) | Notes / selection |
 |---|---|---|---|---|---|
-| `required_programs.test.sh` | core / host readiness | **Batch:** `make test-core` works. **Individual:** pivot `test-core-required-programs` **generated**; **broken** on live mother (no registry). PROXY ≈1.3s after disposable reinit | **default** today; heartbeat candidate (proposal) | keep (H) | Lean heartbeat include (proposal) |
+| `required_programs.test.sh` | core / host readiness | **Batch:** `make core-test` works. **Individual:** pivot `test-core-required-programs` **generated**; **broken** on live mother (no registry). PROXY ≈1.3s after disposable reinit | **default** today; heartbeat candidate (proposal) | keep (H) | Lean heartbeat include (proposal) |
 | `bootstrap.test.sh` | core / bootstrap | Batch works; individual pivot generated / **broken** without registry. PROXY ≈6.0s after disposable reinit; clears cache (incl. registry) | **default** (full); H smoke proposed | repair + H smoke / move full | Repair essential-globals (~L22) before H credit |
 | `autoload.test.sh` | core autoload | Batch works; individual generated / **broken** without registry | **default**; H smoke proposed | H smoke / move full | Focused smoke, not whole file |
 | `hook.test.sh` | core hook | Batch works; individual generated / **broken** without registry | **default**; H smoke proposed | H smoke / move full | Isolated minimal check for H |
@@ -72,7 +72,7 @@ remote, cron, db, agent, mysql, pgsql, drupalwt, and many other contribs are
 | `file_system.test.sh` | core utils / fs | Batch works; individual generated / **broken** without registry | **default** today → subject later (proposal) | move / consolidate candidate | Overlap w/ utilities — not proven redundant |
 | `primitives.test.sh` | core discovery | Batch works; individual generated / **broken** without registry | **default** today → subject later (proposal) | pending | |
 | `asc/yml/test/parser.test.sh` (parser subset) | `yml` | **Moved:** `make yml-test` / `asc/yml/test.sh` (after instance reinit). Individual: `yml-test-parser` once registry present | **subject entry** `yml-test` (opt-in vs heartbeat; not in aggregate until selected) | **moved** (pilot 2026-12-03) | Scope `yml/test`; fixtures `data/tmp/nftascymlparser`; not run by `test-core` |
-| `asc/test/core/yml.test.sh` (consumers) | split — instance/thread/cron/software/remote/dwt/… (proposals) | Batch: `make test-core` still runs this file; individual `test-core-yml` after reinit | **default** today until owned elsewhere → **proposed opt-in** per owning subject/ext | pending ownership | Parser cases **removed** from this file; consumers retained |
+| `asc/core/tests/yml.test.sh` (consumers) | split — instance/thread/cron/software/remote/dwt/… (proposals) | Batch: `make core-test` still runs this file; individual `test-core-yml` after reinit | **default** today until owned elsewhere → **proposed opt-in** per owning subject/ext | pending ownership | Parser cases **removed** from this file; consumers retained |
 | `db_dumps_alias.test.sh` | instance initialization | Batch works; individual generated / **broken** without registry | **default** today → subject later (proposal) | move | Keep DB-oriented suite name |
 | `install.test.sh` | core install | Batch works; individual generated / **broken** without registry | **default** today → subject later (proposal) | pending | Heavy fixture |
 | `remote_db.test.sh` | `remote_db` / `remote_asc` | Batch works; individual generated / **broken** without registry | **default** today; remote stack ignored → **proposed opt-in** with owning ext | move | |
@@ -90,7 +90,7 @@ remote, cron, db, agent, mysql, pgsql, drupalwt, and many other contribs are
 
 | Suite / path | Owner (proposal) | How to run (today) | Default vs opt-in (proposal) | Disposition (proposal) | Notes / selection |
 |---|---|---|---|---|---|
-| `asc/extensions/builder/test/core/template.test.sh` | builder | `test/core` hook when builder enabled → runs with `make test-core` (batch hook; no individual pivot from hook path alone) | **default** on this mother (builder enabled) | **keep unchanged** | Stage 0: leave placeholder + contribution untouched; empty TODO (source inspection) |
+| `asc/extensions/builder/test/core/template.test.sh` | builder | `test/core` hook when builder enabled → runs with `make core-test` (batch hook; no individual pivot from hook path alone) | **default** on this mother (builder enabled) | **keep unchanged** | Stage 0: leave placeholder + contribution untouched; empty TODO (source inspection) |
 | `asc/extensions/compose/test/core/required_programs.test.sh` | compose | compose `test/core` hook **only when enabled** | **opt-in** — compose ignored (**intentional**) | move (or H smoke only if measured essential) | Proposed opt-in while ignored |
 | `asc/extensions/remote/test/core/remote_lifecycle.test.sh` | remote | remote `test/core` hook when enabled | **opt-in** — remote ignored (**intentional**) | move | Proposed opt-in while ignored |
 | `scripts/asc/contrib/asc/drupalwt/test/core/fs_perms_set.test.sh` | drupalwt | drupalwt `test/core` hook when enabled | **opt-in** — `asc/drupalwt` ignored (**intentional**) | move | Proposed opt-in while ignored |
@@ -105,8 +105,8 @@ remote, cron, db, agent, mysql, pgsql, drupalwt, and many other contribs are
 
 | Entry | Role | Status | Default vs opt-in (proposal) | Discovery / run notes |
 |---|---|---|---|---|
-| `make test-core` / `asc/test/core.sh` | Heartbeat (established exception) | **Exists**; works without registry | default lean set (proposal) | Verified existing |
-| `make test-core-$stem` | Individual core suites | **Pivots generated**; **do not work** on live mother (missing registry) | same as parent batch today | Need `test-cases.sh` |
+| `make core-test` / `asc/core/test.sh` | Heartbeat (established exception) | **Exists**; works without registry | default lean set (proposal) | Verified existing |
+| `make core-test-$stem` | Individual core suites | **Pivots generated**; **do not work** on live mother (missing registry) | same as parent batch today | Need `test-cases.sh` |
 | `make yml-test` / `asc/yml/test.sh` + `asc/yml/test/parser.test.sh` | YAML parser pilot batch | **Implemented** (source); pivots/registry after `make init`/`reinit` | subject entry; not assumed in aggregate until selected | Scope `yml/test`; individual `yml-test-parser` |
 | Broader aggregate (name TBD) | Orchestrator of an **explicitly selected set** of public test actions | **Proposal** — behavioral [contract drafted in plan](03-tests-near-owned-subjects.md#aggregate-contract-proposal); name/mechanism deferred; do not create `asc` subject solely for `asc-test` | configuration-defined selected set; ignored extensions stay **opt-in** | Avoid “all”-implying names; each selected action once under its own scope; missing/failure → aggregate fails; not required to prove `yml-test` |
 | Other `$subject-test` | Per-owner substantial batches | Pending per-wave discovery | subject/ext selection (proposal) | |
@@ -117,7 +117,7 @@ remote, cron, db, agent, mysql, pgsql, drupalwt, and many other contribs are
 
 | Area | State |
 |---|---|
-| Core `*.test.sh` under `asc/test/core/` | **Seeded** (26 suites + WIP note + fixture with DSL) — owners/dispositions **proposals** |
+| Core `*.test.sh` under `asc/core/tests/` | **Seeded** (26 suites + WIP note + fixture with DSL) — owners/dispositions **proposals** |
 | Known extension/contrib suites | **Seeded** — opt-in absences labeled intentional / proposed |
 | Case-level rows for mixed suites | **Partial** — see plan seeded dispositions |
 | Generated vs working individual targets | **Documented** — pivots present; registry absent on live mother |

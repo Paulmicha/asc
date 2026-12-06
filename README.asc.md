@@ -569,7 +569,7 @@ or the relevant writer.
 
 ## Tests and retained evidence
 
-`make test-core` exercises the shared harness and tests registered by enabled
+`make core-test` exercises the shared harness and tests registered by enabled
 extensions. An instance's tests cover its own actions and application behavior.
 A successful core or fixture test only establishes what it exercised. Record
 acceptance against the actual instance, revision, and target, especially for

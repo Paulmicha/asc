@@ -377,13 +377,13 @@ Confirm with grep before moving.
 5. Continue the **function drill** on `instance`, `make`, `git`, `host`, `thread`, then each enabled extension (inventory → classify → extract/drop).  
 6. Optional Wave D: hook lookup builders miss-only.
 
-After each wave: `bash asc/test/core/*.test.sh` that touch the moved symbols; at least one real `make` action that uses a **hook** in that subject (`hook -s asc -a alias -t` after alias-related moves).
+After each wave: `bash asc/core/tests/*.test.sh` that touch the moved symbols; at least one real `make` action that uses a **hook** in that subject (`hook -s asc -a alias -t` after alias-related moves).
 
 ---
 
 ## Tests (this plan)
 
-- Caller opt-inc: a dummy `asc/test/nftascoptinc.opt-inc.sh` is sourced when `asc/test/core.sh` bootstraps (and **not** when `asc/make/call_wrap.make.sh` is the only caller — assert wrap does not define dummy symbols).
+- Caller opt-inc: a dummy `asc/test/nftascoptinc.opt-inc.sh` is sourced when `asc/core/test.sh` bootstraps (and **not** when `asc/make/call_wrap.make.sh` is the only caller — assert wrap does not define dummy symbols).
 - Hook seeding: existing `test_f_hook_opt_inc_append_candidates`; add a dummy hook + colocated opt-inc, `hook -a …` without `-t`, assert function exists; dry-run `-t` does **not** source it; `-w` writes cache lines without defining the function in that shell.
 - After moving `f_fs_compress`: a caller that did not source `fs.opt-inc.sh` fails `type -t`; the compress action succeeds.
 - After moving `f_git_write_hooks`: `git.inc.sh` no longer defines it; `write_hooks.sh` sourced after bootstrap defines it; `make git-write-hooks` (or current target name) still works.

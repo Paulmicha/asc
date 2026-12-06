@@ -221,7 +221,7 @@ No `scripts/asc/*.inc.sh` at the contrib-parent glob today. That glob stays eage
 
 | File | Why autoload |
 |------|----------------|
-| `asc/test/test.opt-inc.sh` | `$subject.opt-inc.sh` for callers under `asc/test/` (`make test-core` → `asc/test/core.sh`). Extra explicit source from `generate.sh` and hooks **outside** `asc/test/` stays; **do not** rename |
+| `asc/test/test.opt-inc.sh` | `$subject.opt-inc.sh` for callers under `asc/test/` (`make core-test` → `asc/core/test.sh`). Extra explicit source from `generate.sh` and hooks **outside** `asc/test/` stays; **do not** rename |
 | `asc/extensions/db/db/db.opt-inc.sh` | 2-level caller dir `db/` (`make db-dump`). Also an explicit source from db hooks / `remote_instance` opt-inc |
 | `asc/extensions/remote_db/remote/remote.opt-inc.sh` | 2-level caller `remote/` |
 | `asc/extensions/remote_instance/db/db.opt-inc.sh` | 2-level inner `db/` |
@@ -257,10 +257,10 @@ Garage rule today says “two include kinds only” and “no third suffix”. A
 | `asc/extensions/db/db/db.opt-inc.sh` | source `asc/core/utils/fs_compression.manual-inc.sh` (`f_fs_extract_in_place`, `f_fs_compress`) |
 | `asc/extensions/db/db/dump_reduce.sh` | same |
 | `scripts/asc/contrib/asc/drupalwt/new/project.sh` | source `asc/core/utils/fs_sync.manual-inc.sh` (`f_fs_merge_dirs`) |
-| `asc/test/core/utilities.test.sh` | compression (`f_fs_compress_in_place`, `f_fs_extract_in_place`) |
-| `asc/test/core/file_system.test.sh` | **both** (merge + compress/extract/trim) |
+| `asc/core/tests/utilities.test.sh` | compression (`f_fs_compress_in_place`, `f_fs_extract_in_place`) |
+| `asc/core/tests/file_system.test.sh` | **both** (merge + compress/extract/trim) |
 
-Keep the `type -t` guard. Rewrite the two fs `*.manual-inc.sh` file-level headers to the caller-only template. Tests: `test_f_fs_archive_helpers_absent_from_kernel_bootstrap`, `test_f_fs_compress_and_extract`, `test_f_fs_compress_gz_is_gzip_not_tar`, `test_f_fs_merge_change_trim` (`make test-core`). Unrun stays unverified.
+Keep the `type -t` guard. Rewrite the two fs `*.manual-inc.sh` file-level headers to the caller-only template. Tests: `test_f_fs_archive_helpers_absent_from_kernel_bootstrap`, `test_f_fs_compress_and_extract`, `test_f_fs_compress_gz_is_gzip_not_tar`, `test_f_fs_merge_change_trim` (`make core-test`). Unrun stays unverified.
 
 ---
 
@@ -287,7 +287,7 @@ Sit a `&lt;proposal-2026-09-21&gt;` block **next to** the Recap table (do not re
 
 Unrun stays unverified.
 
-- `make test-core`.
+- `make core-test`.
 - Kernel sed range in `bootstrap.test.sh` still uses the comment `Include ASC core utilities`.
 - No loader test should expect `*.manual-inc.sh` on `ASC_INC` or from caller opt-inc.
 - After Wave 1: `[[ " $ASC_INC " != *core.inc.sh* ]]` and `!= *core.manual-inc.sh*`. Kernel block sources `core.manual-inc.sh`.

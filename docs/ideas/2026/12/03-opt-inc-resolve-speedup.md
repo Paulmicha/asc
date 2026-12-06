@@ -25,7 +25,7 @@ sources the remaining path. Nested `$extension/$subject/$action.sh` stays
 2-level (Pick A): caller-dir subject opt-inc only; it does not load
 `$extension/$extension.opt-inc.sh`.
 [Bootstrap](../../../../asc/bootstrap.sh) ·
-[Caller opt-inc tests](../../../../asc/test/core/caller_opt_inc.test.sh)
+[Caller opt-inc tests](../../../../asc/core/tests/caller_opt_inc.test.sh)
 
 **Hook-seeded opt-inc** derives colocated candidates from each matched
 `*.hook.sh` through `f_hook_opt_inc_append_candidates`, prefers an override

@@ -281,7 +281,7 @@ Authorized only when that parallel row has `approved: "yes"` and `go: "yes"`.
 5. Document the two-run install and the reinit side effect in the script header.
 6. Do not add a file under `asc/` that mirrors `.agents/` or `.cursor/`.
 
-The slice includes a fixture. A header comment and a manual run do not replace it. A manual run is not `make test-core`. The fixture uses a temporary docroot, not a real instance and not `$HOME/Documents/asc`.
+The slice includes a fixture. A header comment and a manual run do not replace it. A manual run is not `make core-test`. The fixture uses a temporary docroot, not a real instance and not `$HOME/Documents/asc`.
 
 - An extra `.cursor/rules/local.mdc` and an extra `.agents/skills/local-only/SKILL.md` are still there after the copy.
 - The four rules and the three skill directories match the fixture upstream.

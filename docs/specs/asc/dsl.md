@@ -38,7 +38,7 @@ Status: **implemented in-tree, not gate-accepted** (`approved: "no"`, `go: "no"`
 | [`asc/dsl.sh`](../../../asc/dsl.sh) | Bootstraps ASC and passes its argv to `f_asc_dsl`; process exit status is the function status. |
 | [`make dsl`](../../../asc/make/default.mk) | Hardcoded target runs [`asc/make/dsl.make.sh`](../../../asc/make/dsl.make.sh). Expression or `*.dsl.txt` path comes from **`E`** (not Make goals). Stray goals with `ds` are refused at makefile parse time. |
 | Former `asc/instance/ds.sh` | Removed in `65de058`. `f_make_generate` skips hardcoded reserved names and drops cached paths to the removed script. |
-| Probe fixture | [`asc/test/core/dsl_probe.fixture.sh`](../../../asc/test/core/dsl_probe.fixture.sh) (not a Make action). `dsl.test.sh` installs it as `asc/instance/dsl_probe.sh`; discovered pivot name is **`dsl-probe`**. Argv capture is NUL-delimited. |
+| Probe fixture | [`asc/core/tests/dsl_probe.fixture.sh`](../../../asc/core/tests/dsl_probe.fixture.sh) (not a Make action). `dsl.test.sh` installs it as `asc/instance/dsl_probe.sh`; discovered pivot name is **`dsl-probe`**. Argv capture is NUL-delimited. |
 
 ### Observed parser whitespace, quotes, and programs
 
@@ -237,7 +237,7 @@ the DSL spelling.
 | Path `jobs/release=2.dsl.txt` whose file contents have no `=` | Valid file mode; path `=` is not program text. |
 
 **Observed today:** the first-slice parser and
-[`dsl.test.sh`](../../../asc/test/core/dsl.test.sh) still accept quoted
+[`dsl.test.sh`](../../../asc/core/tests/dsl.test.sh) still accept quoted
 `'a=b'` through direct and Make carriers (carrier “keeps `=`” cases). Those
 observations and tests **must be updated** when this ban is implemented:
 literal `=` in program text fails; `=` only via binding or via `~`-generated

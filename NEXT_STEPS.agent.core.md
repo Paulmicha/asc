@@ -133,17 +133,17 @@ Status:
 - [ ] Specify ordered prompt/reply recording, concurrent replies, partial provider or archive failures, and recovery without blindly re-sending a possibly delivered turn. Preserve JSON stdout and make archive failures visible.
 - [ ] Specify an outside-sandbox handoff for `agent-plan`, keeping the live archive unwritable by the sandboxed provider and preserving the reviewer isolation claim. Define how direct chat calls and orchestrated calls each produce one archive without duplication.
 - [ ] **Step 1: Failing tests** — writer/reviewer variant selection, unqualified fallback, rung precedence and normal tie handling; chat action: missing role / missing hook → valid JSON + non-zero exit + no provider body; **marker hook count == 1** on success (fails if action re-sources); JSON with quotes/newlines in `prompt`/`reply_text` round-trips; cache stale/clear after hook/extension fixture changes.
-- [ ] **Step 2: `make test-core` with agent enabled — expect FAIL**; confirm intended test files appear in the run/summary.
+- [ ] **Step 2: `make core-test` with agent enabled — expect FAIL**; confirm intended test files appear in the run/summary.
 - [ ] **Step 3: Implement** `new.sh` / `reply.sh` as plain actions using `hook_ms` with `-v CHAT_ROLE` (no second `.`; detect an empty `most_specific_match`; encode JSON with `jq` or equivalent); implement the archive contract once the design gate is resolved; `CHAT_TYPE` on read/archive. Keep core unchanged.
 - [ ] **Step 4: Refuse loader creep** — confirm no new harness `*.opt-inc.sh`, `source_manual`, `role_select`, `harness_result`, or sentinel landed in this task.
-- [ ] **Step 5: `make test-core` PASS; assert intended cases ran (single-source marker + JSON encode)**
+- [ ] **Step 5: `make core-test` PASS; assert intended cases ran (single-source marker + JSON encode)**
 - [ ] **Step 1: Failing tests** — path escape / live symlink / missing parent; create-from-absent; `live_changed` when live edited during simulated writer turn; flock second promoter; `stalled_draft` identical digest after issues; weakened inventory: ignored-file change, add/delete, symlink, unreadable, `inventory_error`; document residual unlocked promotion race.
 - [ ] **Step 2: Implement** validate, stage, `live_before`, flock+recheck+rename, inventories.
 - [ ] **Step 3: Load only via explicit `.` from `plan.sh` / tests** if extracted—no opt-inc, no custom loader.
-- [ ] **Step 4: `make test-core` (agent enabled) — PASS; cases discovered**
+- [ ] **Step 4: `make core-test` (agent enabled) — PASS; cases discovered**
 - [ ] **Step 1: Failing tests (doubles only — no Cursor/Codex contrib dependency)**
 - [ ] **Step 2: Implement profiles + runner** (docroot, staging, ASC state binds, auth binds from host note).
-- [ ] **Step 3: `make test-core` PASS; cases discovered**
+- [ ] **Step 3: `make core-test` PASS; cases discovered**
 - [ ] **Step 4: Document handoff + state binds** next to the runner (header comment).
 - [ ] **Step 1: Implement** create-chat + Auto `-p` / resume per host note; `--force` only if host note requires it for staging writes; instruct the writer to keep **declared needs** (acceptance criteria, prerequisites, open decisions) in the plan; leave JSON assembly to the plain chat action.
 - [ ] **Step 2: Clear** `data/asc/cache/hook/*` after adding files; enable `asc/cursor` on test instance.
@@ -157,7 +157,7 @@ Status:
 - [ ] **Step 1: Fixtures** — valid yes (established list all `pass`); established `[]` + empty `checks` → yes when review ok; **unestablished list → unknown** (not silent `[]`); non-empty list + empty `checks` → unknown; id absent → unknown; prereq fail → no; digest / **`named_step` mismatch** / contradiction / malformed → unknown.
 - [ ] **Step 2: Failing tests** — evidence inputs; answer ∈ yes/no/unknown with reason; unknown≠yes.
 - [ ] **Step 3: Implement** `plan/is.sh` using `hook_ms` with a `ready` variant, plus deterministic `is.ready.hook.sh` per design §6. Test variant selection, normal fallback and missing hook. No LLM in this task.
-- [ ] **Step 4: `make test-core` PASS** with agent enabled; cases discovered.
+- [ ] **Step 4: `make core-test` PASS** with agent enabled; cases discovered.
 - [ ] **Step 1: Keep `plan.sh` readable** — bootstrap + loop in the action; explicit `.` of `plan_stage` / `plan_sandbox` **only if** those files exist because the logic is substantial. No `plan.opt-inc.sh`.
 - [ ] **Step 2: CLI** — `plan:` + `prompt:` / stdin + **`named_step:"'…'"`** (design §5 nested quoting); optional `required_prerequisites:<file>`; reject missing `named_step:`; reject bare multiword Make prompts. **E2E test:** `make agent-plan … named_step:"'Task 0'"` delivers `Task 0` intact.
 - [ ] **Step 3: Loop**

@@ -18,7 +18,7 @@ The mother copies of the files named here were read on 2026-10-02. The measureme
 
 ### Completed
 
-- `asc/test/core/hook.test.sh`, `asc/test/core/utilities.test.sh`, and `asc/test/core/autoload.test.sh` passed on 2026-10-06, including the six full candidate and match lists.
+- `asc/core/tests/hook.test.sh`, `asc/core/tests/utilities.test.sh`, and `asc/core/tests/autoload.test.sh` passed on 2026-10-06, including the six full candidate and match lists.
 - With `asc/drupalwt` temporarily absent from `.asc_extensions_ignore`, `hook -s test -a core -t` matched `scripts/asc/contrib/asc/drupalwt/test/core.hook.sh`. That hook body then ran both contrib test files. The ignore file was restored. The measured instance was not used.
 
 ### Outstanding
@@ -26,7 +26,7 @@ The mother copies of the files named here were read on 2026-10-02. The measureme
 - `php -l` on a rendered settings file. `php` is not installed in this checkout, so the token test prints `PENDING` and does not treat the skip as a pass.
 - A post-change `make reinit` timing.
 - The instance settings override.
-- `make test-core` on this checkout is not green. The archived failure in [`core.next_steps.test_gates_yml_docroot_rung.txt`](../../../../data/test/frozen/core.next_steps.test_gates_yml_docroot_rung.txt) is the `core` / `dev` fixture mismatch (`INSTANCE_TYPE` is `dev`; the test expects `core`). That failure is not these optimizations.
+- `make core-test` on this checkout is not green. The archived failure in [`core.next_steps.test_gates_yml_docroot_rung.txt`](../../../../data/test/frozen/core.next_steps.test_gates_yml_docroot_rung.txt) is the `core` / `dev` fixture mismatch (`INSTANCE_TYPE` is `dev`; the test expects `core`). That failure is not these optimizations.
 
 ---
 
@@ -78,7 +78,7 @@ Both trials emitted the same ordered candidate list and the same matched impleme
 **Files:**
 
 - Modify: `asc/core/hook.manual-inc.sh` (`hook()`, the cache-hit branch around the existing `[[ -f "$hook_cache_file" ]]` test)
-- Test: `asc/test/core/hook.test.sh` (beside `test_hook_cache_debug_and_warmup_share_file`)
+- Test: `asc/core/tests/hook.test.sh` (beside `test_hook_cache_debug_and_warmup_share_file`)
 
 `f_hook_cache_key` already omits `-d` and `-w`. A warmup call and a normal call with the same filters share one cache file. On a hit, `hook()` sources that file and returns before it reads `b_cache_warmup`. The cache body is a list of `.` lines for seeded optional includes and for matched hook implementations, so the hit executes both.
 
@@ -86,7 +86,7 @@ On a miss, the same function already skips those `.` lines when `b_cache_warmup`
 
 - [x] **Step 1: Add a failing core test for warmup execution**
 
-In `asc/test/core/hook.test.sh`, add one case with a temporary hook body that appends one line to a marker file:
+In `asc/core/tests/hook.test.sh`, add one case with a temporary hook body that appends one line to a marker file:
 
 1. Delete that action’s hook cache files.
 2. Call `hook` without `-w`. The marker has one line, and one cache file exists.
@@ -96,7 +96,7 @@ In `asc/test/core/hook.test.sh`, add one case with a temporary hook body that ap
 
 Keep `test_hook_cache_debug_and_warmup_share_file` and `test_f_hook_cache_key_flags`. Dry-run (`-t`) stays a different cache key and still must not source bodies.
 
-Run: `asc/test/core/hook.test.sh` (or the equivalent `make test-core` filter this tree already uses for that file).
+Run: `asc/core/tests/hook.test.sh` (or the equivalent `make core-test` filter this tree already uses for that file).
 
 Expected before the fix: step 3 fails because the warmup hit sources the cached body.
 
@@ -119,9 +119,9 @@ Expected: the new case and the existing cache-key cases pass.
 - Modify: `asc/core/utils/arr.manual-inc.sh` (`f_array_add_once`)
 - Modify: `asc/core/autoload.manual-inc.sh` (`f_autoload_add_lookup_level`)
 - Modify: `asc/core/hook.manual-inc.sh` (`hook()`, `f_hook_build_lookup_by_subject`, `f_hook_build_project_root_dir_lookup`)
-- Test: `asc/test/core/utilities.test.sh` (`test_f_in_array_and_add_once`)
-- Test: `asc/test/core/autoload.test.sh` (`test_f_autoload_add_lookup_level`)
-- Test: `asc/test/core/hook.test.sh` (ordered lookup already asserted by the dry-run cases)
+- Test: `asc/core/tests/utilities.test.sh` (`test_f_in_array_and_add_once`)
+- Test: `asc/core/tests/autoload.test.sh` (`test_f_autoload_add_lookup_level`)
+- Test: `asc/core/tests/hook.test.sh` (ordered lookup already asserted by the dry-run cases)
 
 `f_autoload_add_lookup_level` calls `f_array_add_once`. `f_in_array` scans the whole candidate array. The lookup builders also append with `lookup_paths_arr+=` in `f_hook_build_lookup_by_subject` and `f_hook_build_project_root_dir_lookup`. Those direct appends are not membership checks. A repeated `-a` or `-s` value therefore leaves repeated direct candidates, and a file that exists on a repeated path is matched again. `f_array_add_once` would drop the repeat. The lookup prototype did not do that: it kept every direct addition and recorded it in the index so a later membership check could see it.
 
@@ -131,7 +131,7 @@ This task keeps that split. Direct additions stay direct additions. The index an
 
 - [x] **Step 1: Lock ordered candidate lists and match lists**
 
-In `asc/test/core/hook.test.sh`, clear the hook cache for a temporary action, then capture two lists from `hook -t -d`: the full ordered candidate list printed for `lookup_paths_arr`, and `hook_dry_run_matches`. Compare both lists, in order, for:
+In `asc/core/tests/hook.test.sh`, clear the hook cache for a temporary action, then capture two lists from `hook -t -d`: the full ordered candidate list printed for `lookup_paths_arr`, and `hook_dry_run_matches`. Compare both lists, in order, for:
 
 1. An ordinary `-s` / `-a` lookup.
 2. The same lookup with that action repeated in `-a`.
@@ -140,9 +140,9 @@ In `asc/test/core/hook.test.sh`, clear the hook cache for a temporary action, th
 
 The repeated-filter lists contain the repeated direct candidates the current builders append. The test fails if those repeats disappear. Existing dry-run order assertions stay.
 
-In `asc/test/core/utilities.test.sh`, keep the current `f_array_add_once` assertions. Add a case whose third argument is the name of a `local -A` index: a repeated string stays one array element and one index key, a new string appends, and a call without the third argument still uses `f_in_array`.
+In `asc/core/tests/utilities.test.sh`, keep the current `f_array_add_once` assertions. Add a case whose third argument is the name of a `local -A` index: a repeated string stays one array element and one index key, a new string appends, and a call without the third argument still uses `f_in_array`.
 
-In `asc/test/core/autoload.test.sh`, pass that index through `f_autoload_add_lookup_level`, including a versioned name (`app-1.2`, as the existing test does) and a repeated plain name. The emitted paths match the existing unindexed test, in the same order.
+In `asc/core/tests/autoload.test.sh`, pass that index through `f_autoload_add_lookup_level`, including a versioned name (`app-1.2`, as the existing test does) and a repeated plain name. The emitted paths match the existing unindexed test, in the same order.
 
 Run the three test files. Expected before the index exists: the hook-list cases pass on today’s builders, and the new index assertions fail.
 
@@ -186,7 +186,7 @@ The prefix/variant product is rebuilt for every namespace and action inside one 
 
 The protected-file lines in the same hook replace `sites/default` with `sites/$site_dir`. The loop never sets `site_dir`. `f_dwt_write_drupal_settings` already resolves it from the original site id: `site_dir` defaults to `default`, the variable name is `dwt_sites_${site}_dir`, and `f_str_sanitize_var_name` rewrites that name before it is read. The permission loop currently sanitizes `site_id` itself on entry, so a hyphenated id is no longer the original id when the path is built. Capture the original id first.
 
-`scripts/asc/contrib/asc/drupalwt/test/core.hook.sh` is what makes the directory run. Match `asc/extensions/builder/test/core.hook.sh`: source `asc/test/test.opt-inc.sh` when `f_test_batch_exec` is missing, then `f_test_batch_exec 'scripts/asc/contrib/asc/drupalwt/test/core' || exit $?`. Task 4 uses this same hook. This mother checkout lists `asc/drupalwt` in `.asc_extensions_ignore`, so `f_asc_extensions` never adds it to `ASC_EXTENSIONS`, `hook -s test -a core` never adds `scripts/asc/contrib/asc/drupalwt` to its base paths, and `make test-core` here does not run that file. This repo has no enabled fixture for that extension.
+`scripts/asc/contrib/asc/drupalwt/test/core.hook.sh` is what makes the directory run. Match `asc/extensions/builder/test/core.hook.sh`: source `asc/test/test.opt-inc.sh` when `f_test_batch_exec` is missing, then `f_test_batch_exec 'scripts/asc/contrib/asc/drupalwt/test/core' || exit $?`. Task 4 uses this same hook. This mother checkout lists `asc/drupalwt` in `.asc_extensions_ignore`, so `f_asc_extensions` never adds it to `ASC_EXTENSIONS`, `hook -s test -a core` never adds `scripts/asc/contrib/asc/drupalwt` to its base paths, and `make core-test` here does not run that file. This repo has no enabled fixture for that extension.
 
 - [x] **Step 1: Add a failing contrib test**
 
@@ -208,9 +208,9 @@ Do not record that a directory was finished in a file under `data/`. A later pro
 
 - [x] **Step 3: Run the contrib batch where `asc/drupalwt` is enabled**
 
-Expected: the three assertions pass. Run `make test-core` on the instance that produced the reinit timings, which enables `asc/drupalwt`. Keep that instance’s name and docroot out of this file. Confirm the batch actually executed `fs_perms_set.test.sh`. A copy of this repo with the `asc/drupalwt` ignore line removed is the other place the same command dispatches the hook. Do not remove that line in this checkout, and do not add a new top-level test entry point.
+Expected: the three assertions pass. Run `make core-test` on the instance that produced the reinit timings, which enables `asc/drupalwt`. Keep that instance’s name and docroot out of this file. Confirm the batch actually executed `fs_perms_set.test.sh`. A copy of this repo with the `asc/drupalwt` ignore line removed is the other place the same command dispatches the hook. Do not remove that line in this checkout, and do not add a new top-level test entry point.
 
-Verified on 2026-10-06 with `asc/drupalwt` temporarily removed from `.asc_extensions_ignore`, then restored. Dry-run `hook -s test -a core -t` selected `scripts/asc/contrib/asc/drupalwt/test/core.hook.sh`, and that hook body ran `fs_perms_set.test.sh`. `make test-core` on this checkout still skips the extension while the ignore line is present. The measured instance was not used.
+Verified on 2026-10-06 with `asc/drupalwt` temporarily removed from `.asc_extensions_ignore`, then restored. Dry-run `hook -s test -a core -t` selected `scripts/asc/contrib/asc/drupalwt/test/core.hook.sh`, and that hook body ran `fs_perms_set.test.sh`. `make core-test` on this checkout still skips the extension while the ignore line is present. The measured instance was not used.
 
 ---
 
@@ -258,7 +258,7 @@ Assert the written PHP source, not a free-text blob:
 4. A second fixture whose password value contains a single quote matches the raw inserted bytes. Do not require `php -l` on that fixture.
 5. Path conversion still runs for `DRUPAL_FILES_DIR` and `DRUPAL_CONFIG_SYNC_DIR`, and for their `_C` names when `PROVISION_USING` is `compose` or `docker-compose`.
 
-Run it the way task 3 runs contrib tests: `make test-core` only where `asc/drupalwt` is enabled. On the current successive `sed` path, the hash-salt assertion fails: the later DB pass replaces the inserted `{{ DB_USER }}` with `dbuser`. The unknown-token line already survives today, because that name is never a candidate. That assertion fails if a new renderer clears unresolved tokens. It is the regression lock for tokens that are present and unknown.
+Run it the way task 3 runs contrib tests: `make core-test` only where `asc/drupalwt` is enabled. On the current successive `sed` path, the hash-salt assertion fails: the later DB pass replaces the inserted `{{ DB_USER }}` with `dbuser`. The unknown-token line already survives today, because that name is never a candidate. That assertion fails if a new renderer clears unresolved tokens. It is the regression lock for tokens that are present and unknown.
 
 - [x] **Step 2: Substitute from the template’s token set**
 
@@ -309,4 +309,4 @@ Instance hooks that are not the generic files above stay in their instance.
 
 Read the matching template under `asc/extensions/builder/subject/` and the anti-pattern records whose `globs` match each file. The records that apply here include `asc/shell_conditions.md`, `asc/shell_errors.md`, `asc/shell_function_existence.md`, `asc/docblock_function.md`, `asc/docblock_file_sh.md`, `asc/hook_call_existence.md`, `asc/inc_vs_opt-inc.md`, `asc/tests.md`, and `general/editorconfig.md`. A record whose examples are still `TODO` still binds through its description.
 
-Task 1 and task 2 belong in the core suite and run under `make test-core` on this checkout. Tasks 3 and 4 add `scripts/asc/contrib/asc/drupalwt/test/core.hook.sh` and run with `make test-core` only where `asc/drupalwt` is enabled. No new always-sourced include, and no new top-level test entry point.
+Task 1 and task 2 belong in the core suite and run under `make core-test` on this checkout. Tasks 3 and 4 add `scripts/asc/contrib/asc/drupalwt/test/core.hook.sh` and run with `make core-test` only where `asc/drupalwt` is enabled. No new always-sourced include, and no new top-level test entry point.

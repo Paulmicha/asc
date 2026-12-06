@@ -6,7 +6,7 @@
 # @requires asc/vendor/shunit2
 #
 # This file may be dynamically executed.
-# @see asc/test/core.sh
+# @see asc/core/test.sh
 #
 # @example
 #   {{ example }}

@@ -3,7 +3,7 @@
 | Field | Value |
 |-------|--------|
 | **Date** | 2026-09-19 |
-| **Status** | **implemented** (2026-09-20). `asc/core/utils/fs.opt-inc.sh` on disk. Gzip-of-SQL. `f_fs_watch_poll` dropped. Tests: `test_f_fs_archive_helpers_absent_from_kernel_bootstrap`, `test_f_fs_compress_gz_is_gzip_not_tar` (`asc/test/core/file_system.test.sh`). |
+| **Status** | **implemented** (2026-09-20). `asc/core/utils/fs.opt-inc.sh` on disk. Gzip-of-SQL. `f_fs_watch_poll` dropped. Tests: `test_f_fs_archive_helpers_absent_from_kernel_bootstrap`, `test_f_fs_compress_gz_is_gzip_not_tar` (`asc/core/tests/file_system.test.sh`). |
 | **Scope** | `asc/core/utils/fs.inc.sh` (~1088 lines) is sourced on **every** heavy bootstrap via `asc/core/utils.inc.sh`. Move compress/extract/merge/watch off that path. Align `f_db_dump` / `dump_reduce.sh` with those helpers. |
 | **Parent** | [11-lazy-opt-inc-and-entry-point-extraction.md](11-lazy-opt-inc-and-entry-point-extraction.md) Wave A (fs slice only). |
 | **Not this plan** | `str.inc.sh` tail, yaml dual-source, `db.inc.sh` thinning (see sibling sub-plans). |
@@ -56,7 +56,7 @@ Approx. lines moved: `fs.inc.sh` merge (`:37-231` minus watch) + compress/extrac
 
 | Caller | How |
 |--------|-----|
-| `asc/test/core/file_system.test.sh` / `utilities.test.sh` | `. asc/core/utils/fs.opt-inc.sh` after bootstrap (or from a tiny test helper once) |
+| `asc/core/tests/file_system.test.sh` / `utilities.test.sh` | `. asc/core/utils/fs.opt-inc.sh` after bootstrap (or from a tiny test helper once) |
 | `asc/extensions/db/db.inc.sh` `f_db_exec` (today) / `db/db.opt-inc.sh` (after db sub-plan) | `.` once at top of the dump/exec include, not inside the hot loop |
 | `asc/extensions/db/db/dump_reduce.sh` | `.` after bootstrap, next to the existing `f_fs_extract_in_place` call |
 | `scripts/asc/contrib/asc/drupalwt/new/project.sh` | `.` before `f_fs_merge_dirs` |

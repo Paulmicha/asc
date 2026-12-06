@@ -84,7 +84,7 @@ Equal-depth twins in the same namespace (`baz_toto` vs `baz-toto`): first listin
 
 Caller opt-inc in `asc/bootstrap.sh` currently takes `basename(dirname(caller))` as the subject. For `asc/host/dependency/install.sh` that wrongly yields `dependency`.
 
-**Rejected fix:** “if the parent folder name is in `*_SUBJECTS`, treat it as `$subject`.” `core` **is** a subject (`asc/core/`). `asc` **is** still a subject (`asc/extensions/compose/asc/`, contrib). That rule would fire for every 2-level script under `./asc` (`asc/host/provision.sh` → parent `asc`) and seed the `asc` subject's opt-inc instead of `asc/host/host.opt-inc.sh`. Same trap for `asc/test/core/*.test.sh` (parent `test` is a subject; `core/` is **not** an object — only `*.test.sh`).
+**Rejected fix:** “if the parent folder name is in `*_SUBJECTS`, treat it as `$subject`.” `core` **is** a subject (`asc/core/`). `asc` **is** still a subject (`asc/extensions/compose/asc/`, contrib). That rule would fire for every 2-level script under `./asc` (`asc/host/provision.sh` → parent `asc`) and seed the `asc` subject's opt-inc instead of `asc/host/host.opt-inc.sh`. Same trap for `asc/core/tests/*.test.sh` (parent `test` is a subject; `core/` is **not** an object — only `*.test.sh`).
 
 **Picked fix:** classify the caller from discovered primitives:
 
@@ -124,7 +124,7 @@ Day-one names after this change:
 | `asc/core/hook.inc.sh` | `f_hook_build_lookup_by_subject`: `case "$p_path" in */*/*) continue ;; esac` before using `[1]` as `$action`. Required for unfiltered hook calls. |
 | `asc/bootstrap.sh` | Caller opt-inc: 3-level only when caller dir matches discovered `$subject/$object`; else today’s basename rule. |
 | `asc/instance/list_actions.sh` | No path-join change (`asc/${a}.sh` already works for three segments). Docs: prints primitive paths, including losers. |
-| `asc/test/core/primitives.test.sh` (or equivalent) | Dummy **extension** + explicit namespace (`f_asc_extend "$ext_path" 'NFT…'`), not a throwaway `asc/foobar/` (that becomes a real core subject and appends `asc_primitives_cache_str`). `rm -rf` in `oneTimeTearDown`. File in `asc/test/core/` is enough — `core.hook.sh` already runs `*.test.sh` there. |
+| `asc/core/tests/primitives.test.sh` (or equivalent) | Dummy **extension** + explicit namespace (`f_asc_extend "$ext_path" 'NFT…'`), not a throwaway `asc/foobar/` (that becomes a real core subject and appends `asc_primitives_cache_str`). `rm -rf` in `oneTimeTearDown`. File in `asc/core/tests/` is enough — `core.hook.sh` already runs `*.test.sh` there. |
 | `asc/extensions/builder/template/core/[subject]/[object]/` | Drop `{subject}.inc.sh` / `{subject}.opt-inc.sh` (contradict README). Keep `[action].sh` (+ optional yml). |
 | `asc/extensions/builder/code/.asc_objects_ignore` | Ignore `var` and `function` (live `*.sh`, would become `code-var-is` / `code-function-is`). |
 | README | Mechanism-only: do not tick “only subject/object/action level remains” (that is the whole core/extension refactor). |
@@ -178,7 +178,7 @@ Heuristic A promotes **immediate** subdirs that contain valid `*.sh`. On this tr
 
 Do **not** ship no-op ignores for trees that heuristic A already skips:
 
-- `asc/test/core/` — only `*.test.sh`
+- `asc/core/tests/` — only `*.test.sh`
 - `asc/test/test/` — **does not exist**; helpers are 2-level `asc/test/in.sh`, etc.
 - `asc/git/samples/` — only `pre-commit.hook.sh`
 - `asc/extensions/builder/template/core/` — no immediate valid `*.sh` in `core/` (placeholders are deeper)
@@ -215,7 +215,7 @@ After implementation, `make reinit` then `make make-list-entry-points` must prin
 4. **`hook()` skip three-segment paths** (unfiltered path).
 5. **Bootstrap caller opt-inc** via discovered `*_OBJECTS` / 3-segment `*_ACTIONS`.
 6. **Ship `builder/code/.asc_objects_ignore`**; trim builder `[object]` template.
-7. **`make reinit`**, `make test-core`, spot-check `make list-actions` / `make make-list-entry-points`. README: document the extra level as implemented in **discovery**; do not close the “refactor core + core extensions” checkbox.
+7. **`make reinit`**, `make core-test`, spot-check `make list-actions` / `make make-list-entry-points`. README: document the extra level as implemented in **discovery**; do not close the “refactor core + core extensions” checkbox.
 
 Do not mix this into stamp v1.1 or the lazy-opt-inc extraction plan.
 

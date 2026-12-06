@@ -1077,10 +1077,10 @@ TODO
 
 ASC tests are integrated in levels, and ASC core provides its own coverage :
 
-- **entry point** (level 0) : the action itself, ex : `asc/test/core.sh`.
-- test **batch** (level 1) : discovers and run all `*.test.sh` files (the test suites) in given path, ex : `f_test_batch_exec 'asc/test/core'` in `asc/test/core.hook.sh`.
+- **entry point** (level 0) : the action itself, ex : `asc/core/test.sh`.
+- test **batch** (level 1) : discovers and run all `*.test.sh` files (the test suites) in given path, ex : `f_test_batch_exec 'asc/core/tests'` in `asc/core/tests.hook.sh`.
 - test **suite** (level 2) : a test suite is a file named like `$suite.test.sh` in the dir passed as argument to the `f_test_batch_exec()` function. It contains a series of test cases, with or without shunit2 optional oneTimeSetUp() and oneTimeTearDown() operations (opt-in).
-- test **case** (level 3) : a single test case is a function named like `test_$case()`, ex : `test_asc_has_essential_globals()` in `asc/test/core/bootstrap.test.sh`
+- test **case** (level 3) : a single test case is a function named like `test_$case()`, ex : `test_asc_has_essential_globals()` in `asc/core/tests/bootstrap.test.sh`
 - **assertions** (level 4) : individual calls to shunit2 functions like `assertFalse()` or `assertTrue()` inside test case functions (see `asc/vendor/shunit2/shunit2`).
 
 #### Pre and post test suite execution (shunit2) functions

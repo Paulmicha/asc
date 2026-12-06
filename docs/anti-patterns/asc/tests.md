@@ -40,7 +40,7 @@ f_test_batch_exec 'scripts/asc/extend/test/foobar'
 
 # Correct example (do)
 
-## Low-level ("kernel") tests are plugged in `make test-core` using hook implementations
+## Low-level ("kernel") tests are plugged in `make core-test` using hook implementations
 
 Instead of creating new test entry points, we can choose the ASC core hook implementation. These test suites are reserved for quick low-level tests, e.g. :
 

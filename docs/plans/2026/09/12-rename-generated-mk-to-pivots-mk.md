@@ -5,7 +5,7 @@
 | **Date** | 2026-09-12 |
 | **Status** | implemented |
 | **Scope** | ASC repo `/home/paul/Documents/asc` — generated Make include and wrap lookup cache. `pivots.mk` stays beside `global.vars.sh` (not under `cache/`). `pivots.sh` stays under `data/asc/cache/` (lookup; `make cc` wipes it). |
-| **Related** | Root `Makefile`; `f_make_generate()` in `asc/make/make.inc.sh`; `asc/make/call_wrap.make.sh`; `asc/thread/thread.inc.sh`; `asc/instance/setup.sh` / `uninit.sh`; `asc/test/core/bootstrap.test.sh`. Prior layout: [11-bootstrap-cache-layout-and-invalidation.md](11-bootstrap-cache-layout-and-invalidation.md). |
+| **Related** | Root `Makefile`; `f_make_generate()` in `asc/make/make.inc.sh`; `asc/make/call_wrap.make.sh`; `asc/thread/thread.inc.sh`; `asc/instance/setup.sh` / `uninit.sh`; `asc/core/tests/bootstrap.test.sh`. Prior layout: [11-bootstrap-cache-layout-and-invalidation.md](11-bootstrap-cache-layout-and-invalidation.md). |
 
 ---
 

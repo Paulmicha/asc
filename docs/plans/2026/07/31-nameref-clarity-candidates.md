@@ -250,7 +250,7 @@ Counts from `rg -c '\$\{![a-zA-Z_][a-zA-Z0-9_]*\}'` (refreshed 2026-07-31; appro
 | `asc/make/make.inc.sh` | 1 | `extension_actions="${!extension_var}"` | Medium (single site, high visibility) |
 | `asc/extensions/nested_instance/nested_instance/list.sh` | 2 | `doc_rel="${!doc_var:-…}"` computed names | Medium |
 | `asc/extensions/remote/remote/files_dir_sync_from.sh` | 2 | `REMOTE_INSTANCE_FILES_*` pair | Medium |
-| `asc/test/core/global.test.sh` | 1 | Test assertion `${!s_varname}` | Leave (test idiom) |
+| `asc/core/tests/global.test.sh` | 1 | Test assertion `${!s_varname}` | Leave (test idiom) |
 
 ### Token-replace family (shared refactor opportunity)
 
@@ -378,7 +378,7 @@ Coordinate with:
 
 ### Open tasks
 
-- [ ] Pilot: `f_array_add_once` / `f_in_array` nameref rewrite + shunit2 coverage in `asc/test/core/utilities.test.sh` (include space-in-element / quoted-needle cases)
+- [ ] Pilot: `f_array_add_once` / `f_in_array` nameref rewrite + shunit2 coverage in `asc/core/tests/utilities.test.sh` (include space-in-element / quoted-needle cases)
 - [ ] Pilot: `f_str_split1` nameref rewrite (same test file pattern as split)
 - [x] Apply `_nameref` renames from array-dict plan § Nameref inventory (5 symbols) — **done** 2026-07-31
 - [ ] Document when to choose nameref vs `printf -v` in `.cursor/rules/naming.mdc` (after convention locked); include rebind / circular-nameref warnings

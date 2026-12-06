@@ -2,7 +2,7 @@
 
 Status: completed
 
-Unblock `make test-core` by giving the globals aggregation test a
+Unblock `make core-test` by giving the globals aggregation test a
 fixture-owned `anti-pattern/code-smell` synonym. The synonym approach was
 verified in a disposable checkout against `12d6a6b1` (all six globals tests
 passed). The outcome is recorded below.
@@ -14,10 +14,10 @@ instance compatibility is out of scope.
 ## Context
 
 `test_instance_init_aggregates_core_appends_once` in
-`asc/test/core/global.test.sh` asserts that dry-run init output contains
+`asc/core/tests/global.test.sh` asserts that dry-run init output contains
 `anti-pattern/code-smell` in `ASC_SYNONYMS`. The removed checker extension used
 to declare that synonym. On the reviewed revision (`5dc602b`) both init
-iterations fail and stop `make test-core`.
+iterations fail and stop `make core-test`.
 
 On `f00b7bc` the same six-test suite passed because checker still shipped the
 synonym. That was a different extension set, not a weaker suite.
@@ -37,7 +37,7 @@ The suite already creates a temporary extension under
 
 - Both iterations of `test_instance_init_aggregates_core_appends_once` pass.
 - The rest of the globals suite still passes.
-- `make test-core` no longer stops on the missing synonym (other failures may
+- `make core-test` no longer stops on the missing synonym (other failures may
   remain until sibling plans land).
 
 ## Order
@@ -49,4 +49,4 @@ independent of remote, cron, and archive work.
 
 The fixture now declares its own synonym. The six-test globals suite passes in an initialized disposable checkout.
 
-The integrated `make test-core` passed in an initialized disposable checkout with the remote extension enabled. This was local fixture acceptance; no live remote, database, or host crontab operation was performed.
+The integrated `make core-test` passed in an initialized disposable checkout with the remote extension enabled. This was local fixture acceptance; no live remote, database, or host crontab operation was performed.

@@ -143,8 +143,8 @@ Task 1 reconciles those with `docs/anti-patterns/asc/tests.md` and the README
 | `asc/core/hook.manual-inc.sh` | Same forward map in `f_hook_resolve_source_path` (shared helper if tiny) |
 | `asc/core/install.sh` | C1 doc re-apply only; clear the anti-patterns TODO accordingly |
 | `asc/core/upgrade.sh` | No parallel re-apply logic; covered because it calls selected `install.sh` |
-| `asc/test/core/bootstrap.test.sh` or new focused file | Disposable-fixture resolver tests (replace in-tree override writes) |
-| `asc/test/core/install.test.sh` | Doc allowlist, sibling, non-rewrite of `asc/`, upgrade-shaped second pass |
+| `asc/core/tests/bootstrap.test.sh` or new focused file | Disposable-fixture resolver tests (replace in-tree override writes) |
+| `asc/core/tests/install.test.sh` | Doc allowlist, sibling, non-rewrite of `asc/`, upgrade-shaped second pass |
 | `scripts/asc/override/README.md` | C1–C3 as implemented |
 | `README.md` | Proposal: Overrides section + contrib disambiguation + docs allowlist |
 
@@ -203,7 +203,7 @@ EOF
 **Files:**
 - Modify: `asc/core/autoload.manual-inc.sh`
 - Modify: `asc/core/hook.manual-inc.sh`
-- Modify or add: focused tests under `asc/test/core/` (do not write live override trees)
+- Modify or add: focused tests under `asc/core/tests/` (do not write live override trees)
 - Modify: `scripts/asc/override/README.md`
 
 **Interfaces:**
@@ -245,7 +245,7 @@ both resolvers. Longest-prefix rules from C2; fallback from C3. Replace
 
 ```bash
 git add asc/core/autoload.manual-inc.sh asc/core/hook.manual-inc.sh \
-  asc/test/core/*.sh scripts/asc/override/README.md
+  asc/core/tests/*.sh scripts/asc/override/README.md
 git commit -m "$(cat <<'EOF'
 fix(override): unify forward mapping and legacy fallback
 
@@ -259,7 +259,7 @@ EOF
 
 **Files:**
 - Modify: `asc/core/install.sh`
-- Modify: `asc/test/core/install.test.sh`
+- Modify: `asc/core/tests/install.test.sh`
 - Modify: `docs/anti-patterns/general/upstream_synced_edits.md`
 - Modify: `.agents/skills/asc-author-docs/SKILL.md` (automatic allowlist now true)
 
@@ -310,7 +310,7 @@ are not.
 - [ ] **Step 5: Re-run install tests — expect PASS; commit**
 
 ```bash
-git add asc/core/install.sh asc/test/core/install.test.sh \
+git add asc/core/install.sh asc/core/tests/install.test.sh \
   docs/anti-patterns/general/upstream_synced_edits.md \
   .agents/skills/asc-author-docs/SKILL.md
 git commit -m "$(cat <<'EOF'
@@ -342,7 +342,7 @@ upstream installer revision.
 ### Task 5: Verification
 
 - [ ] Focused resolver + install suites PASS  
-- [ ] Optional `make test-core` — record pass/skip  
+- [ ] Optional `make core-test` — record pass/skip  
 - [ ] Mother privacy scan on the diff  
 - [ ] Set plan **Status:** `completed` with evidence  
 

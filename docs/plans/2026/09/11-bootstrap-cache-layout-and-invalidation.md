@@ -47,7 +47,7 @@ Hook cache files today look like `hook._s_asc_a_bootstrap_v_v1_asc.sh` — flatt
 | | Pros | Cons |
 |---|---|---|
 | **Keep cc = lookup only (picked)** | Next `make $subject-$action` still has targets and env. Matches today’s `cache_clear.sh` vs `uninit.sh` split. Agents can `cc` after adding a hook without a full reinit. | Humans must still `reinit` when **entry points or globals** change. Two wipe commands to remember. |
-| **cc wipes everything generated** (rejected) | One “reset generated state” button. | `make cc` then `make test-core` has no instance targets until reinit. Easy to strand a tree. Mixes lookup cache with instance state. |
+| **cc wipes everything generated** (rejected) | One “reset generated state” button. | `make cc` then `make core-test` has no instance targets until reinit. Easy to strand a tree. Mixes lookup cache with instance state. |
 
 **Implication:** `global.vars.sh` and `pivots.mk` **do not** move under `data/asc/cache/core/`. If they lived there, today’s `rm -rf data/asc/cache` would violate this constraint unless `cache_clear.sh` grew a fragile allowlist.
 
@@ -228,7 +228,7 @@ v1.1 only if needed: stamp input **B** (`find` names+mtimes of `*.hook.sh` / `*.
 - Ignore-file touch: next bootstrap rewrites `active.sh`, hook lookup dir empty or regenerated.
 - `make cc`: `global.vars.sh` and `pivots.mk` still present; `cache/` gone; next bootstrap recreates `core/active.sh`.
 - Hook cache: same `-s/-a/-v` with and without `-d` or `-w` share one file (after step 3). `-t` / `-r` remain distinct keys.
-- Existing `asc/test/core/hook.test.sh` / `global.test.sh`: update globs (`cache/hook/*nftaschhnc*` vs `cache/hook.*nftaschhnc*`).
+- Existing `asc/core/tests/hook.test.sh` / `global.test.sh`: update globs (`cache/hook/*nftaschhnc*` vs `cache/hook.*nftaschhnc*`).
 
 ---
 

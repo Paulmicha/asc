@@ -56,7 +56,7 @@ backgrounds the wrapped call with `nohup`, redirects both streams to
 the log wrapper first skips a start it detects as already running. `make lt`
 returns after starting the background wrapper and does not return the eventual
 wrapped action's exit status. The existing
-[smoke test](../../../../asc/test/core/wrap.test.sh) covers a log/thread
+[smoke test](../../../../asc/core/tests/wrap.test.sh) covers a log/thread
 composition, not this dated scheme or the complete `logged-*` family. This is
 an observation from code, not a new runtime test.
 

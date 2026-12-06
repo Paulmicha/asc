@@ -23,4 +23,4 @@ This checkout sets that value in gitignored `.env-local.yml` (`instance_type: co
 
 ## Check
 
-`asc/test/core/next_steps.test.sh` — `test_gates_yml_docroot_rung` expects `gates.core.yml` when `INSTANCE_TYPE` is `core`, and expects the specimen to stay anonymized.
+`asc/core/tests/next_steps.test.sh` — `test_gates_yml_docroot_rung` expects `gates.core.yml` when `INSTANCE_TYPE` is `core`, and expects the specimen to stay anonymized.

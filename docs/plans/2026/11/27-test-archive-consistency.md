@@ -21,7 +21,7 @@ the archive work.
 
 ## Observed breaks (reviewed revision `5dc602b`)
 
-In `asc/test/test.opt-inc.sh` and `asc/test/core/test_results.test.sh`:
+In `asc/test/test.opt-inc.sh` and `asc/core/tests/test_results.test.sh`:
 
 | Issue | Evidence |
 | --- | --- |
@@ -108,4 +108,4 @@ results as a gate.
 
 The new evidence format uses opt-in shUnit2 case boundaries, including setup and teardown, and records unknown when case evidence is insufficient. Legacy summaries without provenance are discarded. A partial rerun invalidates the attempted suite before merging and preserves other valid suites. Frozen fallback is removed only after the replacement summary is written successfully. Isolated tests cover mixed outcomes, setup failure, nested runners, suite-name round trips and write failures.
 
-The integrated `make test-core` passed in an initialized disposable checkout with the remote extension enabled. This was local fixture acceptance; no live remote, database, or host crontab operation was performed.
+The integrated `make core-test` passed in an initialized disposable checkout with the remote extension enabled. This was local fixture acceptance; no live remote, database, or host crontab operation was performed.

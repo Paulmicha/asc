@@ -4,14 +4,14 @@
 |-------|--------|
 | **Date** | 2026-09-21 |
 | **Status** | **done** |
-| **Scope** | `hook_ms` in `asc/core/hook.manual-inc.sh`. Tests in `asc/test/core/hook.test.sh`. The harness paragraph in `.cursor/rules/asc-lightweight.mdc`. |
+| **Scope** | `hook_ms` in `asc/core/hook.manual-inc.sh`. Tests in `asc/core/tests/hook.test.sh`. The harness paragraph in `.cursor/rules/asc-lightweight.mdc`. |
 | **Not this change** | Make pivots (no entry-point score; agreed). Overrides. `hook()` sourcing every match. README wording (the human is rewriting that section). A new `.mdc`. Builder, workflow, and agent extensions. |
 
 `$` in this file is the ASC docs placeholder (`$subject`, `$action`, `$extension`, `$vendor`), not a shell variable.
 
 Do not commit unless asked.
 
-Implemented: `f_hook_ms_measure` and the `hook_ms` pick in `asc/core/hook.manual-inc.sh`. `test_hook_ms_rung_order` and `test_hook_ms_extend_beats_contrib` in `asc/test/core/hook.test.sh`. Harness paragraph in `.cursor/rules/asc-lightweight.mdc`.
+Implemented: `f_hook_ms_measure` and the `hook_ms` pick in `asc/core/hook.manual-inc.sh`. `test_hook_ms_rung_order` and `test_hook_ms_extend_beats_contrib` in `asc/core/tests/hook.test.sh`. Harness paragraph in `.cursor/rules/asc-lightweight.mdc`.
 
 ---
 
@@ -88,7 +88,7 @@ On a full tie, the later candidate wins.
 ## Files
 
 - Modify: `asc/core/hook.manual-inc.sh` — add `f_hook_ms_measure`, use it in `hook_ms`, fix the comment above `hook_ms`.
-- Modify: `asc/test/core/hook.test.sh` — rank cases, then one dry-run that builds three real files.
+- Modify: `asc/core/tests/hook.test.sh` — rank cases, then one dry-run that builds three real files.
 - Do not add a loader, a new hook call, or a new include. Both functions are called by `hook_ms`.
 
 ## Task 1: measure, then pick
@@ -159,7 +159,7 @@ Replace the comment block above `hook_ms` (the "first match" sentence and the `+
 
 ## Task 2: failing tests, then the function
 
-**File:** `asc/test/core/hook.test.sh`
+**File:** `asc/core/tests/hook.test.sh`
 
 Add `test_hook_ms_rung_order` before implementing Task 1 if doing TDD. Run that test alone, see it fail, then add the function.
 
@@ -231,7 +231,7 @@ test_hook_ms_rung_order() {
 Run:
 
 ```bash
-asc/test/core/hook.test.sh
+asc/core/tests/hook.test.sh
 ```
 
 Expected before Task 1: `f_hook_ms_measure: command not found` (or the assertions fail if a stub exists).
@@ -239,7 +239,7 @@ Expected before Task 1: `f_hook_ms_measure: command not found` (or the assertion
 Expected after Task 1: this test passes. Then:
 
 ```bash
-make test-core
+make core-test
 ```
 
 Expected: pass. Unrun stays unverified.
@@ -311,7 +311,7 @@ local saved_extend_subjects="${EXTEND_SUBJECTS-}"
 EXTEND_SUBJECTS="$saved_extend_subjects"
 ```
 
-Run `asc/test/core/hook.test.sh` again. Expected: both new tests pass, and the existing hook dry-run tests still pass. Those tests `rm` their own cache keys; this one must not leave `zzscore` files or a cache behind.
+Run `asc/core/tests/hook.test.sh` again. Expected: both new tests pass, and the existing hook dry-run tests still pass. Those tests `rm` their own cache keys; this one must not leave `zzscore` files or a cache behind.
 
 Cleanup belongs in the test even on assertion failure. If shunit2 stops the function at the first `assertEquals`, a failed run leaves directories. Put the `rm` in a `tearDown` for this file, or delete at the start of the test as well as the end.
 
@@ -376,7 +376,7 @@ Not a task. Decision recorded here so it is not redone from memory.
 1. Register every core `ASC_ACTIONS` pair under the short task name.
 2. Walk extensions with `extend` moved to the front.
 3. Same namespace and a deeper primitive pair (`$subject/$object/$action` has more slashes than `$subject/$action`) replaces the script. Same namespace and a shallower or equal pair keeps the first script. `f_make_sp_pair_slash_count`.
-4. A task already owned by another namespace is not replaced. The caller prefixes `${extension}-$task`. `test_asc_make_cross_namespace_prefixes` in `asc/test/core/primitives.test.sh` locks that: core keeps `foobar-baz-toto` at `asc/foobar/baz/toto.sh`, and extend becomes `extend-foobar-baz-toto`.
+4. A task already owned by another namespace is not replaced. The caller prefixes `${extension}-$task`. `test_asc_make_cross_namespace_prefixes` in `asc/core/tests/primitives.test.sh` locks that: core keeps `foobar-baz-toto` at `asc/foobar/baz/toto.sh`, and extend becomes `extend-foobar-baz-toto`.
 
 `projet-complexe` still has the older function (its `asc/make/make.inc.sh` is dated 2026-08-30). It has steps 1, 2, and 4. It does not have the same-namespace depth replacement. The comment is the same one this tree still carries: walk `extend` first so the prefixed name lands on the generic extension, not on the project script.
 

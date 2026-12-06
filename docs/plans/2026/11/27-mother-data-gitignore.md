@@ -167,4 +167,4 @@ data/test/result/local/README.md
 data/thread/README.md
 ```
 
-The integrated `make test-core` passed in an initialized disposable checkout with the remote extension enabled. This was local fixture acceptance; no live remote, database, or host crontab operation was performed.
+The integrated `make core-test` passed in an initialized disposable checkout with the remote extension enabled. This was local fixture acceptance; no live remote, database, or host crontab operation was performed.

@@ -43,12 +43,12 @@ been rerun: its fixture changes permissions on the configured host registry.
 
 ## Installer baseline
 
-Treat the installer as a separate repair. In a disposable copy of `bfafddb2`, `bash asc/test/core/install.test.sh` failed with `-f: command not found`. The same suite passed at its parent, `c9bad73e`. A separate invocation with a nonexistent target returned 1 at `bfafddb2` and 2 at `c9bad73e`. The installer diff also removed the directory postcondition after `cp -r` and changed the handling of codes 5, 6, 7 and 8. [Installer](../../../../asc/core/install.sh)
+Treat the installer as a separate repair. In a disposable copy of `bfafddb2`, `bash asc/core/tests/install.test.sh` failed with `-f: command not found`. The same suite passed at its parent, `c9bad73e`. A separate invocation with a nonexistent target returned 1 at `bfafddb2` and 2 at `c9bad73e`. The installer diff also removed the directory postcondition after `cp -r` and changed the handling of codes 5, 6, 7 and 8. [Installer](../../../../asc/core/install.sh)
 
 - [x] Recheck the installer against the execution baseline. If the regression is still present, review the previous status and diagnostic contracts and the two copy postconditions. Cover a valid target, a nonexistent target, command failures, and a copy that reports success without creating the required file or directory. Keep unrelated installer changes outside the repair.
   - **2026-12-04 integration:** `bfafddb2` `-f: command not found` regression not reproduced on current WIP. Suite covers valid install, nonexistent target (status 2), failed `cp -r` (6), missing-dir postcondition (6), missing `AGENTS.asc.md` postcondition (7). **Still open:** no injection tests for `CODE=5` (`rm -rf` fail) or `CODE=8` (`.asc_extensions_ignore` copy fail).
 - [x] Verify install and upgrade separately. Upgrade invokes the selected source tree's installer and maps its failure to upgrade status 2. Check both interfaces through their normal entry points. The isolated pilot can proceed while the installer repair is pending. Integrated acceptance requires the installer tests to pass. [Upgrade action](../../../../asc/core/upgrade.sh#L99)
-  - **2026-12-04:** `bash asc/test/core/install.test.sh` and (after `make reinit` regenerates `data/asc/cache/test-cases.sh`) `make test-core-install` → Ran 10 tests, OK. Includes local-source upgrade `n k` preserve + upgrade→install failure maps to 2.
+  - **2026-12-04:** `bash asc/core/tests/install.test.sh` and (after `make reinit` regenerates `data/asc/cache/test-cases.sh`) `make core-test-install` → Ran 10 tests, OK. Includes local-source upgrade `n k` preserve + upgrade→install failure maps to 2.
 
 ## Proposed function-scoped error reporting
 
@@ -69,7 +69,7 @@ operation || throw "Could not complete operation for '$path'." || return $?
 - [x] Implement and document the smallest compatible extension to `throw`, retaining default exit behavior and existing hook selection, ordering, environment and status semantics. Resolve invalid mode and status behavior explicitly; avoid a separate framework or wrapper that only renames the call.
   - **2026-12-04:** WIP implements unset/empty/`exit` → exit; `return` → return `$CODE`; invalid mode → exit 2; invalid/zero `CODE` after hooks → status 2 per mode. Documented in author-code skill + shell anti-patterns (+ README proposal tags already present).
 - [x] Exercise real pre, main and post hooks in both modes, default and custom handler and status, hook status mutation, invalid settings, dynamic-scope restoration and the actual action entry point. In a child shell assert the default still exits; for return mode assert the enclosing shell survives, the calling function stops only when it propagates the status, and cleanup runs. Cover `set -e`, conditional calls and any affected traps or subshells.
-  - **2026-12-04:** `bash asc/test/core/shell.test.sh` / `make test-core-shell` → Ran 20 tests, OK (includes THROW_MODE cases + action entry point).
+  - **2026-12-04:** `bash asc/core/tests/shell.test.sh` / `make core-test-shell` → Ran 20 tests, OK (includes THROW_MODE cases + action entry point).
 - [ ] Review error sites individually after this capability is available. Do not convert expected false predicates, optional probes, silent recoverable outcomes or already reported propagation into new diagnostics. Preserve failure codes, cleanup, and test evidence; separately review any changed output or behavior. The local test archive work offers candidates such as configuration errors and lock cleanup, but is not itself proof of a missing mandatory `throw` or authorization to change those files. [Batch setup](../../../../asc/test/test_results.opt-inc.sh) · [Test execution](../../../../asc/test/test.opt-inc.sh)
   - **Still open:** leaf slices retained recoverable stderr+`return`; no bulk `THROW_MODE=return` migration (by design).
 - [x] If delivered, update the shared code guidance, shell error record and applicable README proposal to distinguish current exit behavior from the new opt-in return contract. Verify distribution with the existing install and upgrade fixtures.
@@ -117,10 +117,10 @@ For each candidate, apply the checks that match its callers.
 
 - [ ] Re-enumerate in-scope sources and reconcile every output and condition candidate with the inventory. Record eligible changes completed, deliberate retentions, unresolved policy conflicts and approved follow-up repairs. Resolve the stderr policy and account for remaining `echo` sites by purpose before claiming systematic completion. Review diffs against applicable templates and anti-patterns and verify the tracked changes are limited to the reviewed source, tests and documentation.
   - **Partial 2026-12-04:** re-enumerated (≈1504 echo line hits / 165 files vs inventory ~1908/185); stderr policy resolved in guidance; remaining eligible human stdout echoes and recoverable Aborting+return retained by policy. Systematic echo-account-by-purpose **not** closed enough to claim completion.
-- [x] In an initialized disposable checkout, run `make test-core` and any additional owning extension suites from the inventory. Enable affected extensions in the fixture as needed and verify their suites actually ran. Record failed, skipped and blocked checks and their causes. Resolve missing required coverage before marking the migration complete.
-  - **2026-12-04 blocker fix:** after `ds`→`dsl` suite/recipe alignment + `next_steps` live-`INSTANCE_TYPE` asserts + removing empty `return_error` stub, disposable `make test-core` **OK** (includes `dsl` 16, `next_steps` 5, `file_registry` 2, builder template stub 1). Live-tree `bash asc/test/core/*.test.sh`: **32/32 OK**. Cache still needs `make reinit` for single-case Make targets.
-- [x] Run `make test-core-install` in the initialized disposable checkout, or `bash asc/test/core/install.test.sh` from the project root in a cold fixture without generated test targets. Reuse the install and local-source upgrade fixtures and verify the source revision. Compare the installed `asc-author-code` skill, both shell anti-pattern records and `README.asc.md` against the selected source. Assert instance-owned files and settings are preserved, including local extension settings, `AGENTS.md`, `.gitignore`, `Makefile`, and project-specific scripts. Use the existing local-source upgrade path (`n k`) to exercise replacement and read back the result.
-  - Cold `bash` + post-reinit `make test-core-install` OK; guidance `cmp` MATCH; upgrade preserve cases in suite OK. Gaps: CODE 5/8 injection tests still absent.
+- [x] In an initialized disposable checkout, run `make core-test` and any additional owning extension suites from the inventory. Enable affected extensions in the fixture as needed and verify their suites actually ran. Record failed, skipped and blocked checks and their causes. Resolve missing required coverage before marking the migration complete.
+  - **2026-12-04 blocker fix:** after `ds`→`dsl` suite/recipe alignment + `next_steps` live-`INSTANCE_TYPE` asserts + removing empty `return_error` stub, disposable `make core-test` **OK** (includes `dsl` 16, `next_steps` 5, `file_registry` 2, builder template stub 1). Live-tree `bash asc/core/tests/*.test.sh`: **32/32 OK**. Cache still needs `make reinit` for single-case Make targets.
+- [x] Run `make core-test-install` in the initialized disposable checkout, or `bash asc/core/tests/install.test.sh` from the project root in a cold fixture without generated test targets. Reuse the install and local-source upgrade fixtures and verify the source revision. Compare the installed `asc-author-code` skill, both shell anti-pattern records and `README.asc.md` against the selected source. Assert instance-owned files and settings are preserved, including local extension settings, `AGENTS.md`, `.gitignore`, `Makefile`, and project-specific scripts. Use the existing local-source upgrade path (`n k`) to exercise replacement and read back the result.
+  - Cold `bash` + post-reinit `make core-test-install` OK; guidance `cmp` MATCH; upgrade preserve cases in suite OK. Gaps: CODE 5/8 injection tests still absent.
 - [ ] Record the verification results and remaining rollout scope here. Mark this plan completed when the mother migration and fixture acceptance pass. Track any real-instance adoption with the instance owner.
   - **Not completed** (suite blockers cleared; whole-tree echo account / CODE 5/8 / builder forwarding / F2–F6 nits remain). Evidence: `data/tmp/2026-12-04-integration-acceptance.md`, `data/tmp/2026-12-04-acceptance-blocker-fix.md`.
 
@@ -146,11 +146,11 @@ Coordinator integration agent edited **only this plan file** among tracked docs;
 
 | Command | Result |
 |---|---|
-| `make test-core` | **FAIL** abort at `dsl.test.sh` (20 asserts; `Nothing to be done for 'ds'`) — **superseded** by § Acceptance blocker fix |
-| `bash asc/test/core/*.test.sh` loop | **30 OK / 2 FAIL** (`dsl`, `next_steps`); all others ran ≥1 real test case — **superseded** |
-| `bash` / `make test-core-install` (after reinit cache) | **OK** (10) |
-| `make test-core-shell` (after reinit cache) | **OK** (20) |
-| `make test-core-wrap` before reinit | **blocked** missing `test-cases.sh` |
+| `make core-test` | **FAIL** abort at `dsl.test.sh` (20 asserts; `Nothing to be done for 'ds'`) — **superseded** by § Acceptance blocker fix |
+| `bash asc/core/tests/*.test.sh` loop | **30 OK / 2 FAIL** (`dsl`, `next_steps`); all others ran ≥1 real test case — **superseded** |
+| `bash` / `make core-test-install` (after reinit cache) | **OK** (10) |
+| `make core-test-shell` (after reinit cache) | **OK** (20) |
+| `make core-test-wrap` before reinit | **blocked** missing `test-cases.sh` |
 | Install guidance `cmp` skill + anti-patterns + `README.asc.md` | **MATCH** |
 | Enabled ext focused: `file_registry.test.sh` | **OK** (2) |
 | Disabled-tree samples (compose/remote/drupalwt) | OK where host programs present; mysql/pgsql required_programs env-fail (Slice F) |
@@ -164,16 +164,16 @@ Coordinator integration agent edited **only this plan file** among tracked docs;
 | Area | Change |
 |---|---|
 | `asc/make/default.mk` | `.PHONY` `ds`→`dsl`; restore companion-goal parse refusal for `make dsl` (dropped in rename) |
-| `asc/test/core/dsl.test.sh` | Make carrier invocations `ds`→`dsl`; keep hardcoded pivot reservation name `ds` |
-| `asc/test/core/next_steps.test.sh` | Docroot/gates asserts follow live readonly `INSTANCE_TYPE`; keep core specimen content checks; stage disposable human/gates pair when missing |
+| `asc/core/tests/dsl.test.sh` | Make carrier invocations `ds`→`dsl`; keep hardcoded pivot reservation name `ds` |
+| `asc/core/tests/next_steps.test.sh` | Docroot/gates asserts follow live readonly `INSTANCE_TYPE`; keep core specimen content checks; stage disposable human/gates pair when missing |
 | `asc/core/utils/shell.manual-inc.sh` | Remove empty WIP `return_error()` stub (broke file parse; `notice` never loaded) |
 
 ### Evidence
 
 | Command | Result |
 |---|---|
-| `bash asc/test/core/dsl.test.sh` | **OK** (16) |
-| `bash asc/test/core/next_steps.test.sh` | **OK** (5) |
-| `bash asc/test/core/file_registry.test.sh` | **OK** (2) spot-check post-F1 |
-| `bash asc/test/core/*.test.sh` | **32/32 OK** |
-| disposable `make test-core` (cache via reinit; sidecars present) | **OK** (exit 0); `dsl` 16 + `next_steps` 5 included |
+| `bash asc/core/tests/dsl.test.sh` | **OK** (16) |
+| `bash asc/core/tests/next_steps.test.sh` | **OK** (5) |
+| `bash asc/core/tests/file_registry.test.sh` | **OK** (2) spot-check post-F1 |
+| `bash asc/core/tests/*.test.sh` | **32/32 OK** |
+| disposable `make core-test` (cache via reinit; sidecars present) | **OK** (exit 0); `dsl` 16 + `next_steps` 5 included |

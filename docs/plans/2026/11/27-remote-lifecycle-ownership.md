@@ -236,4 +236,4 @@ tests need a working remote lifecycle.
 
 Generated definitions use an explicit marker; older unmarked files are preserved as conflicts and must be reviewed and moved aside before regeneration. A failed refresh blocks loading and enumeration until a successful refresh. Successful loads clear prior `REMOTE_INSTANCE_*` values. A refresh invalidates its YAML lookup cache to pick up added or removed variants. Isolated tests cover collisions, failed parsing, successive loads, included defaults and variant fallback; public cold and warm hook aborts and cold and warm uninit failure were checked in a disposable initialized checkout.
 
-The integrated `make test-core` passed in an initialized disposable checkout with the remote extension enabled. This was local fixture acceptance; no live remote, database, or host crontab operation was performed.
+The integrated `make core-test` passed in an initialized disposable checkout with the remote extension enabled. This was local fixture acceptance; no live remote, database, or host crontab operation was performed.

@@ -157,11 +157,11 @@ instance resume stays in extend, reports deferred, upgrade merge via
 | --- | --- |
 | `docs/specs/asc/test-archive.md` | Distributed contract |
 | `asc/test/test.opt-inc.sh` / `test_results.opt-inc.sh` | Writer/lookup cutover |
-| `asc/test/core/test_results*.test.sh` | Isolation, qualifier, frozen, concurrency |
+| `asc/core/tests/test_results*.test.sh` | Isolation, qualifier, frozen, concurrency |
 | `.gitignore` | Mother rules |
 | Result/frozen local READMEs | Point at spec |
 | Skills + documentation.md | Point at spec |
-| `asc/test/core/install.test.sh` | Distributed-link check; ignore upgrade preserve/copy |
+| `asc/core/tests/install.test.sh` | Distributed-link check; ignore upgrade preserve/copy |
 
 ## Implementation tasks
 
@@ -211,7 +211,7 @@ instance resume stays in extend, reports deferred, upgrade merge via
 - [x] Fresh-install and post-merge upgrade ignore-policy fixtures (`git check-ignore -q`)
 - [x] Frozen working-tree regeneration acceptance
 - [ ] Browser helper follow-up (deferred; out of this cutover)
-- [x] Re-verify latest trust-fix focused suite (**28/28**); optional full `make test-core` soak still optional
+- [x] Re-verify latest trust-fix focused suite (**28/28**); optional full `make core-test` soak still optional
 - [ ] Remote-host / collection SUT scenario (deferred with remote collection)
 
 ## What was done

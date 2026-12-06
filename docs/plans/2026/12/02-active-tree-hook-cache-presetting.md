@@ -109,7 +109,7 @@ deferred.
 | Warmup batch | `asc/instance/post_init.hook.sh` for the batch definition. |
 | Resolver miss path | `asc/core/hook.manual-inc.sh` for the prototype's membership checks. |
 | Ordering | `asc/instance/instance.inc.sh` writes the browse tree before post-init. |
-| Tests / docs | `asc/test/core/hook.test.sh`; `data/asc/README.md`; this plan + source idea |
+| Tests / docs | `asc/core/tests/hook.test.sh`; `data/asc/README.md`; this plan + source idea |
 
 ## Risks to measure
 

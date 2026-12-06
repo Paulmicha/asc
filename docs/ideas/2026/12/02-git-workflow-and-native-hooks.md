@@ -67,7 +67,7 @@ a `pre` prefix.
 Consequently, moving the README updater leaves it unreachable through the
 existing generated `pre-commit` dispatch. The old path now contains only a TODO,
 so this working-tree change removes the existing automatic README refresh and
-staging from that route. The [README TOC tests](../../../../asc/test/core/git_readme_toc.test.sh)
+staging from that route. The [README TOC tests](../../../../asc/core/tests/git_readme_toc.test.sh)
 also source the old file and call the function that is no longer defined there;
 their generated-hook fixture points at the old file too. These are static
 findings, not a test-run result.

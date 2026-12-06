@@ -3,7 +3,7 @@
 | Field | Value |
 |-------|--------|
 | **Date** | 2026-09-26 |
-| **Status** | implemented. `asc/test/core/host_shell_aliases.test.sh` covers the walk and the plug. |
+| **Status** | implemented. `asc/core/tests/host_shell_aliases.test.sh` covers the walk and the plug. |
 | **Scope** | `make host-shell-write-aliases` (`asc/host/shell/write_aliases.sh`), `ASC_HOST_SHELL_ALIASES` |
 
 `$` here is a shell variable (`$HOME`, `$1`).
@@ -114,5 +114,5 @@ The alias-record half of [`25-wired-init-lists.md`](25-wired-init-lists.md) is w
 - [x] Skip a name that is not `asc/instance/<name>.sh`, say so, and do not truncate the map when nothing qualifies.
 - [x] Do not create a missing plug.
 - [x] `closest_asc_docroot_exec` runs the stored relative script in the closest directory that contains it, in a subshell. It exits non-zero when none qualifies. It does not call `make`.
-- [x] The plug line is written once. `asc/test/core/host_shell_aliases.test.sh`.
+- [x] The plug line is written once. `asc/core/tests/host_shell_aliases.test.sh`.
 - [x] `ASC_HOST_ALIASES_WIRED` alias records are withdrawn. Init does not write alias lines.

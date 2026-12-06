@@ -6,7 +6,7 @@
 
 **Architecture:** Plain `chat/new`, `chat/reply`, and `plan/is` call existing **`hook_ms` with variants** and encode JSON locally. Contrib: `cursor` (writer), `codex` (reviewer); optional `ollaya` for `is.ready` only. `make agent-plan` owns staging, sandbox, promotion, **brief+needs reviewer assembly**, structured review parsing, and the loop. Defer `review/is` and `plan/needs`.
 
-**Tech Stack:** Bash 4 / ASC bootstrap, Make pivots, Cursor Agent CLI, Codex CLI, Ollaya API via `asc/ollaya`, shunit2 via `make test-core` + agent `test/core.hook.sh`, optional `bwrap` profiles for `enforced` isolation.
+**Tech Stack:** Bash 4 / ASC bootstrap, Make pivots, Cursor Agent CLI, Codex CLI, Ollaya API via `asc/ollaya`, shunit2 via `make core-test` + agent `test/core.hook.sh`, optional `bwrap` profiles for `enforced` isolation.
 
 **Spec:** [10-agent-plan-cursor-codex-ollaya.md](../../../ideas/2026/11/10-agent-plan-cursor-codex-ollaya.md) — contracts §1–§8 are normative.
 
@@ -46,7 +46,7 @@ and `plan-execute` before creating an orchestrator.
 - **Readiness** — start-readiness for `named_step:` (Make nested quotes `named_step:"'Task 0'"`); **`required_prerequisites`** authoritative via CLI file or plan `asc-prerequisites` block—**never** silent `[]` when unestablished; `review.named_step` must match. Default deterministic `is.ready.hook.sh`. Authorization remains NEXT_STEPS/gates.
 - **Hook cache** — clear `data/asc/cache/hook/*` keys after hook/extension changes in tests and smokes.
 - **ASC cache binds** — per-role staging-backed mounts; never reuse writer cache for reviewer/orchestrator.
-- **Tests** — verified entry: enable `agent`, then `make test-core`; assert agent suite files ran (see Task 1). Never `make test-agent || fallback`.
+- **Tests** — verified entry: enable `agent`, then `make core-test`; assert agent suite files ran (see Task 1). Never `make test-agent || fallback`.
 - **Mother ignore** — `asc/ollaya` line required; instance ignore overrides can enable locally.
 - **ASC authoring** — templates + anti-patterns; mother guard.
 
@@ -200,7 +200,7 @@ Hooks remain sandbox-unaware. Bare `make chat-new` without the wrapper is not `e
 
 ```bash
 . asc/bootstrap.sh
-make test-core
+make core-test
 ```
 
 3. Assert discovery: `f_test_batch_exec` path for agent is exercised. Concrete check:
@@ -208,7 +208,7 @@ make test-core
 ```bash
 # Hard requirement: fail the task if agent test/*.test.sh files are zero-executed.
 # agent test/core.hook.sh already batches asc/extensions/agent/test/core
-# Confirm new files appear in that directory and make test-core output lists them
+# Confirm new files appear in that directory and make core-test output lists them
 # (or run f_test_batch_exec 'asc/extensions/agent/test/core' directly and
 #  assert non-zero testsRan from shunit2).
 ```
@@ -217,13 +217,13 @@ Never: `make test-agent || asc/extensions/agent/test/core.sh` (unknown Make targ
 
 - [ ] **Step 1: Failing tests** — writer/reviewer variant selection, unqualified fallback, rung precedence and normal tie handling; chat action: missing role / missing hook → valid JSON + non-zero exit + no provider body; **marker hook count == 1** on success (fails if action re-sources); JSON with quotes/newlines in `prompt`/`reply_text` round-trips; cache stale/clear after hook/extension fixture changes.
 
-- [ ] **Step 2: `make test-core` with agent enabled — expect FAIL**; confirm intended test files appear in the run/summary.
+- [ ] **Step 2: `make core-test` with agent enabled — expect FAIL**; confirm intended test files appear in the run/summary.
 
 - [ ] **Step 3: Implement** `new.sh` / `reply.sh` as plain actions using `hook_ms` with `-v CHAT_ROLE` (no second `.`; detect an empty `most_specific_match`; encode JSON with `jq` or equivalent); implement the archive contract once the design gate is resolved; `CHAT_TYPE` on read/archive. Keep core unchanged.
 
 - [ ] **Step 4: Refuse loader creep** — confirm no new harness `*.opt-inc.sh`, `source_manual`, `role_select`, `harness_result`, or sentinel landed in this task.
 
-- [ ] **Step 5: `make test-core` PASS; assert intended cases ran (single-source marker + JSON encode)**
+- [ ] **Step 5: `make core-test` PASS; assert intended cases ran (single-source marker + JSON encode)**
 
 - [ ] **Step 6: Commit only if asked**
 ---
@@ -242,7 +242,7 @@ Never: `make test-agent || asc/extensions/agent/test/core.sh` (unknown Make targ
 
 - [ ] **Step 3: Load only via explicit `.` from `plan.sh` / tests** if extracted—no opt-inc, no custom loader.
 
-- [ ] **Step 4: `make test-core` (agent enabled) — PASS; cases discovered**
+- [ ] **Step 4: `make core-test` (agent enabled) — PASS; cases discovered**
 
 ---
 
@@ -271,7 +271,7 @@ Never: `make test-agent || asc/extensions/agent/test/core.sh` (unknown Make targ
 
 - [ ] **Step 2: Implement profiles + runner** (docroot, staging, ASC state binds, auth binds from host note).
 
-- [ ] **Step 3: `make test-core` PASS; cases discovered**
+- [ ] **Step 3: `make core-test` PASS; cases discovered**
 
 - [ ] **Step 4: Document handoff + state binds** next to the runner (header comment).
 
@@ -340,7 +340,7 @@ Never: `make test-agent || asc/extensions/agent/test/core.sh` (unknown Make targ
 
 - [ ] **Step 3: Implement** `plan/is.sh` using `hook_ms` with a `ready` variant, plus deterministic `is.ready.hook.sh` per design §6. Test variant selection, normal fallback and missing hook. No LLM in this task.
 
-- [ ] **Step 4: `make test-core` PASS** with agent enabled; cases discovered.
+- [ ] **Step 4: `make core-test` PASS** with agent enabled; cases discovered.
 
 - [ ] **Step 5: Commit only if asked**
 
@@ -404,7 +404,7 @@ test -d scripts/asc/contrib/asc/ollaya
 | §1 existing variants, fallback and ranking | 1, 5 |
 | §1 minimality / no loader tower | 1, 5, 6 |
 | Per-role ASC cache non-reuse / poison | 2b, 6 |
-| Verified `make test-core` + discovery assert | 1, 2, 2b, 5 |
+| Verified `make core-test` + discovery assert | 1, 2, 2b, 5 |
 | §3 staging / promotion | 2 |
 | §4 sandbox doubles + cold/warm ASC state binds | 0, 2b |
 | §4 provider create+resume before profile verified | 3, 4 |
@@ -422,7 +422,7 @@ test -d scripts/asc/contrib/asc/ollaya
 - Tasks 1 and 6 include an explicit **refuse loader creep** check.
 - P1 cache mount: staging-backed per-role exception; poison non-reuse; cold/warm pristine seeds only.
 - P1 sandbox visibility: wrap action cmdline; 2b = doubles; 3–4 = authenticated create **and** resume before profile verified.
-- Mother ignore + `make test-core` discovery asserts retained.
+- Mother ignore + `make core-test` discovery asserts retained.
 
 ---
 

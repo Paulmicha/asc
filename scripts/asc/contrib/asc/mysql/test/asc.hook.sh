@@ -8,9 +8,9 @@
 # @see f_test_batch_exec() in asc/test/test.opt-inc.sh
 #
 # @example
-#   make test-core
+#   make core-test
 #   # Or :
-#   asc/test/core.sh
+#   asc/core/test.sh
 #
 
 f_test_batch_exec 'asc/extensions/mysql/test/asc'
