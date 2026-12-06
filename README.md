@@ -86,7 +86,6 @@ The main README (this file) is authoritative on the meaning associated with ASC 
   - [Logs : `data/log`](#logs--datalog)
   - [Temporary files : `data/tmp`](#temporary-files--datatmp)
 - [Tests](#tests)
-    - [ASC core tests](#asc-core-tests)
     - [Pre and post test suite execution (shunit2) functions](#pre-and-post-test-suite-execution-shunit2-functions)
     - [Test results](#test-results)
 - [Code generation (builder extension)](#code-generation-builder-extension)
@@ -1076,23 +1075,13 @@ TODO
 
 ## Tests
 
-ASC tests are integrated in levels :
+ASC tests are integrated in levels, and ASC core provides its own coverage :
 
-- entry point (level 0)
-- test batch (level 1)
-- test suite (level 2)
-- test case (level 3)
-- assertions (level 4)
-
-#### ASC core tests
-
-ASC core provides its own coverage, see :
-
-- level 0 (*entry point*) = `asc/test/core.sh` : defines the `test-core` entry point, which triggers a hook so that other extensions may implement their own low-level ASC tests - i.e. `hook -s 'test' -a 'core' -v 'PROVISION_USING HOST_TYPE HOST_OS'`
-- level 1 (*batch*) = `f_test_batch_exec 'asc/test/core'` in `asc/test/core.hook.sh` : ASC core itself implements its own hook to run default low-level tests
-- level 2 (*suite*) = e.g. `asc/test/core/bootstrap.test.sh` : a test suite is a file named like `$suite.test.sh` in the dir passed as argument to the `f_test_batch_exec()` function
-- level 3 (*case*) = e.g. `test_asc_has_essential_globals()` in `asc/test/core/bootstrap.test.sh` : a single test case is a function named like `test_$case()`
-- level 4 (*assertion*) = individual calls to shunit2 functions like `assertFalse()` or `assertTrue()` inside test case functions (see `asc/vendor/shunit2/shunit2`)
+- **entry point** (level 0) : the action itself, ex : `asc/test/core.sh`.
+- test **batch** (level 1) : discovers and run all `*.test.sh` files (the test suites) in given path, ex : `f_test_batch_exec 'asc/test/core'` in `asc/test/core.hook.sh`.
+- test **suite** (level 2) : a test suite is a file named like `$suite.test.sh` in the dir passed as argument to the `f_test_batch_exec()` function. It contains a series of test cases, with or without shunit2 optional oneTimeSetUp() and oneTimeTearDown() operations (opt-in).
+- test **case** (level 3) : a single test case is a function named like `test_$case()`, ex : `test_asc_has_essential_globals()` in `asc/test/core/bootstrap.test.sh`
+- **assertions** (level 4) : individual calls to shunit2 functions like `assertFalse()` or `assertTrue()` inside test case functions (see `asc/vendor/shunit2/shunit2`).
 
 #### Pre and post test suite execution (shunit2) functions
 

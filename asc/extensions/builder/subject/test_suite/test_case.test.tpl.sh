@@ -28,3 +28,16 @@ oneTimeSetUp() {
 </asc-if>
 
 {{ slot }}
+
+<asc-if not-empty="one_time_tear_down">
+
+##
+# Removes temporary files.
+#
+# (Internal shunit2 function called after all tests have run.)
+#
+oneTimeTearDown() {
+  {{ one_time_tear_down }}
+}
+
+</asc-if>
