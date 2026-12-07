@@ -9,6 +9,7 @@
 # The following variables are available from calling scope here :
 # @see asc/log/wrap.sh
 #
+# - $scope
 # - $log_name
 # - $p_script
 #
@@ -28,9 +29,6 @@ if [[ ! -d data/log ]]; then
   mkdir -p data/log
 fi
 
-# TODO how to determine $scope (e.g. service/restart) ?
-# shoud we just add arguments to the log call ?
-scope="instance"
 date_part="$(date +"%Y/%m/%d/%H.%M.%S.%3N")"
 log_file="data/log/$scope/$date_part.$log_name.txt"
 

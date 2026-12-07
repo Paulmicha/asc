@@ -73,14 +73,23 @@ throw() {
 #   path/to/foobar.sh || { error "Hello world" ; return $? ; }
 #
 error() {
-  export ARGS="$@"
+  # TODO figure out if it really doesn't change much and choose the lighter
+  # alternative between the 2 ($@ or $*):
+  # export ARGS="$@"
+  export ARGS="$*"
 
-  # TODO support global() prefix ASC_ERROR_*
-  # i.e. fallback to ASC_ERROR_HANDLER if no HANDLER mutable env var is present.
   export LV="${LV:-error}"
   export CODE=${CODE:-1}
   export HANDLER="${HANDLER:-printf}"
   export VARIANTS="${VARIANTS:-LV HANDLER HOST_TYPE}"
+
+  # If a read-only global named "ASC_ERROR_HANDLER" is non-empty, its value will
+  # be used instead of the hardcoded default 'printf' fallback (e.g. 'rustrak').
+  case "$HANDLER" in 'printf')
+    if [[ -n "$ASC_ERROR_HANDLER" ]]; then
+      HANDLER="$ASC_ERROR_HANDLER"
+    fi
+  esac
 
   hook -s 'instance' -p 'pre' -a 'error' -v "$VARIANTS"
   hook -s 'instance' -a 'error' -v "$VARIANTS"
@@ -131,13 +140,18 @@ error() {
 #   notice "Hello world"
 #
 notice() {
-  local ARGS
-  local LV="${LV:-v}"
-  local HANDLER="${HANDLER:-printf}"
-  local VARIANTS="${VARIANTS:-LV HANDLER HOST_TYPE}"
+  export ARGS="$*"
+  export LV="${LV:-v}"
+  export HANDLER="${HANDLER:-printf}"
+  export VARIANTS="${VARIANTS:-LV HANDLER HOST_TYPE}"
 
-  ARGS="$*"
-  export ARGS LV HANDLER VARIANTS
+  # If a read-only global named "ASC_NOTICE_HANDLER" is non-empty, its value will
+  # be used instead of the hardcoded default 'printf' fallback.
+  case "$HANDLER" in 'printf')
+    if [[ -n "$ASC_NOTICE_HANDLER" ]]; then
+      HANDLER="$ASC_NOTICE_HANDLER"
+    fi
+  esac
 
   hook -s 'instance' -p 'pre' -a 'notice' -v "$VARIANTS"
   hook -s 'instance' -a 'notice' -v "$VARIANTS"
