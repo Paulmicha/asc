@@ -22,13 +22,13 @@
 p_script="$1"
 shift
 
-log_file="$p_script"
+log_name="$p_script"
 uses_thread_inner_wrap=0
 is_valid=0
 
 if [[ "$p_script" == *'/thread/wrap.sh' || "$p_script" == *'thread.wrap.sh' ]]; then
   uses_thread_inner_wrap=1
-  log_file="$1"
+  log_name="$1"
 fi
 
 # Restrict to make entry points, and convert scripts paths to entry points names.
@@ -42,20 +42,20 @@ for index in "${!real_scripts_arr[@]}"; do
   script="${real_scripts_arr[index]}"
 
   # Convert script path to make entry point name.
-  case "$log_file" in "$script")
-    log_file="${log_file/$script/$task}"
+  case "$log_name" in "$script")
+    log_name="${log_name/$script/$task}"
     is_valid=1
     continue
   esac
 
   # Check other values against make entry points (whitelist).
   if [[ $uses_thread_inner_wrap -eq 0 ]]; then
-    case "$log_file" in "$task")
+    case "$log_name" in "$task")
       p_script="$script"
       is_valid=1
     esac
   else
-    case "$log_file" in "$task")
+    case "$log_name" in "$task")
       is_valid=1
     esac
   fi
@@ -67,7 +67,7 @@ Aborting (1).
 "
 
 # Pile-up: do not truncate/restart logs if the entry thread is still running.
-p_entry_name="${log_file#e:}"
+p_entry_name="${log_name#e:}"
 
 if f_thread_pileup_should_skip "$p_entry_name"; then
   notice "Log/thread '$p_entry_name' already running (PID $thread_pid); skip."

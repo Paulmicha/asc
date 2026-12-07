@@ -3,35 +3,36 @@
 ##
 # Implements hook -s 'log' -a 'write'
 #
+# Writes files like :
+# data/log/service/restart/2026/07/17/11.06.55.1234.restart.txt
+#
 # The following variables are available from calling scope here :
 # @see asc/log/wrap.sh
 #
-# - $log_file
+# - $log_name
 # - $p_script
+#
+# @example
+#   make log-wrap asc/extensions/transcription/transcribe/all.sh
+#   # Or :
+#   asc/log/wrap.sh \
+#     asc/extensions/transcription/transcribe/all.sh
+#
+#   # TODO [wip] support DSl ?
+#   make log-wrap asc://test-asc
+#   # Or :
+#   asc/log/wrap.sh asc://test-asc
 #
 
 if [[ ! -d data/log ]]; then
   mkdir -p data/log
 fi
 
-# TODO support remote ids in log file names ?
-# case "$1" in dev|local|lan|staging|preprod|prod)
-#   log_file="$log_file.$1"
-# esac
-
-# Record whenever log file is (re)written.
-log_file_sidecar="data/log/${log_file}.sidecar.txt"
-
-if [[ ! -f "$log_file_sidecar" ]]; then
-  touch "$log_file_sidecar"
-fi
-
-datestamp="$(date +"%Y-%m-%dT%H:%M:%S.%3N")"
-f_print_current_user 'human_user'
-echo "$datestamp : $human_user (euid=$(id -u)) : $p_script $*" >> "$log_file_sidecar"
-
-# Write wrapped call outputs (2>&1) to the $log_file.
-log_file="data/log/${log_file}.txt"
+# TODO how to determine $scope (e.g. service/restart) ?
+# shoud we just add arguments to the log call ?
+scope="instance"
+date_part="$(date +"%Y/%m/%d/%H.%M.%S.%3N")"
+log_file="data/log/$scope/$date_part.$log_name.txt"
 
 export ASC_LOG_WRAP_ACTIVE=1
 export ASC_WRAP_NONINTERACTIVE=1
@@ -43,11 +44,12 @@ p_pid=$!
 
 # Prefer human-owned artifacts when sudoing (S1).
 if [[ -n "${SUDO_USER:-}" ]]; then
-  chown "$SUDO_USER:" "$log_file" "$log_file_sidecar" 2>/dev/null || true
-  chown "$SUDO_USER:" data/log 2>/dev/null || true
+  chown "$SUDO_USER:" "$log_file" "$log_file_sidecar" 2> /dev/null || true
+  chown "$SUDO_USER:" data/log 2> /dev/null || true
 fi
 
-notice "Log started (PID $p_pid).
-  script    : $p_script $*
-  output    : $log_file
-  sidecar   : $log_file_sidecar"
+notice "
+  Log started (PID $p_pid).
+    script    : $p_script $*
+    output    : $log_file
+"
