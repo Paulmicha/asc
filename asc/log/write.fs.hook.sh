@@ -20,13 +20,14 @@
 #     asc/extensions/transcription/transcribe/all.sh
 #
 #   # TODO [wip] support DSl ?
-#   make log-wrap asc://test-asc
+#   make log-wrap asc://transcribe-all
 #   # Or :
-#   asc/log/wrap.sh asc://test-asc
+#   asc/log/wrap.sh asc://transcribe-all
 #
 
 if [[ ! -d data/log ]]; then
-  mkdir -p data/log
+  mkdir -p data/log || throw \
+    "Error in $BASH_SOURCE line $LINENO: mkdir failed."
 fi
 
 date_part="$(date +"%Y/%m/%d")"
