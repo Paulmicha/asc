@@ -218,7 +218,7 @@ test_log_wrap_missing_storage_throws() {
   local had_hook=0
   local restore_ok=0
 
-  hook_path='asc/log/storage.hook.sh'
+  hook_path='asc/log/write.hook.sh'
   stdout_file="$(mktemp "$PWD/data/tmp/log-wrap-storage-stdout.XXXXXX")"
   stderr_file="$(mktemp "$PWD/data/tmp/log-wrap-storage-stderr.XXXXXX")"
 

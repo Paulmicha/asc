@@ -49,7 +49,7 @@ the action may independently create its own files, including a chat archive.
 The idea does not require an unwrapped action to suppress its own output or
 change its own work products.
 
-**Current code:** the default [storage hook](../../../../asc/log/storage.hook.sh)
+**Current code:** the default [storage hook](../../../../asc/log/write.hook.sh)
 backgrounds the wrapped call with `nohup`, redirects both streams to
 `data/log/$action.txt`, and appends a launch line to
 `data/log/$action.sidecar.txt`. A later launch normally truncates that output;

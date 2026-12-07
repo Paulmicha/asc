@@ -613,7 +613,7 @@ asc/instance/uninit.sh
 asc/log/
 asc/log/wrap.sh
 asc/log/rotate.sh
-asc/log/storage.hook.sh
+asc/log/write.hook.sh
 asc/make/
 asc/make/call_wrap.make.sh
 asc/make/default.mk
