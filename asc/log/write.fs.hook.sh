@@ -29,8 +29,13 @@ if [[ ! -d data/log ]]; then
   mkdir -p data/log
 fi
 
-date_part="$(date +"%Y/%m/%d/%H.%M.%S.%3N")"
-log_file="data/log/$scope/$date_part.$log_name.txt"
+date_part="$(date +"%Y/%m/%d")"
+time_part="$(date +"%H.%M.%S.%3N")"
+log_dir="data/log/$scope/$date_part"
+log_file="$log_dir/$time_part.$log_name.txt"
+
+mkdir -p "$log_dir" || throw \
+  "Error in $BASH_SOURCE line $LINENO: mkdir failed."
 
 export ASC_LOG_WRAP_ACTIVE=1
 export ASC_WRAP_NONINTERACTIVE=1
