@@ -19,11 +19,10 @@ The later [local action records idea](../../ideas/2026/11/13-local-action-record
 |---|---|---|
 | `data/thread/$action.yml` | thread record | overwritten each run |
 | `data/thread/$action.lock` | `flock` lock file, fd 9 | permanent |
-| `data/log/$action.txt` | stdout and stderr | truncated each run; rotated to `.1`, `.2` by `log-rotate` above 1 MiB |
-| `data/log/$action.sidecar.txt` | one launch line per run | appended |
+| `data/log/$scope/YYYY/MM/DD/HH.MM.SS.MS.$action.txt` | stdout and stderr from the default filesystem writer | a dated capture per run; `log-rotate` rotates oversized files to `.1`, `.2` |
 | `$HOME/.local/share/asc/threads/$hash.yml` | host index entry | overwritten; healed by the `thread` `monitor` hook |
 
-`$action` is a make entry point name. Only valid entry points are accepted. `$hash` is the first 16 hex characters of the sha256 of `$docroot::$action`. `data/thread/` and generated files under `data/log/` (except its README) are git-ignored.
+`$action` is a make entry point name and `$scope` is its subject/action or subject/object/action path. Only valid entry points are accepted. `$hash` is the first 16 hex characters of the sha256 of `$docroot::$action`. `data/thread/` and generated files under `data/log/` (except its README) are git-ignored.
 
 ## Thread record (observed)
 
@@ -50,12 +49,6 @@ Flat YAML, one record per entry per project.
 ## Host index entry (observed)
 
 Keys: `docroot`, `entry`, `pid`, `status`, `owner`, `mtime`, `trigger`. Written with each thread record unless `ASC_MONITORING` or `ASC_HOST_THREAD_MONITOR` is off.
-
-## Log sidecar line (observed)
-
-```text
-$datestamp : $human_user (euid=$euid) : $script $args
-```
 
 ## Environment (observed)
 
