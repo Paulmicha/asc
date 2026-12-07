@@ -351,6 +351,9 @@ asc/                                      ← [$subject/$action ext.point] ASC c
     hook.manual-inc.sh
     install.sh
     sync.sh
+    test.sh                               ← make core-test
+    tests/                                ← core batch suites (*.test.sh)
+      $suite.test.sh
     uninstall.sh
     upgrade.sh
   doc/                                    ← markdown-related functions & markdown to pdf generation
@@ -394,12 +397,10 @@ asc/                                      ← [$subject/$action ext.point] ASC c
     default.mk
     dsl.make.sh
     generate.sh
-  test/                                   ← shunit2 low-level tests suite
-    core/
-      $suite.test.sh
-    core.hook.sh
-    core.sh
+  test/                                   ← shared harness (hooks, includes, helpers)
+    core.hook.sh                          ← runs f_test_batch_exec 'asc/core/tests'
     result.archive.hook.sh
+    test.opt-inc.sh
     test_results.opt-inc.sh
   thread/                                 ← [wip] TODO refactor in progress
   vendor/                                 ← shunit2, bash-yaml, katex, mermaid js + licenses
@@ -427,6 +428,11 @@ data/                                     ← runtime / generated (mostly gitign
     active.tree.txt                       ← generated active tree snapshot
     globals.sh                            ← current local instance generated (readonly) ENV vars
     pivots.mk                             ← current local instance generated make entry points
+  build/                                  ← builder hydration / pattern sidecars
+    pattern/
+      README.md
+    tpl/
+      README.md
   cron/                                   ← cron-related runtime data
   db/                                     ← database-related runtime data
     dumps/                                ← database dumps by source and database (git-ignored except local README.md)
@@ -445,6 +451,8 @@ data/                                     ← runtime / generated (mostly gitign
       $remote_id.sh
     remote_ids.sh                         ← [git-ignored] generated remote instance IDs
     remote_refresh_failed                 ← [git-ignored] remote refresh failure marker
+  lock/                                   ← lock docroot-swap sidecar
+    README.md
   log/                                    ← wrapper log output (git-ignored except README.md; see also log-rotate)
     $pivot.sidecar.txt
     $pivot.txt
@@ -548,7 +556,7 @@ SPECIMEN.gates.yml                        ← [optional] copy to gates.yml (or m
 |---|---|
 | `$PROJECT_DOCROOT` | Project instance root, the base for the tree and ASC actions. |
 | `$subject`, `$object`, `$action` | Active subject directory, optional action subgroup, and script basename. |
-| `$scope`, `$pivot` | Slash-delimited action path and its Make entry-point name. For example, `test/core` maps to `test-core`. |
+| `$scope`, `$pivot` | Slash-delimited archive/action scope and its Make entry-point name. Entry `asc/core/test.sh` → pivot `core-test` and archive `$scope` `core/test` (`ASC_TEST_SCOPE`). Older `test/core` archive trees remain read-only compatibility paths. |
 | `$vendor`, `$extension` | Contribution namespace and extension directory name. |
 | `$variant` | A selected variant or dot-separated sequence of variant values. Valid values and ordering depend on the lookup. |
 | `$source_path`, `$hook_key` | Resolver-specific path below an override root, such as `git/init.hook.sh` for a core hook, and the generated cache key for a hook lookup. |

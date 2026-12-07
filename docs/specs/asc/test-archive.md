@@ -37,7 +37,7 @@ data/test/frozen/$sut/$scope/$batch/
 | Token | Meaning |
 |---|---|
 | `$sut` | System under test relative to the **archive owner**: `local`, or a remote id configured on that owner. |
-| `$scope` | Entry-point action path: `$subject/$action` or `$subject/$object/$action` (for example `test/core`). Set by the public action; not inferred from a batch directory basename. |
+| `$scope` | Entry-point action path: `$subject/$action` or `$subject/$object/$action` (for example `core/test`). Set by the public action; not inferred from a batch directory basename. |
 | `$batch` | Collision-resistant batch id: directory basename + `-` + sha256 of the normalized project-relative batch directory. |
 | `$suite` | Suite stem (usually the `*.test.sh` filename without suffix). Distinct from a single `test_*` case inside that file. |
 | `$case` | Case function name (`test_*`). |
@@ -79,6 +79,13 @@ does not depend on archive context. Hook implementations should inherit scope
 from their entry point rather than overriding it. After upgrade, regenerate
 the test-case registry (`make reinit`) so cached rows include scopes; stale
 pre-scope caches fall back to the same entry-point discovery.
+
+**Core entry-point scope rename:** `asc/core/test.sh` archives under `core/test`
+(matching the action path and Make pivot `core-test`). Older trees under
+`…/test/core/…` stay intact and read-only; new runs do not remap them. Frozen
+PASS fallback and partial reruns only see the current scope. Re-freeze under
+`core/test` when a prior `test/core` freeze is still needed. Regenerate the
+test-case registry after upgrade so individual-case rows store `core/test`.
 
 ### Evidence protocol (`event-v1`)
 

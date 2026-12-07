@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 
 ##
-# YAML consumer / integration caller tests (remain under test/core until owned).
+# YAML consumer / integration caller tests (remain under core/test batch until owned).
 #
 # Parser / writer contract cases live under asc/yml/test/ (make yml-test).
 #

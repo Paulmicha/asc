@@ -42,7 +42,7 @@ Today the extension’s **subjects** (`prototype`, `template`, `code`, `test`) b
 | `…/builder/template/$action.sh` | `asc/builder/template/$action.sh` | `$object` = `template`. Pivot `builder-template-hydrate`. |
 | `…/builder/template/core/` | `asc/builder/template/core/` | Scaffold payload. Deeper than `$subject/$object/$action` → not discovered. |
 | `…/builder/code/` | `asc/builder/code/` | **Data**, not objects. Do not ship `code-var-is` / `code-function-is`. `.asc_objects_ignore` only if an immediate valid `*.sh` appears. |
-| `…/builder/test/core.hook.sh` + `test/core/template.test.sh` | `asc/core/tests/builder_template.test.sh` | Object dirs cannot hold hooks. [`asc/core/tests.hook.sh`](../../../../asc/core/tests.hook.sh) already batches `asc/core/tests`. Delete the extra `hook -s test -a core` implementation. |
+| `…/builder/test/core.hook.sh` + `test/core/template.test.sh` | `asc/core/tests/builder_template.test.sh` | Object dirs cannot hold hooks. [`asc/test/core.hook.sh`](../../../../asc/test/core.hook.sh) already batches `asc/core/tests`. Delete the extra `hook -s test -a core` implementation. |
 
 **Rejected:** `asc/prototype`, `asc/template`, `asc/code` as peer kernel subjects. `test/` already exists at [`asc/test/`](../../../../asc/test). `template` / `code` as peers of `host` do not say *ASC self-build*. Client stacks would inherit un-namespaced pivots they cannot turn off with `.asc_extensions_ignore`.
 
@@ -171,7 +171,7 @@ Unrun stays unverified. After `git mv`:
 
 - `make reinit` then `make core-test`.
 - `make make-list-entry-points` (or `make list-actions`) prints `builder-prototype-build` and `builder-template-hydrate`. Does **not** print `code-var-is` / `code-function-is`. Does **not** discover `template/core/[subject]/…`.
-- `make core-test` still runs the relocated `builder_template.test.sh` via [`asc/core/tests.hook.sh`](../../../../asc/core/tests.hook.sh) only. No second `*/test/core.hook.sh` under `asc/builder/`.
+- `make core-test` still runs the relocated `builder_template.test.sh` via [`asc/test/core.hook.sh`](../../../../asc/test/core.hook.sh) only. No second `*/test/core.hook.sh` under `asc/builder/`.
 - `data/asc/active.sh` / `ASC_INC` does **not** gain `builder.inc.sh`.
 - `asc/builder/template.able.yml` and `asc/builder/literal.able.yml` exist (stubs from the sketches). `asc/builder/template/template.able.yml` does **not**. No `asc/builder/literal/` object dir.
 - Existing kernel subjects (`host`, `instance`, `test`, …) unchanged.

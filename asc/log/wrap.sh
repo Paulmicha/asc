@@ -1,34 +1,20 @@
 #!/usr/bin/env bash
 
 ##
-# Log wrapper to run a make entry point in the background.
+# Log wrapper : runs cmd in the background + writes stdout & stderr.
 #
-# Writes stdout + stderr to data/log/{entrypoint}.txt and records each run
-# in data/log/{entrypoint}.sidecar.txt.
-#
-# @param 1 String : path to wrapped script or make entry point name.
+# @param 1 String : path to wrapped script or DSL.
 #
 # @example
-#   # This will write stdout + stderr to the following log file :
-#   # data/log/transcribe-all.txt
-#   # And also add a new line in its corresponding "registry file" :
-#   # data/log/transcribe-all.sidecar.txt
+#   make log-wrap asc/extensions/transcription/transcribe/all.sh
+#   # Or :
 #   asc/log/wrap.sh \
 #     asc/extensions/transcription/transcribe/all.sh
 #
-#   # Works with raw make entry points too :
-#   make log-wrap e:test-asc
+#   # TODO [wip] support DSl :
+#   make log-wrap asc://test-asc
 #   # Or :
-#   asc/log/wrap.sh test-asc
-#
-#   # Works with thread-wrap inner wrapper (log captures, thread backgrounds) :
-#   make lt e:transcribe-all
-#   # Or :
-#   asc/instance/logged/thread.sh transcribe-all
-#   # Yields :
-#   #   data/log/transcribe-all.txt (+ sidecar); PID in data/thread/
-#   # Equivalent (without pre-process and post-process hooks) :
-#   asc/log/wrap.sh asc/thread/wrap.sh transcribe-all
+#   asc/log/wrap.sh asc://test-asc
 #
 
 . asc/bootstrap.sh
@@ -40,7 +26,7 @@ log_file="$p_script"
 uses_thread_inner_wrap=0
 is_valid=0
 
-if [[ "$p_script" == *'thread.wrap.sh' ]]; then
+if [[ "$p_script" == *'/thread/wrap.sh' || "$p_script" == *'thread.wrap.sh' ]]; then
   uses_thread_inner_wrap=1
   log_file="$1"
 fi
@@ -88,19 +74,17 @@ if f_thread_pileup_should_skip "$p_entry_name"; then
   exit 0
 fi
 
-hook_ms 'dry-run' -s 'log' -a 'storage' -v 'STACK_VERSION PROVISION_USING HOST_TYPE HOST_OS'
+hook_ms 'dry-run' -s 'log' -a 'write' -v 'STACK_VERSION PROVISION_USING HOST_TYPE HOST_OS'
 
 [[ ! -f "$most_specific_match" ]] && throw "
-Error in $BASH_SOURCE line $LINENO - no implementation match :
+  Error in $BASH_SOURCE line $LINENO - no implementation match :
 
-  hook_ms 'dry-run' -s 'log' -a 'storage' -v 'STACK_VERSION PROVISION_USING HOST_TYPE HOST_OS'
+  hook_ms 'dry-run' -s 'log' -a 'write' -v 'STACK_VERSION PROVISION_USING HOST_TYPE HOST_OS'
 
-    STACK_VERSION = '$HOST_OS'
-    PROVISION_USING = '$PROVISION_USING'
-    HOST_TYPE = '$HOST_TYPE'
-    HOST_OS = '$HOST_OS'
-
-Aborting (1).
+  STACK_VERSION = '$STACK_VERSION'
+  PROVISION_USING = '$PROVISION_USING'
+  HOST_TYPE = '$HOST_TYPE'
+  HOST_OS = '$HOST_OS'
 "
 
 . "$most_specific_match" "$@"

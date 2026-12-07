@@ -632,7 +632,7 @@ asc/skill/sync.sh
 asc/test/
 asc/test/and.sh
 asc/test/bigger.sh
-asc/core/tests.hook.sh
+asc/test/core.hook.sh
 asc/core/test.sh
 asc/core/tests/
 asc/core/tests/autoload.test.sh

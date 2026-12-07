@@ -15,13 +15,13 @@ test_results_self_tmp=''
 oneTimeSetUp() {
   test_results_self_tmp="$(mktemp -d)"
   export ASC_TEST_RESULTS=1
-  export ASC_TEST_SCOPE='test/core'
+  export ASC_TEST_SCOPE='core/test'
   export ASC_TEST_SUT='local'
 }
 
 setUp() {
   cd "$test_results_self_tmp" || exit 1
-  export ASC_TEST_SCOPE='test/core'
+  export ASC_TEST_SCOPE='core/test'
   export ASC_TEST_SUT='local'
 }
 
@@ -51,7 +51,7 @@ test_archive_partial_merge_and_distinct_batches() {
   first="$test_results_root"
 
   assertTrue 'batch output directory exists' "[ -f '$first/output.txt' ]"
-  assertTrue 'hierarchical local scope root' "[[ '$first' == *data/test/result/local/test/core/* ]]"
+  assertTrue 'hierarchical local scope root' "[[ '$first' == *data/test/result/local/core/test/* ]]"
 
   f_test_results_tree_put 'demo' 'test_first' 'PASS'
   f_test_results_tree_put 'other' 'test_keep' 'PASS'
@@ -96,12 +96,12 @@ test_archive_legacy_and_frozen_statuses_are_not_trusted() {
 
   mkdir -p 'data/test/frozen'
   printf 'evidence: case-v1\ndemo:\n  test_old: PASS\n' > "data/test/frozen/${slug}.txt"
-  mkdir -p "data/test/frozen/preprod/test/core/${slug}/state"
+  mkdir -p "data/test/frozen/preprod/core/test/${slug}/state"
   printf 'protocol: event-v1\nsuite: demo\nstatus: COMPLETE\ngeneration: frozen1\n' \
-    > "data/test/frozen/preprod/test/core/${slug}/state/demo"
-  mkdir -p "data/test/frozen/preprod/test/core/${slug}/attempts/frozen1/demo/test_old"
+    > "data/test/frozen/preprod/core/test/${slug}/state/demo"
+  mkdir -p "data/test/frozen/preprod/core/test/${slug}/attempts/frozen1/demo/test_old"
   printf 'protocol: event-v1\noutcome: PASS\ncomplete: 1\nassertion_count: 1\ncapture_ok: 1\n' \
-    > "data/test/frozen/preprod/test/core/${slug}/attempts/frozen1/demo/test_old/case.yml"
+    > "data/test/frozen/preprod/core/test/${slug}/attempts/frozen1/demo/test_old/case.yml"
 
   f_test_results_batch_begin 'fixtures/legacy' 1
   f_test_results_tree_put demo test_new PASS
@@ -181,7 +181,7 @@ test_archive_missing_scope_fails_closed() {
 
   assertNotEquals 'missing scope rejected' 0 "$status"
 
-  export ASC_TEST_SCOPE='test/core'
+  export ASC_TEST_SCOPE='core/test'
 }
 
 ##
@@ -411,7 +411,7 @@ test_archive_concurrent_writer_rejected() {
 
   f_test_results_batch_begin fixtures/lock 0 || fail 'first writer should start'
   (
-    ASC_TEST_SCOPE='test/core'
+    ASC_TEST_SCOPE='core/test'
     ASC_TEST_SUT='local'
     f_test_results_batch_begin fixtures/lock 0 2>/dev/null
     exit $?
@@ -604,7 +604,7 @@ ENTRY
   out="$("$entry_script" 2>/dev/null)"
   status=$?
 
-  export ASC_TEST_SCOPE='test/core'
+  export ASC_TEST_SCOPE='core/test'
 
   assertEquals 'legacy entry point exits cleanly' 0 "$status"
   assertTrue 'scope resolved to entry-point pair' \
@@ -661,7 +661,7 @@ SUITE
   )"
   status=$?
 
-  export ASC_TEST_SCOPE='test/core'
+  export ASC_TEST_SCOPE='core/test'
 
   assertEquals 'fallback case run succeeds' 0 "$status"
   assertTrue 'fallback assigned discovered scope' \
@@ -795,7 +795,7 @@ ENTRY
   out="$("$entry_script" 2>/dev/null)"
   status=$?
 
-  export ASC_TEST_SCOPE='test/core'
+  export ASC_TEST_SCOPE='core/test'
   export ASC_TEST_RESULTS=1
 
   assertEquals 'disabled archives still run tests' 0 "$status"
@@ -822,7 +822,7 @@ SUITE
 cd '$test_results_self_root' || exit 1
 . asc/bootstrap.sh
 . asc/test/test.opt-inc.sh
-export ASC_TEST_SCOPE='test/core'
+export ASC_TEST_SCOPE='core/test'
 ASC_TEST_SUT=''
 export ASC_TEST_SUT
 ASC_TEST_RESULTS=1
@@ -836,7 +836,7 @@ ENTRY
   out="$("$entry_script" 2>/dev/null)"
   status=$?
 
-  export ASC_TEST_SCOPE='test/core'
+  export ASC_TEST_SCOPE='core/test'
   export ASC_TEST_SUT='local'
 
   assertNotEquals 'explicit empty SUT is rejected' 0 "$status"
@@ -1001,7 +1001,7 @@ SUITE
 
   test_case_registry_loaded=0
   export ASC_TEST_SUT='local'
-  export ASC_TEST_SCOPE='test/core'
+  export ASC_TEST_SCOPE='core/test'
 }
 
 ##

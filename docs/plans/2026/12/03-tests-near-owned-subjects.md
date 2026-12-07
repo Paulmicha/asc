@@ -138,7 +138,7 @@ that failure is **not** treated as blocking for this plan.
 
 | Piece | State |
 |---|---|
-| Core batch | `asc/core/test.sh` sets `ASC_TEST_SCOPE=test/core`, calls `hook -s test -a core`; `asc/core/tests.hook.sh` runs `f_test_batch_exec 'asc/core/tests'` |
+| Core batch | `asc/core/test.sh` sets `ASC_TEST_SCOPE=test/core`, calls `hook -s test -a core`; `asc/test/core.hook.sh` runs `f_test_batch_exec 'asc/core/tests'` |
 | Suites on disk | **26** `*.test.sh` under `asc/core/tests/` (+ `dsl_probe.fixture.sh`; `clone_hook.test.sh-wip.txt` WIP) |
 | Individual pivots | `data/asc/pivots.mk` has **25** `test-core-$stem` targets + aggregate `test-core` |
 | Missing pivot | `tree_write.test.sh` is on disk but **absent** from current pivots (verified) |
@@ -151,7 +151,7 @@ that failure is **not** treated as blocking for this plan.
 
 | Contributor | Hook / batch | Enabled on this mother? | Notes |
 |---|---|---|---|
-| Core | `asc/core/tests.hook.sh` → `asc/core/tests` | yes | Main batch |
+| Core | `asc/test/core.hook.sh` → `asc/core/tests` | yes | Main batch |
 | builder | `asc/extensions/builder/test/core.hook.sh` → `…/test/core` | yes (not in `.asc_extensions_ignore`) | `template.test.sh` — TODO with no assertions (**source inspection**) |
 | compose | `…/compose/test/core.hook.sh` | **no** (ignored) | `required_programs.test.sh` |
 | remote | `…/remote/test/core.hook.sh` | **no** (ignored) | `remote_lifecycle.test.sh` |

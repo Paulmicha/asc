@@ -208,33 +208,55 @@ test_log_wrap_pileup_skip_notice() {
 
 ##
 # Missing log/storage hook aborts via throw (stderr + status 1) in a child shell.
-# Temporarily hides the production hook under data/tmp; restore before asserts.
+# Temporarily hides the production hook under data/tmp when present; always
+# restore the original tree state (present or absent) before asserts.
 #
 test_log_wrap_missing_storage_throws() {
-  local stdout_file stderr_file hook_bak
+  local stdout_file stderr_file hook_path hook_bak=''
   local exit_code=0
   local frame_flags=''
+  local had_hook=0
   local restore_ok=0
 
+  hook_path='asc/log/storage.hook.sh'
   stdout_file="$(mktemp "$PWD/data/tmp/log-wrap-storage-stdout.XXXXXX")"
   stderr_file="$(mktemp "$PWD/data/tmp/log-wrap-storage-stderr.XXXXXX")"
-  hook_bak="$(mktemp "$PWD/data/tmp/log-wrap-storage.hook.XXXXXX")"
 
   rm -f \
     "data/log/${p_test_entry}.txt" \
     "data/log/${p_test_entry}.sidecar.txt" \
     "data/thread/${p_test_entry}.yml"
 
-  mv -- asc/log/storage.hook.sh "$hook_bak"
+  if [[ -e "$hook_path" ]]; then
+    had_hook=1
+    hook_bak="$(mktemp "$PWD/data/tmp/log-wrap-storage.hook.XXXXXX")"
+    mv -- "$hook_path" "$hook_bak"
+  else
+    rm -f -- "$hook_path"
+  fi
+
   rm -f data/asc/cache/hooks/*log*storage* 2>/dev/null || true
 
   asc/log/wrap.sh "$p_test_entry" >"$stdout_file" 2>"$stderr_file" \
     || exit_code=$?
 
-  # Restore production hook before any assert can leave the tree broken.
-  mv -- "$hook_bak" asc/log/storage.hook.sh && restore_ok=1
+  # Restore original hook presence before any assert can leave the tree broken.
+  if [[ $had_hook -eq 1 ]]; then
+    mv -- "$hook_bak" "$hook_path" && restore_ok=1
+  else
+    rm -f -- "$hook_path"
+    [[ -n "$hook_bak" ]] && rm -f -- "$hook_bak"
+    restore_ok=1
+  fi
 
-  assertEquals 'storage.hook.sh must be restored' 1 "$restore_ok"
+  assertEquals 'storage.hook.sh original state restored' 1 "$restore_ok"
+
+  if [[ $had_hook -eq 1 ]]; then
+    assertTrue 'restored storage.hook.sh must exist' "[[ -e '$hook_path' ]]"
+  else
+    assertFalse 'absent storage.hook.sh must stay absent' "[[ -e '$hook_path' ]]"
+  fi
+
   assertEquals 'missing storage must abort with 1' 1 "$exit_code"
   assertEquals 'missing storage keeps stdout empty' '' "$(cat "$stdout_file")"
   assertTrue 'stderr names log.wrap source' \

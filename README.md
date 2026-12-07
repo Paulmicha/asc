@@ -234,6 +234,25 @@ During ASC v1 alpha current cycle, everything is being (re)written, but the goal
 - `README.md` is written by a human (agent edits are wrapped in `<proposal...>` tags), and **it is the most authoritative source of truth describing how things should be, and how they should work**. This is true in the ASC upstream ("mother") repo **and** in other projects using ASC.
 - `README.asc.md` is the copy of the main `README.md` from ASC upstream ("mother") repo meant to travel to every ASC project instances (projects using ASC). It will be copied *as is* in each project's "dev stack" repo.
 
+&lt;proposal-2026-12-06&gt;
+
+Observed conflict (do not treat as decided): the bullet above says `README.asc.md`
+is a verbatim copy of this mother `README.md`, while the installed
+`README.asc.md` file, `asc/core/install.sh` (`cp -f README.asc.md …`),
+`docs/specs/asc/documentation.md`, and the portable file's own
+[Which README to use](README.asc.md#which-readme-to-use) section treat it as a
+separately maintained portable recap. Shared authoring skills currently echo the
+"copy" wording.
+
+Proposed resolution: keep this mother `README.md` as the human-authored
+authority, and redefine `README.asc.md` as the **portable recap** the installer
+ships into every instance (not an automatic full-file copy of this README).
+After acceptance, update the shared skills and any remaining "copy of the main
+README" guidance to match. Until then, do not silently rewrite either file into
+the other contract.
+
+&lt;/proposal-2026-12-06&gt;
+
 ### Agnostic "namespaces"
 
 It would be excessive to enforce names such as :
@@ -975,6 +994,18 @@ The report-per-batch layout remains a proposed choice. The remote-instance row r
 
 &lt;/proposal-2026-12-01&gt;
 
+&lt;proposal-2026-12-06&gt;
+
+Current checkout mapping (do not rewrite the older archive sketch above until
+accepted): Make pivot for `asc/core/test.sh` is `core-test`. Archive `$scope`
+is now `core/test` (`ASC_TEST_SCOPE`). The older `test/core` → `test-core`
+wording reflected the previous `asc/test/core.sh` entry point and should read
+`core/test` → `core-test` once this proposal is accepted. Older
+`…/test/core/…` trees remain compatibility paths per
+`docs/specs/asc/test-archive.md`.
+
+&lt;/proposal-2026-12-06&gt;
+
 &lt;proposal-2026-11-30&gt;
 
 **Current** means verified in the checkout or its producer; **proposed** means a target layout, not a claim that a writer uses it.
@@ -1078,11 +1109,19 @@ TODO
 
 ASC tests are integrated in levels, and ASC core provides its own coverage :
 
-- **entry point** (level 0) : the action itself, ex : `asc/core/test.sh`.
-- test **batch** (level 1) : discovers and run all `*.test.sh` files (the test suites) in given path, ex : `f_test_batch_exec 'asc/core/tests'` in `asc/core/tests.hook.sh`.
+- **entry point** (level 0) : the action itself, ex : `asc/core/test.sh` (`make core-test`).
+- test **batch** (level 1) : discovers and run all `*.test.sh` files (the test suites) in given path, ex : `f_test_batch_exec 'asc/core/tests'` in `asc/test/core.hook.sh`.
 - test **suite** (level 2) : a test suite is a file named like `$suite.test.sh` in the dir passed as argument to the `f_test_batch_exec()` function. It contains a series of test cases, with or without shunit2 optional oneTimeSetUp() and oneTimeTearDown() operations (opt-in).
 - test **case** (level 3) : a single test case is a function named like `test_$case()`, ex : `test_asc_has_essential_globals()` in `asc/core/tests/bootstrap.test.sh`
 - **assertions** (level 4) : individual calls to shunit2 functions like `assertFalse()` or `assertTrue()` inside test case functions (see `asc/vendor/shunit2/shunit2`).
+
+&lt;proposal-2026-12-06&gt;
+
+Archive `$scope` for this entry point is now `core/test` (`ASC_TEST_SCOPE`),
+matching the action path. Older `…/test/core/…` archive trees stay read-only;
+see `docs/specs/asc/test-archive.md`.
+
+&lt;/proposal-2026-12-06&gt;
 
 ### Pre and post test suite execution (shunit2) functions
 
@@ -1271,6 +1310,22 @@ If we compare with the builder template instanciation pattern :
 | Thread lock | `data/thread/instance/build.yml` | `data/lock/data/thread/instance/build.yml.lock.yml` |
 | Test batch lock | `asc/core/tests` | `data/lock/asc/core/tests.lock.yml` |
 | Test suite lock | `asc/core/tests/autoload.test.sh` | `data/lock/asc/core/tests/autoload.test.sh.lock.yml` |
+
+&lt;proposal-2026-12-06&gt;
+
+Align lock path examples with the distributed `data/lock/README.md` sidecar
+(installer ships that file; suffixes there are `.yml`, not `.lock.yml`):
+
+|  | target path | matching path |
+|--|-------------|---------------|
+| Builder templates | `scripts/asc/extend/foobar/toto.sh` | `data/build/tpl/scripts/asc/extend/foobar/toto.sh.yml` |
+| Folder lock | `scripts/asc/extend/foobar` | `data/lock/scripts/asc/extend/foobar.yml` |
+| File lock | `scripts/asc/extend/foobar/toto.sh` | `data/lock/scripts/asc/extend/foobar/toto.sh.yml` |
+
+Keep thread and test-batch rows only after the lock implementation confirms
+those target shapes.
+
+&lt;/proposal-2026-12-06&gt;
 
 ## ASC concepts
 
@@ -2100,6 +2155,39 @@ SPECIMEN.env.yml                          ← copy to env.yml (and/or more speci
 SPECIMEN.gates.yml                        ← [optional] copy to gates.yml (or more specific variants)
 ```
 
+&lt;proposal-2026-12-06&gt;
+
+Replace the stale `asc/test/core.sh` + `asc/test/core/` subtree above with the
+paths that exist now, and add the lock / builder data sidecars the installer
+ships:
+
+```txt
+  core/                                   ← low-level, "kernel" functions & utilities
+    …
+    install.sh
+    test.sh                               ← make core-test
+    tests/                                ← core batch suites (*.test.sh)
+      $suite.test.sh
+    …
+  test/                                   ← shared harness (hooks, includes, helpers)
+    core.hook.sh                          ← runs f_test_batch_exec 'asc/core/tests'
+    result.archive.hook.sh
+    test.opt-inc.sh
+    test_results.opt-inc.sh
+data/
+  build/                                  ← builder hydration / pattern sidecars
+    pattern/
+      README.md
+    tpl/
+      README.md
+  lock/                                   ← lock docroot-swap sidecar
+    README.md
+```
+
+Hook remains `asc/test/core.hook.sh`; archive scope for new runs is `core/test`.
+
+&lt;/proposal-2026-12-06&gt;
+
 &lt;proposal-2026-12-03&gt;
 
 Native Git events dispatch `*.git-hook.sh` via
@@ -2251,6 +2339,12 @@ and the [case study](#example-project-demo--case-study).
 | `$PROJECT_DOCROOT` | Project instance root, the base for the tree and ASC actions. |
 | `$subject`, `$object`, `$action` | Active subject directory, optional action subgroup, and script basename. |
 | `$scope`, `$pivot` | Slash-delimited action path and its Make entry-point name. For example, `test/core` maps to `test-core`. |
+
+&lt;proposal-2026-12-06&gt;
+
+| `$scope`, `$pivot` | Slash-delimited archive/action scope and its Make entry-point name. Entry `asc/core/test.sh` → pivot `core-test` and archive `$scope` `core/test`. Older `test/core` archive paths are compatibility only. |
+
+&lt;/proposal-2026-12-06&gt;
 | `$vendor`, `$extension` | Contribution namespace and extension directory name. |
 | `$variant` | A selected variant or dot-separated sequence of variant values. Valid values and ordering depend on the lookup. |
 | `$source_path`, `$hook_key` | Resolver-specific path below an override root, such as `git/init.hook.sh` for a core hook, and the generated cache key for a hook lookup. |

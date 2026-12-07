@@ -25,7 +25,7 @@ shift
 p_is_wrapper=0
 thread_file="$p_script"
 
-if [[ "$p_script" == *'log.wrap.sh' ]]; then
+if [[ "$p_script" == *'/log/wrap.sh' || "$p_script" == *'log.wrap.sh' ]]; then
   p_is_wrapper=1
   thread_file="$1"
 fi

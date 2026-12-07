@@ -72,6 +72,9 @@ test_install_copies_upstream_to_instance_paths() {
     cmp -s data/log/README.md "$target/data/log/README.md"
     assertEquals 'missing log sidecar is installed' 0 "$?"
 
+    cmp -s data/lock/README.md "$target/data/lock/README.md"
+    assertEquals 'missing lock sidecar is installed' 0 "$?"
+
     cmp -s data/doc/fixtures/graphviz-er.md "$target/data/doc/fixtures/graphviz-er.md"
     assertEquals 'missing document fixture is installed' 0 "$?"
 
@@ -117,7 +120,7 @@ test_install_does_not_copy_unmanifested_fonts() {
     .asc_extensions_ignore .gitignore Makefile "$source/"
   mkdir -p "$source/data/doc" "$source/data/test/result/local" \
     "$source/data/test/frozen/local" "$source/data/test/report/local" \
-    "$source/data/log" "$source/data/asc" "$source/data/cron" \
+    "$source/data/log" "$source/data/lock" "$source/data/asc" "$source/data/cron" \
     "$source/data/db/dumps/local" "$source/data/host/local" \
     "$source/data/instance/local" "$source/data/thread" \
     "$source/scripts/asc/local"
@@ -126,6 +129,7 @@ test_install_does_not_copy_unmanifested_fonts() {
   cp data/test/frozen/local/README.md "$source/data/test/frozen/local/"
   [[ -f data/test/report/local/README.md ]] && cp data/test/report/local/README.md "$source/data/test/report/local/"
   cp data/log/README.md "$source/data/log/"
+  cp data/lock/README.md "$source/data/lock/"
   [[ -f data/asc/README.md ]] && cp data/asc/README.md "$source/data/asc/"
   [[ -f data/cron/README.md ]] && cp data/cron/README.md "$source/data/cron/"
   [[ -f data/db/dumps/local/README.md ]] && cp data/db/dumps/local/README.md "$source/data/db/dumps/local/"
@@ -164,10 +168,12 @@ test_upgrade_copies_reference_files_and_preserves_local_configuration() {
   printf 'saved report\n' > "$target/data/test/report/local/report.txt"
   mkdir -p "$target/data/doc/fonts/Spectral" "$upstream/data"
   printf 'local font\n' > "$target/data/doc/fonts/Spectral/Spectral-Bold.ttf"
-  mkdir -p "$upstream/data/doc" "$upstream/data/test/result/local" "$upstream/data/log"
+  mkdir -p "$upstream/data/doc" "$upstream/data/test/result/local" \
+    "$upstream/data/log" "$upstream/data/lock"
   cp -a data/doc/fonts data/doc/fixtures "$upstream/data/doc/"
   cp data/test/result/local/README.md "$upstream/data/test/result/local/README.md"
   cp data/log/README.md "$upstream/data/log/README.md"
+  cp data/lock/README.md "$upstream/data/lock/README.md"
   cp -a asc "$target/"
   cp -a asc docs scripts .agents AGENTS.asc.md AGENTS.md README.md README.asc.md \
     .asc_extensions_ignore .gitignore Makefile "$upstream/"
@@ -192,6 +198,9 @@ test_upgrade_copies_reference_files_and_preserves_local_configuration() {
 
   cmp -s "$upstream/data/test/result/local/README.md" "$target/data/test/result/local/README.md"
   assertEquals 'missing result sidecar installed on upgrade' 0 "$?"
+
+  cmp -s "$upstream/data/lock/README.md" "$target/data/lock/README.md"
+  assertEquals 'missing lock sidecar installed on upgrade' 0 "$?"
 
   for file in .asc_extensions_ignore .gitignore Makefile; do
     cmp -s "$upstream/$file" "$target/$file.asc-upstream-copy"

@@ -129,7 +129,7 @@ actions merely to make the paths look consistent.
 
 [`asc/core/test.sh`](../../../../asc/core/test.sh) exposes `make core-test`
 and calls the `test/core` hook. The
-[core hook](../../../../asc/core/tests.hook.sh) executes the
+[core hook](../../../../asc/test/core.hook.sh) executes the
 `asc/core/tests` batch; enabled extensions can contribute their own batches via
 the same hook. The [batch runner](../../../../asc/test/test.opt-inc.sh) lists
 test files in its supplied directory, while individual Make targets are

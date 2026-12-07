@@ -111,8 +111,7 @@ sidecars=(
   data/db/dumps/local/README.md
   data/host/local/README.md
   data/instance/local/README.md
-  data/lock/thread/README.md
-  data/lock/write-protected/README.md
+  data/lock/README.md
   data/log/README.md
   data/test/frozen/local/README.md
   data/test/report/local/README.md

@@ -103,6 +103,12 @@ f_test_batch_dir_from_script() {
   base="${base%.sh}"
   result="${dir}/${base}"
 
+  # Established core exception: public action asc/core/test.sh still runs the
+  # plural sibling batch asc/core/tests until suites move to asc/core/test/.
+  if [[ ! -d "$result" && -d "${result}s" ]]; then
+    result="${result}s"
+  fi
+
   printf -v "$out_var" '%s' "$result"
 }
 
