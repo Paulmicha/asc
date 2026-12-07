@@ -27,10 +27,10 @@
 #   asc/log/wrap.sh \
 #     asc/extensions/transcription/transcribe/all.sh
 #
-#   # TODO [wip] support DSl :
-#   make log-wrap asc://test-asc
+#   # TODO [wip] postponed - support DSl :
+#   make log-wrap asc://transcribe-all
 #   # Or :
-#   asc/log/wrap.sh asc://test-asc
+#   asc/log/wrap.sh asc://transcribe-all
 #
 
 . asc/bootstrap.sh
