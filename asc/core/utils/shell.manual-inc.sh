@@ -36,6 +36,10 @@ throw() {
 ##
 # Triggers the 'error' hook suite.
 #
+# TODO [wip] deprecate the exported "Mutable scoped env vars" :
+# - ARGS
+# - HANDLER
+#
 # Mutable scoped env vars :
 #
 # @var ARGS : String : all arguments passed (as string).
@@ -50,7 +54,10 @@ throw() {
 #
 # @var HANDLER : String : arbitrary hook variant variable to differenciate how
 #   to record (or not) the "exception".
-#   Defaults to 'printf'.
+#   Defaults to 'printf'. Optional ASC_ERROR_HANDLER overrides only when
+#   HANDLER is unset or empty (an explicit HANDLER=printf is kept).
+#   Unlike notice(), these are exported into the caller; declare them local
+#   when the caller needs isolation.
 #
 # @var VARIANTS : String : space-separated hooks variants' variable names.
 #   Defaults to 'LV HANDLER HOST_TYPE'.
@@ -80,16 +87,15 @@ error() {
 
   export LV="${LV:-error}"
   export CODE=${CODE:-1}
-  export HANDLER="${HANDLER:-printf}"
   export VARIANTS="${VARIANTS:-LV HANDLER HOST_TYPE}"
 
-  # If a read-only global named "ASC_ERROR_HANDLER" is non-empty, its value will
-  # be used instead of the hardcoded default 'printf' fallback (e.g. 'rustrak').
-  case "$HANDLER" in 'printf')
-    if [[ -n "$ASC_ERROR_HANDLER" ]]; then
-      HANDLER="$ASC_ERROR_HANDLER"
-    fi
-  esac
+  # Precedence: explicit non-empty HANDLER (including 'printf') wins; otherwise
+  # ASC_ERROR_HANDLER when set; otherwise hardcoded 'printf'.
+  if [[ -v HANDLER && -n "$HANDLER" ]]; then
+    export HANDLER
+  else
+    export HANDLER="${ASC_ERROR_HANDLER:-printf}"
+  fi
 
   hook -s 'instance' -p 'pre' -a 'error' -v "$VARIANTS"
   hook -s 'instance' -a 'error' -v "$VARIANTS"
@@ -107,6 +113,10 @@ error() {
 ##
 # Dispatches notice hooks and returns their final status.
 #
+# TODO [wip] deprecate the exported "Mutable scoped env vars" :
+# - ARGS
+# - HANDLER
+#
 # Call-local env vars (do not leak to the caller after return). Caller values
 # still override defaults for the duration of this call :
 #
@@ -117,8 +127,9 @@ error() {
 #   Defaults to 'v'.
 #
 # @var HANDLER : String : arbitrary hook variant variable to differenciate how
-#   to record (or not) the "exception".
-#   Defaults to 'echo'.
+#   to record (or not) the notice.
+#   Defaults to 'printf'. Optional ASC_NOTICE_HANDLER overrides only when
+#   HANDLER is unset or empty (an explicit HANDLER=printf is kept).
 #
 # @var VARIANTS : String : space-separated hooks variants' variable names.
 #   Defaults to 'LV HANDLER HOST_TYPE'.
@@ -140,18 +151,21 @@ error() {
 #   notice "Hello world"
 #
 notice() {
-  export ARGS="$*"
-  export LV="${LV:-v}"
-  export HANDLER="${HANDLER:-printf}"
-  export VARIANTS="${VARIANTS:-LV HANDLER HOST_TYPE}"
+  local ARGS
+  local LV="${LV:-v}"
+  local HANDLER="${HANDLER-}"
+  local VARIANTS="${VARIANTS:-LV HANDLER HOST_TYPE}"
 
-  # If a read-only global named "ASC_NOTICE_HANDLER" is non-empty, its value will
-  # be used instead of the hardcoded default 'printf' fallback.
-  case "$HANDLER" in 'printf')
-    if [[ -n "$ASC_NOTICE_HANDLER" ]]; then
-      HANDLER="$ASC_NOTICE_HANDLER"
-    fi
-  esac
+  ARGS="$*"
+
+  # Precedence: explicit non-empty HANDLER (including 'printf') wins; otherwise
+  # ASC_NOTICE_HANDLER when set; otherwise hardcoded 'printf'. Locals keep these
+  # from leaking into the caller (a notice must not alter a later error).
+  if [[ -z "$HANDLER" ]]; then
+    HANDLER="${ASC_NOTICE_HANDLER:-printf}"
+  fi
+
+  export ARGS LV HANDLER VARIANTS
 
   hook -s 'instance' -p 'pre' -a 'notice' -v "$VARIANTS"
   hook -s 'instance' -a 'notice' -v "$VARIANTS"

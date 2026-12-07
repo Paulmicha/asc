@@ -12,6 +12,17 @@
 . asc/bootstrap.sh
 
 p_test_entry='make-list-entry-points'
+p_log_scope='make/list_entry_points'
+
+# Newest dated capture for an entry under data/log/$scope/…/$time.$entry.txt
+f_test_latest_dated_log() {
+  local p_entry="$1"
+  local p_scope="${2:-log}"
+
+  find "data/log/$p_scope" -type f -name "*.${p_entry}.txt" 2>/dev/null \
+    | sort \
+    | tail -1
+}
 
 # log.wrap returns before inner thread.wrap writes YAML; poll instead of sleep.
 f_test_wait_yml() {
@@ -36,6 +47,8 @@ oneTimeTearDown() {
     "data/thread/${p_test_entry}.yml" \
     "data/log/${p_test_entry}.txt" \
     "data/log/${p_test_entry}.sidecar.txt"
+  find "data/log/${p_log_scope}" -type f -name "*.${p_test_entry}.txt*" \
+    -delete 2>/dev/null || true
 }
 
 test_wrap_rejects_invalid_entry() {
@@ -92,9 +105,6 @@ test_log_wrap_rejects_invalid_entry() {
   assertTrue 'stderr includes Aborting (1)' \
     "grep -q 'Aborting (1).' '$stderr_file'"
 
-  # Exact framing matches the former multi-echo Aborting block
-  # (leading blank line + trailing blank line → ends with \n\n).
-  # Byte check in Python: $(...) would strip a lone trailing newline.
   frame_flags="$(python3 -c \
     'import pathlib,sys; b=pathlib.Path(sys.argv[1]).read_bytes(); print(int(b.startswith(b"\n")), int(b.endswith(b"\n\n")))' \
     "$stderr_file")"
@@ -136,23 +146,35 @@ test_log_wrap_chains_thread_wrap() {
   local output=''
   local exit_code=0
   local p_yml="data/thread/${p_test_entry}.yml"
+  local log_file=''
 
   rm -f \
     "data/log/${p_test_entry}.txt" \
     "data/log/${p_test_entry}.sidecar.txt" \
     "$p_yml"
+  find "data/log/${p_log_scope}" -type f -name "*.${p_test_entry}.txt*" \
+    -delete 2>/dev/null || true
 
   output="$(asc/log/wrap.sh asc/thread/wrap.sh "$p_test_entry" 2>&1)" || exit_code=$?
 
   assertEquals 'log wrap chain must succeed' 0 "$exit_code"
-  assertTrue 'log sidecar must exist' \
-    "[[ -f 'data/log/${p_test_entry}.sidecar.txt' ]]"
-  assertTrue 'log output must exist' \
-    "[[ -f 'data/log/${p_test_entry}.txt' ]]"
   assertTrue 'output mentions PID' "[[ '$output' == *'Log started'* ]]"
+  assertTrue 'notice names dated log path' \
+    "[[ '$output' == *'data/log/${p_log_scope}/'*'.${p_test_entry}.txt'* ]]"
+
+  log_file="$(f_test_latest_dated_log "$p_test_entry" "$p_log_scope")"
+
+  assertTrue 'dated log output must exist' "[[ -n '$log_file' && -f '$log_file' ]]"
+  assertFalse 'legacy flat log must not be created' \
+    "[[ -f 'data/log/${p_test_entry}.txt' ]]"
   assertTrue 'yaml record must exist' "f_test_wait_yml '$p_yml'"
   assertFalse 'thread output file must not exist' \
     "[[ -f 'data/thread/${p_test_entry}.txt' ]]"
+
+  unset thread_tree_arr
+  f_thread_yml_load "$p_test_entry"
+
+  assertEquals 'thread output records ASC_LOG_FILE path' "$log_file" "$thread_output"
 }
 
 ##
@@ -164,6 +186,8 @@ test_log_wrap_pileup_skip_notice() {
   local sleeper_pid=''
   local expected=''
   local frame_flags=''
+  local before_logs=''
+  local after_logs=''
 
   stdout_file="$(mktemp "$PWD/data/tmp/log-wrap-pileup-stdout.XXXXXX")"
   stderr_file="$(mktemp "$PWD/data/tmp/log-wrap-pileup-stderr.XXXXXX")"
@@ -172,6 +196,9 @@ test_log_wrap_pileup_skip_notice() {
     "data/log/${p_test_entry}.txt" \
     "data/log/${p_test_entry}.sidecar.txt" \
     "data/thread/${p_test_entry}.yml"
+
+  before_logs="$(find "data/log/${p_log_scope}" -type f \
+    -name "*.${p_test_entry}.txt" 2>/dev/null | sort | tr '\n' ' ')"
 
   sleep 120 &
   sleeper_pid=$!
@@ -187,9 +214,11 @@ test_log_wrap_pileup_skip_notice() {
   frame_flags="$(python3 -c \
     'import pathlib,sys; b=pathlib.Path(sys.argv[1]).read_bytes(); print(int(b.endswith(b"\n")), int(b.endswith(b"\n\n")))' \
     "$stdout_file")"
-  local no_log=0
+  after_logs="$(find "data/log/${p_log_scope}" -type f \
+    -name "*.${p_test_entry}.txt" 2>/dev/null | sort | tr '\n' ' ')"
+  local no_flat=0
 
-  [[ ! -f "data/log/${p_test_entry}.txt" ]] && no_log=1
+  [[ ! -f "data/log/${p_test_entry}.txt" ]] && no_flat=1
 
   # Cleanup fixtures before asserts so a failure cannot leave a sleeper running.
   kill "$sleeper_pid" 2>/dev/null || true
@@ -201,79 +230,143 @@ test_log_wrap_pileup_skip_notice() {
   assertEquals 'exact pile-up skip stdout' "$expected" "$(cat "$stdout_file")"
   # Prefer byte framing that keeps the single trailing newline from notice/echo.
   assertEquals 'pile-up stdout ends with one newline' '1 0' "$frame_flags"
-  assertEquals 'pile-up must not create log output' 1 "$no_log"
+  assertEquals 'pile-up must not create flat log' 1 "$no_flat"
+  assertEquals 'pile-up must not create dated log' "$before_logs" "$after_logs"
 
   rm -f -- "$stdout_file" "$stderr_file"
 }
 
 ##
-# Missing log/storage hook aborts via throw (stderr + status 1) in a child shell.
-# Temporarily hides the production hook under data/tmp when present; always
-# restore the original tree state (present or absent) before asserts.
+# Default fs writer creates a dated capture under data/log/$scope/.
 #
-test_log_wrap_missing_storage_throws() {
-  local stdout_file stderr_file hook_path hook_bak=''
+test_log_wrap_default_writer_creates_dated_log() {
+  local output=''
   local exit_code=0
-  local frame_flags=''
+  local log_file=''
+  local pid=''
+
+  find "data/log/${p_log_scope}" -type f -name "*.${p_test_entry}.txt*" \
+    -delete 2>/dev/null || true
+
+  output="$(asc/log/wrap.sh "$p_test_entry" 2>&1)" || exit_code=$?
+
+  assertEquals 'default writer must succeed' 0 "$exit_code"
+  assertTrue 'announces Log started' "[[ '$output' == *'Log started'* ]]"
+
+  log_file="$(f_test_latest_dated_log "$p_test_entry" "$p_log_scope")"
+  pid="$(echo "$output" | sed -n 's/.*PID \([0-9][0-9]*\).*/\1/p' | head -1)"
+
+  assertTrue 'dated log created' "[[ -n '$log_file' && -f '$log_file' ]]"
+  assertTrue 'notice mentions created path' "[[ '$output' == *'$log_file'* ]]"
+  assertTrue 'PID parsed' "[[ -n '$pid' ]]"
+
+  # Wait briefly so background make-list-entry-points can finish.
+  local i
+  for i in $(seq 1 40); do
+    kill -0 "$pid" 2>/dev/null || break
+    sleep 0.1
+  done
+}
+
+##
+# Explicit WRITER=fs wins over ASC_LOG_WRITER; missing writer aborts safely.
+#
+test_log_wrap_writer_precedence_and_missing() {
+  local stdout_file stderr_file
+  local exit_code=0
+  local hook_path='asc/log/write.fs.hook.sh'
+  local hook_bak=''
   local had_hook=0
   local restore_ok=0
+  local output=''
+  local log_file=''
 
-  hook_path='asc/log/write.hook.sh'
-  stdout_file="$(mktemp "$PWD/data/tmp/log-wrap-storage-stdout.XXXXXX")"
-  stderr_file="$(mktemp "$PWD/data/tmp/log-wrap-storage-stderr.XXXXXX")"
+  # Explicit default beats a bogus global.
+  find "data/log/${p_log_scope}" -type f -name "*.${p_test_entry}.txt*" \
+    -delete 2>/dev/null || true
 
-  rm -f \
-    "data/log/${p_test_entry}.txt" \
-    "data/log/${p_test_entry}.sidecar.txt" \
-    "data/thread/${p_test_entry}.yml"
+  output="$(
+    ASC_LOG_WRITER='missing-writer' WRITER='fs' \
+      asc/log/wrap.sh "$p_test_entry" 2>&1
+  )" || exit_code=$?
+
+  assertEquals 'explicit WRITER=fs must succeed despite ASC_LOG_WRITER' \
+    0 "$exit_code"
+  log_file="$(f_test_latest_dated_log "$p_test_entry" "$p_log_scope")"
+  assertTrue 'explicit fs still writes dated log' \
+    "[[ -n '$log_file' && -f '$log_file' ]]"
+
+  # Missing writer implementation: hide fs hook; restore even on interrupt.
+  exit_code=0
+  stdout_file="$(mktemp "$PWD/data/tmp/log-wrap-writer-stdout.XXXXXX")"
+  stderr_file="$(mktemp "$PWD/data/tmp/log-wrap-writer-stderr.XXXXXX")"
 
   if [[ -e "$hook_path" ]]; then
     had_hook=1
-    hook_bak="$(mktemp "$PWD/data/tmp/log-wrap-storage.hook.XXXXXX")"
+    hook_bak="$(mktemp "$PWD/data/tmp/log-wrap-writer.hook.XXXXXX")"
     mv -- "$hook_path" "$hook_bak"
   else
     rm -f -- "$hook_path"
   fi
 
-  rm -f data/asc/cache/hooks/*log*storage* 2>/dev/null || true
+  restore_writer_hook() {
+    if [[ $had_hook -eq 1 && -n "$hook_bak" && -e "$hook_bak" ]]; then
+      mv -- "$hook_bak" "$hook_path" && restore_ok=1
+    else
+      rm -f -- "$hook_path"
+      [[ -n "$hook_bak" ]] && rm -f -- "$hook_bak"
+      restore_ok=1
+    fi
+  }
+  trap restore_writer_hook EXIT INT TERM
 
-  asc/log/wrap.sh "$p_test_entry" >"$stdout_file" 2>"$stderr_file" \
+  rm -f data/asc/cache/hook/*log*write* 2>/dev/null || true
+
+  ASC_LOG_WRITER='missing-writer' \
+    asc/log/wrap.sh "$p_test_entry" >"$stdout_file" 2>"$stderr_file" \
     || exit_code=$?
 
-  # Restore original hook presence before any assert can leave the tree broken.
-  if [[ $had_hook -eq 1 ]]; then
-    mv -- "$hook_bak" "$hook_path" && restore_ok=1
-  else
-    rm -f -- "$hook_path"
-    [[ -n "$hook_bak" ]] && rm -f -- "$hook_bak"
-    restore_ok=1
-  fi
+  trap - EXIT INT TERM
+  restore_writer_hook
 
-  assertEquals 'storage.hook.sh original state restored' 1 "$restore_ok"
+  assertEquals 'write.fs.hook.sh original state restored' 1 "$restore_ok"
 
   if [[ $had_hook -eq 1 ]]; then
-    assertTrue 'restored storage.hook.sh must exist' "[[ -e '$hook_path' ]]"
+    assertTrue 'restored write.fs.hook.sh must exist' "[[ -e '$hook_path' ]]"
   else
-    assertFalse 'absent storage.hook.sh must stay absent' "[[ -e '$hook_path' ]]"
+    assertFalse 'absent write.fs.hook.sh must stay absent' "[[ -e '$hook_path' ]]"
   fi
 
-  assertEquals 'missing storage must abort with 1' 1 "$exit_code"
-  assertEquals 'missing storage keeps stdout empty' '' "$(cat "$stdout_file")"
+  assertEquals 'missing writer must abort with 1' 1 "$exit_code"
+  assertEquals 'missing writer keeps stdout empty' '' "$(cat "$stdout_file")"
   assertTrue 'stderr names log.wrap source' \
     "grep -q 'asc/log/wrap.sh' '$stderr_file'"
   assertTrue 'stderr explains no implementation match' \
     "grep -q 'no implementation match' '$stderr_file'"
-  assertTrue 'stderr includes Aborting (1)' \
-    "grep -q 'Aborting (1).' '$stderr_file'"
-  assertTrue 'stderr still shows STACK_VERSION = HOST_OS value slot' \
-    "grep -q \"STACK_VERSION =\" '$stderr_file'"
-
-  frame_flags="$(python3 -c \
-    'import pathlib,sys; b=pathlib.Path(sys.argv[1]).read_bytes(); print(int(b.startswith(b"\n")), int(b.endswith(b"\n\n")))' \
-    "$stderr_file")"
-  assertEquals 'stderr framed with leading and trailing blank lines' '1 1' "$frame_flags"
+  assertTrue 'stderr shows WRITER value slot' \
+    "grep -q \"WRITER =\" '$stderr_file'"
 
   rm -f -- "$stdout_file" "$stderr_file"
+}
+
+##
+# notice must not leave HANDLER/LV that would skew a later error()'s defaults.
+#
+test_log_wrap_notice_does_not_pollute_error_handler() {
+  local status=0
+
+  unset LV HANDLER VARIANTS ARGS CODE
+  notice 'wrap-isolation-probe' >/dev/null
+  assertFalse 'HANDLER unset after notice' '[[ -v HANDLER ]]'
+  assertFalse 'LV unset after notice' '[[ -v LV ]]'
+  assertFalse 'VARIANTS unset after notice' '[[ -v VARIANTS ]]'
+
+  error 'after-notice' >/dev/null 2>&1 || status=$?
+  assertEquals 'error after notice returns default CODE' 1 "$status"
+  assertEquals 'error after notice uses LV=error' 'error' "$LV"
+  assertEquals 'error after notice uses HANDLER=printf' 'printf' "$HANDLER"
+
+  unset LV HANDLER VARIANTS ARGS CODE
 }
 
 . asc/vendor/shunit2/shunit2

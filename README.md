@@ -946,6 +946,21 @@ The table below describes the **desired layout**. Test result and frozen-result 
 | Local database dumps | `asc/extensions/db` | `data/db/dumps/local` | `data/db/dumps/local/$db/$dump_file` | `data/db/dumps/local/default/2024-08-08.17-25-29_local-default.paul.sql` |
 | Remote database dumps | `asc/extensions/remote_db` | `data/db/dumps/$remote_id` | `data/db/dumps/$remote_id/$db/$dump_file` | `data/db/dumps/prod/default/2023-10-12.10-09-12_site_foobar.com.sql.gz` |
 | Logs | `asc/log` | `data/log` | `data/log/$scope/YYYY/MM/DD/HH.MM.SS.MS.$log_name.txt`<br>`data/log/$scope/$log_name.yml` | todo |
+
+&lt;proposal-2026-12-06&gt;
+
+Default `WRITER=fs` writes
+`data/log/$scope/YYYY/MM/DD/HH.MM.SS.MS.$entry.txt`, where `$scope` is the
+logged entry's discovery pair (`$subject/$action` or
+`$subject/$object/$action` from `sp_pairs_arr`). Examples:
+`data/log/make/list_entry_points/2026/12/06/22.47.07.343.make-list-entry-points.txt`,
+`data/log/instance/restart/2026/07/17/11.06.55.1234.restart.txt`.
+The `$log_name.yml` launch index is still open. Legacy flat
+`data/log/$entry.txt` (+ optional sidecars) and older dated captures under
+`data/log/log/…` may remain from earlier runs; `log-rotate` still rotates
+both layouts by size.
+
+&lt;/proposal-2026-12-06&gt;
 | Thread state | `asc/thread` | `data/thread` | `data/thread/$entry.yml`<br>`data/thread/$entry.lock` | `data/thread/run-agent.yml`<br>`data/thread/run-agent.lock` |
 | Instance file registry | `asc/extensions/file_registry` | `data/asc/registry` | `data/asc/registry/.$slug.reg` | `data/asc/registry/.software.reg` |
 | Host file registry* | `asc/extensions/file_registry` | `$HOME/.local/state/asc/registry`<br>`FILE_REGISTRY_HOST_LEVEL_PATH` allows to override this path. | todo |
@@ -1100,6 +1115,19 @@ TODO
 
 - `logged-*` prefix ? (logged-thread, logged-batch...)
 - stdout / stderr / both ?
+
+&lt;proposal-2026-12-06&gt;
+
+`log-wrap` selects a write hook via `WRITER` (default `fs` →
+`asc/log/write.fs.hook.sh`). Optional `ASC_LOG_WRITER` applies only when
+`WRITER` is unset or empty; an explicit `WRITER=fs` wins. The writer exports
+`ASC_LOG_FILE` so composed `thread-wrap` records the real capture path.
+`notice` keeps `HANDLER` / `LV` / `VARIANTS` call-local; `error` still exports
+them. Optional `ASC_NOTICE_HANDLER` / `ASC_ERROR_HANDLER` follow the same
+explicit-wins precedence. Combined stdout+stderr per launch; no new sidecar
+in the dated writer.
+
+&lt;/proposal-2026-12-06&gt;
 
 ### Temporary files : `data/tmp`
 

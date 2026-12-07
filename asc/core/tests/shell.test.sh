@@ -105,7 +105,7 @@ test_notice_does_not_leak_defaults_when_unset() {
 
   rm -f -- "$out_file"
 
-  assertTrue 'notice echo hook should print ARGS' \
+  assertTrue 'notice printf hook should print ARGS' \
     "[[ \"$out\" == *'notice-scope-unset'* ]]"
   assertFalse 'LV must remain unset after notice' '[[ -v LV ]]'
   assertFalse 'HANDLER must remain unset after notice' '[[ -v HANDLER ]]'
@@ -122,7 +122,7 @@ test_notice_preserves_existing_caller_values() {
 
   out_file="$(mktemp "$PWD/data/tmp/notice-scope.XXXXXX")"
   LV='caller-lv'
-  HANDLER='echo'
+  HANDLER='printf'
   VARIANTS='LV HANDLER HOST_TYPE'
   ARGS='caller-args'
   # Run in the current shell (not a subshell) so caller values are checked.
@@ -131,14 +131,88 @@ test_notice_preserves_existing_caller_values() {
 
   rm -f -- "$out_file"
 
-  assertTrue 'notice echo hook should print ARGS' \
+  assertTrue 'notice printf hook should print ARGS' \
     "[[ \"$out\" == *'notice-scope-keep'* ]]"
   assertEquals 'caller LV preserved' 'caller-lv' "$LV"
-  assertEquals 'caller HANDLER preserved' 'echo' "$HANDLER"
+  assertEquals 'caller HANDLER preserved' 'printf' "$HANDLER"
   assertEquals 'caller VARIANTS preserved' 'LV HANDLER HOST_TYPE' "$VARIANTS"
   assertEquals 'caller ARGS preserved' 'caller-args' "$ARGS"
 
   unset LV HANDLER VARIANTS ARGS
+}
+
+##
+# ASC_NOTICE_HANDLER applies only when HANDLER is unset/empty; explicit wins.
+#
+test_notice_handler_global_precedence() {
+  local out=''
+  local probe_dir probe_log
+
+  probe_dir="$(mktemp -d "$PWD/data/tmp/notice-handler-probe.XXXXXX")"
+  probe_log="$probe_dir/probe.log"
+  export NOTICE_HANDLER_PROBE_LOG="$probe_log"
+
+  cat >asc/instance/notice.nhprobe.hook.sh <<'EOF'
+printf 'nhprobe:%s\n' "$ARGS" >>"$NOTICE_HANDLER_PROBE_LOG"
+printf '%s\n' "$ARGS"
+EOF
+
+  rm -f data/asc/cache/hook/*notice*nhprobe* 2>/dev/null || true
+
+  unset LV HANDLER VARIANTS ARGS
+  ASC_NOTICE_HANDLER='nhprobe' notice 'from-global' >/dev/null 2>&1
+  assertTrue 'unset HANDLER uses ASC_NOTICE_HANDLER' \
+    "grep -q '^nhprobe:from-global$' '$probe_log'"
+  assertFalse 'ASC_NOTICE_HANDLER path must not leak HANDLER' '[[ -v HANDLER ]]'
+
+  : >"$probe_log"
+  unset LV HANDLER VARIANTS ARGS
+  ASC_NOTICE_HANDLER='nhprobe' HANDLER='printf' notice 'explicit-printf' >/dev/null
+  out="$(cat "$probe_log")"
+  assertEquals 'explicit HANDLER=printf ignores ASC_NOTICE_HANDLER' '' "$out"
+
+  rm -f -- asc/instance/notice.nhprobe.hook.sh
+  rm -f data/asc/cache/hook/*notice*nhprobe* 2>/dev/null || true
+  rm -rf -- "$probe_dir"
+  unset NOTICE_HANDLER_PROBE_LOG ASC_NOTICE_HANDLER LV HANDLER VARIANTS ARGS
+}
+
+##
+# ASC_ERROR_HANDLER applies only when HANDLER is unset/empty; explicit wins.
+#
+test_error_handler_global_precedence() {
+  local status=0
+  local probe_dir probe_log
+
+  probe_dir="$(mktemp -d "$PWD/data/tmp/error-handler-probe.XXXXXX")"
+  probe_log="$probe_dir/probe.log"
+  export ERROR_HANDLER_PROBE_LOG="$probe_log"
+
+  cat >asc/instance/error.ehprobe.hook.sh <<'EOF'
+printf 'ehprobe:%s\n' "$ARGS" >>"$ERROR_HANDLER_PROBE_LOG"
+EOF
+
+  rm -f data/asc/cache/hook/*error*ehprobe* 2>/dev/null || true
+
+  unset LV HANDLER VARIANTS ARGS CODE
+  ASC_ERROR_HANDLER='ehprobe' error 'from-global' >/dev/null 2>&1 || status=$?
+  assertEquals 'unset HANDLER uses ASC_ERROR_HANDLER status' 1 "$status"
+  assertTrue 'unset HANDLER uses ASC_ERROR_HANDLER hook' \
+    "grep -q '^ehprobe:from-global$' '$probe_log'"
+
+  : >"$probe_log"
+  status=0
+  unset LV VARIANTS ARGS CODE
+  ASC_ERROR_HANDLER='ehprobe' HANDLER='printf' \
+    error 'explicit-printf' >/dev/null 2>&1 || status=$?
+  assertEquals 'explicit HANDLER=printf still returns 1' 1 "$status"
+  assertEquals 'explicit HANDLER=printf ignores ASC_ERROR_HANDLER' \
+    '' "$(cat "$probe_log")"
+
+  rm -f -- asc/instance/error.ehprobe.hook.sh
+  rm -f data/asc/cache/hook/*error*ehprobe* 2>/dev/null || true
+  rm -rf -- "$probe_dir"
+  unset ERROR_HANDLER_PROBE_LOG ASC_ERROR_HANDLER LV HANDLER VARIANTS ARGS CODE
 }
 
 ##

@@ -17,12 +17,20 @@
 p_rotate_entry='notice-rotate-pilot'
 p_rotate_log="data/log/${p_rotate_entry}.txt"
 
+# Synthetic dated path (rotate finds by *.${entry}.txt under data/log/).
+# Using a subject/action scope; legacy data/log/log/… trees still match find.
+p_dated_dir="data/log/notice/rotate_pilot/2026/12/06"
+p_dated_log="${p_dated_dir}/11.06.55.1234.${p_rotate_entry}.txt"
+
 oneTimeTearDown() {
   rm -f \
     "$p_rotate_log" \
     "${p_rotate_log}.1" \
     "${p_rotate_log}.2" \
-    "data/log/${p_rotate_entry}.sidecar.txt"
+    "data/log/${p_rotate_entry}.sidecar.txt" \
+    "$p_dated_log" \
+    "${p_dated_log}.1" \
+    "${p_dated_log}.2"
 }
 
 ##
@@ -97,6 +105,36 @@ test_log_rotate_skips_sidecar_txt() {
   assertFalse 'sidecar must not gain .1' "[[ -f '${sidecar}.1' ]]"
 
   rm -f "$sidecar"
+}
+
+##
+# Dated writer paths rotate by entry name the same way as legacy flat files.
+#
+test_log_rotate_dated_entry_path() {
+  local stdout_file stderr_file
+  local exit_code=0
+  local size=0
+
+  rm -f "$p_dated_log" "${p_dated_log}.1" "${p_dated_log}.2" "$p_rotate_log"
+  mkdir -p "$p_dated_dir"
+  dd if=/dev/zero of="$p_dated_log" bs=1048592 count=1 status=none
+  size="$(stat -c '%s' "$p_dated_log")"
+
+  stdout_file="$(mktemp "$PWD/data/tmp/log-rotate-dated-stdout.XXXXXX")"
+  stderr_file="$(mktemp "$PWD/data/tmp/log-rotate-dated-stderr.XXXXXX")"
+
+  asc/log/rotate.sh "$p_rotate_entry" >"$stdout_file" 2>"$stderr_file" \
+    || exit_code=$?
+
+  assertEquals 'dated rotate must succeed' 0 "$exit_code"
+  assertEquals 'dated Rotated stdout' \
+    "Rotated: ${p_dated_log} -> ${p_dated_log}.1 (${size} bytes)" \
+    "$(cat "$stdout_file")"
+  assertEquals 'dated stderr empty' '' "$(cat "$stderr_file")"
+  assertTrue 'dated .1 archive exists' "[[ -f '${p_dated_log}.1' ]]"
+  assertEquals 'dated fresh log empty' 0 "$(stat -c '%s' "$p_dated_log")"
+
+  rm -f -- "$stdout_file" "$stderr_file"
 }
 
 ##

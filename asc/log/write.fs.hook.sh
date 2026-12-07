@@ -1,10 +1,14 @@
 #!/usr/bin/env bash
 
 ##
-# Implements hook -s 'log' -a 'write'
+# Implements hook -s 'log' -a 'write' -v 'WRITER' (WRITER=fs).
 #
 # Writes files like :
-# data/log/service/restart/2026/07/17/11.06.55.1234.restart.txt
+# data/log/instance/restart/2026/07/17/11.06.55.1234.restart.txt
+# ($scope = subject/action or subject/object/action from the logged entry)
+#
+# Exports ASC_LOG_FILE so composed wrappers (e.g. thread/wrap) can record the
+# actual capture path in thread metadata.
 #
 # The following variables are available from calling scope here :
 # @see asc/log/wrap.sh
@@ -38,6 +42,7 @@ log_file="$log_dir/$time_part.$log_name.txt"
 mkdir -p "$log_dir" || throw \
   "Error in $BASH_SOURCE line $LINENO: mkdir failed."
 
+export ASC_LOG_FILE="$log_file"
 export ASC_LOG_WRAP_ACTIVE=1
 export ASC_WRAP_NONINTERACTIVE=1
 export GIT_TERMINAL_PROMPT=0
@@ -48,7 +53,7 @@ p_pid=$!
 
 # Prefer human-owned artifacts when sudoing (S1).
 if [[ -n "${SUDO_USER:-}" ]]; then
-  chown "$SUDO_USER:" "$log_file" "$log_file_sidecar" 2> /dev/null || true
+  chown "$SUDO_USER:" "$log_file" 2> /dev/null || true
   chown "$SUDO_USER:" data/log 2> /dev/null || true
 fi
 

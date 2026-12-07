@@ -100,8 +100,10 @@ p_retry_max="${ASC_WRAP_RETRY_MAX:-0}"
 p_retry_delay="${ASC_WRAP_RETRY_DELAY:-10s}"
 p_trigger="${ASC_THREAD_TRIGGER:-manual}"
 
+# When composed under log-wrap, prefer the writer's actual path (dated layout).
+# Fall back to the legacy flat path when ASC_LOG_FILE is absent.
 if [[ -n "${ASC_LOG_WRAP_ACTIVE:-}" ]]; then
-  p_output="data/log/${p_entry}.txt"
+  p_output="${ASC_LOG_FILE:-data/log/${p_entry}.txt}"
 else
   p_output='nohup.out'
 fi

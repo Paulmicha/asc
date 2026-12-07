@@ -3,7 +3,13 @@
 ##
 # Rotates log files in data/log when they exceed a size threshold.
 #
-# @param 1 [optional] String : make entry point name. Rotates all logs if omitted.
+# Supports the legacy flat layout (data/log/$entry.txt) and the dated writer
+# layout (data/log/$scope/YYYY/MM/DD/HH.MM.SS.MS.$entry.txt). Existing flat
+# files are still rotated in place; dated files are rotated beside themselves
+# (.1 / .2) the same way. Sidecar *.sidecar.txt files are skipped.
+#
+# @param 1 [optional] String : make entry point name. Rotates matching logs if
+#   given; rotates all eligible logs under data/log when omitted.
 # @param 2 [optional] Number : max size in bytes (default: 1048576 = 1 MiB).
 #
 # @example
@@ -53,20 +59,34 @@ f_log_rotate_file() {
   notice "Rotated: $p_log_file -> $p_rotated (${p_size} bytes)"
 }
 
+f_log_rotate_is_eligible() {
+  local p_log_file="$1"
+
+  case "$p_log_file" in
+    *.sidecar.txt|*.txt.1|*.txt.2)
+      return 1
+      ;;
+  esac
+
+  [[ "$p_log_file" == *.txt ]]
+}
+
 if [[ -n "$p_entry" ]]; then
   p_entry=${p_entry#'e:'}
 
+  # Legacy flat capture path.
   f_log_rotate_file "data/log/${p_entry}.txt"
+
+  # Dated writer paths: …/HH.MM.SS.MS.$entry.txt
+  while IFS= read -r -d '' p_log_file; do
+    f_log_rotate_is_eligible "$p_log_file" || continue
+    f_log_rotate_file "$p_log_file"
+  done < <(find data/log -type f -name "*.${p_entry}.txt" -print0 2>/dev/null)
 
   exit 0
 fi
 
-shopt -s nullglob
-
-for p_log_file in data/log/*.txt; do
-  case "$p_log_file" in *.sidecar.txt)
-    continue
-  esac
-
+while IFS= read -r -d '' p_log_file; do
+  f_log_rotate_is_eligible "$p_log_file" || continue
   f_log_rotate_file "$p_log_file"
-done
+done < <(find data/log -type f -name '*.txt' -print0 2>/dev/null)
