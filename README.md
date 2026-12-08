@@ -51,7 +51,7 @@ The main README (this file) is authoritative on the meaning associated with ASC 
   - [Main `README.md` and `README.asc.md`](#main-readmemd-and-readmeascmd)
   - [Agnostic "namespaces"](#agnostic-namespaces)
   - [Subject-oriented convention ("*the ASC way*")](#subject-oriented-convention-the-asc-way)
-  - [Physical North pole](#physical-north-pole)
+  - [Physical-Long-term South-North poles](#physical-long-term-south-north-poles)
   - [Things to avoid](#things-to-avoid)
     - [Over-concentration in too abstract choices of words](#over-concentration-in-too-abstract-choices-of-words)
     - [Editing core ASC ("mother") upstream-synced files directly](#editing-core-asc-mother-upstream-synced-files-directly)
@@ -300,9 +300,13 @@ By comparison with *Atomic Design*, this is roughly how ASC organizes and thinks
 
 It always matters to follow ASC subject-oriented convention for refactoring work because it allows for a better separation of responsabilities across implementations, in a very broad sense.
 
-### Physical North pole
+### Physical-Long-term South-North poles
 
-The "North pole" of any kind of designation (choice of word) must remain a traçable reference of the entity being addressed in simple english (DSL, filesystem path, symlink, ramfs, network drives, mount points, hardware - laptop, pendrive, etc).
+The "polarization" of any kind of designation (choice of word) must remain a traçable reference of the entity being addressed in simple english (DSL, filesystem path, symlink, ramfs, network drives, mount points, hardware - laptop, pendrive, etc).
+
+It must strive to reflect a priorization in minimalist, lightweight, offline-first (public VS private) organization.
+
+The overal game is to last long. To reach targeted but feature-complete implementations. **To acknowledge the long-life sustainability of older hardware**.
 
 As an example, for linux home dir project instances (see the [`DNA` global](asc/core/global.vars.sh) preset value : `home`), ASC encourages a git branching convention suffixed by a machine model identifying string, for example on my laptop :
 
@@ -329,6 +333,17 @@ Or even more specific, if the need arises - i.e. in the same family of examples 
 - `debian-13.8`
 - `debian-13.8-X580GD-paul`
 - `debian-13.8-N750JV-paul`
+
+Why not the opposite : `N750JV-paul-debian-13.8` ?
+
+In a sense, ASC isn't really agnostic because it already "squats" an ideal, git-versionned reflection of a certain setup, which deserves to be the central pivot of any other hardware (+ variants) combined.
+
+ASC provides very generic lower-level defaults meant as a kind of "words design patterns" :
+
+| global | variant values examples | default |
+|--------|-------------------------|---------|
+| `DNA` | `mother`, `host`, `instance`, `remote` + TODO : freeform `dsl://` ? | `instance` |
+| `VARIANTS` | any variable in scope | `DNA`, `STACK_VERSION`, `INSTANCE_TYPE`, `HOST_TYPE` |
 
 ### Things to avoid
 
