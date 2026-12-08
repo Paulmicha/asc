@@ -47,7 +47,10 @@ f_item_process 'example'
 ```
 
 Existing functions may expose scoped variables as part of their public or hook
-interface. Migrate their callers and hook implementations together when
-changing that contract, including defaults, variant selection, and any intended
-state mutations. Do not assume that a local variable is exported to child
-processes or that replacing a scoped variable is behavior-preserving.
+interface. Prefer positional `p_` inputs for new functions and for migrations
+that can update callers, hooks, defaults, variant selection, status handling,
+and docs together. Until that coordinated cutover is ready, keep the existing
+scoped-variable contract. Do not assume that a local variable is exported to
+child processes or that replacing a scoped variable is behavior-preserving.
+`error()` and `notice()` are current examples that still use exported hook
+settings such as `ARGS`, `HANDLER`, `LV`, `VARIANTS`, and (for `error`) `CODE`.

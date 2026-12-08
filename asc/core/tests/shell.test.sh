@@ -330,6 +330,33 @@ test_error_default_handler_prints_exact_newline() {
   assertEquals 'default handler writes message and newline' '6d6573736167650a' "$output"
 }
 
+##
+# Message-only error() must establish defaults under set -u (no missing $1..$4).
+#
+test_error_message_only_under_nounset() {
+  local status=0 output
+
+  output="$(
+    set -u
+    unset LV CODE HANDLER VARIANTS ARGS ASC_ERROR_HANDLER
+    error 'nounset-msg' 2>&1
+  )" || status=$?
+
+  assertEquals 'error under set -u returns default CODE' 1 "$status"
+  assertEquals 'error under set -u prints diagnostic' 'nounset-msg' "$output"
+
+  status=0
+  output="$(
+    set -u
+    unset LV HANDLER VARIANTS ARGS ASC_ERROR_HANDLER
+    CODE=7
+    error 'nounset-code' 2>&1
+  )" || status=$?
+
+  assertEquals 'caller CODE under set -u is returned' 7 "$status"
+  assertEquals 'caller CODE path still prints diagnostic' 'nounset-code' "$output"
+}
+
 test_throw_action_exits_with_code() {
   local status=0 output
 
