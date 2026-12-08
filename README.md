@@ -338,7 +338,7 @@ Why not the opposite, e.g. : `N750JV-paul-debian-13.8` ?
 
 In a sense, ASC isn't really agnostic because it already "squats" an *ideal* (in the sense of what we need to designate and describe, interchangeably between prose and the shell), git-versionned reflection of a certain setup, history, work in progress, goals, etc. - which deserves to be the central pivot of any other hardware (+ variants) combined, as they might not survive physical failure in the future, but the "ideal" implementation remains in git - along with all its (usually *public*) versionned documentation and/or data sidecars.
 
-ASC provides very generic lower-level defaults meant as a kind of "words design patterns" :
+ASC provides very generic lower-level defaults meant as a kind of "naming & paths design patterns" :
 
 | global | variant values examples | default |
 |--------|-------------------------|---------|
