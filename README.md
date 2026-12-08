@@ -51,7 +51,7 @@ The main README (this file) is authoritative on the meaning associated with ASC 
   - [Main `README.md` and `README.asc.md`](#main-readmemd-and-readmeascmd)
   - [Agnostic "namespaces"](#agnostic-namespaces)
   - [Subject-oriented convention ("*the ASC way*")](#subject-oriented-convention-the-asc-way)
-  - [Physical-Long-term South-North poles](#physical-long-term-south-north-poles)
+  - [Physical and/or long-term oriented](#physical-andor-long-term-oriented)
   - [Things to avoid](#things-to-avoid)
     - [Over-concentration in too abstract choices of words](#over-concentration-in-too-abstract-choices-of-words)
     - [Editing core ASC ("mother") upstream-synced files directly](#editing-core-asc-mother-upstream-synced-files-directly)
@@ -300,7 +300,7 @@ By comparison with *Atomic Design*, this is roughly how ASC organizes and thinks
 
 It always matters to follow ASC subject-oriented convention for refactoring work because it allows for a better separation of responsabilities across implementations, in a very broad sense.
 
-### Physical-Long-term South-North poles
+### Physical and/or long-term oriented
 
 The "polarization" of any kind of designation (choice of word) must remain a traçable reference of the entity being addressed in simple english (DSL, filesystem path, symlink, ramfs, network drives, mount points, hardware - laptop, pendrive, etc).
 
@@ -334,7 +334,7 @@ Or even more specific, if the need arises - i.e. in the same family of examples 
 - `debian-13.8-X580GD-paul`
 - `debian-13.8-N750JV-paul`
 
-Why not the opposite : `N750JV-paul-debian-13.8` ?
+Why not the opposite, e.g. : `N750JV-paul-debian-13.8` ?
 
 In a sense, ASC isn't really agnostic because it already "squats" an *ideal* (in the sense of what we need to designate and describe, interchangeably between prose and the shell), git-versionned reflection of a certain setup, history, work in progress, goals, etc. - which deserves to be the central pivot of any other hardware (+ variants) combined, as they might not survive physical failure in the future, but the "ideal" implementation remains in git - along with all its versionned documentation and/or data sidecars.
 
