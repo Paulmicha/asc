@@ -7,7 +7,7 @@
 # root with a temporary a-w lock (restored in tearDown). FILE_REGISTRY_* is
 # readonly after bootstrap, so the path cannot be redirected in-process.
 #
-# Throw-path coverage uses disposable HANDLER=frprobe pre/main/post hooks with
+# Throw-path coverage uses disposable ASC_ERROR_HANDLER=frprobe pre/main/post hooks with
 # trap + tearDown cleanup so bare echo+exit cannot pass.
 #
 # @requires asc/vendor/shunit2
@@ -81,16 +81,16 @@ test_file_registry_mkdir_failure_throws_code_2() {
 
   cat >asc/instance/pre_error.frprobe.hook.sh <<'EOF'
 #!/usr/bin/env bash
-printf 'pre:%s\n' "$ARGS" >>"$FR_PROBE_LOG"
+printf 'pre:%s\n' "$p_args" >>"$FR_PROBE_LOG"
 EOF
   cat >asc/instance/error.frprobe.hook.sh <<'EOF'
 #!/usr/bin/env bash
-printf 'main:%s\n' "$ARGS" >>"$FR_PROBE_LOG"
-echo "$ARGS" >&2
+printf 'main:%s\n' "$p_args" >>"$FR_PROBE_LOG"
+echo "$p_args" >&2
 EOF
   cat >asc/instance/post_error.frprobe.hook.sh <<'EOF'
 #!/usr/bin/env bash
-printf 'post:%s\n' "$ARGS" >>"$FR_PROBE_LOG"
+printf 'post:%s\n' "$p_args" >>"$FR_PROBE_LOG"
 EOF
 
   trap '_fr_probe_cleanup' EXIT
@@ -105,7 +105,7 @@ EOF
   p_fr_host_locked=1
 
   (
-    HANDLER='frprobe'
+    ASC_ERROR_HANDLER='frprobe'
     f_file_registry_get_path 'slice-d-mkdir-fail' "$p_fr_fail_ns"
   ) >/dev/null 2>"$err_file" || rc=$?
 
@@ -134,7 +134,7 @@ EOF
   assertTrue 'throw pre hook fired' "grep -q '^pre:' '$p_fr_probe_log'"
   assertTrue 'throw main hook fired' "grep -q '^main:' '$p_fr_probe_log'"
   assertTrue 'throw post hook fired' "grep -q '^post:' '$p_fr_probe_log'"
-  assertTrue 'probe ARGS name mkdir failure' \
+  assertTrue 'probe p_args name mkdir failure' \
     "grep -q 'failed to create file registry dir' '$p_fr_probe_log'"
 
   trap - EXIT

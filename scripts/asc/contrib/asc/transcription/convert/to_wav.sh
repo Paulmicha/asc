@@ -40,10 +40,10 @@ notice "Converting to '$wav_file' ..."
 
 hook_ms -s 'convert' -a 'to_wav' -v 'HOST_OS HOST_TYPE INSTANCE_TYPE'
 
-[[ ! -f "$wav_file" ]] && CODE=2 throw "
+[[ ! -f "$wav_file" ]] && throw "
 Error in $BASH_SOURCE line $LINENO - failed to convert '$p_file' to '$wav_file'.
 Aborting (2).
-"
+" 2
 
 notice "Converting to '$wav_file' : done."
 notice "Processing: '$p_file' : done."

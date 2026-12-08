@@ -576,10 +576,10 @@ f_dwt_write_drupal_settings() {
       echo "  the required base file $drupal_default_settings doesn't exist"
       echo "    -> create one using Drupal core default.settings.php ..."
 
-      cp "$SERVER_DOCROOT/sites/default/default.settings.php" "$drupal_default_settings" || CODE=2 throw "
+      cp "$SERVER_DOCROOT/sites/default/default.settings.php" "$drupal_default_settings" || throw "
 Error in f_dwt_write_drupal_settings() - $BASH_SOURCE line $LINENO: failed to copy Drupal core default.settings.php to '$drupal_default_settings'.
 Aborting (2).
-"
+" 2
 
       # Enable the settings.local.php override inside it.
       cat >> "$drupal_default_settings" <<'EOF'
@@ -592,10 +592,10 @@ EOF
       echo "    $drupal_default_settings sucessfully created, with settings.local.php override enabled."
 
       # Keep write-protection.
-      chmod "$FS_P_FILES" "$drupal_default_settings" || CODE=5 throw "
+      chmod "$FS_P_FILES" "$drupal_default_settings" || throw "
 Error in $BASH_SOURCE line $LINENO: chmod exited with non-zero status.
 Aborting (5).
-"
+" 5
 
     # In case the file already exists, make sure it includes our override.
     # This is done by detecting the presence of the line doing the include
@@ -620,18 +620,18 @@ EOF
   # Replace $drupal_settings file with the matching template and replace its
   # "token" values.
   if [[ -f "$drupal_settings" ]]; then
-    rm -f "$drupal_settings" || CODE=3 throw "
+    rm -f "$drupal_settings" || throw "
 Error in f_dwt_write_drupal_settings() - $BASH_SOURCE line $LINENO: failed to replace the file '$drupal_settings'.
 Aborting (3).
-"
+" 3
   fi
 
   # Avoid errors due to file permissions.
   chmod u+w "$SERVER_DOCROOT/sites/$site_dir"
-  cp "$most_specific_match" "$drupal_settings" || CODE=4 throw "
+  cp "$most_specific_match" "$drupal_settings" || throw "
 Error in f_dwt_write_drupal_settings() - $BASH_SOURCE line $LINENO: failed to copy template $most_specific_match to '$drupal_settings'.
 Aborting (4).
-"
+" 4
 
   # Start with read-only global vars (supports any global).
   if [[ "$(type -t f_global_list)" != function ]]; then
@@ -650,35 +650,35 @@ Aborting (4).
     exit 8
   fi
 
-  [[ ! -r "$drupal_settings" ]] && CODE=7 throw "
+  [[ ! -r "$drupal_settings" ]] && throw "
 Error in f_dwt_write_drupal_settings() - $BASH_SOURCE line $LINENO: cannot read '$drupal_settings'.
 Aborting (7).
-"
+" 7
 
   content=''
   IFS= read -r -d '' content < "$drupal_settings" || true
   f_dwt_settings_apply_tokens "$content"
 
   # cp keeps the template mode. A 0444 template is not writable until this chmod.
-  chmod u+w "$drupal_settings" || CODE=7 throw "
+  chmod u+w "$drupal_settings" || throw "
 Error in f_dwt_write_drupal_settings() - $BASH_SOURCE line $LINENO: cannot make '$drupal_settings' writable.
 Aborting (7).
-"
+" 7
 
   printf '%s' "$dwt_settings_rendered" > "$drupal_settings"
   write_status=$?
 
-  [[ $write_status -ne 0 ]] && CODE=7 throw "
+  [[ $write_status -ne 0 ]] && throw "
 Error in f_dwt_write_drupal_settings() - $BASH_SOURCE line $LINENO: cannot write '$drupal_settings' (status $write_status).
 Aborting (7).
-"
+" 7
 
   # Keep write-protection.
   f_instance_get_permissions
-  chmod "$FS_P_FILES" "$drupal_settings" || CODE=6 throw "
+  chmod "$FS_P_FILES" "$drupal_settings" || throw "
 Error in $BASH_SOURCE line $LINENO: chmod exited with non-zero status.
 Aborting (6).
-"
+" 6
 
   echo "(Re)write Drupal local settings file ($drupal_settings) : done."
   echo
@@ -976,10 +976,10 @@ Aborting (1).
   fi
 
   if [[ -f "$base_file" ]]; then
-    cp "$base_file" "$target_file" || CODE=2 throw "
+    cp "$base_file" "$target_file" || throw "
 Error in f_dwt_write_multisite_settings() - $BASH_SOURCE line $LINENO: unable to copy '$base_file' to '$target_file'.
 Aborting (2).
-"
+" 2
     echo "" >> "$target_file"
   else
     echo '<?php' > "$target_file"

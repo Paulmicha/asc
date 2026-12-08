@@ -7,13 +7,13 @@ Errors must provide details where they originate. In bootstrapped contexts,
 use `throw` for **fatal** errors when exiting the current shell, hooks, and
 status fit the contract; its default handler writes to stderr and its default
 exit code is 1. For a recoverable diagnostic, `error` dispatches the same
-instance error hooks and returns the effective `CODE`; explicitly propagate or
-handle that nonzero status. For nonfatal warnings or skips, use `error` when the
-feedback belongs on stderr, `notice` for other human feedback, or discard it if
-it is unnecessary. Handle `error`'s status so execution can continue. Review
-each change for output consumers, hook side effects, mutable exported variables,
-cleanup, and the caller's `set -e` behavior. Keep protocol and generated output
-on direct `printf` / redirect paths.
+instance error hooks and returns the effective `$p_code`; explicitly propagate
+or handle that nonzero status. For nonfatal warnings or skips, use `error` when
+the feedback belongs on stderr, `notice` for other human feedback, or discard it
+if it is unnecessary. Handle `error`'s status so execution can continue. Review
+each change for output consumers, hook side effects, cleanup, and the caller's
+`set -e` behavior. Keep protocol and generated output on direct `printf` /
+redirect paths.
 
 # Anti-pattern example (don't)
 
@@ -44,7 +44,7 @@ path/to/foobar.sh || throw "Hello world"
 Customize the exit code :
 
 ```sh
-path/to/foobar.sh || CODE=3 throw "Hello world"
+path/to/foobar.sh || throw "Hello world" 3
 ```
 
 Return instead of exit when in function scope (the final semicolon in curly
@@ -58,5 +58,5 @@ Customize the handler (in this example, a writer hook implementation named
 `error.rustrak.hook.sh` needs to exist) :
 
 ```sh
-path/to/foobar.sh || HANDLER=rustrak throw "Hello world"
+path/to/foobar.sh || throw "Hello world" 1 error rustrak
 ```

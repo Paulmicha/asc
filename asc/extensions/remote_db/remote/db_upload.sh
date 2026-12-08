@@ -111,10 +111,10 @@ Aborting (1).
   # Debug.
   notice "local_file = '$local_file'"
 
-  [[ ! -f "$local_file" ]] && CODE=2 throw "
+  [[ ! -f "$local_file" ]] && throw "
 Error in $BASH_SOURCE line $LINENO: local file $local_file not found.
 Aborting (2).
-"
+" 2
 
   # Feedback.
   f_fs_relative_path "$local_file"

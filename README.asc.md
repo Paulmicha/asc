@@ -102,11 +102,12 @@ shared coding guidance, and applicable anti-patterns through
 ASC core already ships special low-level (high-genericity) function names like hook(), global(), str(), tpl(), gen(), doc(), error(), throw(), notice(), commit(), push(), fork(), etc.
 
 `error()` dispatches instance pre/main/post error hooks and returns the effective
-`CODE`; `throw()` calls it and exits with that status. The default `printf`
-handler writes to stderr. Handle `error()`'s nonzero status explicitly when
-the caller needs to clean up or propagate it. Hook settings are mutable and
-exported, so localize them in the caller when needed. Custom instance throw hooks
-must be migrated to error hook names to be selected by this dispatcher.
+`$p_code`; `throw()` calls it and exits with that status. Inputs are positionals
+(`$p_args`, `$p_code`, `$p_lv`, `$p_handler`, `$p_variants`). The default
+`printf` handler writes `$p_args` to stderr. Handle `error()`'s nonzero status
+explicitly when the caller needs to clean up or propagate it. Custom instance
+throw hooks must be migrated to error hook names to be selected by this
+dispatcher.
 
 By comparison with *Atomic Design*, this is roughly how ASC organizes and thinks about projects :
 

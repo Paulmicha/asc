@@ -88,7 +88,7 @@ superseded by that record’s category table and by this list:
 | Category | Prefer |
 |---|---|
 | Bootstrapped stdout human feedback (continuation; hooks OK) | `notice "…"` |
-| Fatal diagnostic (exit current shell; `throw` available) | Quoted `throw "…"`; `CODE=N` when not 1 |
+| Fatal diagnostic (exit current shell; `throw` available) | Quoted `throw "…"`; `throw "…" N` when status is not 1 |
 | Recoverable stderr then `return` | Consider `error` and propagate its status after site-by-site review |
 | Nonfatal warning / skip; continuation intended | Use `error` for stderr or `notice` for other human feedback; discard unnecessary feedback |
 | Machine / protocol / generated | Retain direct `printf` / redirects; do not use `notice`, `error`, or `throw` |
@@ -97,17 +97,19 @@ superseded by that record’s category table and by this list:
 | Notice/error output hooks; `hook()` dispatcher errors | Retain direct output / stderr+`return` (avoid recursion) |
 
 `error` dispatches instance pre/main/post error hooks and returns the effective
-`CODE`; its default `printf` handler writes to stderr. `throw` calls `error`
-and exits with its status. `CODE`, `HANDLER`, `LV`, and `VARIANTS` influence
-the hooks; they are mutable and exported by `error`, so callers needing local
-scope should declare them local. After hooks, invalid or zero `CODE` becomes
-status 2. Handle the nonzero return explicitly when cleanup or propagation is
-needed, for example `error "…" || return $?`. When feedback is nonfatal, handle
-the status so execution continues, including under `set -e`. Account for
-conditional-call suppression inside functions. Review consumers and hook effects
-before changing or discarding feedback. Preserve documented statuses, cleanup,
-and required postconditions. Keep protocol output, prompts, dispatcher hooks,
-and pre-bootstrap paths on their appropriate direct paths. Capture a command's
+`$p_code`; its default `printf` handler writes to stderr. `throw` calls `error`
+and exits with its status. Inputs are positionals assigned to local `p_` vars:
+diagnostic (`$p_args`), status (`$p_code`), level (`$p_lv`), handler
+(`$p_handler`), and variant names (`$p_variants`). Optional `ASC_ERROR_HANDLER`
+applies only when `$p_handler` is empty. Sourced hooks may mutate `$p_code` via
+dynamic scope. After hooks, invalid or zero `$p_code` becomes status 2. Handle
+the nonzero return explicitly when cleanup or propagation is needed, for example
+`error "…" || return $?`. When feedback is nonfatal, handle the status so
+execution continues, including under `set -e`. Account for conditional-call
+suppression inside functions. Review consumers and hook effects before changing
+or discarding feedback. Preserve documented statuses, cleanup, and required
+postconditions. Keep protocol output, prompts, dispatcher hooks, and
+pre-bootstrap paths on their appropriate direct paths. Capture a command's
 status directly when needed.
 
 The extension ignore file is the project-root `.asc_extensions_ignore` and the

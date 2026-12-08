@@ -39,11 +39,11 @@ Aborting (1).
 "
 
 # Current $USER must already have a public key.
-[[ ! -f "$public_key_path" ]] && CODE=2 throw "
+[[ ! -f "$public_key_path" ]] && throw "
 Error in $BASH_SOURCE line $LINENO: the public key '$public_key_path' was not found.
 E.g. generate with command : ssh-keygen -t rsa
 Aborting (2).
-"
+" 2
 
 # Ensures SSH agent is running with the key loaded.
 if [[ -z "$SSH_AUTH_SOCK" ]]; then
@@ -54,10 +54,10 @@ if [[ -z "$SSH_AUTH_SOCK" ]]; then
   eval `ssh-agent -s`
   ssh-add "$public_key_path"
   if [[ $? -ne 0 ]]; then
-    CODE=3 throw "
+    throw "
 Error in $BASH_SOURCE line $LINENO: the command 'ssh-add' exited with a non-zero status.
 Aborting (3).
-"
+" 3
   else
     notice "Launching ssh-agent and load the key in current terminal session : done."
   fi

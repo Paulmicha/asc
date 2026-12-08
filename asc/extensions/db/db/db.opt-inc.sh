@@ -182,11 +182,11 @@ Aborting (1).
     echo "  db_dump_file = $db_dump_file"
   fi
 
-  [[ ! -f "$db_dump_file" ]] && CODE=2 throw "
+  [[ ! -f "$db_dump_file" ]] && throw "
 Error in f_db_exec() - $BASH_SOURCE line $LINENO: missing uncompressed dump file :
   $db_dump_file
 Aborting (2).
-"
+" 2
 
   # Implementations MUST use var $db_dump_file as input path (source file).
   if [[ -z "$ASC_DB_DEBUG" ]]; then
@@ -197,10 +197,10 @@ Aborting (2).
   if [[ -f "$extracted_file" ]]; then
     notice "  Removing uncompressed file '$extracted_file' (now that it's restored)."
 
-    rm "$extracted_file" || CODE=3 throw "
+    rm "$extracted_file" || throw "
 Error in f_db_exec() - $BASH_SOURCE line $LINENO: failed to remove uncompressed dump file '$db_dump_file'.
 Aborting (3).
-"
+" 3
 
   fi
 
@@ -305,10 +305,10 @@ Aborting (1).
   # The "backup" action should only have to create a new file. If it already
   # exists, we consider it an error. This case should be explicitly dealt with
   # beforehand (e.g. existing file deleted or moved).
-  [[ -f "$db_dump_file" ]] && CODE=2 throw "
+  [[ -f "$db_dump_file" ]] && throw "
 Error in f_db_dump() - $BASH_SOURCE line $LINENO: destination file '$db_dump_file' already exists.
 Aborting (2).
-"
+" 2
 
   if [[ ! -d "$db_dump_dir" ]]; then
     mkdir -p "$db_dump_dir" || throw "
@@ -327,27 +327,27 @@ Aborting (1).
     hook_ms -s 'db' -a 'dump' -v 'DB_DRIVER DB_ID INSTANCE_TYPE' || return $?
   fi
 
-  [ ! -f "$db_dump_file" ] && CODE=2 throw "
+  [ ! -f "$db_dump_file" ] && throw "
 Error in f_db_dump() - $BASH_SOURCE line $LINENO: file '$db_dump_file' does not exist.
 Aborting (2).
-"
+" 2
 
   # Compress & remove uncompressed dump file (gzip of the SQL file, not tar).
   db_dump_file_name="${db_dump_file##*/}"
 
-  f_fs_compress "$db_dump_file" "$db_dump_dir" 'gz' || CODE=3 throw "
+  f_fs_compress "$db_dump_file" "$db_dump_dir" 'gz' || throw "
 Error in f_db_dump() - $BASH_SOURCE line $LINENO: failed to compress dump file '$db_dump_file'.
 Aborting (3).
-"
+" 3
 
   if [[ ! -f "$db_dump_file" ]]; then
     return
   fi
 
-  rm "$db_dump_file" || CODE=4 throw "
+  rm "$db_dump_file" || throw "
 Error in f_db_dump() - $BASH_SOURCE line $LINENO: failed to remove uncompressed dump file '$db_dump_file'.
 Aborting (4).
-"
+" 4
 
 }
 
@@ -453,10 +453,10 @@ Current instance must be (re)initialized with the 'db' extension enabled.
 Aborting (1).
 "
 
-  [[ ! -d "$ASC_DB_DUMPS_DIR" ]] && CODE=2 throw "
+  [[ ! -d "$ASC_DB_DUMPS_DIR" ]] && throw "
 Error in f_db_restore_last() - $BASH_SOURCE line $LINENO: the dir $ASC_DB_DUMPS_DIR does not exist.
 Aborting (2).
-"
+" 2
 
   if [[ -z "$p_db_id" ]]; then
     p_db_id='default'
@@ -510,11 +510,11 @@ Current instance must be (re)initialized with the 'db' extension enabled.
 Aborting (1).
 "
 
-  [[ -z "$ASC_DB_DUMPS_LOCAL_PATTERN" ]] && CODE=2 throw "
+  [[ -z "$ASC_DB_DUMPS_LOCAL_PATTERN" ]] && throw "
 Error in f_db_routine_backup() - $BASH_SOURCE line $LINENO: the required global 'ASC_DB_DUMPS_LOCAL_PATTERN' is undefined.
 Current instance must be (re)initialized with the 'db' extension enabled.
 Aborting (2).
-"
+" 2
 
   f_db_set "$p_db_id" "$p_force_reload_flag" || return $?
 
@@ -704,10 +704,10 @@ f_db_setup() {
   else
     f_db_unflag "$DB_ID"
 
-    CODE=2 throw "
+    throw "
 Error in f_db_setup() - $BASH_SOURCE line $LINENO: the $DB_ID database '$DB_NAME' was not created.
 Aborting (2).
-"
+" 2
   fi
 }
 

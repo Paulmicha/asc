@@ -46,10 +46,10 @@ case "$DWT_MULTISITE" in 'true')
     for required_dir in "${dwt_sites_writeable_paths_arr[@]}"; do
       if [[ ! -d "$required_dir" ]]; then
         echo "Creating missing dir ${required_dir}"
-        mkdir -p "$required_dir" || CODE=3 throw "
+        mkdir -p "$required_dir" || throw "
 Error in $BASH_SOURCE line $LINENO: unable to create the required dir '$required_dir'.
 Aborting (3).
-"
+" 3
       fi
     done
   done

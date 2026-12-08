@@ -27,10 +27,10 @@ Aborting (1).
 
 table_to_skip="$2"
 
-[[ -z "$table_to_skip" ]] && CODE=2 throw "
+[[ -z "$table_to_skip" ]] && throw "
 Error in $BASH_SOURCE line $LINENO: arg 2 (DB table to skip) missing.
 Aborting (2).
-"
+" 2
 
 db_dump_dir="${db_dump_file%/${db_dump_file##*/}}"
 db_dump_file_name="${db_dump_file##*/}"
@@ -79,11 +79,11 @@ else
   echo "  db_dump_file = $db_dump_file"
 fi
 
-[[ ! -f "$db_dump_file" ]] && CODE=3 throw "
+[[ ! -f "$db_dump_file" ]] && throw "
 Error in $BASH_SOURCE line $LINENO: missing uncompressed dump file :
   $db_dump_file
 Aborting (3).
-"
+" 3
 
 # Implementations MUST use var $db_dump_file as input path (source file).
 #
@@ -108,11 +108,11 @@ awk -v t="$table_to_skip" '
   { print }
 ' "$db_dump_file" > "$reduced_dump"
 
-[[ ! -f "$reduced_dump" ]] && CODE=4 throw "
+[[ ! -f "$reduced_dump" ]] && throw "
 Error in $BASH_SOURCE line $LINENO: failed to create reduced dump file :
   $reduced_dump
 Aborting (4).
-"
+" 4
 
 if [[ -f "$extracted_file" && -f "$compressed_file" ]]; then
   # Rename old compressed dump (to keep as archive).
@@ -132,10 +132,10 @@ if [[ -f "$extracted_file" && -f "$compressed_file" ]]; then
       rm -f "$reduced_dump_file_name"
     fi
 
-    CODE=5 throw "
+    throw "
 Error in $BASH_SOURCE line $LINENO: failed to compress dump file '$db_dump_file'.
 Aborting (5).
-"
+" 5
   fi
 
   rm "$reduced_dump"

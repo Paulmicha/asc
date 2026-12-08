@@ -40,7 +40,7 @@ test_call_wrap_missing_script_throws() {
 }
 
 ##
-# Reserved Make entry as an argument aborts with CODE=2.
+# Reserved Make entry as an argument aborts with status 2.
 #
 test_call_wrap_reserved_arg_throws_code_2() {
   local rc=0
@@ -57,7 +57,7 @@ test_call_wrap_reserved_arg_throws_code_2() {
 }
 
 ##
-# f_make_check_args reserved value uses CODE=2 throw.
+# f_make_check_args reserved value uses throw with status 2.
 #
 test_f_make_check_args_reserved_throws_code_2() {
   local rc=0

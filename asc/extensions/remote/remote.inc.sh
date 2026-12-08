@@ -1112,11 +1112,11 @@ Aborting (1).
     esac
   done
 
-  [[ $ko -eq 1 ]] && CODE=2 throw "
+  [[ $ko -eq 1 ]] && throw "
 Error in f_remote_check_id() - $BASH_SOURCE line $LINENO: given remote ID is not valid.
 Check value, or that remote instances have been properly initialized.
 (i.e. run 'make reinit' or 'make setup')
 @see asc/extensions/remote/instance/post_init.hook.sh
 Aborting (2).
-"
+" 2
 }

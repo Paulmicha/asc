@@ -28,10 +28,10 @@ f_dc_instance_start() {
   #   exit 1
   # fi
 
-  docker compose up -d --remove-orphans || CODE=2 throw "
+  docker compose up -d --remove-orphans || throw "
 Error in f_dc_instance_start() - $BASH_SOURCE line $LINENO : 'docker compose up -d --remove-orphans' exited with non-zero status.
 Aborting (2).
-"
+" 2
 
   # Create an opportunity for containers like databases to wait until their
   # service(s) are ready / accept connections. Examples :

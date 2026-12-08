@@ -49,8 +49,10 @@ f_item_process 'example'
 Existing functions may expose scoped variables as part of their public or hook
 interface. Prefer positional `p_` inputs for new functions and for migrations
 that can update callers, hooks, defaults, variant selection, status handling,
-and docs together. Until that coordinated cutover is ready, keep the existing
-scoped-variable contract. Do not assume that a local variable is exported to
-child processes or that replacing a scoped variable is behavior-preserving.
-`error()` and `notice()` are current examples that still use exported hook
-settings such as `ARGS`, `HANDLER`, `LV`, `VARIANTS`, and (for `error`) `CODE`.
+and docs together. Do not assume that a local variable is exported to child
+processes or that replacing a scoped variable is behavior-preserving.
+
+`error()` / `throw()` take positionals `$p_args` `$p_code` `$p_lv`
+`$p_handler` `$p_variants`. Error hooks read `$p_args` and may assign
+`$p_code`. `notice()` still uses call-local scoped settings (`ARGS`,
+`HANDLER`, `LV`, `VARIANTS`) until a similar coordinated cutover.

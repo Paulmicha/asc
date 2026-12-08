@@ -114,12 +114,12 @@ while [ $# -gt 0 ]; do
     real_script="${real_scripts_arr[i]}"
 
     case "$arg" in "$make_entry_point")
-      CODE=2 throw "
+      throw "
 The value '$arg' is reserved as a Make entry point.
 Use the following equivalent command instead :
 
   $p_real_script $rest_of_args
-"
+" 2
     esac
   done
 

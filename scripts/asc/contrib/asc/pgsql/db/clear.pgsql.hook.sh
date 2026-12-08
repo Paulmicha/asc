@@ -68,9 +68,9 @@ if [[ -n "$views_list" ]]; then
     -p "$DB_PORT" \
     -d "$DB_NAME" \
     -t \
-    --command "DROP TABLE IF EXISTS $tables_list CASCADE" || CODE=2 throw "
+    --command "DROP TABLE IF EXISTS $tables_list CASCADE" || throw "
 Error in $BASH_SOURCE line $LINENO: unable to clear tables in $DB_DRIVER DB '$DB_NAME'.
 Aborting (2).
-"
+" 2
 
 fi

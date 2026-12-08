@@ -31,10 +31,10 @@ PGPASSWORD="$DB_PASS"
 
 # TODO [wip] handle the case where the database is not specified.
 case "$DB_NAME" in '*')
-  CODE=3 throw "
+  throw "
 Error in $BASH_SOURCE line $LINENO: multi-DB imports or queries not targeting any particular database are not supported at this point.
 Aborting (3).
-"
+" 3
 esac
 
 psql \
@@ -42,8 +42,8 @@ psql \
   -h "$DB_HOST" \
   -p "$DB_PORT" \
   -d "$DB_NAME" \
-  -f "$db_dump_file" || CODE=2 throw "
+  -f "$db_dump_file" || throw "
 Error in $BASH_SOURCE line $LINENO: unable to exec the queries in file '$db_dump_file' into $DB_DRIVER DB '$DB_NAME'.
 Aborting (2).
-"
+" 2
 

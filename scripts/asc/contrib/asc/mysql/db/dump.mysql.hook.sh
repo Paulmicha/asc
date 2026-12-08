@@ -75,10 +75,10 @@ mysqldump \
   --host="$DB_HOST" \
   --port="$DB_PORT" \
   --single-transaction --no-data --allow-keywords --skip-triggers \
-  $mysqldump_last_arg > "$db_dump_file" || CODE=2 throw "
+  $mysqldump_last_arg > "$db_dump_file" || throw "
 Error in $BASH_SOURCE line $LINENO: unable to backup $DB_DRIVER DB '$DB_NAME' step 1 (structure) to dump file '$db_dump_file'.
 Aborting (2).
-"
+" 2
 
 # Debug
 # echo "mysqldump --user='$DB_USER' --password='***' --host='$DB_HOST' --port='$DB_PORT' --single-transaction --no-create-info --allow-keywords ${skip_data_arr[@]} $mysqldump_last_arg >> '$db_dump_file'"
@@ -90,9 +90,9 @@ mysqldump \
   --host="$DB_HOST" \
   --port="$DB_PORT" \
   --single-transaction --no-create-info --allow-keywords "${skip_data_arr[@]}" \
-  $mysqldump_last_arg >> "$db_dump_file" || CODE=3 throw "
+  $mysqldump_last_arg >> "$db_dump_file" || throw "
 Error in $BASH_SOURCE line $LINENO: unable to backup $DB_DRIVER DB '$DB_NAME' step 2 (data) to dump file '$db_dump_file'.
 Aborting (3).
-"
+" 3
 
 echo "Creating $DB_ID DB $DB_DRIVER dump '$relative_path' : done."

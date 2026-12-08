@@ -28,6 +28,9 @@
 #   # @see asc/instance/error.printf.hook.sh
 #   throw "Hello world"
 #
+#   # Customize the exit code :
+#   throw "Hello world" 3
+#
 throw() {
   error "$@"
   exit $?
@@ -36,78 +39,70 @@ throw() {
 ##
 # Triggers the 'error' hook suite.
 #
-# TODO [wip] deprecate the exported "Mutable scoped env vars" :
-# - ARGS
-# - HANDLER
+# Call-local inputs (do not leak to the caller after return). Sourced error
+# hooks still see and may mutate these via Bash dynamic scope.
 #
-# Mutable scoped env vars :
-#
-# @var ARGS : String : all arguments passed (as string).
-#   Defaults to "$*".
-#
-# @var LV : String : log level.
-#   Defaults to 'error'.
-#
-# @var CODE : Integer : exit or return status.
+# @param 1 [optional] String : diagnostic text ($p_args).
+#   Defaults to '' (empty). Pass one quoted argument when the text spans lines.
+# @param 2 [optional] Integer : exit or return status ($p_code).
 #   Defaults to 1. After hooks, must be an integer in 1..255; invalid or zero
-#   values fail closed with a stderr diagnostic and status 2.
-#
-# @var HANDLER : String : arbitrary hook variant variable to differenciate how
-#   to record (or not) the "exception".
+#   values fail closed with a stderr diagnostic and status 2. Hooks may assign
+#   to $p_code.
+# @param 3 [optional] String : log level ($p_lv).
+#   Defaults to 'error'.
+# @param 4 [optional] String : handler variant ($p_handler).
 #   Defaults to 'printf'. Optional ASC_ERROR_HANDLER overrides only when
-#   HANDLER is unset or empty (an explicit HANDLER=printf is kept).
-#   Unlike notice(), these are exported into the caller; declare them local
-#   when the caller needs isolation.
-#
-# @var VARIANTS : String : space-separated hooks variants' variable names.
-#   Defaults to 'LV HANDLER HOST_TYPE'.
+#   $p_handler is unset or empty (an explicit printf argument is kept).
+# @param 5 [optional] String : space-separated hook variant variable names
+#   ($p_variants). Defaults to 'p_lv p_handler HOST_TYPE'.
 #
 # To list all the possible paths that can be used among which existing files_arr
 # will be sourced when the hook is triggered, run (in this order) :
-# $ make hook-debug s:instance p:pre a:error v:LV HANDLER HOST_TYPE
-# $ make hook-debug s:instance a:error v:LV HANDLER HOST_TYPE
-# $ make hook-debug s:instance p:post a:error v:LV HANDLER HOST_TYPE
+# $ make hook-debug s:instance p:pre a:error v:p_lv p_handler HOST_TYPE
+# $ make hook-debug s:instance a:error v:p_lv p_handler HOST_TYPE
+# $ make hook-debug s:instance p:post a:error v:p_lv p_handler HOST_TYPE
 #
 # @example
-#   # Defaults to : printf '%s\n' "Hello world" >&2 ; exit 1
+#   # Defaults to : printf '%s\n' "Hello world" >&2 ; return/exit 1
 #   # @see asc/instance/error.printf.hook.sh
 #   path/to/foobar.sh || throw "Hello world"
 #
 #   # Customize the exit code :
-#   path/to/foobar.sh || CODE=3 throw "Hello world"
+#   path/to/foobar.sh || throw "Hello world" 3
 #
 #   # Return instead of exit (when in function scope) :
 #   path/to/foobar.sh || { error "Hello world" ; return $? ; }
 #
+#   # Customize the handler (requires error.$handler.hook.sh) :
+#   path/to/foobar.sh || throw "Hello world" 1 error rustrak
+#
 error() {
-  # TODO figure out if it really doesn't change much and choose the lighter
-  # alternative between the 2 ($@ or $*):
-  # export ARGS="$@"
-  export ARGS="$*"
+  local p_args="${1-}"
+  local p_code="${2-}"
+  local p_lv="${3-}"
+  local p_handler="${4-}"
+  local p_variants="${5-}"
 
-  export LV="${LV:-error}"
-  export CODE=${CODE:-1}
-  export VARIANTS="${VARIANTS:-LV HANDLER HOST_TYPE}"
+  [[ -n "$p_code" ]] || p_code=1
+  [[ -n "$p_lv" ]] || p_lv='error'
+  # Precedence: explicit non-empty p_handler (including 'printf') wins;
+  # otherwise ASC_ERROR_HANDLER when set; otherwise hardcoded 'printf'.
+  if [[ -z "$p_handler" ]]; then
+    p_handler="${ASC_ERROR_HANDLER:-printf}"
+  fi
+  [[ -n "$p_variants" ]] || p_variants='p_lv p_handler HOST_TYPE'
 
-  # Precedence: explicit non-empty HANDLER (including 'printf') wins; otherwise
-  # ASC_ERROR_HANDLER when set; otherwise hardcoded 'printf'.
-  if [[ -v HANDLER && -n "$HANDLER" ]]; then
-    export HANDLER
-  else
-    export HANDLER="${ASC_ERROR_HANDLER:-printf}"
+  hook -s 'instance' -p 'pre' -a 'error' -v "$p_variants"
+  hook -s 'instance' -a 'error' -v "$p_variants"
+  hook -s 'instance' -p 'post' -a 'error' -v "$p_variants"
+
+  # Hooks may mutate p_code; fail closed on zero or non-status values.
+  if ! [[ "$p_code" =~ ^[1-9][0-9]*$ ]] || (( p_code > 255 )); then
+    printf '%s\n' "Error in throw(): invalid or zero p_code '$p_code' (expected 1-255)." >&2
+    p_code=2
   fi
 
-  hook -s 'instance' -p 'pre' -a 'error' -v "$VARIANTS"
-  hook -s 'instance' -a 'error' -v "$VARIANTS"
-  hook -s 'instance' -p 'post' -a 'error' -v "$VARIANTS"
-
-  # Hooks may mutate CODE; fail closed on zero or non-status values.
-  if ! [[ "$CODE" =~ ^[1-9][0-9]*$ ]] || (( CODE > 255 )); then
-    printf '%s\n' "Error in throw(): invalid or zero CODE '$CODE' (expected 1-255)." >&2
-    CODE=2
-  fi
-
-  return $CODE
+  return "$p_code"
 }
 
 ##

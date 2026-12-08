@@ -355,18 +355,20 @@ test_log_wrap_writer_precedence_and_missing() {
 test_log_wrap_notice_does_not_pollute_error_handler() {
   local status=0
 
-  unset LV HANDLER VARIANTS ARGS CODE
+  unset LV HANDLER VARIANTS ARGS ASC_ERROR_HANDLER
   notice 'wrap-isolation-probe' >/dev/null
   assertFalse 'HANDLER unset after notice' '[[ -v HANDLER ]]'
   assertFalse 'LV unset after notice' '[[ -v LV ]]'
   assertFalse 'VARIANTS unset after notice' '[[ -v VARIANTS ]]'
 
   error 'after-notice' >/dev/null 2>&1 || status=$?
-  assertEquals 'error after notice returns default CODE' 1 "$status"
-  assertEquals 'error after notice uses LV=error' 'error' "$LV"
-  assertEquals 'error after notice uses HANDLER=printf' 'printf' "$HANDLER"
+  assertEquals 'error after notice returns default p_code' 1 "$status"
+  assertFalse 'error does not leak p_handler' '[[ -v p_handler ]]'
+  assertFalse 'error does not leak p_lv' '[[ -v p_lv ]]'
+  assertFalse 'error does not leave HANDLER set' '[[ -v HANDLER ]]'
+  assertFalse 'error does not leave LV set' '[[ -v LV ]]'
 
-  unset LV HANDLER VARIANTS ARGS CODE
+  unset LV HANDLER VARIANTS ARGS ASC_ERROR_HANDLER
 }
 
 . asc/vendor/shunit2/shunit2

@@ -107,13 +107,13 @@ f_git_write_hooks() {
       name="${token#*:}"
 
       if [[ ! "$context" =~ ^[A-Za-z_][A-Za-z0-9_]*$ ]] || [[ -n "$p_git_hook_dir" ]]; then
-        CODE=2 throw \
-          "Invalid Git hook context or explicit-directory combination: $token"
+        throw \
+          "Invalid Git hook context or explicit-directory combination: $token" 2
       fi
     fi
 
-    f_in_array "$name" git_hooks_whitelist_arr || CODE=2 throw \
-      "Invalid Git hook name: $token"
+    f_in_array "$name" git_hooks_whitelist_arr || throw \
+      "Invalid Git hook name: $token" 2
 
     tokens+=("$token")
   done

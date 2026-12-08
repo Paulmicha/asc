@@ -50,20 +50,20 @@ if [[ -d './scripts' ]]; then
   chmod "$FS_NW_DIRS" './scripts'
   check_chmod=$?
 
-  [[ $check_chmod -ne 0 ]] && CODE=2 throw "
+  [[ $check_chmod -ne 0 ]] && throw "
 Error in $BASH_SOURCE line $LINENO: chmod exited with non-zero status ($check_chmod).
 -> Aborting (2).
-"
+" 2
 fi
 
 if [[ -d './scripts/asc' ]]; then
   chmod "$FS_NW_DIRS" './scripts/asc'
   check_chmod=$?
 
-  [[ $check_chmod -ne 0 ]] && CODE=3 throw "
+  [[ $check_chmod -ne 0 ]] && throw "
 Error in $BASH_SOURCE line $LINENO: chmod exited with non-zero status ($check_chmod).
 -> Aborting (3).
-"
+" 3
 
   find './scripts/asc' -type d -exec chmod "$FS_NW_DIRS" {} +
   find './scripts/asc' -type f -exec chmod "$FS_E_FILES" {} +
@@ -77,10 +77,10 @@ for f in "${asc_action_scripts_arr[@]}"; do
   chmod "$FS_E_FILES" "$f"
   check_chmod=$?
 
-  [[ $check_chmod -ne 0 ]] && CODE=4 throw "
+  [[ $check_chmod -ne 0 ]] && throw "
 Error in $BASH_SOURCE line $LINENO: chmod exited with non-zero status ($check_chmod).
 -> Aborting (4).
-"
+" 4
 done
 
 # Apply the ./data folder default permissions.
@@ -99,10 +99,10 @@ for scope in './asc' './scripts/asc'; do
     chmod "$FS_E_FILES" "$scope/$f"
     check_chmod=$?
 
-    [[ $check_chmod -ne 0 ]] && CODE=5 throw "
+    [[ $check_chmod -ne 0 ]] && throw "
 Error in $BASH_SOURCE line $LINENO: chmod exited with non-zero status ($check_chmod).
 -> Aborting (5).
-"
+" 5
   done
 
   # ASC make shortcut scripts (*.make.sh), wrappers (*.wrap.sh), and helpers.
@@ -138,10 +138,10 @@ Error in $BASH_SOURCE line $LINENO: chmod exited with non-zero status ($check_ch
     chmod "$FS_E_FILES" "$scope/$f"
     check_chmod=$?
 
-    [[ $check_chmod -ne 0 ]] && CODE=6 throw "
+    [[ $check_chmod -ne 0 ]] && throw "
 Error in $BASH_SOURCE line $LINENO: chmod exited with non-zero status ($check_chmod).
 -> Aborting (6).
-"
+" 6
   done
 done
 
@@ -166,10 +166,10 @@ if [[ -n "$WRITEABLE_DIRS" ]]; then
     chmod "$FS_W_DIRS" "$d"
     check_chmod=$?
 
-    [[ $check_chmod -ne 0 ]] && CODE=7 throw "
+    [[ $check_chmod -ne 0 ]] && throw "
 Error in $BASH_SOURCE line $LINENO: chmod exited with non-zero status ($check_chmod).
 -> Aborting (7).
-"
+" 7
   done
 fi
 
@@ -184,10 +184,10 @@ if [[ -n "$WRITEABLE_FILES" ]]; then
     chmod "$FS_E_FILES" "$f"
     check_chmod=$?
 
-    [[ $check_chmod -ne 0 ]] && CODE=8 throw "
+    [[ $check_chmod -ne 0 ]] && throw "
 Error in $BASH_SOURCE line $LINENO: chmod exited with non-zero status ($check_chmod).
 -> Aborting (8).
-"
+" 8
   done
 fi
 
@@ -201,10 +201,10 @@ if [[ -n "$EXECUTABLE_FILES" ]]; then
     chmod "$FS_E_FILES" "$f"
     check_chmod=$?
 
-    [[ $check_chmod -ne 0 ]] && CODE=9 throw "
+    [[ $check_chmod -ne 0 ]] && throw "
 Error in $BASH_SOURCE line $LINENO: chmod exited with non-zero status ($check_chmod).
 -> Aborting (9).
-"
+" 9
   done
 fi
 
@@ -218,9 +218,9 @@ if [[ -n "$PROTECTED_FILES" ]]; then
     chmod "$FS_P_FILES" "$f"
     check_chmod=$?
 
-    [[ $check_chmod -ne 0 ]] && CODE=10 throw "
+    [[ $check_chmod -ne 0 ]] && throw "
 Error in $BASH_SOURCE line $LINENO: chmod exited with non-zero status ($check_chmod).
 -> Aborting (10).
-"
+" 10
   done
 fi

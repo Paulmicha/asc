@@ -45,10 +45,10 @@ if [[ ! -d "$p_input_dir" ]]; then
   mkdir -p "$p_input_dir"
 fi
 
-[[ ! -d "$p_input_dir" ]] && CODE=2 throw "
+[[ ! -d "$p_input_dir" ]] && throw "
 Error in $BASH_SOURCE line $LINENO - folder '$p_input_dir' does not exist.
 Aborting (2).
-"
+" 2
 
 if [[ "$p_skip_vscodium" != "1" ]]; then
   nohup \

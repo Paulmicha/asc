@@ -53,10 +53,10 @@ PGPASSWORD="$DB_PASS"
 # TODO [wip] handle the case where the database is not specified.
 # See https://www.postgresql.org/docs/9.3/app-pg-dumpall.html
 case "$DB_NAME" in '*')
-  CODE=3 throw "
+  throw "
 Error in $BASH_SOURCE line $LINENO: multi-DB exports are not supported at this point.
 Aborting (3).
-"
+" 3
 esac
 
 # Use nice + ionice to tune down server ressources used for backup.
@@ -67,9 +67,9 @@ nice -n10 ionice -c2 -n7 \
     -U"$DB_USER" \
     -h"$DB_HOST" \
     -p"$DB_PORT" \
-      "$DB_NAME" > "$db_dump_file" || CODE=2 throw "
+      "$DB_NAME" > "$db_dump_file" || throw "
 Error in $BASH_SOURCE line $LINENO: unable to backup DB '$DB_NAME' to dump file '$db_dump_file'.
 Aborting (2).
-"
+" 2
 
 echo "Creating $DB_ID DB $DB_DRIVER dump '$relative_path' : done."

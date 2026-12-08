@@ -62,14 +62,15 @@ Error in `$BASH_SOURCE` line `$LINENO`: path required.
 
 ## 2. Pass the multiline diagnostic as a `throw` argument
 
-`throw` exports `ARGS` from its arguments. The default printf hook prints
-`ARGS` and does not read stdin, so a heredoc into `throw` yields a blank
-diagnostic. Pass the message as a quoted argument, and set `CODE` when the
-exit status must differ from the default `1`.
+`throw` / `error` take the diagnostic as `$p_args`. The default printf hook
+prints `$p_args` and does not read stdin, so a heredoc into `throw` yields a
+blank diagnostic. Pass the message as a quoted argument, and pass status as
+`$p_code` when it must differ from the default `1`.
 
 ```sh
-(cd "$tmp_dir" && bash asc/core/install.sh "$instance_path") || CODE=2 throw \
-  "Error in $BASH_SOURCE line $LINENO: unable to install ASC from '$tmp_dir'."
+(cd "$tmp_dir" && bash asc/core/install.sh "$instance_path") || throw \
+  "Error in $BASH_SOURCE line $LINENO: unable to install ASC from '$tmp_dir'." \
+  2
 ```
 
 Both the amount of text of the feedback or the amount of code to wrap determine
@@ -80,11 +81,11 @@ where line breaks occur :
   cd "$tmp_dir"
   echo 'testing multiple lines of wrapped code'
   bash asc/core/install.sh "$instance_path" \
-) || CODE=2 throw "
+) || throw "
 Error in $BASH_SOURCE line $LINENO: unable to install ASC from '$tmp_dir' with
 longer feedback lines ; anything, including indenting, must work fine.
   Example of indented feedback line.
-"
+" 2
 ```
 
 This applies to DSL calls too :
@@ -102,11 +103,11 @@ remote-hosts-sync
 stack-sync
 
 "
-) || CODE=2 throw "
+) || throw "
 Error in $BASH_SOURCE line $LINENO: unable to install ASC from '$tmp_dir' with
 longer feedback lines ; anything, including indenting, must work fine.
   Example of indented feedback line.
-"
+" 2
 ```
 
 Multi-line feedback enclosed in `"` quotes start and end with a blank line by design.

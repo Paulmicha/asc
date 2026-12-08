@@ -46,10 +46,10 @@ Aborting (1).
 
   if [[ ${#file_list_arr[@]} -ne 1 ]]; then
     rm -rf "$dump_tar_extract_dir"
-    CODE=2 throw "
+    throw "
 Error in $BASH_SOURCE line $LINENO: expected a single file in tar archive '$db_dump_file'.
 Aborting (2).
-"
+" 2
   fi
 
   mv "${dump_tar_extract_dir}/${file_list_arr[0]}" "$db_dump_file"
@@ -119,10 +119,10 @@ if [[ $? -ne 0 ]]; then
   esac
 
   # Fail if workaround didn't work.
-  [[ $? -ne 0 ]] && CODE=2 throw "
+  [[ $? -ne 0 ]] && throw "
 Error in $BASH_SOURCE line $LINENO: unable to exec the queries in file '$db_dump_file' into $DB_DRIVER DB '$DB_NAME'.
 Aborting (2).
-"
+" 2
 
   echo "Retry without --binary-mode : done."
 fi

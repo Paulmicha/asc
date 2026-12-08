@@ -69,15 +69,15 @@ f_moodle_write_settings() {
   # Replace $MOODLE_CONFIG_FILE file with the matching template and replace its
   # "token" values.
   if [[ -f "$MOODLE_CONFIG_FILE" ]]; then
-    rm -f "$MOODLE_CONFIG_FILE" || CODE=3 throw "
+    rm -f "$MOODLE_CONFIG_FILE" || throw "
 Error in f_moodle_write_drupal_settings() - $BASH_SOURCE line $LINENO: failed to replace the file '$MOODLE_CONFIG_FILE'.
 Aborting (3).
-"
+" 3
   fi
-  cp "$most_specific_match" "$MOODLE_CONFIG_FILE" || CODE=4 throw "
+  cp "$most_specific_match" "$MOODLE_CONFIG_FILE" || throw "
 Error in f_moodle_write_drupal_settings() - $BASH_SOURCE line $LINENO: failed to copy template $most_specific_match to '$MOODLE_CONFIG_FILE'.
 Aborting (4).
-"
+" 4
 
   # Start with read-only global vars (supports any global).
   if [[ "$(type -t f_global_list)" != function ]]; then
@@ -144,10 +144,10 @@ Aborting (4).
 
   # Keep write-protection.
   f_instance_get_permissions
-  chmod "$FS_P_FILES" "$MOODLE_CONFIG_FILE" || CODE=6 throw "
+  chmod "$FS_P_FILES" "$MOODLE_CONFIG_FILE" || throw "
 Error in $BASH_SOURCE line $LINENO: chmod exited with non-zero status.
 Aborting (6).
-"
+" 6
 
   echo "(Re)write Moodle config file ($MOODLE_CONFIG_FILE) : done."
   echo

@@ -33,12 +33,12 @@ Aborting (1).
 "
 fi
 
-[[ ! -f "$fallback_hook_implementation" ]] && CODE=2 throw "
+[[ ! -f "$fallback_hook_implementation" ]] && throw "
 Error in $BASH_SOURCE line $LINENO: the fallback hook implementation appears to be missing.
 Make sure the extension is enabled.
 @see $fallback_hook_implementation
 @see .asc_extensions_ignore
 Aborting (2).
-"
+" 2
 
 . "$fallback_hook_implementation"

@@ -83,9 +83,9 @@ test_throw_default_variants_are_bare() {
 
   assertFalse 'throw must not hit invalid variable name' \
     "[[ \"$err\" == *'invalid variable name'* ]]"
-  assertTrue 'throw echo hook should print ARGS' \
+  assertTrue 'throw printf hook should print p_args' \
     "[[ \"$err\" == *'hello-from-throw-test'* ]]"
-  assertTrue 'throw should exit with default CODE 1' \
+  assertTrue 'throw should exit with default p_code 1' \
     "[[ \"$err\" == *'status:1'* ]]"
 }
 
@@ -178,7 +178,7 @@ EOF
 }
 
 ##
-# ASC_ERROR_HANDLER applies only when HANDLER is unset/empty; explicit wins.
+# ASC_ERROR_HANDLER applies only when p_handler is unset/empty; explicit wins.
 #
 test_error_handler_global_precedence() {
   local status=0
@@ -189,47 +189,46 @@ test_error_handler_global_precedence() {
   export ERROR_HANDLER_PROBE_LOG="$probe_log"
 
   cat >asc/instance/error.ehprobe.hook.sh <<'EOF'
-printf 'ehprobe:%s\n' "$ARGS" >>"$ERROR_HANDLER_PROBE_LOG"
+printf 'ehprobe:%s\n' "$p_args" >>"$ERROR_HANDLER_PROBE_LOG"
 EOF
 
   rm -f data/asc/cache/hook/*error*ehprobe* 2>/dev/null || true
 
-  unset LV HANDLER VARIANTS ARGS CODE
+  unset ASC_ERROR_HANDLER
   ASC_ERROR_HANDLER='ehprobe' error 'from-global' >/dev/null 2>&1 || status=$?
-  assertEquals 'unset HANDLER uses ASC_ERROR_HANDLER status' 1 "$status"
-  assertTrue 'unset HANDLER uses ASC_ERROR_HANDLER hook' \
+  assertEquals 'empty p_handler uses ASC_ERROR_HANDLER status' 1 "$status"
+  assertTrue 'empty p_handler uses ASC_ERROR_HANDLER hook' \
     "grep -q '^ehprobe:from-global$' '$probe_log'"
 
   : >"$probe_log"
   status=0
-  unset LV VARIANTS ARGS CODE
-  ASC_ERROR_HANDLER='ehprobe' HANDLER='printf' \
-    error 'explicit-printf' >/dev/null 2>&1 || status=$?
-  assertEquals 'explicit HANDLER=printf still returns 1' 1 "$status"
-  assertEquals 'explicit HANDLER=printf ignores ASC_ERROR_HANDLER' \
+  ASC_ERROR_HANDLER='ehprobe' \
+    error 'explicit-printf' 1 error printf >/dev/null 2>&1 || status=$?
+  assertEquals 'explicit p_handler=printf still returns 1' 1 "$status"
+  assertEquals 'explicit p_handler=printf ignores ASC_ERROR_HANDLER' \
     '' "$(cat "$probe_log")"
 
   rm -f -- asc/instance/error.ehprobe.hook.sh
   rm -f data/asc/cache/hook/*error*ehprobe* 2>/dev/null || true
   rm -rf -- "$probe_dir"
-  unset ERROR_HANDLER_PROBE_LOG ASC_ERROR_HANDLER LV HANDLER VARIANTS ARGS CODE
+  unset ERROR_HANDLER_PROBE_LOG ASC_ERROR_HANDLER
 }
 
 ##
-# Real error hooks record the dispatch sequence and may change CODE.
+# Real error hooks record the dispatch sequence and may change p_code.
 #
 oneTimeSetUp() {
   THROW_PROBE_DIR="$(mktemp -d "$PWD/data/tmp/error-probe.XXXXXX")" || return 1
   export THROW_PROBE_DIR THROW_PROBE_LOG="$THROW_PROBE_DIR/probe.log"
   cat >asc/instance/pre_error.tmprobe.hook.sh <<'EOF'
-printf 'pre:%s\n' "$ARGS" >>"$THROW_PROBE_LOG"
+printf 'pre:%s\n' "$p_args" >>"$THROW_PROBE_LOG"
 EOF
   cat >asc/instance/error.tmprobe.hook.sh <<'EOF'
-printf 'main:%s\n' "$ARGS" >>"$THROW_PROBE_LOG"
+printf 'main:%s\n' "$p_args" >>"$THROW_PROBE_LOG"
 EOF
   cat >asc/instance/post_error.tmprobe.hook.sh <<'EOF'
-printf 'post:%s\n' "$ARGS" >>"$THROW_PROBE_LOG"
-[[ -z "${THROW_PROBE_MUTATE_CODE:-}" ]] || CODE="$THROW_PROBE_MUTATE_CODE"
+printf 'post:%s\n' "$p_args" >>"$THROW_PROBE_LOG"
+[[ -z "${THROW_PROBE_MUTATE_CODE:-}" ]] || p_code="$THROW_PROBE_MUTATE_CODE"
 EOF
 }
 
@@ -243,53 +242,45 @@ oneTimeTearDown() {
 
 setUp() {
   : >"$THROW_PROBE_LOG"
-  unset THROW_PROBE_MUTATE_CODE LV CODE HANDLER VARIANTS ARGS
+  unset THROW_PROBE_MUTATE_CODE ASC_ERROR_HANDLER
 }
 
 test_error_returns_hook_status_and_allows_cleanup() {
   local status=0 cleaned=0
-  local HANDLER='tmprobe' CODE=4
 
-  error 'recoverable' || { status=$?; cleaned=1; }
+  error 'recoverable' 4 error tmprobe || { status=$?; cleaned=1; }
 
-  assertEquals 'error returns CODE' 4 "$status"
+  assertEquals 'error returns p_code' 4 "$status"
   assertEquals 'caller continues for cleanup' 1 "$cleaned"
   assertEquals 'pre, main and post hooks run in order' \
     "$(printf 'pre:recoverable\nmain:recoverable\npost:recoverable')" "$(cat "$THROW_PROBE_LOG")"
 }
 
 test_error_honors_hook_code_and_rejects_zero() {
-  local status=0 HANDLER='tmprobe' CODE=1
+  local status=0
 
   export THROW_PROBE_MUTATE_CODE=9
+  error 'mutate' 1 error tmprobe || status=$?
 
-  error 'mutate' || status=$?
-
-  assertEquals 'hook CODE is returned' 9 "$status"
+  assertEquals 'hook p_code is returned' 9 "$status"
 
   THROW_PROBE_MUTATE_CODE=0
   status=0
-  error 'zero' 2>/dev/null || status=$?
+  error 'zero' 1 error tmprobe 2>/dev/null || status=$?
 
-  assertEquals 'zero CODE fails closed' 2 "$status"
+  assertEquals 'zero p_code fails closed' 2 "$status"
 }
 
 test_error_invalid_code_and_local_scope() {
   local status=0 output
 
-  CODE='caller'
   output="$(
-    local HANDLER='tmprobe' CODE='invalid'
-
-    error 'invalid' 2>&1
+    error 'invalid' invalid error tmprobe 2>&1
   )" || status=$?
 
-  assertEquals 'invalid CODE fails closed' 2 "$status"
-  assertTrue 'invalid CODE diagnostic is present' \
-    "[[ \"$output\" == *\"invalid or zero CODE 'invalid'\"* ]]"
-  assertEquals 'caller CODE is preserved' 'caller' "$CODE"
-
-  unset CODE
+  assertEquals 'invalid p_code fails closed' 2 "$status"
+  assertTrue 'invalid p_code diagnostic is present' \
+    "[[ \"$output\" == *\"invalid or zero p_code 'invalid'\"* ]]"
 }
 
 test_error_propagates_after_cleanup_with_errexit() {
@@ -297,21 +288,19 @@ test_error_propagates_after_cleanup_with_errexit() {
 
   output="$(
     set -e
-    local HANDLER='tmprobe' CODE=6
-
-    error 'cleanup' || { status=$?; echo cleaned; return "$status"; }
+    error 'cleanup' 6 error tmprobe || { status=$?; echo cleaned; return "$status"; }
   )" || status=$?
 
-  assertEquals 'handled error propagates CODE under set -e' 6 "$status"
+  assertEquals 'handled error propagates p_code under set -e' 6 "$status"
   assertEquals 'cleanup ran before propagation' 'cleaned' "$output"
 }
 
 test_throw_exits_after_error_hooks() {
   local status=0
 
-  ( HANDLER='tmprobe' CODE=8; throw 'fatal'; echo SURVIVED ) || status=$?
+  ( throw 'fatal' 8 error tmprobe; echo SURVIVED ) || status=$?
 
-  assertEquals 'throw exits with CODE' 8 "$status"
+  assertEquals 'throw exits with p_code' 8 "$status"
   assertEquals 'throw dispatches error hooks' \
     "$(printf 'pre:fatal\nmain:fatal\npost:fatal')" "$(cat "$THROW_PROBE_LOG")"
 }
@@ -326,43 +315,56 @@ test_error_default_handler_prints_exact_newline() {
 
   rm -f -- "$file"
 
-  assertEquals 'error returns default CODE' 1 "$status"
+  assertEquals 'error returns default p_code' 1 "$status"
   assertEquals 'default handler writes message and newline' '6d6573736167650a' "$output"
 }
 
 ##
-# Message-only error() must establish defaults under set -u (no missing $1..$4).
+# Message-only error() must establish defaults under set -u.
 #
 test_error_message_only_under_nounset() {
   local status=0 output
 
   output="$(
     set -u
-    unset LV CODE HANDLER VARIANTS ARGS ASC_ERROR_HANDLER
+    unset ASC_ERROR_HANDLER
     error 'nounset-msg' 2>&1
   )" || status=$?
 
-  assertEquals 'error under set -u returns default CODE' 1 "$status"
+  assertEquals 'error under set -u returns default p_code' 1 "$status"
   assertEquals 'error under set -u prints diagnostic' 'nounset-msg' "$output"
 
   status=0
   output="$(
     set -u
-    unset LV HANDLER VARIANTS ARGS ASC_ERROR_HANDLER
-    CODE=7
-    error 'nounset-code' 2>&1
+    unset ASC_ERROR_HANDLER
+    error 'nounset-code' 7 2>&1
   )" || status=$?
 
-  assertEquals 'caller CODE under set -u is returned' 7 "$status"
-  assertEquals 'caller CODE path still prints diagnostic' 'nounset-code' "$output"
+  assertEquals 'positional p_code under set -u is returned' 7 "$status"
+  assertEquals 'positional p_code path still prints diagnostic' 'nounset-code' "$output"
+}
+
+test_error_does_not_leak_locals() {
+  local status=0
+
+  unset ASC_ERROR_HANDLER
+  error 'no-leak' >/dev/null 2>&1 || status=$?
+
+  assertEquals 'error returns default p_code' 1 "$status"
+  assertFalse 'p_args must not leak' '[[ -v p_args ]]'
+  assertFalse 'p_code must not leak' '[[ -v p_code ]]'
+  assertFalse 'p_lv must not leak' '[[ -v p_lv ]]'
+  assertFalse 'p_handler must not leak' '[[ -v p_handler ]]'
+  assertFalse 'p_variants must not leak' '[[ -v p_variants ]]'
 }
 
 test_throw_action_exits_with_code() {
   local status=0 output
 
-  output="$(CODE=5 bash asc/instance/throw.sh 'action' 2>&1)" || status=$?
+  output="$(bash asc/instance/throw.sh 'action' 5 2>&1)" || status=$?
 
-  assertEquals 'action exits with CODE' 5 "$status"
+  assertEquals 'action exits with p_code' 5 "$status"
   assertEquals 'action prints diagnostic' 'action' "$output"
 }
 

@@ -38,7 +38,7 @@ do
   most_specific_match=''
   hook_ms 'dry-run' -a 'transcribe' -c 'py' -v 'HOST_OS HOST_TYPE INSTANCE_TYPE' -t
 
-  [[ ! -f "$most_specific_match" ]] && CODE=4 throw "
+  [[ ! -f "$most_specific_match" ]] && throw "
 Error in $BASH_SOURCE line $LINENO - no implementation match :
 
   hook_ms 'dry-run' -a 'transcribe' -c 'py' -v 'HOST_OS HOST_TYPE INSTANCE_TYPE' -t
@@ -48,7 +48,7 @@ Error in $BASH_SOURCE line $LINENO - no implementation match :
     INSTANCE_TYPE = '$INSTANCE_TYPE'
 
 Aborting (4).
-"
+" 4
 
   if [[ -z "$p_output_lang" ]]; then
     python "$most_specific_match" "$file"
@@ -56,11 +56,11 @@ Aborting (4).
     python "$most_specific_match" "$file" --output-lang "$p_output_lang"
   fi
 
-  [[ $? -ne 0 ]] && CODE=5 throw "
+  [[ $? -ne 0 ]] && throw "
 Error in $BASH_SOURCE line $LINENO - non-zero status returned by :
   python '$most_specific_match' '$file'
 Aborting (5).
-"
+" 5
 
   if [[ -f "$existing_txt" ]]; then
     cat "$existing_txt" >> "$agregated_txt"

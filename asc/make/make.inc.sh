@@ -40,10 +40,10 @@ It seems local instance hasn't been initialized yet.
   while [[ $# -gt 0 ]]; do
     for make_entry_point in "${pivots_arr[@]}"; do
       case "$1" in "$make_entry_point")
-        CODE=2 throw "
+        throw "
 The value '$1' is reserved as a Make entry point.
 -> Aborting (2).
-"
+" 2
       esac
     done
     shift

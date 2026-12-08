@@ -31,10 +31,10 @@ do
     hook_ms -s 'convert' -a 'to_wav' -v 'HOST_OS HOST_TYPE INSTANCE_TYPE'
   fi
 
-  [[ ! -f "$wav_file" ]] && CODE=3 throw "
+  [[ ! -f "$wav_file" ]] && throw "
 Error in $BASH_SOURCE line $LINENO - failed to convert '$file' to '$wav_file'.
 Aborting (3).
-"
+" 3
 
   echo "Processing: '$file' : done."
 done

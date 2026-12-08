@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 
 ##
-# Implements hook -s 'instance' -a 'error' -v 'LV HANDLER HOST_TYPE'.
+# Implements hook -s 'instance' -a 'error' -v 'p_lv p_handler HOST_TYPE'.
 #
 # @see asc/core/utils/shell.manual-inc.sh
 #
@@ -11,4 +11,4 @@
 #   asc/instance/throw.sh
 #
 
-printf '%s\n' "$ARGS" >&2
+printf '%s\n' "$p_args" >&2

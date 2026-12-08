@@ -21,10 +21,10 @@ Aborting (1).
   else
     sudo apache2_reload
   fi
-  [[ $? -ne 0 ]] && CODE=2 throw "
+  [[ $? -ne 0 ]] && throw "
 Error in $BASH_SOURCE line $LINENO: unable to reload Apache configuration'.
 Aborting (2).
-"
+" 2
 fi
 
 if [[ -f "/etc/apache2/sites-available/${INSTANCE_DOMAIN}.conf" ]]; then
