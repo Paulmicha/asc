@@ -1,6 +1,28 @@
 ---
 name: asc-docs
-description: "Use when answers are need to questions such as : when to read which ASC docs/ in this project, including ideas, plans, specs, how-to, tutorials, or any other subject-oriented organization adopted in this local project instance. See .agents/skills/asc-state/SKILL.md and .agents/skills/asc-sync/SKILL.md"
+description: "Find the right ASC documentation and determine which source answers a question. Use when choosing among the instance README, shared specifications, how-tos, decisions, plans, and ideas."
 ---
 
-# TODO
+# Find the right ASC documentation
+
+Read the instance `README.md` for local setup, ownership, and decisions, and
+`AGENTS.md` for instructions. Read the [portable ASC README](../../../README.asc.md)
+for the shared model shipped with this version. The mother repository's main
+README defines ASC's purpose and intended concepts. The
+[documentation specification](../../../docs/specs/asc/documentation.md) defines
+document homes, path conventions, and lifecycle status.
+
+| Question | Start with |
+| --- | --- |
+| How do I do this here? | The instance README or its how-to for that target. Look for a maintained guide by subject. |
+| What contract should I follow? | A current `docs/specs/` document. Use `docs/specs/asc/` for shared contracts and check status near the top. |
+| What was decided, and why? | The applicable decision record or the decision linked from the living spec. |
+| What was assigned, changed, or verified? | The dated `docs/plans/` record and its evidence. A plan's status describes that work. |
+| What may change later? | `docs/ideas/`, draft specs, or explicitly marked proposals. Check for a later decision or implementation. |
+| How do I learn this from scratch? | The instance's tutorial, if available, then the relevant README or how-to. |
+
+Use the instance's established paths. Some directories are optional and some
+projects still use older layouts. When prose and the checkout disagree, cite
+the intended contract and check the actual configuration, action, and outcome
+with [asc-state](../asc-state/SKILL.md). Consult
+[asc-author-docs](../asc-author-docs/SKILL.md) when asked to write or edit.

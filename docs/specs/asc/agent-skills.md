@@ -1,11 +1,11 @@
 ---
 status: draft
-updated: 2026-11-16
+updated: 2026-12-08
 ---
 
 # Agent skills
 
-Draft. **Observed** means present in the mother tree on 2026-11-11. **Proposed** means written in a plan or idea and not implemented. **External** means taken from a published format or a product's documentation. Nothing proposed here is approved.
+Draft. **Observed** refers to the 2026-11-11 mother tree except where a more recent check is dated. **Proposed** describes designs from plans or ideas awaiting implementation. **External** identifies product behavior or a published format. Proposals still require review.
 
 A **skill** is a directory with a `SKILL.md` that gives an agent a procedure. It is a brief, not an executable: what runs is a make entry point. `AGENTS.md` says when a skill is mandatory.
 
@@ -19,7 +19,7 @@ Reasoning and alternatives: [agent skills manager](../../ideas/2026/11/11-agent-
 | `AGENTS.asc.md` | shared routing to the ASC skills | mother |
 | `AGENTS.md` | instance entry point; points at `AGENTS.asc.md` | instance |
 
-Shared skills in the mother: `asc-actions-priority`, `asc-author-code`, `asc-author-docs`, `asc-mother-guard`. Each is one file, 18 to 145 lines.
+See [the distribution section](#distribution-observed-2026-12-08) for the installed skill set and [shared instructions](../../../AGENTS.asc.md#asc-skills) for skill routing.
 
 When the user's home is itself an ASC instance, its `.agents/skills/` is also user-wide for products that read that location.
 
@@ -37,21 +37,21 @@ The published Agent Skills format (external):
 
 Optional sibling directories: `scripts/`, `references/`, `assets/`. Guidance from the same source: keep `SKILL.md` under 500 lines and move detail to referenced files. The reference validator rejects unknown top-level fields; some products ignore them.
 
-The four mother skills conform. Their descriptions start with "Use when" or "Use before".
-
 ## `AGENTS.md` (external)
 
 Plain Markdown, no required fields. The closest file to the edited path wins; a direct user instruction wins over both. Products differ in how they combine nested files: one concatenates from the project root down to the working directory under a size cap; another reads a different file name natively and reaches `AGENTS.md` through an import or a link. Test with the products in use.
 
-## Distribution (observed)
+## Distribution (observed 2026-12-08)
 
-`asc/core/upgrade.sh`, run in an instance:
+The [installer](../../../asc/core/install.sh) copies from the selected source
+tree. The [upgrade launcher](../../../asc/core/upgrade.sh) runs that tree's
+installer in the target instance.
 
 | Path | Effect |
 |---|---|
 | `asc`, `docs/specs/asc`, `scripts/asc/contrib/asc` | deleted and replaced |
-| `.agents/skills/asc-actions-priority`, `asc-author-code`, `asc-author-docs`, `asc-mother-guard` | deleted and replaced, one by one |
-| `AGENTS.asc.md` | overwritten |
+| `.agents/skills/asc-actions-priority`, `asc-author-code`, `asc-author-docs`, `asc-builder-agent-role`, `asc-data`, `asc-docs`, `asc-mother-guard`, `asc-reviewer-agent-role`, `asc-state`, `asc-sync`, `asc-upstream-sync` | named skill directories are replaced individually |
+| `AGENTS.asc.md`, `README.asc.md` | refreshed from the selected source tree |
 | `AGENTS.md` | left alone; created only when absent |
 | other directories under `.agents/skills/` | untouched |
 | `.claude/skills` link to `.agents/skills` | present in the script, commented out |
@@ -97,7 +97,7 @@ separate installation proposal below concerns copying and removing files.
 | `make skill-install $id` | copy a whole known skill directory into `.agents/skills/$id/`; refuse when the destination exists |
 | `make skill-uninstall $id` | remove only a copy this mechanism installed and that is unchanged |
 
-Requires an ownership record (source and content fingerprint). Updates are a separate action. The four upgrade-managed directories are not taken over. Third-party sources are a later decision, preferably left to an existing installer.
+Requires an ownership record (source and content fingerprint). Updates are a separate action. The ASC installer retains ownership of its named shared skill directories. Third-party sources are a later decision, preferably left to an existing installer.
 
 ## Not decided
 

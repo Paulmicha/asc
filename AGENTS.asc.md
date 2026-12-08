@@ -1,8 +1,8 @@
 # Shared ASC-related instructions
 
-Use [.agents/skills/asc-upstream-sync/SKILL.md](.agents/skills/asc-upstream-sync/SKILL.md)
-as a general source of truth about ASC implementations (documents how it works,
-when to use what, and what gaps remain.
+Read [README.asc.md](README.asc.md) for the shared ASC model and the installed
+version's workflows and limits. Check the instance's own README and effective
+configuration for local behavior.
 
 For project operations such as tests, builds, services, and deployments, read and
 follow [.agents/skills/asc-actions-priority/SKILL.md](.agents/skills/asc-actions-priority/SKILL.md).
@@ -39,3 +39,16 @@ from a client instance, read and follow
 Client-identifying information, private search lists, agreements, and plans stay
 in the owning client repository. Keep instance-specific policies and knowledge
 in that instance; only generic, reusable changes belong in the mother.
+
+## ASC skills
+
+- Use [asc-docs](.agents/skills/asc-docs/SKILL.md) to find the applicable
+  reference or determine which document owns a decision.
+- Use [asc-data](.agents/skills/asc-data/SKILL.md) to work on filesystem
+  sidecars, generated state, and retained evidence.
+- Use [asc-state](.agents/skills/asc-state/SKILL.md) to identify the current
+  instance or work state and [asc-sync](.agents/skills/asc-sync/SKILL.md) for
+  an authorized transition.
+- For an implementation assignment use the [builder role](.agents/skills/asc-builder-agent-role/SKILL.md).
+  For a review assignment use the [reviewer role](.agents/skills/asc-reviewer-agent-role/SKILL.md).
+  Apply the role selected by the user's assignment or documented instance workflow.
