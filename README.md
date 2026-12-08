@@ -352,6 +352,7 @@ ASC provides very generic lower-level defaults meant as a kind of "words design 
 Example of things to avoid :
 
 - `test-a11y`
+- `test-app`
 - `test-lighthouse`
 - `test-html`
 - `test-https`
@@ -361,10 +362,13 @@ Example of things to avoid :
 - `test-software`
 - `test-hardware`
 - `test-perf`
+- `test-vm`
+- `test-stack`
 
 Prefer instead :
 
 - `a11y-test`
+- `app-test`
 - `lighthouse-test`
 - `html-test`
 - `https-test`
@@ -374,6 +378,8 @@ Prefer instead :
 - `software-test`
 - `hardware-test`
 - `perf-test`
+- `vm-test`
+- `stack-test`
 
 Substitute `test` with things like `how-to`, `tutorial`, `review`, `sync`, `gap`, `goal`, `issue`, `recap`, `report`, `scan`, `anti-pattern`, `recurse`, `nest`, `wrap`, `log`, etc. You get the idea.
 
