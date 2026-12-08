@@ -27,12 +27,12 @@
 
 # When using docker-compose (executing drush inside container), this yields :
 # Error : "mysql: command not found".
-# @see asc/extensions/drush/asc/alias.compose.hook.sh
+# @see scripts/asc/contrib/asc/drush/asc/alias.compose.hook.sh
 # $(drush sql:connect) < "$db_dump_file"
 
 # So we need Docker compose paths conversion.
 # -> use a dedicated (more specific) hook implementation :
-# @see asc/extensions/drush/db/exec.drush.compose.hook.sh
+# @see scripts/asc/contrib/asc/drush/db/exec.drush.compose.hook.sh
 drush sql:query --file="$db_dump_file" || throw "
 Error in $BASH_SOURCE line $LINENO: unable to exec the queries in file '$db_dump_file' into $DB_DRIVER DB '$DB_NAME'.
 Aborting (1).

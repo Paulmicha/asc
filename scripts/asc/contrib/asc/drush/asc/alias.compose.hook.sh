@@ -7,7 +7,7 @@
 # docker compose provisionning. If that's *not* the case, the other
 # implementation will be loaded instead :
 #
-# @see asc/extensions/drush/asc/alias.hook.sh
+# @see scripts/asc/contrib/asc/drush/asc/alias.hook.sh
 #
 # This file is dynamically included when the "hook" is triggered.
 # @see asc/bootstrap.sh
@@ -24,7 +24,7 @@
 #
 # By default, the target container name will be the DRUSH_SERVICE_NAME value.
 #
-# @see asc/extensions/drush/asc/global.compose.vars.sh
+# @see scripts/asc/contrib/asc/drush/global.compose.vars.sh
 # @see f_db_set() in asc/extensions/db/db.inc.sh
 #
 

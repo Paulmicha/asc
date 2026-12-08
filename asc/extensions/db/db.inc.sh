@@ -490,7 +490,7 @@ f_db_exists() {
 # created yet.
 #
 # @see asc/instance/setup.sh
-# @see asc/extensions/drush/instance/wait_for.compose.hook.sh
+# @see scripts/asc/contrib/asc/drush/instance/wait_for.compose.hook.sh
 # @see f_instance_registry_get() in asc/instance/instance.inc.sh
 #
 # @param 1 String : the database ID ($DB_ID).
@@ -527,7 +527,7 @@ f_db_is_flagged() {
 #
 # @see f_db_is_already_setup()
 # @see asc/instance/setup.sh
-# @see asc/extensions/drush/instance/wait_for.compose.hook.sh
+# @see scripts/asc/contrib/asc/drush/instance/wait_for.compose.hook.sh
 # @see f_instance_registry_set() in asc/instance/instance.inc.sh
 #
 # @param 1 String : the database ID ($DB_ID).
@@ -569,7 +569,7 @@ f_db_flag_all() {
 #
 # @see f_db_is_already_setup()
 # @see asc/instance/setup.sh
-# @see asc/extensions/drush/instance/wait_for.compose.hook.sh
+# @see scripts/asc/contrib/asc/drush/instance/wait_for.compose.hook.sh
 # @see f_instance_registry_del() in asc/instance/instance.inc.sh
 #
 # @param 1 String : the database ID ($DB_ID).

@@ -7,7 +7,7 @@
 # *not* using docker-compose. In that case, the other implementation will be
 # loaded instead :
 #
-# @see asc/extensions/drush/asc/alias.compose.hook.sh
+# @see scripts/asc/contrib/asc/drush/asc/alias.compose.hook.sh
 #
 # This file is dynamically included when the "hook" is triggered.
 # @see asc/bootstrap.sh
@@ -19,7 +19,7 @@
 # where a local variable may be used to overwrite those aliases in order to
 # target the correct service.
 #
-# @see asc/extensions/drush/asc/global.compose.vars.sh
+# @see scripts/asc/contrib/asc/drush/global.compose.vars.sh
 # @see f_db_set() in asc/extensions/db/db.inc.sh
 #
 

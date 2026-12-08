@@ -35,7 +35,7 @@
 
 # When using docker-compose (executing drush inside container), this yields :
 # Error : "mysql: command not found".
-# @see asc/extensions/drush/asc/alias.compose.hook.sh
+# @see scripts/asc/contrib/asc/drush/asc/alias.compose.hook.sh
 # $(drush sql:connect) < "$db_dump_file"
 
 # So we need Docker compose paths conversion.

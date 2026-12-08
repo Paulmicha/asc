@@ -11,9 +11,9 @@
 #   make remote-drush 'prod' uli
 #   make remote-drush 'prod' ev 'print "hello from Drupal php";'
 #   # Or :
-#   asc/extensions/drush/remote/drush.sh 'prod' st
-#   asc/extensions/drush/remote/drush.sh 'prod' uli
-#   asc/extensions/drush/remote/drush.sh 'prod' ev 'print "hello from Drupal php";'
+#   scripts/asc/contrib/asc/drush/remote/drush.sh 'prod' st
+#   scripts/asc/contrib/asc/drush/remote/drush.sh 'prod' uli
+#   scripts/asc/contrib/asc/drush/remote/drush.sh 'prod' ev 'print "hello from Drupal php";'
 #
 
 . asc/bootstrap.sh

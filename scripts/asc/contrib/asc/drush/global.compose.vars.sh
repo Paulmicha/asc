@@ -4,7 +4,7 @@
 # Global (env) vars for drush extension provisionned using docker-compose.
 #
 # Provides service name (container) for use in bash aliases.
-# @see asc/extensions/drush/asc/alias.compose.hook.sh
+# @see scripts/asc/contrib/asc/drush/asc/alias.compose.hook.sh
 #
 # This file is used during "instance init" to generate the global environment
 # variables specific to current project instance.

@@ -5,7 +5,7 @@
 # paths, we need the "in container" base path.
 #
 # @example
-#   @see asc/extensions/drush/db/exec.drush.compose.hook.sh
+#   @see scripts/asc/contrib/asc/drush/db/exec.drush.compose.hook.sh
 #
 
 # Meant to be bind-mounted with the host DIR, e.g. :
