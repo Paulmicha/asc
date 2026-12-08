@@ -622,6 +622,7 @@ tree after a successful install.
 | Ownership | Treatment |
 | --- | --- |
 | Shared ASC package | The installer replaces whole trees including `asc/`, `scripts/asc/contrib/asc/`, `docs/specs/asc/`, shared anti-pattern groups (`asc`, `general`, and `python`), and named shared skill directories. Shared agent instructions are refreshed in `AGENTS.asc.md`. The portable README is intended to be refreshed from the source's `README.asc.md`. Older installers used the source's `README.md`. |
+| Shared how-to | The installer refreshes `docs/how-to/asc/migrate-a-shared-contract.md`; other how-to files remain instance-owned. |
 | Active instance configuration | An existing `Makefile`, `.gitignore`, and `.asc_extensions_ignore` stays active. The installer writes the corresponding `*.asc-upstream-copy` reference files for manual integration. A fresh target receives the defaults for missing files. |
 | Project files | Root `README.md`, existing `AGENTS.md`, instance-specific skills and docs, `scripts/asc/extend/`, and other vendors' contrib trees belong to the instance. The installer seeds `AGENTS.md` only when missing. Local customization belongs outside the shared directories that are replaced. |
 | Data and shared assets | The installer supplies selected missing sidecar READMEs and fixtures, and missing fonts from a shared manifest. Existing files at those paths stay instance-owned and may need a documentation or asset update. Generated state, credentials, dumps, reports, and frozen evidence belong to the instance. |

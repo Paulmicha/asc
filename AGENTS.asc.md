@@ -23,6 +23,11 @@ The README defines ASC concepts and scope. Direct user instructions take
 precedence over this guidance. Historical changelogs are context, not automatic
 authorization to implement their proposals.
 
+When a task adds or references shared guidance needed in ASC instances, inspect
+its installation and upgrade path and make the necessary installer, verification,
+and documentation changes as part of the task. Preserve instance-owned files;
+do not defer a needed installer change merely because the task began as docs work.
+
 For ASC documentation, README proposals, changelogs, and project instructions,
 read and follow [.agents/skills/asc-author-docs/SKILL.md](.agents/skills/asc-author-docs/SKILL.md).
 For the mother repository's main README, preserve human-written text through

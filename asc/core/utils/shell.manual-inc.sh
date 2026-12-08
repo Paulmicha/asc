@@ -85,11 +85,13 @@ error() {
 
   [[ -n "$p_code" ]] || p_code=1
   [[ -n "$p_lv" ]] || p_lv='error'
+
   # Precedence: explicit non-empty p_handler (including 'printf') wins;
   # otherwise ASC_ERROR_HANDLER when set; otherwise hardcoded 'printf'.
   if [[ -z "$p_handler" ]]; then
     p_handler="${ASC_ERROR_HANDLER:-printf}"
   fi
+
   [[ -n "$p_variants" ]] || p_variants='p_lv p_handler HOST_TYPE'
 
   hook -s 'instance' -p 'pre' -a 'error' -v "$p_variants"

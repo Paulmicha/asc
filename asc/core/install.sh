@@ -66,6 +66,13 @@ for dir in "${dirs[@]}"; do
     "Error in $BASH_SOURCE line $LINENO: unable to copy the new sources from '$dir' to '$target_dir'." 6
 done
 
+# Refresh the shared migration guide without replacing instance-owned how-tos.
+mkdir -p "$p_instance_path/docs/how-to/asc" || throw \
+  "Error in $BASH_SOURCE line $LINENO: unable to create shared how-to directory."
+
+cp -f docs/how-to/asc/migrate-a-shared-contract.md "$p_instance_path/docs/how-to/asc/migrate-a-shared-contract.md" || throw \
+  "Error in $BASH_SOURCE line $LINENO: unable to copy shared migration guide."
+
 # Supply missing shared PDF fonts without replacing instance-owned files.
 # Only paths listed in data/doc/fonts/SHARED.manifest are copied (never a full
 # recursive dump of the source instance's fonts tree).

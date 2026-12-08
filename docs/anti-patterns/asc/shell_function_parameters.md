@@ -52,6 +52,9 @@ that can update callers, hooks, defaults, variant selection, status handling,
 and docs together. Do not assume that a local variable is exported to child
 processes or that replacing a scoped variable is behavior-preserving.
 
+For a broader migration checklist, see
+[Migrate a shared ASC contract](../../how-to/asc/migrate-a-shared-contract.md).
+
 `error()` / `throw()` take positionals `$p_args` `$p_code` `$p_lv`
 `$p_handler` `$p_variants`. Error hooks read `$p_args` and may assign
 `$p_code`. `notice()` still uses call-local scoped settings (`ARGS`,

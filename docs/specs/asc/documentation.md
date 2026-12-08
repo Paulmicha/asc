@@ -111,6 +111,10 @@ the writer writes. See also [path naming](#path-naming-for-docs-and-data).
 Shared guidance installed into instances must not depend on mother-only
 `docs/plans/` links.
 
+For changes that migrate a shared action, data layout, or interface, follow
+[Migrate a shared ASC contract](../../how-to/asc/migrate-a-shared-contract.md).
+The installer refreshes this named shared guide without replacing other how-tos.
+
 ## Adoption and existing material
 
 This convention is the shared documentation model, not a claim that every ASC

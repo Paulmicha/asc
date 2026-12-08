@@ -22,6 +22,11 @@ test_install_copies_upstream_to_instance_paths() {
 
   for target in "$test_dir/absolute target" "$relative_target"; do
     mkdir -p "$target/asc"
+    mkdir -p "$target/docs/how-to/asc"
+    if [[ "$target" != "$relative_target" ]]; then
+      printf 'old guide\n' > "$target/docs/how-to/asc/migrate-a-shared-contract.md"
+    fi
+    printf 'local guide\n' > "$target/docs/how-to/asc/local-guide.md"
     mkdir -p "$target/.agents/skills/asc-upstream-sync" "$target/.agents/skills/custom-skill"
     printf 'old ASC content\n' > "$target/.agents/skills/asc-upstream-sync/old"
     printf 'instance skill\n' > "$target/.agents/skills/custom-skill/SKILL.md"
@@ -51,6 +56,11 @@ test_install_copies_upstream_to_instance_paths() {
     done
 
     assertFalse 'old core is replaced' "[ -f '$target/asc/old' ]"
+
+    cmp -s docs/how-to/asc/migrate-a-shared-contract.md "$target/docs/how-to/asc/migrate-a-shared-contract.md"
+    assertEquals 'shared migration guide is refreshed' 0 "$?"
+    assertEquals 'neighboring instance guide is preserved' 'local guide' \
+      "$(cat "$target/docs/how-to/asc/local-guide.md")"
 
     cmp -s AGENTS.asc.md "$target/AGENTS.asc.md"
     assertEquals 'shared instructions are copied' 0 "$?"
@@ -165,6 +175,9 @@ test_upgrade_copies_reference_files_and_preserves_local_configuration() {
   target="$test_dir/instance"
   upstream="$target/data/tmp/upstream-asc"
   mkdir -p "$upstream" "$target/asc" "$target/data/test/report/local"
+  mkdir -p "$target/docs/how-to/asc"
+  printf 'old guide\n' > "$target/docs/how-to/asc/migrate-a-shared-contract.md"
+  printf 'local guide\n' > "$target/docs/how-to/asc/local-guide.md"
   printf 'saved report\n' > "$target/data/test/report/local/report.txt"
   mkdir -p "$target/data/doc/fonts/Spectral" "$upstream/data"
   printf 'local font\n' > "$target/data/doc/fonts/Spectral/Spectral-Bold.ttf"
@@ -190,6 +203,10 @@ test_upgrade_copies_reference_files_and_preserves_local_configuration() {
   assertEquals 'local ignore preserved' 'local ignore' "$(cat "$target/.gitignore")"
   assertEquals 'local Makefile preserved' "$(printf 'fix-perms:\n\t@bash asc/instance/fix_perms.sh')" "$(cat "$target/Makefile")"
   assertEquals 'local instructions preserved' 'local instructions' "$(cat "$target/AGENTS.md")"
+  cmp -s "$upstream/docs/how-to/asc/migrate-a-shared-contract.md" "$target/docs/how-to/asc/migrate-a-shared-contract.md"
+  assertEquals 'shared migration guide refreshed on upgrade' 0 "$?"
+  assertEquals 'neighboring instance guide preserved on upgrade' 'local guide' \
+    "$(cat "$target/docs/how-to/asc/local-guide.md")"
   assertEquals 'local font preserved' 'local font' "$(cat "$target/data/doc/fonts/Spectral/Spectral-Bold.ttf")"
 
   cmp -s "$upstream/data/doc/fonts/Spectral/Spectral-Regular.ttf" "$target/data/doc/fonts/Spectral/Spectral-Regular.ttf"
