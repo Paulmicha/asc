@@ -3,6 +3,10 @@ description: ASC docblocks must use the @var syntax to indicate variables read a
 globs: '*.sh'
 ---
 
+For function inputs, prefer positional arguments where the interface permits;
+see [shell function parameters](shell_function_parameters.md). Continue to
+document scoped variables when an existing contract reads or writes them.
+
 # Anti-pattern example (don't)
 
 ```sh

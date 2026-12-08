@@ -48,6 +48,11 @@ removed, a name that still contains a dot is not an action. Helpers use a
 second extension: `*.hook.sh`, `*.inc.sh`, `*.opt-inc.sh`, `*.manual-inc.sh`,
 `*.make.sh`. A helper that only one hook calls stays in that hook file.
 
+For function inputs, prefer positional arguments assigned to local `p_` variables
+over exported mutable variables. Preserve existing public and hook contracts;
+coordinate callers and hooks when migrating one. See
+`docs/anti-patterns/asc/shell_function_parameters.md`.
+
 Before adding a function, search `scripts/asc/extend/<subject>/<subject>.inc.sh`,
 then `asc/extensions/*/*.inc.sh`, then `asc/core/`. Call another action as
 `scripts/asc/extend/<subject>/<action>.sh`.

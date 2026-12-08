@@ -43,7 +43,7 @@ throw() {
 # Mutable scoped env vars :
 #
 # @var ARGS : String : all arguments passed (as string).
-#   Defaults to "$@".
+#   Defaults to "$*".
 #
 # @var LV : String : log level.
 #   Defaults to 'error'.

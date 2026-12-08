@@ -5,6 +5,9 @@ globs: '*.sh'
 
 ASC uses a DocBlock convention originating from the classic Javadoc blueprint, but tailored for eventual static analysis.
 
+For choosing positional arguments instead of exported mutable function inputs,
+see [shell function parameters](shell_function_parameters.md).
+
 # Anti-pattern example (don't)
 
 - non-standard position syntax,
