@@ -336,7 +336,7 @@ Or even more specific, if the need arises - i.e. in the same family of examples 
 
 Why not the opposite, e.g. : `N750JV-paul-debian-13.8` ?
 
-In a sense, ASC isn't really agnostic because it already "squats" an *ideal* (in the sense of what we need to designate and describe, interchangeably between prose and the shell), git-versionned reflection of a certain setup, history, work in progress, goals, etc. - which deserves to be the central pivot of any other hardware (+ variants) combined, as they might not survive physical failure in the future, but the "ideal" implementation remains in git - along with all its versionned documentation and/or data sidecars.
+In a sense, ASC isn't really agnostic because it already "squats" an *ideal* (in the sense of what we need to designate and describe, interchangeably between prose and the shell), git-versionned reflection of a certain setup, history, work in progress, goals, etc. - which deserves to be the central pivot of any other hardware (+ variants) combined, as they might not survive physical failure in the future, but the "ideal" implementation remains in git - along with all its (usually *public*) versionned documentation and/or data sidecars.
 
 ASC provides very generic lower-level defaults meant as a kind of "words design patterns" :
 
@@ -375,7 +375,7 @@ Prefer instead :
 - `hardware-test`
 - `perf-test`
 
-Substitute `test` with things like `how-to`, `tutorial`, `review`, `sync`, `gap`, `goal`, `issue`, `recap`, `report`, `scan`, `anti-pattern`, etc. You get the idea.
+Substitute `test` with things like `how-to`, `tutorial`, `review`, `sync`, `gap`, `goal`, `issue`, `recap`, `report`, `scan`, `anti-pattern`, `recurse`, `nest`, `wrap`, `log`, etc. You get the idea.
 
 #### Editing core ASC ("mother") upstream-synced files directly
 
