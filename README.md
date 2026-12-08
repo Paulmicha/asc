@@ -342,7 +342,7 @@ ASC provides very generic lower-level defaults meant as a kind of "words design 
 
 | global | variant values examples | default |
 |--------|-------------------------|---------|
-| `DNA` | `mother`, `host`, `instance`, `remote` + TODO : freeform `dsl://` ? | `instance` |
+| `DNA` | `mother`, `host`, `instance`, `remote` + TODO : freeform `asc://` ? | `instance` |
 | `VARIANTS` | any variable in scope | `DNA STACK_VERSION INSTANCE_TYPE HOST_TYPE` |
 
 ### Things to avoid
