@@ -353,6 +353,7 @@ Example of things to avoid :
 
 - `test-a11y`
 - `test-app`
+- `test-com`
 - `test-lighthouse`
 - `test-html`
 - `test-https`
@@ -369,6 +370,7 @@ Prefer instead :
 
 - `a11y-test`
 - `app-test`
+- `com-test`
 - `lighthouse-test`
 - `html-test`
 - `https-test`
