@@ -258,12 +258,12 @@ the other contract.
 
 It would be excessive to enforce names such as :
 
-- `docs/tutorials`
-- `docs/howtos`
-- `docs/references`
-- `docs/explanations`
-- `docs/dos`
-- `docs/donts`
+- `docs/tutorial`
+- `docs/how-to`
+- `docs/reference`
+- `docs/explanation`
+- `docs/do`
+- `docs/dont`
 
 The "gains" of enforcing strict naming and path rules deserves scrutiny. We may never need that level of control at all in the organization of documentation files.
 
