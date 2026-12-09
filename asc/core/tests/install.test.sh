@@ -354,6 +354,184 @@ test_upgrade_gitignore_post_merge_intended_ignore_policy() {
 }
 
 ##
+# Fresh install initializes the target: globals, pivots.mk, and registered gacp.
+#
+test_install_initializes_fresh_target_with_default_variants() {
+  local test_dir target status gacp_recipe
+
+  test_dir="$(mktemp -d "$PWD/data/tmp/install-init-fresh.XXXXXX")"
+  target="$test_dir/instance"
+  mkdir -p "$target"
+
+  bash asc/core/install.sh "$target" > "$test_dir/output" 2>&1
+  status=$?
+
+  assertEquals "fresh install+init succeeds: $(cat "$test_dir/output")" 0 "$status"
+  assertTrue 'fresh install writes .env' "[ -f '$target/.env' ]"
+  assertTrue 'fresh install writes data/asc/globals.sh' "[ -f '$target/data/asc/globals.sh' ]"
+  assertTrue 'fresh install writes data/asc/pivots.mk' "[ -f '$target/data/asc/pivots.mk' ]"
+
+  assertEquals 'fresh DNA default' 'instance' \
+    "$(grep -E '^DNA=' "$target/.env" | head -1 | cut -d= -f2-)"
+  assertEquals 'fresh STACK_VERSION default' 'v1' \
+    "$(grep -E '^STACK_VERSION=' "$target/.env" | head -1 | cut -d= -f2-)"
+  assertEquals 'fresh INSTANCE_TYPE default' 'dev' \
+    "$(grep -E '^INSTANCE_TYPE=' "$target/.env" | head -1 | cut -d= -f2-)"
+  assertEquals 'fresh HOST_TYPE default' 'local' \
+    "$(grep -E '^HOST_TYPE=' "$target/.env" | head -1 | cut -d= -f2-)"
+
+  assertTrue 'pivots.mk registers gacp' \
+    "grep -qE '^\\.PHONY: gacp$' '$target/data/asc/pivots.mk'"
+  gacp_recipe="$(make -C "$target" -n gacp 2>/dev/null || true)"
+  assertTrue "gacp is not the Makefile catch-all no-op: $gacp_recipe" \
+    "printf '%s' \"$gacp_recipe\" | grep -q 'call_wrap.make.sh'"
+
+  rm -rf "$test_dir"
+}
+
+##
+# Supplied VARIANTS-order args become the effective initialized globals.
+#
+test_install_applies_supplied_variant_values() {
+  local test_dir target status
+
+  test_dir="$(mktemp -d "$PWD/data/tmp/install-init-variants.XXXXXX")"
+  target="$test_dir/spaced target"
+  mkdir -p "$target"
+
+  bash asc/core/install.sh "$target" home v2 prod remote > "$test_dir/output" 2>&1
+  status=$?
+
+  assertEquals "install with variants succeeds: $(cat "$test_dir/output")" 0 "$status"
+  assertEquals 'supplied DNA' 'home' \
+    "$(grep -E '^DNA=' "$target/.env" | head -1 | cut -d= -f2-)"
+  assertEquals 'supplied STACK_VERSION' 'v2' \
+    "$(grep -E '^STACK_VERSION=' "$target/.env" | head -1 | cut -d= -f2-)"
+  assertEquals 'supplied INSTANCE_TYPE' 'prod' \
+    "$(grep -E '^INSTANCE_TYPE=' "$target/.env" | head -1 | cut -d= -f2-)"
+  assertEquals 'supplied HOST_TYPE' 'remote' \
+    "$(grep -E '^HOST_TYPE=' "$target/.env" | head -1 | cut -d= -f2-)"
+
+  assertTrue 'globals.sh reflects DNA' \
+    "grep -q \"DNA=\\\"home\\\"\\|DNA='home'\\|readonly DNA=\\\"home\\\"\\|DNA=home\" '$target/data/asc/globals.sh'"
+  assertTrue 'pivots.mk exists after supplied variants' \
+    "[ -f '$target/data/asc/pivots.mk' ]"
+
+  rm -rf "$test_dir"
+}
+
+##
+# Reinstall into an initialized instance without args preserves variant values.
+#
+test_install_preserves_existing_variant_values_when_omitted() {
+  local test_dir target status
+
+  test_dir="$(mktemp -d "$PWD/data/tmp/install-init-preserve.XXXXXX")"
+  target="$test_dir/instance"
+  mkdir -p "$target"
+
+  bash asc/core/install.sh "$target" custom-dna keep-stack custom-type custom-host \
+    > "$test_dir/output-first" 2>&1
+  assertEquals "first install succeeds: $(cat "$test_dir/output-first")" 0 "$?"
+
+  printf 'compose\n' > "$target/.asc_extensions_ignore"
+  # Force a non-default provision value into .env for preservation check.
+  if grep -q '^PROVISION_USING=' "$target/.env"; then
+    sed -i 's/^PROVISION_USING=.*/PROVISION_USING=compose/' "$target/.env"
+  else
+    printf 'PROVISION_USING=compose\n' >> "$target/.env"
+  fi
+
+  bash asc/core/install.sh "$target" > "$test_dir/output-second" 2>&1
+  status=$?
+
+  assertEquals "reinstall without args succeeds: $(cat "$test_dir/output-second")" 0 "$status"
+  assertEquals 'preserved DNA' 'custom-dna' \
+    "$(grep -E '^DNA=' "$target/.env" | head -1 | cut -d= -f2-)"
+  assertEquals 'preserved STACK_VERSION' 'keep-stack' \
+    "$(grep -E '^STACK_VERSION=' "$target/.env" | head -1 | cut -d= -f2-)"
+  assertEquals 'preserved INSTANCE_TYPE' 'custom-type' \
+    "$(grep -E '^INSTANCE_TYPE=' "$target/.env" | head -1 | cut -d= -f2-)"
+  assertEquals 'preserved HOST_TYPE' 'custom-host' \
+    "$(grep -E '^HOST_TYPE=' "$target/.env" | head -1 | cut -d= -f2-)"
+  assertEquals 'preserved PROVISION_USING' 'compose' \
+    "$(grep -E '^PROVISION_USING=' "$target/.env" | head -1 | cut -d= -f2-)"
+
+  rm -rf "$test_dir"
+}
+
+##
+# Upgrade caller keeps instance-specific variant values when install gets no args.
+#
+test_upgrade_preserves_existing_variant_values() {
+  local test_dir target upstream status
+
+  test_dir="$(mktemp -d "$PWD/data/tmp/upgrade-init-preserve.XXXXXX")"
+  target="$test_dir/instance"
+  upstream="$target/data/tmp/upstream-asc"
+  mkdir -p "$upstream" "$target"
+
+  bash asc/core/install.sh "$target" mother-dna mother-stack mother-type mother-host \
+    > "$test_dir/output-seed" 2>&1
+  assertEquals "seed install succeeds: $(cat "$test_dir/output-seed")" 0 "$?"
+
+  mkdir -p "$upstream/data/doc" "$upstream/data/test/result/local" \
+    "$upstream/data/log" "$upstream/data/lock"
+  cp -a data/doc/fonts data/doc/fixtures "$upstream/data/doc/"
+  cp data/test/result/local/README.md "$upstream/data/test/result/local/README.md"
+  cp data/log/README.md "$upstream/data/log/README.md"
+  cp data/lock/README.md "$upstream/data/lock/README.md"
+  cp -a asc docs scripts .agents AGENTS.asc.md AGENTS.md README.md README.asc.md \
+    .asc_extensions_ignore .gitignore Makefile "$upstream/"
+
+  (cd "$target" && bash asc/core/upgrade.sh n k) > "$test_dir/output" 2>&1
+  status=$?
+
+  assertEquals "upgrade succeeds: $(cat "$test_dir/output")" 0 "$status"
+  assertEquals 'upgrade preserved DNA' 'mother-dna' \
+    "$(grep -E '^DNA=' "$target/.env" | head -1 | cut -d= -f2-)"
+  assertEquals 'upgrade preserved STACK_VERSION' 'mother-stack' \
+    "$(grep -E '^STACK_VERSION=' "$target/.env" | head -1 | cut -d= -f2-)"
+  assertEquals 'upgrade preserved INSTANCE_TYPE' 'mother-type' \
+    "$(grep -E '^INSTANCE_TYPE=' "$target/.env" | head -1 | cut -d= -f2-)"
+  assertEquals 'upgrade preserved HOST_TYPE' 'mother-host' \
+    "$(grep -E '^HOST_TYPE=' "$target/.env" | head -1 | cut -d= -f2-)"
+  assertTrue 'upgrade regenerated pivots.mk' "[ -f '$target/data/asc/pivots.mk' ]"
+
+  rm -rf "$test_dir"
+}
+
+##
+# Initialization failure returns status 9 and leaves the partial install visible.
+#
+test_install_reports_initialization_failure() {
+  local test_dir target status
+
+  test_dir="$(mktemp -d "$PWD/data/tmp/install-init-fail.XXXXXX")"
+  target="$test_dir/instance"
+  mkdir -p "$target/scripts/asc/override/git"
+  # Instance-owned override survives the shared-tree replace and forces init to
+  # fail after files are copied (git init hook runs during instance init).
+  cat > "$target/scripts/asc/override/git/init.hook.sh" <<'EOF'
+#!/usr/bin/env bash
+throw "Forced initialization failure for install regression." 42
+EOF
+
+  bash asc/core/install.sh "$target" > "$test_dir/output" 2>&1
+  status=$?
+
+  assertEquals "init failure exits 9: $(cat "$test_dir/output")" 9 "$status"
+  assertTrue 'failure diagnostic names initialization' \
+    "grep -qi 'initialization failed' '$test_dir/output'"
+  assertTrue 'partial state: shared asc/ was still installed' \
+    "[ -d '$target/asc/core' ]"
+  assertTrue 'forced failure message is visible' \
+    "grep -q 'Forced initialization failure' '$test_dir/output'"
+
+  rm -rf "$test_dir"
+}
+
+##
 # Missing target path keeps the pre-throw status contract (exit 2).
 #
 test_install_rejects_nonexistent_target() {

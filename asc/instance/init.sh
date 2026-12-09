@@ -6,6 +6,20 @@
 # Uses env.yml files.
 # @see f_instance_init() in asc/instance/instance.inc.sh
 #
+# @param -n String : DNA global value.
+#   Defaults to the global default 'instance' when omitted with -y.
+# @param -s String : STACK_VERSION global value.
+#   Defaults to the global default 'v1' when omitted with -y.
+# @param -t String : INSTANCE_TYPE global value.
+#   Defaults to the global default 'dev' when omitted with -y.
+# @param -h String : HOST_TYPE global value.
+#   Defaults to the global default 'local' when omitted with -y.
+# @param -a String : ASC_APPS space-separated list.
+# @param -p String : PROVISION_USING global value.
+# @param -o String : PROJECT_DOCROOT absolute path.
+# @param -y Boolean (flag) : bypass interactive prompts.
+# @param -r Boolean (flag) : dry run without writing generated state.
+#
 # @example
 #   # Calling this script without any arguments will use prompts in terminal
 #   # to provide values for every globals.
@@ -18,10 +32,10 @@
 #   # Or :
 #   make init -- -s 'myproject-2024' -y
 #
-#   # Init with instance type = prod :
-#   asc/instance/init.sh -t 'prod' -y
+#   # Init with DNA and instance type = prod :
+#   asc/instance/init.sh -n 'home' -t 'prod' -y
 #   # Or :
-#   make init -- -t 'prod' -y
+#   make init -- -n 'home' -t 'prod' -y
 #
 #   # Init with host type = remote :
 #   asc/instance/init.sh -h 'remote' -y

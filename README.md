@@ -2319,6 +2319,21 @@ and the [case study](#example-project-demo--case-study).
   both text snapshots. The uninstall script is a stub. Snapshot-driven
   incremental sync remains design work. See [Synchronization](#synchronization)
   and [the shared instance recap](README.asc.md).
+
+&lt;proposal-2026-12-08&gt;
+
+- **Install and sync.** `core-install` copies from a local source into an
+  existing directory, then initializes that target so generated state such as
+  `data/asc/pivots.mk` exists before success. Optional args after the path set
+  `DNA`, `STACK_VERSION`, `INSTANCE_TYPE`, and `HOST_TYPE` in that order.
+  Omitted values keep an initialized instance's `.env` settings; `core-upgrade`
+  calls the installer with only the instance path for the same preservation.
+  Init failure after the copy exits nonzero and leaves partial state visible.
+  See [Install ASC from a local checkout](docs/how-to/asc/install-asc-from-local-checkout.md)
+  and [the shared instance recap](README.asc.md).
+
+&lt;/proposal-2026-12-08&gt;
+
 - **Git and diagnostics.** ASC's native Git hook scripts dispatch by event name.
   The README table-of-contents implementation now lives in
   `pre-commit-hook.hook.sh` and needs wiring from the generated `pre-commit`

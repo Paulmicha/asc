@@ -3,25 +3,95 @@
 ##
 # Turns the given folder path into an ASC project instance.
 #
-# Same as running "make core-upgrade" if path is already an ASC project instance.
+# Copies shared ASC files from the current source checkout into the target
+# directory, then initializes that target so generated state (including
+# data/asc/pivots.mk) exists before reporting success. core-upgrade runs this
+# installer against an existing instance after selecting an upstream tree.
 #
-# @param 1 String : new instance folder path.
+# Optional positional arguments after the target path set the default VARIANTS
+# globals in that list order: DNA, STACK_VERSION, INSTANCE_TYPE, HOST_TYPE.
+# Trailing omitted values keep existing .env values when the target is already
+# initialized; otherwise instance init applies the usual global defaults with
+# -y (DNA=instance, STACK_VERSION=v1, INSTANCE_TYPE=dev, HOST_TYPE=local).
+# Supplied values override both existing configuration and those defaults.
+# Instance-owned files already protected by this installer stay protected.
+# On an existing instance, omitted variant args also preserve PROVISION_USING
+# and ASC_APPS from .env so an upgrade does not silently reset them.
+#
+# @param 1 String : target instance folder path (must already exist).
+# @param 2 [optional] String : DNA global value.
+#   Defaults to existing .env value when present, else global default
+#   'instance' via non-interactive init.
+# @param 3 [optional] String : STACK_VERSION global value.
+#   Defaults to existing .env value when present, else global default 'v1'.
+# @param 4 [optional] String : INSTANCE_TYPE global value.
+#   Defaults to existing .env value when present, else global default 'dev'.
+# @param 5 [optional] String : HOST_TYPE global value.
+#   Defaults to existing .env value when present, else global default 'local'.
+#
+# @return
+#   0 : shared files copied and target initialized
+#   1 : target path argument missing (or other throw default)
+#   2 : target path does not exist
+#   5 : failed to remove a replaced shared directory
+#   6 : failed to copy a replaced shared directory
+#   7 : failed to install AGENTS.asc.md
+#   8 : failed to install .asc_extensions_ignore
+#   9 : shared files were installed but target initialization failed
 #
 # @example
 #   make core-install path/to/folder
 #   # Or :
 #   asc/core/install.sh path/to/folder
 #
+#   # Fresh install with explicit variant globals (VARIANTS order) :
+#   make core-install path/to/folder home v2 prod local
+#   # Or :
+#   asc/core/install.sh path/to/folder home v2 prod local
+#
+#   # Path containing spaces (Make escape convention) :
+#   make core-install "'path/with spaces'"
+#
 
 . asc/bootstrap.sh
 
 p_instance_path="$1"
+p_dna=''
+p_stack_version=''
+p_instance_type=''
+p_host_type=''
+p_dna_set=0
+p_stack_version_set=0
+p_instance_type_set=0
+p_host_type_set=0
 
 [[ -z "$p_instance_path" ]] && throw \
   "Error in $BASH_SOURCE line $LINENO: new instance folder path required."
 
 [[ ! -d "$p_instance_path" ]] && throw \
   "Error in $BASH_SOURCE line $LINENO: new instance folder path does not exist." 2
+
+shift
+if [[ $# -gt 0 ]]; then
+  p_dna="$1"
+  p_dna_set=1
+  shift
+fi
+if [[ $# -gt 0 ]]; then
+  p_stack_version="$1"
+  p_stack_version_set=1
+  shift
+fi
+if [[ $# -gt 0 ]]; then
+  p_instance_type="$1"
+  p_instance_type_set=1
+  shift
+fi
+if [[ $# -gt 0 ]]; then
+  p_host_type="$1"
+  p_host_type_set=1
+  shift
+fi
 
 echo "Copy ASC core files ..."
 
@@ -205,8 +275,87 @@ cp -f "README.asc.md" "$p_instance_path/README.asc.md"
 echo "Copy ASC core files : done."
 echo
 
-# Do a final fix-perms over there.
-cd "$p_instance_path" && make fix-perms || throw \
-  "Error in $BASH_SOURCE line $LINENO: fix-perms failed."
+# Preserve existing instance globals when variant args are omitted (upgrade /
+# reinstall). Also keep PROVISION_USING and ASC_APPS so init does not reset them.
+existing_dna=''
+existing_stack_version=''
+existing_instance_type=''
+existing_host_type=''
+existing_provision_using=''
+existing_asc_apps=''
+existing_asc_ssh_pubkey=''
 
-cd -
+if [[ -f "$p_instance_path/.env" ]]; then
+  # Parse into locals only: bootstrap may have already loaded readonly globals.
+  while IFS= read -r line _; do
+    case "$line" in
+      'DNA='*)
+        eval "existing_dna=${line#DNA=}"
+        ;;
+      'STACK_VERSION='*)
+        eval "existing_stack_version=${line#STACK_VERSION=}"
+        ;;
+      'INSTANCE_TYPE='*)
+        eval "existing_instance_type=${line#INSTANCE_TYPE=}"
+        ;;
+      'HOST_TYPE='*)
+        eval "existing_host_type=${line#HOST_TYPE=}"
+        ;;
+      'PROVISION_USING='*)
+        eval "existing_provision_using=${line#PROVISION_USING=}"
+        ;;
+      'ASC_APPS='*)
+        eval "existing_asc_apps=${line#ASC_APPS=}"
+        ;;
+      'ASC_SSH_PUBKEY='*)
+        eval "existing_asc_ssh_pubkey=${line#ASC_SSH_PUBKEY=}"
+        ;;
+    esac
+  done < "$p_instance_path/.env"
+fi
+
+[[ $p_dna_set -eq 0 && -n "$existing_dna" ]] && p_dna="$existing_dna"
+[[ $p_stack_version_set -eq 0 && -n "$existing_stack_version" ]] && p_stack_version="$existing_stack_version"
+[[ $p_instance_type_set -eq 0 && -n "$existing_instance_type" ]] && p_instance_type="$existing_instance_type"
+[[ $p_host_type_set -eq 0 && -n "$existing_host_type" ]] && p_host_type="$existing_host_type"
+
+init_args=(-y)
+[[ -n "$p_dna" ]] && init_args+=(-n "$p_dna")
+[[ -n "$p_stack_version" ]] && init_args+=(-s "$p_stack_version")
+[[ -n "$p_instance_type" ]] && init_args+=(-t "$p_instance_type")
+[[ -n "$p_host_type" ]] && init_args+=(-h "$p_host_type")
+[[ -n "$existing_provision_using" ]] && init_args+=(-p "$existing_provision_using")
+[[ -n "$existing_asc_apps" ]] && init_args+=(-a "$existing_asc_apps")
+
+# Core appends pre-commit to ASC_GIT_HOOKS_WIRED, so instance init requires a
+# Git hooks directory. Create one when the target is not yet a work tree.
+if [[ ! -d "$p_instance_path/.git/hooks" ]]; then
+  if [[ -d "$p_instance_path/.git" ]]; then
+    mkdir -p "$p_instance_path/.git/hooks" || throw \
+      "Error in $BASH_SOURCE line $LINENO: unable to create '$p_instance_path/.git/hooks' required for initialization." \
+      9
+  else
+    git -C "$p_instance_path" init -q || throw \
+      "Error in $BASH_SOURCE line $LINENO: unable to git-init '$p_instance_path' (required for initialization hook wiring)." \
+      9
+  fi
+fi
+
+echo "Initialize ASC instance at '$p_instance_path' ..."
+
+(
+  cd "$p_instance_path" || exit 9
+  env -i \
+    ASC_SSH_PUBKEY="$existing_asc_ssh_pubkey" \
+    ASC_APPS="$existing_asc_apps" \
+    HOME="$HOME" \
+    LC_CTYPE="${LC_ALL:-${LC_CTYPE:-$LANG}}" \
+    PATH="$PATH" \
+    USER="$USER" \
+    bash asc/instance/init.sh "${init_args[@]}"
+) || throw \
+  "Error in $BASH_SOURCE line $LINENO: shared files were installed under '$p_instance_path' but initialization failed. Generated state such as data/asc/pivots.mk may be missing or incomplete; fix the init failure before treating the install as successful." \
+  9
+
+echo "Initialize ASC instance : done."
+echo

@@ -215,8 +215,8 @@ live results stay ignored and eligible frozen files remain trackable.
 
 | Entry point | Where to run it and what it uses |
 | --- | --- |
-| `make core-install <instance-path>` or the [install script](asc/core/install.sh) | From the reviewed source checkout. It reads the source working tree, including local changes, and copies files into the named existing directory. |
-| `make core-upgrade` or the [upgrade script](asc/core/upgrade.sh) | From the instance. It uses a shallow clone of the mother repository and runs that tree's installer. `ASC_BRANCH` selects a branch or tag, defaulting to `main`. With a reviewed tree already at `data/tmp/upstream-asc/`, pass `n` to reuse it and `k` as the second argument to keep it after success. |
+| `make core-install <instance-path> [DNA] [STACK_VERSION] [INSTANCE_TYPE] [HOST_TYPE]` or the [install script](asc/core/install.sh) | From the reviewed source checkout. It reads the source working tree, including local changes, copies files into the named existing directory, then initializes that target. Optional args after the path set the default `VARIANTS` globals in list order. Omitted values keep existing `.env` settings on an initialized instance; otherwise init applies the usual defaults. |
+| `make core-upgrade` or the [upgrade script](asc/core/upgrade.sh) | From the instance. It uses a shallow clone of the mother repository and runs that tree's installer with only the instance path, so existing variant globals are preserved. `ASC_BRANCH` selects a branch or tag, defaulting to `main`. With a reviewed tree already at `data/tmp/upstream-asc/`, pass `n` to reuse it and `k` as the second argument to keep it after success. |
 
 Inspect the target's installed launcher and the selected source's installer.
 The current launcher sanitizes `ASC_BRANCH`, so check the resulting name if
@@ -228,6 +228,13 @@ and the shared migration guide. It replaces whole shared trees such as
 `asc/`, `scripts/asc/contrib/asc/`, `docs/specs/asc/`, named anti-pattern
 groups, and the shared skill directories listed in the installer. It also
 supplies selected missing sidecars, fixtures, and manifest-listed fonts.
+A successful install leaves the target initialized (`.env`,
+`data/asc/globals.sh`, `data/asc/pivots.mk`, and related generated state). If
+the target is not a Git work tree yet, install runs `git init` before that
+initialization so default hook wiring has `.git/hooks`. If initialization
+fails after the copy, the installer exits nonzero (status 9) and leaves that
+partial state for inspection. See
+[Install ASC from a local checkout](docs/how-to/asc/install-asc-from-local-checkout.md).
 
 1. Record the source revision and inspect the target for local divergences
    and untracked or ignored files in replaceable trees. Keep a recoverable

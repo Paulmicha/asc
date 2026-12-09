@@ -97,6 +97,9 @@ case "$proceed_with_download" in y|yes)
 esac
 
 # Apply the selected source tree through the same installer as core-install.
+# Pass only the instance path so omitted variant args preserve existing .env
+# values (DNA, STACK_VERSION, INSTANCE_TYPE, HOST_TYPE, plus PROVISION_USING
+# and ASC_APPS). The installer also re-initializes generated state.
 # Run in a subshell so relative source paths resolve inside the upstream tree.
 instance_path="$PWD"
 

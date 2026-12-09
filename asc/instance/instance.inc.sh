@@ -37,6 +37,7 @@
 #   # using 'ansible', with apps 'site api', without prompts (-y flag).
 #   # Each app may provide its own clone.hook.sh to create its repository.
 #   f_instance_init \
+#     -n 'instance' \
 #     -t 'dev' \
 #     -h 'local' \
 #     -p 'ansible' \
@@ -44,11 +45,24 @@
 #     -a 'site api' \
 #     -y
 #
+# @param -o String : absolute path to project docroot (PROJECT_DOCROOT).
+# @param -n String : DNA global value.
+# @param -s String : STACK_VERSION global value.
+# @param -a String : ASC_APPS space-separated list.
+# @param -h String : HOST_TYPE global value.
+# @param -t String : INSTANCE_TYPE global value.
+# @param -p String : PROVISION_USING global value.
+# @param -y Boolean (flag) : bypass interactive prompts (use defaults).
+# @param -r Boolean (flag) : dry run (aggregate and debug without writing).
+#
 f_instance_init() {
   local app=''
 
   # Absolute path to project docroot.
   local p_ascii_project_docroot=''
+
+  # Distinguishes ASC project instances (default VARIANTS first entry).
+  local p_ascii_dna=''
 
   # Stack version allows stack upgrades (e.g. switching compose files_arr).
   local p_ascii_stack_version=''
@@ -106,6 +120,10 @@ f_instance_init() {
         p_ascii_project_docroot="$YAML_PROJECT_DOCROOT"
       fi
 
+      if [[ -n "$YAML_DNA" ]]; then
+        p_ascii_dna="$YAML_DNA"
+      fi
+
       if [[ -n "$YAML_STACK_VERSION" ]]; then
         p_ascii_stack_version="$YAML_STACK_VERSION"
       fi
@@ -131,6 +149,7 @@ f_instance_init() {
   while [[ $# -gt 0 ]]; do
     case "$1" in
       -o) p_ascii_project_docroot="$2"; shift 2;;
+      -n) p_ascii_dna="$2"; shift 2;;
       -s) p_ascii_stack_version="$2"; shift 2;;
       -a) p_ascii_apps="$2"; shift 2;;
       -h) p_ascii_host_type="$2"; shift 2;;
@@ -145,6 +164,10 @@ f_instance_init() {
 
   if [[ -n "$p_ascii_project_docroot" ]]; then
     PROJECT_DOCROOT="$p_ascii_project_docroot"
+  fi
+
+  if [[ -n "$p_ascii_dna" ]]; then
+    DNA="$p_ascii_dna"
   fi
 
   if [[ -n "$p_ascii_stack_version" ]]; then
@@ -554,7 +577,7 @@ f_instance_yaml_config_parse() {
         # continue
         ;;
 
-      'YAML_STACK_VERSION'|'YAML_HOST_TYPE'|'YAML_INSTANCE_TYPE'|'YAML_PROVISION_USING'|'YAML_PROJECT_DOCROOT')
+      'YAML_DNA'|'YAML_STACK_VERSION'|'YAML_HOST_TYPE'|'YAML_INSTANCE_TYPE'|'YAML_PROVISION_USING'|'YAML_PROJECT_DOCROOT')
         yaml_parsed_sp_init+="$parsed_var=$parsed_val ; "
         ;;
     esac

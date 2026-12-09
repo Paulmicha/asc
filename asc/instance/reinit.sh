@@ -5,6 +5,7 @@
 #
 # Rewrites locally generated ASC files while keeping the values - if previously
 # set - for the following global env. vars :
+# - $DNA
 # - $STACK_VERSION
 # - $ASC_APPS
 # - $ASC_SSH_PUBKEY
@@ -34,6 +35,9 @@
 if [[ -f '.env' ]]; then
   while IFS= read -r line _; do
     case "$line" in
+      'DNA='*)
+        eval "$line"
+        ;;
       'STACK_VERSION='*)
         eval "$line"
         ;;
@@ -70,6 +74,10 @@ elif [[ -f 'env.yml' ]]; then
   f_yaml_parse 'env.yml' 'yaml_' 'parsed'
   eval "$parsed"
 
+  if [[ -n "$yaml_dna" ]]; then
+    DNA="$yaml_dna"
+  fi
+
   if [[ -n "$yaml_stack_version" ]]; then
     STACK_VERSION="$yaml_stack_version"
   fi
@@ -90,16 +98,19 @@ fi
 # Also except ASC_DB_ID for the db extension.
 # @see f_db_set() in asc/extensions/db/db.inc.sh
 # Also except common shell env vars some programs use.
+init_args=(-y)
+[[ -n "$DNA" ]] && init_args+=(-n "$DNA")
+[[ -n "$INSTANCE_TYPE" ]] && init_args+=(-t "$INSTANCE_TYPE")
+[[ -n "$STACK_VERSION" ]] && init_args+=(-s "$STACK_VERSION")
+[[ -n "$HOST_TYPE" ]] && init_args+=(-h "$HOST_TYPE")
+[[ -n "$PROVISION_USING" ]] && init_args+=(-p "$PROVISION_USING")
+[[ -n "$ASC_APPS" ]] && init_args+=(-a "$ASC_APPS")
+
 env -i \
   ASC_SSH_PUBKEY="$ASC_SSH_PUBKEY" \
   ASC_DB_ID="$ASC_DB_ID" \
   ASC_APPS="$ASC_APPS" \
   HOME="$HOME" LC_CTYPE="${LC_ALL:-${LC_CTYPE:-$LANG}}" PATH="$PATH" USER="$USER" \
-  asc/instance/init.sh \
-    -t "$INSTANCE_TYPE" \
-    -s "$STACK_VERSION" \
-    -h "$HOST_TYPE" \
-    -p "$PROVISION_USING" \
-    -y
+  asc/instance/init.sh "${init_args[@]}"
 
     # -d "$INSTANCE_DOMAIN" \
