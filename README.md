@@ -1,45 +1,10 @@
 # Agnostic Shell Controller (ASC) 🔤🔠🔡🔢🔣🆒🆓
 
-ASC is not a program; it is the “glue” between programs. It is a generic, customizable, extensible toolbox for a wide range of **local development** tasks, with the ambition to serve humans and agentic systems alike.
-
-It allows to set a common, shared vocabulary for anything interacting with the shell. It provides mechanisms allowing to establish "pivots" that represent actions with varying implementations.
-
-The only job of ASC is to serve as a thin layer that :
-
-- **wraps** calls to other CLIs and/or OS-level operations ;
-- **sets** a naming convention that persists despite implementation changes, i.e. the *action* `make transcribe-file -- path/to/file.mp4` will remain identical, even when the program(s) used to do the actual transcribing in a project using ASC do ;
-- allows to provide **adaptations** to a variety of contextual *variants* such as host types (local, remote), OS (debian, alpine, windows, ios, etc).
-
-## Overarching goal
-
-Like the Go game, but with (make) entry points, (global) env vars, hooks (variants), wrappers (scripts), metadata (yml), and some generic implementations (opt-in).
-
-***Let's make words matter*** 📚
-
-English is the **pivot NL** for labels (canonical spelling — not a make `$subject-$action` pivot). French and Brazilian Portuguese map onto that same English label, then the token. A later Projet Complexe instance may declare its counterpart.
-
-The main README (this file) is authoritative on the meaning associated with ASC concepts and on their "raison d'être" (if, when and where it is deemed necessary to add clarifications).
-
-### Scope
-
-- Thin layer to organize generic (pivot) shell entry points, enforcing a common implementation blueprint for (self-)building by humans and agents alike
-- Simple, minimal, self-explanatory
-- Delegate as much as possible, but still provide usual, optional (opt-in), generic needs as (overridable) "exemplar" implementation blueprints
-- Define things and (implementation) contracts
-- Generate simple ASC code from folder or string templates (i.e. `asc/extensions/builder`) to record, standardize and encourage recommended, "exemplar" design patterns
-- Provide a complementary "anti-pattern" registry to serve the opposite function (things to avoid, aiming at constant overall code quality improvement)
-
-### Non-goals ("out of scope"s)
-
-- code refactoring
-- self-organizing abominable all-orchestrating platform
-- complex NL-related or agent-related stuff should be delegated to dedicated project instances
-- in fact, anything complex is off limits
-
 ## Table of contents
 
 <nav>
 
+- [Introduction](#introduction)
 - [Overarching goal](#overarching-goal)
   - [Scope](#scope)
   - [Non-goals ("out of scope"s)](#non-goals-out-of-scopes)
@@ -47,15 +12,18 @@ The main README (this file) is authoritative on the meaning associated with ASC 
 - [How (concepts in brief)](#how-concepts-in-brief)
 - [Example project (demo / case study)](#example-project-demo--case-study)
 - [Current status of the ASC project](#current-status-of-the-asc-project)
-- [Documentation](#documentation)
-  - [Main `README.md` and `README.asc.md`](#main-readmemd-and-readmeascmd)
-  - [Agnostic "namespaces"](#agnostic-namespaces)
-  - [Subject-oriented convention ("*the ASC way*")](#subject-oriented-convention-the-asc-way)
+- [Core philosophy](#core-philosophy)
+  - [Subject-oriented and Subject-object-oriented convention ("*the ASC way*")](#subject-oriented-and-subject-object-oriented-convention-the-asc-way)
+  - [Agnostic stance (first/last served principle)](#agnostic-stance-firstlast-served-principle)
+  - [ASC analogies for atoms, molecules, organisms, templates, pages](#asc-analogies-for-atoms-molecules-organisms-templates-pages)
   - [Physical and/or long-term oriented](#physical-andor-long-term-oriented)
   - [Things to avoid](#things-to-avoid)
     - [Over-concentration in too abstract choices of words](#over-concentration-in-too-abstract-choices-of-words)
     - [Editing core ASC ("mother") upstream-synced files directly](#editing-core-asc-mother-upstream-synced-files-directly)
   - [Skills, Instructions, Capabilities (`AGENTS.md` & `SKILL.md`)](#skills-instructions-capabilities-agentsmd--skillmd)
+- [Documentation](#documentation)
+  - [Main `README.md` and `README.asc.md`](#main-readmemd-and-readmeascmd)
+  - [Convention-agnostic (vs enforcing)](#convention-agnostic-vs-enforcing)
   - [Design patterns vs. Anti-patterns](#design-patterns-vs-anti-patterns)
     - [Design patterns : DOS / HOWTOS, tutorials](#design-patterns--dos--howtos-tutorials)
     - [Anti-patterns : DONTS / GUARDS, "gates"](#anti-patterns--donts--guards-gates)
@@ -140,6 +108,44 @@ The main README (this file) is authoritative on the meaning associated with ASC 
 
 </nav>
 
+## Introduction
+
+ASC is not a program; it is the “glue” between programs. It is a generic, customizable, extensible toolbox for a wide range of **local development** tasks, with the ambition to serve humans and agentic systems alike.
+
+It allows to set a common, shared vocabulary for anything interacting with the shell. It provides mechanisms allowing to establish "pivots" that represent actions with varying implementations.
+
+The only job of ASC is to serve as a thin layer that :
+
+- **wraps** calls to other CLIs and/or OS-level operations ;
+- **sets** a naming convention that persists despite implementation changes, i.e. the *action* `make transcribe-file -- path/to/file.mp4` will remain identical, even when the program(s) used to do the actual transcribing in a project using ASC do ;
+- allows to provide **adaptations** to a variety of contextual *variants* such as host types (local, remote), OS (debian, alpine, windows, ios, etc).
+
+## Overarching goal
+
+Like the Go game, but with (make) entry points, (global) env vars, hooks (variants), wrappers (scripts), metadata (yml), and some generic implementations (opt-in).
+
+***Let's make words matter*** 📚
+
+English is the **pivot NL** for labels (canonical spelling — not a make `$subject-$action` pivot). French and Brazilian Portuguese map onto that same English label, then the token. A later Projet Complexe instance may declare its counterpart.
+
+The main README (this file) is authoritative on the meaning associated with ASC concepts and on their "raison d'être" (if, when and where it is deemed necessary to add clarifications).
+
+### Scope
+
+- Thin layer to organize generic (pivot) shell entry points, enforcing a common implementation blueprint for (self-)building by humans and agents alike
+- Simple, minimal, self-explanatory
+- Delegate as much as possible, but still provide usual, optional (opt-in), generic needs as (overridable) "exemplar" implementation blueprints
+- Define things and (implementation) contracts
+- Generate simple ASC code from folder or string templates (i.e. `asc/extensions/builder`) to record, standardize and encourage recommended, "exemplar" design patterns
+- Provide a complementary "anti-pattern" registry to serve the opposite function (things to avoid, aiming at constant overall code quality improvement)
+
+### Non-goals ("out of scope"s)
+
+- code refactoring
+- self-organizing abominable all-orchestrating platform
+- complex NL-related or agent-related stuff should be delegated to dedicated project instances
+- in fact, anything complex is off limits
+
 ## Purpose
 
 ASC organizes (mostly bash) scripts around conventions so you can swap implementations without rewriting every project’s workflow :
@@ -183,15 +189,6 @@ See :
 
 *Mostly done rewrite* ☢️ to shrink it to bare essentials, rethink things through.
 
-Potential collisions in filesystem :
-
-- `$subject` / `$action`
-- `$subject` / `$object` / `$action`
-
-Resolution : agnostic stance. In terms of ASC entity representation, `$subject` may or may not choose to implement that extra level.
-
-Implications : change ASC core current files discovery mechanisms to support both. Core discovery + pivots now see both nestings; remaining work is adopting the extra level in more trees (see README § ASC discovery recap).
-
 1. [x] ~~Finish describing ASC "core" concepts explicitly~~
 1. [x] ~~Stabilize Naming convention~~
 1. [x] ~~Stabilize hooks~~
@@ -209,83 +206,23 @@ Implications : change ASC core current files discovery mechanisms to support bot
 1. [ ] Agents, Loop controls (for now : Cursor + Codex + Ollama + Ollaya, next : Claude Code)
 1. [ ] Tiiny.ai integration
 
-## Documentation
+## Core philosophy
 
-At the time of writing (mostly july to october 2026), there seems to be emerging open standards specifically built for AI context and standardized Markdown conventions aiming at constraining and structuring tasks.
+ASC revolves around an ubiquitous, very general **subject[-object]-oriented** convention - be it in prose, docs, skills, code :
 
-ASC attemtps to unify humans and AI agents use of "prose" by using distinct types of documents while leveraging those emergent patterns where appropriate.
+### Subject-oriented and Subject-object-oriented convention ("*the ASC way*")
 
-The [Diátaxis compass](https://diataxis.fr/compass/#compass) is a useful reference here. It breaks down documentation files into 4 types (*user* can also be an **agent** in our case) :
+| Orientation | `asc://` DSL | Entry points | `data/` sidecars | Related `docs/` | Genericity |
+| `$subject` / `$action` | `` | `` | `` | `` | `` |
+| `$subject` / `$object` / `$action` | `` | `` | `` | `` | `` |
 
-| If the content… | …and serves the user’s… | …then it must belong to… |
-|-----------------|-------------------------|--------------------------|
-| informs *action* | *acquisition* of skill | a **tutorial** |
-| informs *action* | *application* of skill | a **how-to guide** |
-| informs *cognition* | *application* of skill | **reference** |
-| informs *cognition* | *acquisition* of skill | **explanation** |
+### Agnostic stance (first/last served principle)
 
-In projects using ASC, we aim to follow this Diátaxis categorization for reader
-intent (tutorial / how-to / reference / explanation) whenever a documentation
-file under `docs/` is created.
+Potential collisions in filesystem ?
 
-### Main `README.md` and `README.asc.md`
+Resolution : first/last served principle (see hooks + variants, `scripts/asc/extend/`, `scripts/asc/override/`). In terms of ASC entity representation, `$subject` may or may not choose to implement that extra level, but nothing prevents collisions by design.
 
-During ASC v1 alpha current cycle, everything is being (re)written, but the goal is :
-
-- `README.md` is written by a human (agent edits are wrapped in `<proposal...>` tags), and **it is the most authoritative source of truth describing how things should be, and how they should work**. This is true in the ASC upstream ("mother") repo **and** in other projects using ASC.
-- `README.asc.md` is the copy of the main `README.md` from ASC upstream ("mother") repo meant to travel to every ASC project instances (projects using ASC). It will be copied *as is* in each project's "dev stack" repo.
-
-&lt;proposal-2026-12-06&gt;
-
-Observed conflict (do not treat as decided): the bullet above says `README.asc.md`
-is a verbatim copy of this mother `README.md`, while the installed
-`README.asc.md` file, `asc/core/install.sh` (`cp -f README.asc.md …`),
-`docs/specs/asc/documentation.md`, and the portable file's own
-[Which README to use](README.asc.md#which-readme-to-use) section treat it as a
-separately maintained portable recap. Shared authoring skills currently echo the
-"copy" wording.
-
-Proposed resolution: keep this mother `README.md` as the human-authored
-authority, and redefine `README.asc.md` as the **portable recap** the installer
-ships into every instance (not an automatic full-file copy of this README).
-After acceptance, update the shared skills and any remaining "copy of the main
-README" guidance to match. Until then, do not silently rewrite either file into
-the other contract.
-
-&lt;/proposal-2026-12-06&gt;
-
-### Agnostic "namespaces"
-
-It would be excessive to enforce names such as :
-
-- `docs/tutorial`
-- `docs/how-to`
-- `docs/reference`
-- `docs/explanation`
-- `docs/do`
-- `docs/dont`
-
-The "gains" of enforcing strict naming and path rules deserves scrutiny. We may never need that level of control at all in the organization of documentation files.
-
-The absence of strict naming and path enforcement rules is the point of seeing pivots as internet domain names, but in a semantic, "scoped" namespace (hence the Go game metaphore). We can formulate it as a guideline :
-
-Whenever possible, the goal is to prefer simple english terms, always striving to choose extension points at their adequate abstraction level. 2 rules for what we refer to as *scope* in ASC instances :
-
-- Action by subject (`$subject` / `$action`) and/or by object (`$subject` / `$object` / `$action`)
-- Any verb or thing (as long as properly scoped)
-
-&lt;proposal-2026-11-27&gt;
-
-**Where to put the file** is defined by the ASC
-[documentation specification](docs/specs/asc/documentation.md) document homes
-(`docs/plans/`, `docs/specs/`, `docs/decisions/`, `docs/guides/`, `docs/ideas/`,
-…), not by a mandatory `docs/tutorials` / `docs/howtos` / … tree. Use Diátaxis
-to choose the reader intent; use that specification to choose the path. Strict
-Diátaxis directory names remain optional and undecided.
-
-&lt;/proposal-2026-11-27&gt;
-
-### Subject-oriented convention ("*the ASC way*")
+### ASC analogies for atoms, molecules, organisms, templates, pages
 
 [Atomic Design](https://atomicdesign.bradfrost.com/chapter-2/) vocabulary must be reserved for front-end work, otherwise the overlap would turn the prose in some projects too hard to follow (the *Go* game and internet *domain names squatting* analogies come with a disambiguation price), so we need our own designations of a similar pattern for thinking about and talking about "standard parts" of projects using ASC.
 
@@ -461,6 +398,82 @@ The upgrade script `asc/core/upgrade.sh` copies from the selected upstream branc
 The practical arrangement is therefore: **keep the mother as the maintained source, distribute its skills into each ASC instance, and treat the home instance’s copies as globally discoverable on this laptop.** Project-level copies and `AGENTS.md` remain valuable for other machines, collaborators, and remote agents.
 
 &lt;/proposal-2026-10-30&gt;
+
+## Documentation
+
+At the time of writing (mostly july to october 2026), there seems to be emerging open standards specifically built for AI context and standardized Markdown conventions aiming at constraining and structuring tasks.
+
+ASC attemtps to unify humans and AI agents use of "prose" by using distinct types of documents while leveraging those emergent patterns where appropriate.
+
+The [Diátaxis compass](https://diataxis.fr/compass/#compass) is a useful reference here. It breaks down documentation files into 4 types (*user* can also be an **agent** in our case) :
+
+| If the content… | …and serves the user’s… | …then it must belong to… |
+|-----------------|-------------------------|--------------------------|
+| informs *action* | *acquisition* of skill | a **tutorial** |
+| informs *action* | *application* of skill | a **how-to guide** |
+| informs *cognition* | *application* of skill | **reference** |
+| informs *cognition* | *acquisition* of skill | **explanation** |
+
+In projects using ASC, we aim to follow this Diátaxis categorization for reader
+intent (tutorial / how-to / reference / explanation) whenever a documentation
+file under `docs/` is created.
+
+### Main `README.md` and `README.asc.md`
+
+During ASC v1 alpha current cycle, everything is being (re)written, but the goal is :
+
+- `README.md` is written by a human (agent edits are wrapped in `<proposal...>` tags), and **it is the most authoritative source of truth describing how things should be, and how they should work**. This is true in the ASC upstream ("mother") repo **and** in other projects using ASC.
+- `README.asc.md` is the copy of the main `README.md` from ASC upstream ("mother") repo meant to travel to every ASC project instances (projects using ASC). It will be copied *as is* in each project's "dev stack" repo.
+
+&lt;proposal-2026-12-06&gt;
+
+Observed conflict (do not treat as decided): the bullet above says `README.asc.md`
+is a verbatim copy of this mother `README.md`, while the installed
+`README.asc.md` file, `asc/core/install.sh` (`cp -f README.asc.md …`),
+`docs/specs/asc/documentation.md`, and the portable file's own
+[Which README to use](README.asc.md#which-readme-to-use) section treat it as a
+separately maintained portable recap. Shared authoring skills currently echo the
+"copy" wording.
+
+Proposed resolution: keep this mother `README.md` as the human-authored
+authority, and redefine `README.asc.md` as the **portable recap** the installer
+ships into every instance (not an automatic full-file copy of this README).
+After acceptance, update the shared skills and any remaining "copy of the main
+README" guidance to match. Until then, do not silently rewrite either file into
+the other contract.
+
+&lt;/proposal-2026-12-06&gt;
+
+### Convention-agnostic (vs enforcing)
+
+It would be excessive to enforce names such as :
+
+- `docs/tutorial`
+- `docs/how-to`
+- `docs/reference`
+- `docs/explanation`
+- `docs/do`
+- `docs/dont`
+
+The "gains" of enforcing strict naming and path rules deserves scrutiny. We may never need that level of control at all in the organization of documentation files.
+
+The absence of strict naming and path enforcement rules is the point of seeing pivots as internet domain names, but in a semantic, "scoped" namespace (hence the Go game metaphore). We can formulate it as a guideline :
+
+Whenever possible, the goal is to prefer simple english terms, always striving to choose extension points at their adequate abstraction level. 2 rules for what we refer to as *scope* in ASC instances :
+
+- Action by subject (`$subject` / `$action`) and/or by object (`$subject` / `$object` / `$action`)
+- Any verb or thing (as long as properly scoped)
+
+&lt;proposal-2026-11-27&gt;
+
+**Where to put the file** is defined by the ASC
+[documentation specification](docs/specs/asc/documentation.md) document homes
+(`docs/plans/`, `docs/specs/`, `docs/decisions/`, `docs/guides/`, `docs/ideas/`,
+…), not by a mandatory `docs/tutorials` / `docs/howtos` / … tree. Use Diátaxis
+to choose the reader intent; use that specification to choose the path. Strict
+Diátaxis directory names remain optional and undecided.
+
+&lt;/proposal-2026-11-27&gt;
 
 ### Design patterns vs. Anti-patterns
 
