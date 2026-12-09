@@ -4,6 +4,11 @@ Read [README.asc.md](README.asc.md) for the shared ASC model and the installed
 version's workflows and limits. Check the instance's own README and effective
 configuration for local behavior.
 
+Use ASC's [subject-oriented convention](README.asc.md#subject-oriented-convention)
+to carry the same concrete subject across prose, docs, skills, actions, hooks,
+and data sidecars. Follow the active action mapping and producer contracts for
+existing paths.
+
 For project operations such as tests, builds, services, and deployments, read and
 follow [.agents/skills/asc-actions-priority/SKILL.md](.agents/skills/asc-actions-priority/SKILL.md).
 

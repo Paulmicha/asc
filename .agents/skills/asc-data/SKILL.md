@@ -7,11 +7,13 @@ description: "Create, change, or review an ASC filesystem sidecar or data layout
 
 Use the data conventions in the [portable ASC README](../../../README.asc.md#data-and-evidence)
 and the [documentation specification](../../../docs/specs/asc/documentation.md#path-naming-for-docs-and-data).
-For a new shared path start at `data/$subject/`, align an object segment with
-the owning action where useful, and add a target qualifier when the contract
-needs one. An action's scope is its slash-delimited discovery path. The
-producer defines the exact segment order. An established path can already be
-part of a contract with readers, mounts, and retained evidence.
+Start a new shared sidecar at `data/$subject/` using the subject that owns the
+data. Use the action's slash-delimited scope where the layout calls for it.
+For example, the `log` writer stores captures under `data/log/$scope/`, with
+the scope of the action being logged. Follow the producer's contract for
+segment order and target qualifiers. An established path can already be part
+of a contract with readers, mounts, and retained evidence. See the
+[subject-oriented convention](../../../README.asc.md#subject-oriented-convention).
 
 1. Identify the producer, consumers, owner, and resolved path. Use
    [asc-state](../asc-state/SKILL.md) for the effective configuration. Check

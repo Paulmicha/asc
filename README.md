@@ -212,6 +212,20 @@ ASC revolves around an ubiquitous, very general **subject[-object]-oriented** co
 
 ### Subject-oriented and Subject-object-oriented convention ("*the ASC way*")
 
+&lt;proposal-2026-12-09&gt;
+
+Start with the subject of the work. Carry that name through prose, guides,
+skills, actions, hooks, and data so a reader can follow an operation across
+them. Read a pivot as `$subject-$action` or `$subject-$object-$action`, with
+the object grouping related actions within the subject. Use the active mapping
+for shortcuts such as `tree-write`.
+
+The table's pivot tokens are Make entry-point names. The [DSL draft](docs/specs/asc/dsl.md)
+describes the current interpreter syntax. An entry point can be discoverable
+while its script is still a stub, as with `host-dependency-status`.
+
+&lt;/proposal-2026-12-09&gt;
+
 Examples :
 
 ✅ = Active by default  

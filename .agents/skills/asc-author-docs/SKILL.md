@@ -29,14 +29,20 @@ When describing test archives, follow the distributed
 workflow table’s older `$scope/$test_filename.md` sketch as the batch writer’s
 layout. Do not link installed guidance to mother-only `docs/plans/` paths.
 
-## Names and upstream-synced documents
+## Write around the subject
 
-For new scoped names, prefer a specific subject over a broad category: for
-example, `a11y-test` rather than `test-a11y`, and `a11y-review` rather than
-`review-a11y`. Apply the same reasoning to broad terms such as `how-to`,
- `tutorial`, `review`, `sync`, `gap`, `goal`, `issue`, `recap`, `report`, `scan`,
-`anti-pattern`, etc. Preserve the `$subject-$action` / `$subject-$object-$action`
-grammar and established names; do not rename them solely for this preference.
+Use the same concrete subject in prose, document titles, paths, and skill
+guidance. Choose the document collection by reader purpose, then name the
+document for the subject or operation it covers. For example, a procedure
+for an instance's `a11y-test` action could live at `docs/how-to/a11y/test.md`
+where that collection is in use.
+
+Preserve the `$subject-$action` or `$subject-$object-$action` grammar for new
+scoped names. Use the registered name for existing entry points and link to
+the current implementation or sidecar contract where it helps the reader.
+See [Organize by subject](../../../docs/specs/asc/documentation.md#organize-by-subject).
+
+## Upstream-synced documents
 
 For instance-specific changes to upstream-synced documents, prefer a separate
 local counterpart rather than editing a file that an upgrade replaces. The

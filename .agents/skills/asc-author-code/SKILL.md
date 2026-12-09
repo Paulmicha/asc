@@ -17,15 +17,23 @@ not to this skill directory. Run ASC commands from that project root.
 - `README.md` **is the most authoritative source of truth describing how things should be, and how they should work**. This is true in the ASC upstream ("mother") repo **and** in other projects using ASC.
 - `README.asc.md` is the copy of the main `README.md` from ASC upstream ("mother") repo meant to travel to every ASC project instances (projects using ASC). It will be copied *as is* in each project's "dev stack" repo.
 
-## Naming and upstream changes
+## Start with the subject
 
-For a new scoped name, choose the subject at the useful level of specificity:
-prefer `a11y-test` to `test-a11y` and `a11y-review` to `review-a11y`.
-Apply the same reasoning to broad terms such as `sync`, `gap`, `goal`, and
-`issue`, while retaining ASC's `$subject-$action` / `$subject-$object-$action` grammar.
-Existing names such as `test-core` need not be renamed solely for this
-preference. See
-`docs/anti-patterns/asc/abstract_subject_names.md`.
+Choose the concrete subject being acted on. For an instance accessibility
+test, name the pivot `a11y-test` and place its action at
+`scripts/asc/extend/a11y/test.sh`. Add an object directory when it groups
+related actions under that subject. Carry the subject into related docs and
+sidecars where their contracts allow it.
+
+The usual Make name is `$subject-$action` or `$subject-$object-$action`.
+Check the discovered mapping for an existing entry point. Shortcuts and
+collisions can affect the Make name. For a hook implementation, follow
+the subject, action, and variants selected by its caller. Preserve
+established names when the task only adds a related scope. See the
+[subject-oriented convention](../../../README.asc.md#subject-oriented-convention)
+and `docs/anti-patterns/asc/abstract_subject_names.md`.
+
+## Upstream changes
 
 In a project instance, prefer a supported local override for a project-specific
 change to an upstream-synced file; make a reusable upstream change in the

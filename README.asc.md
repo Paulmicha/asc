@@ -1,10 +1,12 @@
 # Agnostic Shell Controller (ASC)
 
-ASC gives a project a shared shell vocabulary. An action such as `service-run`
-names an operation. The enabled extensions, configuration, and hooks determine
-how this instance performs it. The entry point can stay stable as a tool,
-environment, or host changes. ASC keeps the shell layer thin and delegates
-the work to the tools that perform it.
+ASC organizes a project's shell vocabulary around concrete subjects. An
+action such as `service-run` names the subject and the operation, so people
+can follow the same terms across code, hooks, sidecars, documentation, and
+skills. Enabled extensions, configuration, and hook variants determine how
+the instance performs the operation. The entry point can stay stable as a
+tool, environment, or host changes. ASC keeps the shell layer thin and
+delegates the work to the tools that perform it.
 
 ASC supports a single project checkout or a development stack that manages
 separate application repositories. Start at the root containing
@@ -30,6 +32,34 @@ its dependencies allow it.
   configuration, selected action, and hooks to establish what actually runs
   in this checkout. Historical plans, proposals, and snapshots can explain
   differences between the intended contract and the installed version.
+
+## Subject-oriented convention
+
+Choose a concrete English name for the subject being acted on. Add an object
+when it groups related actions within the subject. Use the same terms in
+prose and skills so readers can recognize the scope in each place.
+
+| Action path relative to its discovery root | Scope | Make entry point |
+| --- | --- | --- |
+| `log/wrap.sh` | `log/wrap` | `log-wrap` |
+| `instance/tree/write.sh` | `instance/tree/write` | `tree-write` (shortcut) |
+
+The usual Make names are `$subject-$action` and
+`$subject-$object-$action`. The slash-delimited scope stays tied to the action
+path, even when Make uses a shorter name. Check the active entry-point mapping
+for shortcuts, collisions, and extension selection.
+
+For example, `log-wrap` looks up the `write` hook under subject `log`. When
+the lookup selects the filesystem implementation `asc/log/write.fs.hook.sh`,
+it stores a transcript under `data/log/$scope/`. For a wrapped `tree-write`
+action, that scope is `instance/tree/write`. The write hook uses the `fs`
+variant when its lookup includes `WRITER` and that variable is set to `fs`.
+Check the effective list because the instance's `VARIANTS` can omit `WRITER`. See the
+[log sidecar reference](data/log/README.md).
+
+Use the subject to find or name related docs within the collection that fits
+their purpose. Use the producer's contract to resolve exact data paths and
+qualifiers. See the [documentation specification](docs/specs/asc/documentation.md#organize-by-subject).
 
 ## Initialize and inspect an instance
 
@@ -74,13 +104,9 @@ by hand.
 
 ## Actions, extensions, and hooks
 
-Choose concrete English names tied to the subject being acted on. For
-example, `a11y-test` names an accessibility check. With the usual Make naming,
-`service/run.sh` gives `service-run` and `host/dependency/install.sh` gives
-`host-dependency-install`. The generated entry-point list accounts for
-shortcuts and collisions. An action uses a non-hidden name with a single
-`.sh` suffix. Object directories group actions. Globals and discoverable
-hook implementations belong at the subject level.
+An action uses a non-hidden name with a single `.sh` suffix. Object
+directories group actions. Globals and discoverable hook implementations
+belong at the subject level.
 
 | Discovery root | Ownership |
 | --- | --- |
@@ -182,7 +208,7 @@ producer, consumers, path overrides, and ignore rules before moving an
 existing sidecar. For a shared path or interface migration, use the
 [shared contract migration guide](docs/how-to/asc/migrate-a-shared-contract.md).
 
-- The default filesystem log writer captures combined output in
+- The filesystem log writer captures combined output in
   `data/log/$scope/YYYY/MM/DD/HH.MM.SS.MS.$entry.txt`. Rotation handles earlier
   layouts as well. Thread wrappers keep per-entry YAML state and locks under
   `data/thread/`. Check the record and output before acting on an old process

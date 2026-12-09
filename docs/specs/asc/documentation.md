@@ -11,12 +11,32 @@ project.
 Use Diátaxis to choose the reader's purpose (tutorial, how-to, reference, or
 explanation). Directory names such as `docs/tutorials/` and `docs/howtos/`
 are optional. Use the document homes below for shared ASC conventions.
-See the [README's documentation guidance](../../../README.md#agnostic-namespaces).
 
 Use the [README.asc.md](../../../README.asc.md) portable recap as general ASC
 guidance, especially its
 [Documentation](../../../README.asc.md#documentation) and
 [File structure](../../../README.asc.md#file-structure) sections.
+
+## Organize by subject
+
+Use the same concrete subject in prose, skills, and technical references.
+For an ASC action, identify its subject, any object that groups related
+actions, and its action name. Once you choose a document's purpose, carry
+the relevant subject and object into its title and path where useful. A
+guide can describe a whole subject or one operation within it.
+
+For example, an instance could add an accessibility check with the pivot
+`a11y-test`, the action `scripts/asc/extend/a11y/test.sh`, and a filesystem
+sidecar under `data/a11y/test/`. A procedure could live at
+`docs/how-to/a11y/test.md` in an instance that uses that collection. Reusing
+`a11y` lets someone find the procedure, implementation, and results by the
+same subject. These are illustrative paths. Follow the producer's contract
+for actual sidecar paths, including target qualifiers.
+
+When a guide refers to an existing action, use its registered entry point
+and verified implementation paths. A shortcut can omit the subject from
+the Make name, and a hook call can delegate to a different subject. See the
+[subject-oriented convention](../../../README.asc.md#subject-oriented-convention).
 
 ## Document homes
 
