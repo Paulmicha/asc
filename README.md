@@ -360,6 +360,7 @@ Example of things to avoid :
 - `test-https`
 - `test-ssh`
 - `test-remote`
+- `test-tunnel`
 - `test-scale`
 - `test-software`
 - `test-hardware`
@@ -377,6 +378,7 @@ Prefer instead :
 - `https-test`
 - `ssh-test`
 - `remote-test`
+- `tunnel-test`
 - `scale-test`
 - `software-test`
 - `hardware-test`
