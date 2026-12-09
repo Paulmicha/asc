@@ -26,7 +26,7 @@
 # 1. Mandatory ASC "core" globals.
 global PROJECT_DOCROOT "[default]='$PWD' [help]='Absolute path to project instance. All scripts using ASC *must* be run from this dir. No trailing slash.'"
 
-global DNA "[default]='instance' [help]='A string that is used to distinguish ASC project instances - e.g. between ’instance’ (generic default pivot) and ’mother’ (when working on ASC upstream core files locally). Wether it accepts DSL syntax is still debated - i.e. freeform ’asc://’. Example values : ’mother’, ’home’, ’remote-controller’, ’remote-instance’'"
+global DNA "[default]='instance' [help]='A string that is used to distinguish ASC project instances - e.g. between ’instance’ (generic default pivot) and ’mother’ (when working on ASC upstream core files locally). Wether it accepts DSL syntax is still debated - i.e. freeform ’asc://’. Example values (except the default value = instance) : ’mother’, ’home’, ’remote-controller’, ’remote-instance’'"
 
 global VARIANTS "[default]='DNA STACK_VERSION INSTANCE_TYPE HOST_TYPE' [help]='very generic lower-level hook variants defaults meant as a kind of ’naming & paths design patterns’'"
 
