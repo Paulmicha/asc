@@ -334,7 +334,7 @@ Or even more specific, if the need arises - i.e. in the same family of examples 
 - `debian-13.8-X580GD-paul`
 - `debian-13.8-N750JV-paul`
 
-Why not the opposite, e.g. : `N750JV-paul-debian-13.8` ?
+Why not the opposite, e.g. : `N750JV-debian-13` ?
 
 In a sense, ASC isn't really agnostic because it already "squats" an *ideal* (in the sense of what we need to designate and describe, interchangeably between prose and the shell), git-versionned reflection of a certain setup, history, work in progress, goals, etc. - which deserves to be the central pivot of any other hardware (+ variants) combined, as they might not survive physical failure in the future, but the "ideal" implementation remains in git - along with all its (usually *public*) versionned documentation and/or data sidecars.
 
