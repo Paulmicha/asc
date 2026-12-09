@@ -207,6 +207,7 @@ Implications : change ASC core current files discovery mechanisms to support bot
 1. [ ] Stabilize workflow (thread, git branching model, gates)
 1. [ ] Complete DSL interpreter with Sandboxing and Permissions (agent IDs)
 1. [ ] Agents, Loop controls (for now : Cursor + Codex + Ollama + Ollaya, next : Claude Code)
+1. [ ] Tiiny.ai integration
 
 ## Documentation
 
