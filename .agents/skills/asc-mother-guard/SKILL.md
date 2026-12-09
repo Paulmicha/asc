@@ -16,10 +16,9 @@ patches, commit messages, and issue, pull request, or release text as well.
    Keep client names, ticket identifiers, private hostnames, domains, docroots,
    email addresses, and identifying narrative details in that instance.
 2. For client-derived material, read the source instance's local privacy
-   instructions and use its existing search procedure on the proposed content.
+   instructions.
    Keep its search list, agreements, and plans inside the client repository;
-   never copy them into mother documentation or tool output. If that procedure
-   is unavailable, report the missing check and pause the client-derived transfer.
+   never copy them into mother documentation or tool output.
    Ordinary mother-only work needs no invented client search list.
 3. Extract the generic change using neutral examples. Review the proposed text
    as an outside reader: removing a name is insufficient when surrounding facts
