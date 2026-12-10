@@ -248,6 +248,22 @@ test_f_str_convert_tokens_datestamp() {
 }
 
 ##
+# Camel case conversion and output variables.
+#
+test_f_str_camel_case() {
+  local camel_case='' custom_result=''
+
+  f_str_camel_case 'my_string'
+  assertEquals 'snake case becomes camel case' 'myString' "$camel_case"
+
+  f_str_camel_case 'Hello-world example' 'custom_result'
+  assertEquals 'custom output and separators' 'helloWorldExample' "$custom_result"
+
+  f_str_camel_case '' 'custom_result'
+  assertEquals 'empty input clears output' '' "$custom_result"
+}
+
+##
 # Case / join / escape / append helpers.
 #
 test_f_str_case_join_escape_append() {

@@ -449,12 +449,12 @@ f_str_uppercase() {
 # @example
 #   camel_case=''
 #   f_str_camel_case 'my_string'
-#   echo "$camel_case" # Outputs 'MyString'
+#   echo "$camel_case" # Outputs 'myString'
 #
 #   # Using custom variable name :
 #   my_custom_var_name=''
 #   f_str_camel_case 'my_string' my_custom_var_name
-#   echo "$my_custom_var_name" # Outputs 'MyString'
+#   echo "$my_custom_var_name" # Outputs 'myString'
 #
 f_str_camel_case() {
   local p_input="$1"
@@ -466,8 +466,18 @@ f_str_camel_case() {
     f_str_sanitize_var_name "$p_str_camel_case_var_name" 'p_str_camel_case_var_name'
   fi
 
-  # TODO wip : complete either by reusing f_str_pascal_case() and transforming
-  # the first character to lowercase, or implement in a more lightweight manner.
+  local str_camel_words_arr=()
+  local str_camel_result=''
+  local str_camel_word
+
+  p_input="${p_input//[^[:alnum:]]/ }"
+  read -ra str_camel_words_arr <<< "$p_input"
+
+  for str_camel_word in "${str_camel_words_arr[@]}"; do
+    str_camel_result+="${str_camel_word^}"
+  done
+
+  printf -v "$p_str_camel_case_var_name" '%s' "${str_camel_result,}"
 }
 
 ##
