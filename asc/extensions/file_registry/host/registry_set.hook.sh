@@ -14,4 +14,4 @@ reg_file_path=''
 
 f_file_registry_get_path "$reg_key" 'host'
 
-echo "$reg_val" > "$reg_file_path"
+printf '%s\n' "$reg_val" > "$reg_file_path"
