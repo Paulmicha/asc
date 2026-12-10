@@ -504,15 +504,11 @@ f_str_pascal_case() {
   fi
 
   local words_arr=()
-  local sanitized_str=''
 
-  # 1. Convert any unsafe characters to hyphens.
-  f_str_sanitize "$p_input"
+  # Convert any unsafe characters to space.
+  p_input="${p_input//[^[:alnum:]]/ }"
 
-  # 1. Replace hyphens with spaces.
-  sanitized_str="${sanitized_str//-/ }"
-
-  # 2. Capitalize the first letter of each word (requires Bash 4+).
+  # Capitalize the first letter of each word (requires Bash 4+).
   # Read into an array to split by spaces, then capitalize each element.
   read -ra words_arr <<< "$p_input"
   printf -v "$p_str_pascal_case_var_name" '%s' "${words_arr[@]^}"

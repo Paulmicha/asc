@@ -38,25 +38,25 @@ The general, basic shape for handling scripts or functions errors is :
 ```sh
 # Defaults to : printf '%s\n' "Hello world" >&2 ; exit 1
 # @see asc/instance/error.printf.hook.sh
-path/to/foobar.sh || throw "Hello world"
+path/to/foobar.sh || throw "Error in $BASH_SOURCE line $LINENO: Hello world"
 ```
 
 Customize the exit code :
 
 ```sh
-path/to/foobar.sh || throw "Hello world" 3
+path/to/foobar.sh || throw "Error in $BASH_SOURCE line $LINENO: Hello world" 3
 ```
 
 Return instead of exit when in function scope (the final semicolon in curly
 braces is mandatory) :
 
 ```sh
-path/to/foobar.sh || { error "Hello world" ; return $? ; }
+path/to/foobar.sh || { error "Error in $BASH_SOURCE line $LINENO: Hello world" ; return $? ; }
 ```
 
 Customize the handler (in this example, a writer hook implementation named
 `error.rustrak.hook.sh` needs to exist) :
 
 ```sh
-path/to/foobar.sh || throw "Hello world" 1 error rustrak
+path/to/foobar.sh || throw "Error in $BASH_SOURCE line $LINENO: Hello world" 1 error rustrak
 ```
