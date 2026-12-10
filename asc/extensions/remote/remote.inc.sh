@@ -217,15 +217,17 @@ f_remote_exec_wrapper() {
     # ----------ERROR-------
     # Unable to start command: Failed to start pty: exec:
     # "cd": executable file not found in $PATH
+    # update : we need to figure out how to differenciate AWS from the normal
+    # ssh workflow in this project.
     remote_cmd="$@"
 
     # Always execute remotely from REMOTE_INSTANCE_DOCROOT, and inject the remote
     # exec commands prefix code (if any is defined in given remote instance).
-    # remote_cmd="$REMOTE_INSTANCE_SSH_EXEC_PREFIX cd $REMOTE_INSTANCE_DOCROOT && $@"
+    remote_cmd="$REMOTE_INSTANCE_SSH_EXEC_PREFIX cd $REMOTE_INSTANCE_DOCROOT && $@"
 
-    # if [[ -z "$REMOTE_INSTANCE_SSH_EXEC_PREFIX" ]]; then
-    #   remote_cmd="cd $REMOTE_INSTANCE_DOCROOT && $@"
-    # fi
+    if [[ -z "$REMOTE_INSTANCE_SSH_EXEC_PREFIX" ]]; then
+      remote_cmd="cd $REMOTE_INSTANCE_DOCROOT && $@"
+    fi
   fi
 
   # Debug.
