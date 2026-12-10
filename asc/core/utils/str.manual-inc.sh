@@ -444,6 +444,71 @@ f_str_uppercase() {
 }
 
 ##
+# Transforms an existing variable named $camel_case in calling scope to camelCase.
+#
+# @example
+#   camel_case=''
+#   f_str_camel_case 'my_string'
+#   echo "$camel_case" # Outputs 'MyString'
+#
+#   # Using custom variable name :
+#   my_custom_var_name=''
+#   f_str_camel_case 'my_string' my_custom_var_name
+#   echo "$my_custom_var_name" # Outputs 'MyString'
+#
+f_str_camel_case() {
+  local p_input="$1"
+  local p_str_camel_case_var_name="$2"
+
+  if [[ -z "$p_str_camel_case_var_name" ]]; then
+    p_str_camel_case_var_name='camel_case'
+  else
+    f_str_sanitize_var_name "$p_str_camel_case_var_name" 'p_str_camel_case_var_name'
+  fi
+
+  # TODO wip : complete either by reusing f_str_pascal_case() and transforming
+  # the first character to lowercase, or implement in a more lightweight manner.
+}
+
+##
+# Transforms an existing variable named $pascal_case in calling scope to PascalCase.
+#
+# @example
+#   pascal_case=''
+#   f_str_pascal_case 'my_string'
+#   echo "$pascal_case" # Outputs 'MyString'
+#
+#   # Using custom variable name :
+#   my_custom_var_name=''
+#   f_str_pascal_case 'my_string' my_custom_var_name
+#   echo "$my_custom_var_name" # Outputs 'MyString'
+#
+f_str_pascal_case() {
+  local p_input="$1"
+  local p_str_pascal_case_var_name="$2"
+
+  if [[ -z "$p_str_pascal_case_var_name" ]]; then
+    p_str_pascal_case_var_name='pascal_case'
+  else
+    f_str_sanitize_var_name "$p_str_pascal_case_var_name" 'p_str_pascal_case_var_name'
+  fi
+
+  local words_arr=()
+  local sanitized_str=''
+
+  # 1. Convert any unsafe characters to hyphens.
+  f_str_sanitize "$p_input"
+
+  # 1. Replace hyphens with spaces.
+  sanitized_str="${sanitized_str//-/ }"
+
+  # 2. Capitalize the first letter of each word (requires Bash 4+).
+  # Read into an array to split by spaces, then capitalize each element.
+  read -ra words_arr <<< "$p_input"
+  printf -v "$p_str_pascal_case_var_name" '%s' "${words_arr[@]^}"
+}
+
+##
 # Joins space-separated items by given separator.
 #
 # This function writes its result in the following variable in calling scope :
