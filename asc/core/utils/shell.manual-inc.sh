@@ -145,9 +145,9 @@ notice() {
 
   [[ -n "$p_variants" ]] || p_variants="$p_handler $DEFAULT_VARIANTS"
 
-  hook -s 'instance' -p 'pre' -a 'notice' -v "$DEFAULT_VARIANTS"
-  hook -s 'instance' -a 'notice' -v "$DEFAULT_VARIANTS"
-  hook -s 'instance' -p 'post' -a 'notice' -v "$DEFAULT_VARIANTS"
+  hook -s 'instance' -p 'pre' -a 'notice' -v "$p_variants"
+  hook -s 'instance' -a 'notice' -v "$p_variants"
+  hook -s 'instance' -p 'post' -a 'notice' -v "$p_variants"
 }
 
 ##
