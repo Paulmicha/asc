@@ -16,12 +16,12 @@
 #   # prompts, overriding the host type to 'local' (to avoid being assigned
 #   # the 'prod remote' INSTANCE_DOMAIN when we're using the local YAML settings
 #   # overrides - i.e. scripts/asc/override/.env-local.remote.prod.yml):
-#   asc/extensions/remote_asc/remote/setup.sh 'lan' -t 'prod' -h 'local'
+#   asc/extensions/remote_asc/remote_asc/setup.sh 'lan' -t 'prod' -h 'local'
 #
 
 f_remote_check_id "$1"
 
-asc/extensions/remote_asc/remote/init.sh $@ || throw "
+asc/extensions/remote_asc/remote_asc/init.sh $@ || throw "
 Error in $BASH_SOURCE line $LINENO: remote project initialization failed.
 Aborting (1).
 "

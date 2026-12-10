@@ -14,7 +14,7 @@
 # @example
 #   # Initializes a new remote instance of type 'dev' without interactive
 #   # terminal prompts :
-#   asc/extensions/remote_asc/remote/init.sh 'dev' -t 'dev'
+#   asc/extensions/remote_asc/remote_asc/init.sh 'dev' -t 'dev'
 #
 
 . asc/bootstrap.sh

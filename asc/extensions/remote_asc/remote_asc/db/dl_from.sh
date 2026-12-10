@@ -15,17 +15,17 @@
 # specifying a DB ID with the default dump selection.
 #
 # @example
-#   make remote-db-dl-from my_remote_id
-#   make remote-db-dl-from my_remote_id new
-#   make remote-db-dl-from my_remote_id path/to/remote/dump/file.sql.tgz
+#   make remote-asc-db-dl-from my_remote_id
+#   make remote-asc-db-dl-from my_remote_id new
+#   make remote-asc-db-dl-from my_remote_id path/to/remote/dump/file.sql.tgz
 #   # Or :
-#   asc/extensions/remote_asc/remote/db/dl_from.sh fixture '' separate
-#   asc/extensions/remote_asc/remote/db/dl_from.sh my_remote_id
-#   asc/extensions/remote_asc/remote/db/dl_from.sh my_remote_id new
-#   asc/extensions/remote_asc/remote/db/dl_from.sh my_remote_id path/to/remote/dump/file.sql.tgz
+#   asc/extensions/remote_asc/remote_asc/db/dl_from.sh fixture '' separate
+#   asc/extensions/remote_asc/remote_asc/db/dl_from.sh my_remote_id
+#   asc/extensions/remote_asc/remote_asc/db/dl_from.sh my_remote_id new
+#   asc/extensions/remote_asc/remote_asc/db/dl_from.sh my_remote_id path/to/remote/dump/file.sql.tgz
 #
 
 . asc/bootstrap.sh
 
-. asc/extensions/remote_asc/remote/db/db.opt-inc.sh
+. asc/extensions/remote_asc/remote_asc/db/db.opt-inc.sh
 f_remote_download_db_from "$@"

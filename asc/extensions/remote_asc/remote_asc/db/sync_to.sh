@@ -16,17 +16,17 @@
 # specifying a DB ID with the default dump selection.
 #
 # @example
-#   make remote-db-sync-to dev
-#   make remote-db-sync-to dev new
-#   make remote-db-sync-to dev path/to/local/dump/file.sql.tgz
+#   make remote-asc-db-sync-to dev
+#   make remote-asc-db-sync-to dev new
+#   make remote-asc-db-sync-to dev path/to/local/dump/file.sql.tgz
 #   # Or :
-#   asc/extensions/remote_asc/remote/db/sync_to.sh fixture '' separate
-#   asc/extensions/remote_asc/remote/db/sync_to.sh dev
-#   asc/extensions/remote_asc/remote/db/sync_to.sh dev new
-#   asc/extensions/remote_asc/remote/db/sync_to.sh dev path/to/local/dump/file.sql.tgz
+#   asc/extensions/remote_asc/remote_asc/db/sync_to.sh fixture '' separate
+#   asc/extensions/remote_asc/remote_asc/db/sync_to.sh dev
+#   asc/extensions/remote_asc/remote_asc/db/sync_to.sh dev new
+#   asc/extensions/remote_asc/remote_asc/db/sync_to.sh dev path/to/local/dump/file.sql.tgz
 #
 
 . asc/bootstrap.sh
 
-. asc/extensions/remote_asc/remote/db/db.opt-inc.sh
+. asc/extensions/remote_asc/remote_asc/db/db.opt-inc.sh
 f_remote_sync_db_to "$@"

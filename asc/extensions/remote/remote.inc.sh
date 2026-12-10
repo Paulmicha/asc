@@ -1095,16 +1095,15 @@ CACHE
 f_remote_check_id() {
   local p_remote_id="$1"
 
-  [[ -z "$p_remote_id" ]] && throw "
-Error in f_remote_check_id() - $BASH_SOURCE line $LINENO: missing remote ID.
-Aborting (1).
-"
+  [[ -z "$p_remote_id" ]] && throw \
+    "Error in f_remote_check_id() - $BASH_SOURCE line $LINENO: missing remote ID."
 
   local instance_id
   local instance_ids_arr=()
   local ko=1
 
-  f_remote_get_instances || exit $?
+  f_remote_get_instances || throw \
+    "Error in f_remote_check_id() - $BASH_SOURCE line $LINENO: f_remote_get_instances() failed."
 
   for instance_id in "${instance_ids_arr[@]}"; do
     case "$p_remote_id" in "$instance_id")
@@ -1117,6 +1116,5 @@ Error in f_remote_check_id() - $BASH_SOURCE line $LINENO: given remote ID is not
 Check value, or that remote instances have been properly initialized.
 (i.e. run 'make reinit' or 'make setup')
 @see asc/extensions/remote/instance/post_init.hook.sh
-Aborting (2).
-" 2
+"
 }

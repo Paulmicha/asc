@@ -10,19 +10,19 @@
 #
 # @example
 #   # Switches the 'prod' remote instance to type 'prod'.
-#   make remote-instance-switch
+#   make remote-asc-instance-switch
 #   # Or :
-#   asc/extensions/remote_asc/remote/instance_switch.sh
+#   asc/extensions/remote_asc/remote_asc/instance/switch.sh
 #
 #   # Switches the 'stage' remote instance to type 'prod'.
-#   make remote-instance-switch 'stage'
+#   make remote-asc-instance-switch 'stage'
 #   # Or :
-#   asc/extensions/remote_asc/remote/instance_switch.sh 'stage'
+#   asc/extensions/remote_asc/remote_asc/instance/switch.sh 'stage'
 #
 #   # Switches the 'dev' remote instance to type 'stage'.
-#   make remote-instance-switch 'dev' 'stage'
+#   make remote-asc-instance-switch 'dev' 'stage'
 #   # Or :
-#   asc/extensions/remote_asc/remote/instance_switch.sh 'dev' 'stage'
+#   asc/extensions/remote_asc/remote_asc/instance/switch.sh 'dev' 'stage'
 #
 
 . asc/bootstrap.sh
