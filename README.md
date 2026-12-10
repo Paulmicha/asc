@@ -1550,7 +1550,7 @@ Here are a few examples to illustrate how this works :
 | (any) | eager | `asc/core/utils/fs.manual-inc.sh` | ✅ yes | The hardcoded kernel "hub" include file `utils.manual-inc.sh` always includes it ; it is not "autoloaded". |
 | (any) | manual | `asc/core/utils/fs_compression.manual-inc.sh` | ❌ not unless a caller manually sources it | not a name match, not caller-dir |
 | `make remote-db-sync-to` | subject-lazy | `asc/extensions/remote_asc/remote/remote.opt-inc.sh` (when present) or the subject-level include bootstrap resolves for `$ext/remote/db/sync_to.sh` | ✅ when wired | 3-level `$subject/$object/$action` → subject `remote` under `remote_asc`. |
-| `make git-write-hooks` | subject-lazy | `asc/extensions/remote_asc/remote/db/db.opt-inc.sh` | ❌ no | Wrong caller. Caller opt-inc only looks next to `BASH_SOURCE[1]`. |
+| `make git-write-hooks` | subject-lazy | `asc/extensions/remote_asc/remote_asc/db/db.opt-inc.sh` | ❌ no | Wrong caller. Caller opt-inc only looks next to `BASH_SOURCE[1]`. |
 
 &lt;proposal-2026-11-27&gt;
 

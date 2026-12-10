@@ -12,7 +12,7 @@
 
 . asc/bootstrap.sh
 . asc/extensions/db/db/db.opt-inc.sh
-. asc/extensions/remote_asc/remote/db/db.opt-inc.sh
+. asc/extensions/remote_asc/remote_asc/db/db.opt-inc.sh
 
 ##
 # Create a disposable tree for public actions; replace only external operations.
@@ -25,7 +25,7 @@ oneTimeSetUp() {
   printf '%s\n' default > "$REMOTE_DB_FIXTURE/data/db/dumps/local/default/default.sql"
   printf '%s\n' separate > "$REMOTE_DB_FIXTURE/data/db/dumps/local/separate/separate.sql"
 
-  cat >> "$REMOTE_DB_FIXTURE/asc/extensions/remote_asc/remote/db/db.opt-inc.sh" <<'EOF'
+  cat >> "$REMOTE_DB_FIXTURE/asc/extensions/remote_asc/remote_asc/db/db.opt-inc.sh" <<'EOF'
 f_remote_instance_load() { REMOTE_INSTANCE_SSH_CONNECT_CMD=fixture; REMOTE_INSTANCE_DOCROOT=/remote; }
 f_db_set() { [[ -z "$REMOTE_DB_SET_STATUS" ]] || return "$REMOTE_DB_SET_STATUS"; DB_ID="${1:-default}"; DB_NAME="$DB_ID"; }
 f_db_exists() { return 0; }
@@ -73,7 +73,7 @@ test_direct_actions_keep_database_and_failures() {
 
   output="$(cd "$REMOTE_DB_FIXTURE" && env HOME="$PWD/home" PROJECT_DOCROOT="$PWD" \
     ASC_DB_DUMPS_DIR=data/db/dumps REMOTE_DB_LOG="$log" \
-    bash asc/extensions/remote_asc/remote/db/sync_to.sh fixture '' separate 2>&1)"
+    bash asc/extensions/remote_asc/remote_asc/db/sync_to.sh fixture '' separate 2>&1)"
   status=$?
 
   assertEquals 'direct sync-to succeeds' 0 "$status"
@@ -84,7 +84,7 @@ test_direct_actions_keep_database_and_failures() {
 
   output="$(cd "$REMOTE_DB_FIXTURE" && env HOME="$PWD/home" PROJECT_DOCROOT="$PWD" \
     ASC_DB_DUMPS_DIR=data/db/dumps REMOTE_DB_LOG="$log" \
-    bash asc/extensions/remote_asc/remote/db/sync_to.sh fixture new separate 2>&1)"
+    bash asc/extensions/remote_asc/remote_asc/db/sync_to.sh fixture new separate 2>&1)"
   status=$?
 
   assertEquals 'new sync-to succeeds' 0 "$status"
@@ -96,7 +96,7 @@ test_direct_actions_keep_database_and_failures() {
 
   output="$(cd "$REMOTE_DB_FIXTURE" && env HOME="$PWD/home" PROJECT_DOCROOT="$PWD" \
     ASC_DB_DUMPS_DIR=data/db/dumps REMOTE_DB_LOG="$log" \
-    bash asc/extensions/remote_asc/remote/db/sync_from.sh fixture '' separate 2>&1)"
+    bash asc/extensions/remote_asc/remote_asc/db/sync_from.sh fixture '' separate 2>&1)"
   status=$?
 
   assertEquals 'direct sync-from succeeds' 0 "$status"
@@ -108,7 +108,7 @@ test_direct_actions_keep_database_and_failures() {
 
   output="$(cd "$REMOTE_DB_FIXTURE" && env HOME="$PWD/home" PROJECT_DOCROOT="$PWD" \
     ASC_DB_DUMPS_DIR=data/db/dumps REMOTE_DB_LOG="$log" \
-    bash asc/extensions/remote_asc/remote/db/dl_from.sh fixture new separate 2>&1)"
+    bash asc/extensions/remote_asc/remote_asc/db/dl_from.sh fixture new separate 2>&1)"
   status=$?
 
   assertEquals 'direct download succeeds' 0 "$status"
@@ -120,7 +120,7 @@ test_direct_actions_keep_database_and_failures() {
 
   output="$(cd "$REMOTE_DB_FIXTURE" && env HOME="$PWD/home" PROJECT_DOCROOT="$PWD" \
     ASC_DB_DUMPS_DIR=data/db/dumps REMOTE_DB_LOG="$log" REMOTE_DB_CLEAR_STATUS=7 \
-    bash asc/extensions/remote_asc/remote/db/sync_from.sh fixture '' separate 2>&1)"
+    bash asc/extensions/remote_asc/remote_asc/db/sync_from.sh fixture '' separate 2>&1)"
   status=$?
 
   assertEquals 'clear failure reaches public action' 7 "$status"
@@ -131,7 +131,7 @@ test_direct_actions_keep_database_and_failures() {
 
   output="$(cd "$REMOTE_DB_FIXTURE" && env HOME="$PWD/home" PROJECT_DOCROOT="$PWD" \
     ASC_DB_DUMPS_DIR=data/db/dumps REMOTE_DB_LOG="$log" REMOTE_DB_IMPORT_STATUS=8 \
-    bash asc/extensions/remote_asc/remote/db/sync_from.sh fixture '' separate 2>&1)"
+    bash asc/extensions/remote_asc/remote_asc/db/sync_from.sh fixture '' separate 2>&1)"
   status=$?
 
   assertEquals 'import failure reaches public action' 8 "$status"
@@ -141,7 +141,7 @@ test_direct_actions_keep_database_and_failures() {
 
   output="$(cd "$REMOTE_DB_FIXTURE" && env HOME="$PWD/home" PROJECT_DOCROOT="$PWD" \
     ASC_DB_DUMPS_DIR=data/db/dumps REMOTE_DB_LOG="$log" REMOTE_DB_EXEC_STATUS=9 \
-    bash asc/extensions/remote_asc/remote/db/sync_to.sh fixture '' separate 2>&1)"
+    bash asc/extensions/remote_asc/remote_asc/db/sync_to.sh fixture '' separate 2>&1)"
   status=$?
 
   assertEquals 'failed remote prerequisite reaches public action' 9 "$status"
@@ -152,7 +152,7 @@ test_direct_actions_keep_database_and_failures() {
 
   output="$(cd "$REMOTE_DB_FIXTURE" && env HOME="$PWD/home" PROJECT_DOCROOT="$PWD" \
     ASC_DB_DUMPS_DIR=data/db/dumps REMOTE_DB_LOG="$log" REMOTE_DB_RESTORE_STATUS=13 \
-    bash asc/extensions/remote_asc/remote/db/sync_to.sh fixture '' separate 2>&1)"
+    bash asc/extensions/remote_asc/remote_asc/db/sync_to.sh fixture '' separate 2>&1)"
   status=$?
 
   assertEquals 'remote restore failure reaches public action' 13 "$status"
@@ -162,7 +162,7 @@ test_direct_actions_keep_database_and_failures() {
 
   output="$(cd "$REMOTE_DB_FIXTURE" && env HOME="$PWD/home" PROJECT_DOCROOT="$PWD" \
     ASC_DB_DUMPS_DIR=data/db/dumps REMOTE_DB_LOG="$log" REMOTE_DB_SET_STATUS=11 \
-    bash asc/extensions/remote_asc/remote/db/sync_from.sh fixture '' separate 2>&1)"
+    bash asc/extensions/remote_asc/remote_asc/db/sync_from.sh fixture '' separate 2>&1)"
   status=$?
 
   assertEquals 'failed database selection reaches public action' 11 "$status"
@@ -182,7 +182,7 @@ test_explicit_paths_cannot_escape_dump_directories() {
 
   output="$(cd "$REMOTE_DB_FIXTURE" && env HOME="$PWD/home" PROJECT_DOCROOT="$PWD" \
     ASC_DB_DUMPS_DIR=data/db/dumps REMOTE_DB_LOG="$log" \
-    bash asc/extensions/remote_asc/remote/db/sync_to.sh fixture "$REMOTE_DB_FIXTURE/outside.sql" separate 2>&1)"
+    bash asc/extensions/remote_asc/remote_asc/db/sync_to.sh fixture "$REMOTE_DB_FIXTURE/outside.sql" separate 2>&1)"
   status=$?
 
   assertEquals "explicit sync-to succeeds: $output" 0 "$status"
@@ -193,7 +193,7 @@ test_explicit_paths_cannot_escape_dump_directories() {
 
     output="$(cd "$REMOTE_DB_FIXTURE" && env HOME="$PWD/home" PROJECT_DOCROOT="$PWD" \
       ASC_DB_DUMPS_DIR=data/db/dumps REMOTE_DB_LOG="$log" \
-      bash "asc/extensions/remote_asc/remote/db/$action.sh" fixture /tmp/../../outside.sql separate 2>&1)"
+      bash "asc/extensions/remote_asc/remote_asc/db/$action.sh" fixture /tmp/../../outside.sql separate 2>&1)"
     status=$?
 
     assertEquals "$action explicit path succeeds: $output" 0 "$status"
@@ -203,7 +203,7 @@ test_explicit_paths_cannot_escape_dump_directories() {
 
     output="$(cd "$REMOTE_DB_FIXTURE" && env HOME="$PWD/home" PROJECT_DOCROOT="$PWD" \
       ASC_DB_DUMPS_DIR=data/db/dumps REMOTE_DB_LOG="$log" \
-      bash "asc/extensions/remote_asc/remote/db/$action.sh" fixture /tmp/.. separate 2>&1)"
+      bash "asc/extensions/remote_asc/remote_asc/db/$action.sh" fixture /tmp/.. separate 2>&1)"
     status=$?
 
     assertNotEquals "$action rejects directory traversal basename" 0 "$status"
@@ -373,7 +373,7 @@ STUB
       SEPARATE_DB_DRIVER=mysql \
       SEPARATE_DB_HOST=127.0.0.1 \
       SEPARATE_DB_PORT=3306 \
-      bash asc/extensions/remote_asc/remote/db/dl_from.sh fixture new separate \
+      bash asc/extensions/remote_asc/remote_asc/db/dl_from.sh fixture new separate \
       2>"$fixture/err"
   )"
   status=$?
