@@ -25,7 +25,7 @@ files in the given path.
 | 4 | `INSTANCE_TYPE` | Existing `.env` value, else `dev` |
 | 5 | `HOST_TYPE` | Existing `.env` value, else `local` |
 
-Argument order matches the default `VARIANTS` list:
+Argument order matches the default `DEFAULT_VARIANTS` list:
 `DNA STACK_VERSION INSTANCE_TYPE HOST_TYPE`. These arguments set the **global
 values**, not merely the list of variant names.
 

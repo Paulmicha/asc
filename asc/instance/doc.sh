@@ -11,7 +11,7 @@
 # @var ARGS : String : all arguments passed (as string).
 #   Defaults to "$@".
 #
-# @var VARIANTS : String : space-separated hooks variants' variable names.
+# @var DEFAULT_VARIANTS : String : space-separated hooks variants' variable names.
 #   Defaults to 'STACK_VERSION PROVISION_USING HOST_TYPE'.
 #
 # The 'doc' action triggers a 'pre'-prefixed hook before triggering the

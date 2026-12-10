@@ -11,4 +11,4 @@
 #   asc/instance/throw.sh
 #
 
-printf '%s\n' "$p_args" >&2
+printf '%s\n' "$p_message" >&2

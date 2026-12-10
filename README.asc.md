@@ -54,7 +54,7 @@ the lookup selects the filesystem implementation `asc/log/write.fs.hook.sh`,
 it stores a transcript under `data/log/$scope/`. For a wrapped `tree-write`
 action, that scope is `instance/tree/write`. The write hook uses the `fs`
 variant when its lookup includes `WRITER` and that variable is set to `fs`.
-Check the effective list because the instance's `VARIANTS` can omit `WRITER`. See the
+Check the effective list because the instance's `DEFAULT_VARIANTS` can omit `WRITER`. See the
 [log sidecar reference](data/log/README.md).
 
 Use the subject to find or name related docs within the collection that fits
@@ -127,7 +127,7 @@ A **hook call** defines an extension point. A **hook implementation**, usually
 a `*.hook.sh` file, supplies behavior. The caller names the variant variables
 to use, and their values qualify the lookup. `DNA` is an instance label with
 default `instance`. Labels such as `mother`, `host`, and `remote` can
-distinguish roles of a checkout. The default `VARIANTS` global contains
+distinguish roles of a checkout. The default `DEFAULT_VARIANTS` global contains
 `DNA STACK_VERSION INSTANCE_TYPE HOST_TYPE`. Read the call to find its actual
 variant list and order.
 
@@ -241,7 +241,7 @@ live results stay ignored and eligible frozen files remain trackable.
 
 | Entry point | Where to run it and what it uses |
 | --- | --- |
-| `make core-install <instance-path> [DNA] [STACK_VERSION] [INSTANCE_TYPE] [HOST_TYPE]` or the [install script](asc/core/install.sh) | From the reviewed source checkout. It reads the source working tree, including local changes, copies files into the named existing directory, then initializes that target. Optional args after the path set the default `VARIANTS` globals in list order. Omitted values keep existing `.env` settings on an initialized instance; otherwise init applies the usual defaults. |
+| `make core-install <instance-path> [DNA] [STACK_VERSION] [INSTANCE_TYPE] [HOST_TYPE]` or the [install script](asc/core/install.sh) | From the reviewed source checkout. It reads the source working tree, including local changes, copies files into the named existing directory, then initializes that target. Optional args after the path set the default `DEFAULT_VARIANTS` globals in list order. Omitted values keep existing `.env` settings on an initialized instance; otherwise init applies the usual defaults. |
 | `make core-upgrade` or the [upgrade script](asc/core/upgrade.sh) | From the instance. It uses a shallow clone of the mother repository and runs that tree's installer with only the instance path, so existing variant globals are preserved. `ASC_BRANCH` selects a branch or tag, defaulting to `main`. With a reviewed tree already at `data/tmp/upstream-asc/`, pass `n` to reuse it and `k` as the second argument to keep it after success. |
 
 Inspect the target's installed launcher and the selected source's installer.

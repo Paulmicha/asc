@@ -390,7 +390,7 @@ test_install_initializes_fresh_target_with_default_variants() {
 }
 
 ##
-# Supplied VARIANTS-order args become the effective initialized globals.
+# Supplied DEFAULT_VARIANTS-order args become the effective initialized globals.
 #
 test_install_applies_supplied_variant_values() {
   local test_dir target status

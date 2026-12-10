@@ -18,7 +18,7 @@
 # @var EXT : String : file extension.
 #   Defaults to 'txt'.
 #
-# @var VARIANTS : String : space-separated hooks variants' variable names.
+# @var DEFAULT_VARIANTS : String : space-separated hooks variants' variable names.
 #   Defaults to 'STACK_VERSION PROVISION_USING HOST_TYPE'.
 #
 # The 'doc' action triggers a 'pre'-prefixed hook before triggering the
@@ -45,9 +45,9 @@ doc() {
   export ARGS="$@"
 
   export EXT="${EXT:-txt}"
-  export VARIANTS="${VARIANTS:-STACK_VERSION PROVISION_USING HOST_TYPE}"
+  export DEFAULT_VARIANTS="${DEFAULT_VARIANTS:-STACK_VERSION PROVISION_USING HOST_TYPE}"
 
-  hook -s 'doc' -p 'pre' -a "$EXT" -v "$VARIANTS"
-  hook_ms -s 'doc' -a "$EXT" -v "$VARIANTS"
-  hook -s 'doc' -p 'post' -a "$EXT" -v "$VARIANTS"
+  hook -s 'doc' -p 'pre' -a "$EXT" -v "$DEFAULT_VARIANTS"
+  hook_ms -s 'doc' -a "$EXT" -v "$DEFAULT_VARIANTS"
+  hook -s 'doc' -p 'post' -a "$EXT" -v "$DEFAULT_VARIANTS"
 }

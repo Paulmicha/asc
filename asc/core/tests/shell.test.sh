@@ -67,7 +67,7 @@ test_wait_for() {
 ##
 # throw defaults must be bare names/values (no literal quotes in ${var:-…}).
 #
-# A quoted default inside double quotes made VARIANTS start with 'LV, which
+# A quoted default inside double quotes made DEFAULT_VARIANTS start with 'LV, which
 # broke hook cache-key indirect expansion (${!name}).
 #
 test_throw_default_variants_are_bare() {
@@ -75,7 +75,7 @@ test_throw_default_variants_are_bare() {
 
   err="$(
     (
-      unset LV CODE HANDLER VARIANTS ARGS
+      unset LV CODE HANDLER DEFAULT_VARIANTS ARGS
       throw 'hello-from-throw-test' 2>&1
     )
     echo "status:$?"
@@ -90,7 +90,7 @@ test_throw_default_variants_are_bare() {
 }
 
 ##
-# notice must not leave default LV/HANDLER/VARIANTS/ARGS in the caller when
+# notice must not leave default LV/HANDLER/DEFAULT_VARIANTS/ARGS in the caller when
 # those names were unset on entry (later throw would inherit LV=v).
 #
 test_notice_does_not_leak_defaults_when_unset() {
@@ -98,7 +98,7 @@ test_notice_does_not_leak_defaults_when_unset() {
   local out_file
 
   out_file="$(mktemp "$PWD/data/tmp/notice-scope.XXXXXX")"
-  unset LV HANDLER VARIANTS ARGS
+  unset LV HANDLER DEFAULT_VARIANTS ARGS
   # Run in the current shell (not a subshell) so leakage would be visible.
   notice 'notice-scope-unset' >"$out_file" 2>&1
   out="$(cat "$out_file")"
@@ -109,12 +109,12 @@ test_notice_does_not_leak_defaults_when_unset() {
     "[[ \"$out\" == *'notice-scope-unset'* ]]"
   assertFalse 'LV must remain unset after notice' '[[ -v LV ]]'
   assertFalse 'HANDLER must remain unset after notice' '[[ -v HANDLER ]]'
-  assertFalse 'VARIANTS must remain unset after notice' '[[ -v VARIANTS ]]'
+  assertFalse 'DEFAULT_VARIANTS must remain unset after notice' '[[ -v DEFAULT_VARIANTS ]]'
   assertFalse 'ARGS must remain unset after notice' '[[ -v ARGS ]]'
 }
 
 ##
-# notice must restore caller-provided LV/HANDLER/VARIANTS/ARGS after return.
+# notice must restore caller-provided LV/HANDLER/DEFAULT_VARIANTS/ARGS after return.
 #
 test_notice_preserves_existing_caller_values() {
   local out=''
@@ -123,7 +123,7 @@ test_notice_preserves_existing_caller_values() {
   out_file="$(mktemp "$PWD/data/tmp/notice-scope.XXXXXX")"
   LV='caller-lv'
   HANDLER='printf'
-  VARIANTS='LV HANDLER HOST_TYPE'
+  DEFAULT_VARIANTS='LV HANDLER HOST_TYPE'
   ARGS='caller-args'
   # Run in the current shell (not a subshell) so caller values are checked.
   notice 'notice-scope-keep' >"$out_file" 2>&1
@@ -135,10 +135,10 @@ test_notice_preserves_existing_caller_values() {
     "[[ \"$out\" == *'notice-scope-keep'* ]]"
   assertEquals 'caller LV preserved' 'caller-lv' "$LV"
   assertEquals 'caller HANDLER preserved' 'printf' "$HANDLER"
-  assertEquals 'caller VARIANTS preserved' 'LV HANDLER HOST_TYPE' "$VARIANTS"
+  assertEquals 'caller DEFAULT_VARIANTS preserved' 'LV HANDLER HOST_TYPE' "$DEFAULT_VARIANTS"
   assertEquals 'caller ARGS preserved' 'caller-args' "$ARGS"
 
-  unset LV HANDLER VARIANTS ARGS
+  unset LV HANDLER DEFAULT_VARIANTS ARGS
 }
 
 ##
@@ -159,14 +159,14 @@ EOF
 
   rm -f data/asc/cache/hook/*notice*nhprobe* 2>/dev/null || true
 
-  unset LV HANDLER VARIANTS ARGS
+  unset LV HANDLER DEFAULT_VARIANTS ARGS
   ASC_NOTICE_HANDLER='nhprobe' notice 'from-global' >/dev/null 2>&1
   assertTrue 'unset HANDLER uses ASC_NOTICE_HANDLER' \
     "grep -q '^nhprobe:from-global$' '$probe_log'"
   assertFalse 'ASC_NOTICE_HANDLER path must not leak HANDLER' '[[ -v HANDLER ]]'
 
   : >"$probe_log"
-  unset LV HANDLER VARIANTS ARGS
+  unset LV HANDLER DEFAULT_VARIANTS ARGS
   ASC_NOTICE_HANDLER='nhprobe' HANDLER='printf' notice 'explicit-printf' >/dev/null
   out="$(cat "$probe_log")"
   assertEquals 'explicit HANDLER=printf ignores ASC_NOTICE_HANDLER' '' "$out"
@@ -174,7 +174,7 @@ EOF
   rm -f -- asc/instance/notice.nhprobe.hook.sh
   rm -f data/asc/cache/hook/*notice*nhprobe* 2>/dev/null || true
   rm -rf -- "$probe_dir"
-  unset NOTICE_HANDLER_PROBE_LOG ASC_NOTICE_HANDLER LV HANDLER VARIANTS ARGS
+  unset NOTICE_HANDLER_PROBE_LOG ASC_NOTICE_HANDLER LV HANDLER DEFAULT_VARIANTS ARGS
 }
 
 ##

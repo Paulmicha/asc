@@ -10,12 +10,12 @@ Generic remediation for two runtime regressions found after the dump-path alias 
 ## Goal
 
 1. Keep quoted YAML global values intact when `f_instance_yaml_alias_db_dumps_paths` rewrites declarations (do not split on semicolons inside values).
-2. Keep `notice` defaults (`LV`, `HANDLER`, `VARIANTS`, `ARGS`) call-local so a later `throw` still gets its own defaults.
+2. Keep `notice` defaults (`LV`, `HANDLER`, `DEFAULT_VARIANTS`, `ARGS`) call-local so a later `throw` still gets its own defaults.
 
 ## What was done
 
 - **YAML alias:** quote-aware split on the declaration separator ` ; ` in `f_instance_yaml_alias_db_dumps_paths` (`asc/instance/instance.inc.sh`). Unrelated values such as `https://example.test/a;b=c` stay intact through parse + alias.
-- **notice:** `local` + export for `ARGS` / `LV` / `HANDLER` / `VARIANTS` in `asc/core/utils/shell.manual-inc.sh` so caller unset/existing values survive return.
+- **notice:** `local` + export for `ARGS` / `LV` / `HANDLER` / `DEFAULT_VARIANTS` in `asc/core/utils/shell.manual-inc.sh` so caller unset/existing values survive return.
 - **Tests:** `asc/core/tests/db_dumps_alias.test.sh` (semicolon through YAML load path); `asc/core/tests/shell.test.sh` (notice unset + existing caller values). Focused suites PASS on mother.
 
 ## Verification

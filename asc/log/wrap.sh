@@ -16,7 +16,7 @@
 #   $scope is the logged entry's subject/action (or subject/object/action)
 #   pair from discovery — never a bare "log" segment.
 #
-# @var VARIANTS : String : space-separated hooks variants' variable names.
+# @var DEFAULT_VARIANTS : String : space-separated hooks variants' variable names.
 #   Defaults to 'WRITER HOST_TYPE INSTANCE_TYPE'.
 #
 # To list all the possible paths that can be used among which existing files_arr
@@ -52,9 +52,9 @@ else
   export WRITER="${ASC_LOG_WRITER:-fs}"
 fi
 
-# Variant *names* for write hooks only. Do not export VARIANTS here: that would
+# Variant *names* for write hooks only. Do not export DEFAULT_VARIANTS here: that would
 # leak into notice()/error() and select the wrong instance handlers.
-p_write_variants="${VARIANTS:-WRITER HOST_TYPE INSTANCE_TYPE}"
+p_write_variants="${DEFAULT_VARIANTS:-WRITER HOST_TYPE INSTANCE_TYPE}"
 
 log_name="$p_script"
 uses_thread_inner_wrap=0

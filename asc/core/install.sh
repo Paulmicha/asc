@@ -8,7 +8,7 @@
 # data/asc/pivots.mk) exists before reporting success. core-upgrade runs this
 # installer against an existing instance after selecting an upstream tree.
 #
-# Optional positional arguments after the target path set the default VARIANTS
+# Optional positional arguments after the target path set the default DEFAULT_VARIANTS
 # globals in that list order: DNA, STACK_VERSION, INSTANCE_TYPE, HOST_TYPE.
 # Trailing omitted values keep existing .env values when the target is already
 # initialized; otherwise instance init applies the usual global defaults with
@@ -44,7 +44,7 @@
 #   # Or :
 #   asc/core/install.sh path/to/folder
 #
-#   # Fresh install with explicit variant globals (VARIANTS order) :
+#   # Fresh install with explicit variant globals (DEFAULT_VARIANTS order) :
 #   make core-install path/to/folder home v2 prod local
 #   # Or :
 #   asc/core/install.sh path/to/folder home v2 prod local

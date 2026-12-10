@@ -12,7 +12,7 @@
 #   to record (or not) the "exception".
 #   Defaults to 'echo'.
 #
-# @var VARIANTS : String : space-separated hooks variants' variable names.
+# @var DEFAULT_VARIANTS : String : space-separated hooks variants' variable names.
 #   Defaults to 'LV HANDLER HOST_TYPE'.
 #
 # @var ARGS : String : all arguments passed (as string).

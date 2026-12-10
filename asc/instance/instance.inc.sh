@@ -61,7 +61,7 @@ f_instance_init() {
   # Absolute path to project docroot.
   local p_ascii_project_docroot=''
 
-  # Distinguishes ASC project instances (default VARIANTS first entry).
+  # Distinguishes ASC project instances (default DEFAULT_VARIANTS first entry).
   local p_ascii_dna=''
 
   # Stack version allows stack upgrades (e.g. switching compose files_arr).

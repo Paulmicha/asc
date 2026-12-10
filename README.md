@@ -237,7 +237,7 @@ Examples :
 | `$subject` / `$action` | Core<br>Core<br>Core<br>Core<br>Core<br>Core<br>Core<br>Core<br>Extension<br>Extension | ✅<br>✅<br>✅<br>✅<br>✅<br>✅<br>✅<br>✅<br>🚫<br>🚫 | `log-rotate`<br>`log-wrap`<br>`host-provision`<br>`host-sync`<br>`host-vitals`<br>`data-flush`<br>`data-rotate`<br>`data-sync`<br>`remote-review`<br>`remote-sync` | `asc/`<br>  `log/rotate.sh`<br>  `log/wrap.sh`<br>  `host/provision.sh`<br>  `host/sync.sh`<br>  `host/vitals.sh`<br>  `data/flush.sh`<br>  `data/rotate.sh`<br>  `data/sync.sh`<br>  `extensions/remote/remote/review.sh`<br>  `extensions/remote/remote/sync.sh` | `data/log/README.md`<br>`data/host/local/README.md`<br>`data/asc/README.md` | `docs/how-to/asc/preview-hook-lookup.md`<br>`docs/how-to/asc/enable-or-disable-extension.md`<br>`docs/specs/asc/documentation.md` | <ul><li><code>hook_ms 'dry-run' -s 'log' -a 'write' -v "$p_write_variants"</code><br><code>asc/log/write.fs.hook.sh</code> implements the <code>WRITER=fs</code> variant.</li></ul> |
 | `$subject` / `$object` / `$action` | Core<br>Core<br>Core<br>Core<br>Core<br>Core<br>Core<br>Core<br>Extension<br>Extension | ✅<br>✅<br>✅<br>✅<br>✅<br>✅<br>✅<br>✅<br>🚫<br>🚫 | `host-dependency-install`<br>`host-dependency-list`<br>`host-dependency-status`<br>`host-dependency-update`<br>`host-instance-discover`<br>`tree-write`<br>`tree-diff`<br>`stack-sync`<br>`remote-instance-review`<br>`remote-instance-sync` | `asc/`<br>  `host/dependency/install.sh`<br>  `host/dependency/list.sh`<br>  `host/dependency/status.sh`<br>  `host/dependency/update.sh`<br>  `host/instance/discover.sh`<br>  `instance/tree/write.sh`<br>  `instance/tree/diff.sh`<br>  `instance/stack/sync.sh`<br>  `extensions/remote/remote/instance/review.sh`<br>  `extensions/remote/remote/instance/sync.sh` | `data/host/local/README.md`<br>`data/instance/local/README.md`<br>`data/asc/README.md` | `docs/how-to/asc/write-active-tree-snapshots.md`<br>`docs/how-to/asc/list-extensions.md`<br>`docs/how-to/asc/enable-or-disable-extension.md` | The selected actions include existing stubs; no specific call/implementation pair is asserted here. |
 | `instance` shortcuts | Core<br>Core<br>Core<br>Core<br>Core<br>Core<br>Core<br>Core<br>Core<br>Core | ✅<br>✅<br>✅<br>✅<br>✅<br>✅<br>✅<br>✅<br>✅<br>✅ | `init`<br>`setup`<br>`start`<br>`stop`<br>`restart`<br>`build`<br>`rebuild`<br>`review`<br>`sync`<br>`uninit` | `asc/instance/`<br>  `init.sh`<br>  `setup.sh`<br>  `start.sh`<br>  `stop.sh`<br>  `restart.sh`<br>  `build.sh`<br>  `rebuild.sh`<br>  `review.sh`<br>  `sync.sh`<br>  `uninit.sh` | `data/instance/local/README.md`<br>`data/asc/README.md` | `docs/how-to/asc/reinitialize-instance.md`<br>`docs/how-to/asc/uninitialize-instance.md`<br>`docs/how-to/asc/apply-compose-stack-changes.md`<br>`docs/how-to/asc/rebuild-compose-stack.md` | <ul><li><code>hook -s 'instance' -p 'pre' -a 'stop' -v 'STACK_VERSION PROVISION_USING HOST_TYPE INSTANCE_TYPE'</code><br><code>asc/extensions/db/instance/pre_stop.hook.sh</code></li><li><code>hook -s 'instance' -a 'stop' -v 'STACK_VERSION PROVISION_USING HOST_TYPE INSTANCE_TYPE'</code><br><code>asc/extensions/compose/instance/stop.compose.hook.sh</code></li></ul> |
-| Fictitious instance-specific examples | Specifics<br>Specifics<br>Specifics<br>Specifics<br>Specifics<br>Specifics<br>Specifics<br>Specifics<br>Specifics<br>Specifics | 💭<br>💭<br>💭<br>💭<br>💭<br>💭<br>💭<br>💭<br>💭<br>💭 | `a11y-test`<br>`app-review`<br>`com-scan`<br>`html-tutorial`<br>`https-test`<br>`ssh-scan`<br>`tunnel-review`<br>`scale-report`<br>`software-gap`<br>`hardware-scan` | `scripts/asc/extend/`<br>  `a11y/test.sh`<br>  `app/review.sh`<br>  `com/scan.sh`<br>  `html/tutorial.sh`<br>  `https/test.sh`<br>  `ssh/scan.sh`<br>  `tunnel/review.sh`<br>  `scale/report.sh`<br>  `software/gap.sh`<br>  `hardware/scan.sh` | `data/a11y/test/`<br>`data/app/review/`<br>`data/com/scan/`<br>`data/html/tutorial/`<br>`data/https/test/`<br>`data/ssh/scan/`<br>`data/tunnel/review/`<br>`data/scale/report/`<br>`data/software/gap/`<br>`data/hardware/scan/` | `docs/how-to/a11y/test.md`<br>`docs/reviews/app/review.md`<br>`docs/reports/com/scan.md`<br>`docs/tutorials/html/tutorial.md`<br>`docs/how-to/https/test.md`<br>`docs/reports/ssh/scan.md`<br>`docs/reviews/tunnel/review.md`<br>`docs/reports/scale/report.md`<br>`docs/reports/software/gap.md`<br>`docs/reports/hardware/scan.md` | <ul><li><code>hook -s 'a11y' -a 'test' -v "$VARIANTS"</code><br><code>scripts/asc/extend/a11y/test.instance.hook.sh</code> — illustrative <code>DNA=instance</code> implementation.</li><li><code>hook -s 'app' -a 'review' -v "$VARIANTS"</code><br><code>scripts/asc/extend/app/review.remote-controller.hook.sh</code> — illustrative <code>DNA=remote-controller</code> implementation.</li></ul> |
+| Fictitious instance-specific examples | Specifics<br>Specifics<br>Specifics<br>Specifics<br>Specifics<br>Specifics<br>Specifics<br>Specifics<br>Specifics<br>Specifics | 💭<br>💭<br>💭<br>💭<br>💭<br>💭<br>💭<br>💭<br>💭<br>💭 | `a11y-test`<br>`app-review`<br>`com-scan`<br>`html-tutorial`<br>`https-test`<br>`ssh-scan`<br>`tunnel-review`<br>`scale-report`<br>`software-gap`<br>`hardware-scan` | `scripts/asc/extend/`<br>  `a11y/test.sh`<br>  `app/review.sh`<br>  `com/scan.sh`<br>  `html/tutorial.sh`<br>  `https/test.sh`<br>  `ssh/scan.sh`<br>  `tunnel/review.sh`<br>  `scale/report.sh`<br>  `software/gap.sh`<br>  `hardware/scan.sh` | `data/a11y/test/`<br>`data/app/review/`<br>`data/com/scan/`<br>`data/html/tutorial/`<br>`data/https/test/`<br>`data/ssh/scan/`<br>`data/tunnel/review/`<br>`data/scale/report/`<br>`data/software/gap/`<br>`data/hardware/scan/` | `docs/how-to/a11y/test.md`<br>`docs/reviews/app/review.md`<br>`docs/reports/com/scan.md`<br>`docs/tutorials/html/tutorial.md`<br>`docs/how-to/https/test.md`<br>`docs/reports/ssh/scan.md`<br>`docs/reviews/tunnel/review.md`<br>`docs/reports/scale/report.md`<br>`docs/reports/software/gap.md`<br>`docs/reports/hardware/scan.md` | <ul><li><code>hook -s 'a11y' -a 'test' -v "$DEFAULT_VARIANTS"</code><br><code>scripts/asc/extend/a11y/test.instance.hook.sh</code> — illustrative <code>DNA=instance</code> implementation.</li><li><code>hook -s 'app' -a 'review' -v "$DEFAULT_VARIANTS"</code><br><code>scripts/asc/extend/app/review.remote-controller.hook.sh</code> — illustrative <code>DNA=remote-controller</code> implementation.</li></ul> |
 
 ### Agnostic stance (first/last served principle)
 
@@ -304,7 +304,7 @@ ASC provides very generic lower-level defaults meant as a kind of "naming & path
 | global | variant values examples | default |
 |--------|-------------------------|---------|
 | `DNA` | `mother`, `home`, `instance`, `remote-instance`, `remote-controller` + TODO : freeform `asc://` ? | `instance` |
-| `VARIANTS` | any variable in scope | `DNA STACK_VERSION INSTANCE_TYPE HOST_TYPE` |
+| `DEFAULT_VARIANTS` | any variable in scope | `DNA STACK_VERSION INSTANCE_TYPE HOST_TYPE` |
 
 ### Things to avoid
 
@@ -823,7 +823,7 @@ asc/
       $LV:error
       $CODE:1
       $HANDLER:echo
-      $VARIANTS:LV HANDLER HOST_TYPE
+      $DEFAULT_VARIANTS:LV HANDLER HOST_TYPE
       $ARGS:$@
 ```
 
@@ -835,7 +835,7 @@ asc/instance/throw.sh
 asc/instance/throw.sh$LV:error
 asc/instance/throw.sh$CODE:1
 asc/instance/throw.sh$HANDLER:echo
-asc/instance/throw.sh$VARIANTS:LV HANDLER HOST_TYPE
+asc/instance/throw.sh$DEFAULT_VARIANTS:LV HANDLER HOST_TYPE
 asc/instance/throw.sh$ARGS:$@
 ```
 
@@ -860,7 +860,7 @@ Derived from docblocks excerpts in shell scripts or functions themselves, e.g. :
 #   to record (or not) the "exception".
 #   Defaults to 'echo'.
 #
-# @var VARIANTS : String : space-separated hooks variants' variable names.
+# @var DEFAULT_VARIANTS : String : space-separated hooks variants' variable names.
 #   Defaults to 'LV HANDLER HOST_TYPE'.
 #
 # @var ARGS : String : all arguments passed (as string).
@@ -1184,7 +1184,7 @@ TODO
 `asc/log/write.fs.hook.sh`). Optional `ASC_LOG_WRITER` applies only when
 `WRITER` is unset or empty; an explicit `WRITER=fs` wins. The writer exports
 `ASC_LOG_FILE` so composed `thread-wrap` records the real capture path.
-`notice` keeps `HANDLER` / `LV` / `VARIANTS` call-local; `error` still exports
+`notice` keeps `HANDLER` / `LV` / `DEFAULT_VARIANTS` call-local; `error` still exports
 them. Optional `ASC_NOTICE_HANDLER` / `ASC_ERROR_HANDLER` follow the same
 explicit-wins precedence. Combined stdout+stderr per launch; no new sidecar
 in the dated writer.

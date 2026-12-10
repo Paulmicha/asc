@@ -42,19 +42,19 @@ throw() {
 # Call-local inputs (do not leak to the caller after return). Sourced error
 # hooks still see and may mutate these via Bash dynamic scope.
 #
-# @param 1 [optional] String : diagnostic text ($p_args).
+# @param 1 [optional] String p_message : error message.
 #   Defaults to '' (empty). Pass one quoted argument when the text spans lines.
 # @param 2 [optional] Integer : exit or return status ($p_code).
 #   Defaults to 1. After hooks, must be an integer in 1..255; invalid or zero
 #   values fail closed with a stderr diagnostic and status 2. Hooks may assign
 #   to $p_code.
-# @param 3 [optional] String : log level ($p_lv).
-#   Defaults to 'error'.
-# @param 4 [optional] String : handler variant ($p_handler).
+# @param 3 [optional] String p_lv : log level.
+#   Defaults to 'error'. No enforcement, could be 'warning' or anything.
+# @param 4 [optional] String p_handler : handler variant.
 #   Defaults to 'printf'. Optional ASC_ERROR_HANDLER overrides only when
 #   $p_handler is unset or empty (an explicit printf argument is kept).
-# @param 5 [optional] String : space-separated hook variant variable names
-#   ($p_variants). Defaults to 'p_lv p_handler HOST_TYPE'.
+# @param 5 [optional] String p_variants : space-separated hook variant variable
+#   names. Defaults to 'p_lv p_handler HOST_TYPE'.
 #
 # To list all the possible paths that can be used among which existing files_arr
 # will be sourced when the hook is triggered, run (in this order) :
@@ -77,14 +77,11 @@ throw() {
 #   path/to/foobar.sh || throw "Hello world" 1 error rustrak
 #
 error() {
-  local p_args="${1-}"
-  local p_code="${2-}"
-  local p_lv="${3-}"
+  local p_message="${1-}"
+  local p_code="${2:-1}"
+  local p_lv="${3:-error}"
   local p_handler="${4-}"
   local p_variants="${5-}"
-
-  [[ -n "$p_code" ]] || p_code=1
-  [[ -n "$p_lv" ]] || p_lv='error'
 
   # Precedence: explicit non-empty p_handler (including 'printf') wins;
   # otherwise ASC_ERROR_HANDLER when set; otherwise hardcoded 'printf'.
@@ -94,6 +91,7 @@ error() {
 
   [[ -n "$p_variants" ]] || p_variants='p_lv p_handler HOST_TYPE'
 
+  # Implementations must use scoped variables like p_message.
   hook -s 'instance' -p 'pre' -a 'error' -v "$p_variants"
   hook -s 'instance' -a 'error' -v "$p_variants"
   hook -s 'instance' -p 'post' -a 'error' -v "$p_variants"
@@ -110,27 +108,6 @@ error() {
 ##
 # Dispatches notice hooks and returns their final status.
 #
-# TODO [wip] deprecate the exported "Mutable scoped env vars" :
-# - ARGS
-# - HANDLER
-#
-# Call-local env vars (do not leak to the caller after return). Caller values
-# still override defaults for the duration of this call :
-#
-# @var ARGS : String : all arguments passed (as string).
-#   Defaults to "$*".
-#
-# @var LV : String : log level.
-#   Defaults to 'v'.
-#
-# @var HANDLER : String : arbitrary hook variant variable to differenciate how
-#   to record (or not) the notice.
-#   Defaults to 'printf'. Optional ASC_NOTICE_HANDLER overrides only when
-#   HANDLER is unset or empty (an explicit HANDLER=printf is kept).
-#
-# @var VARIANTS : String : space-separated hooks variants' variable names.
-#   Defaults to 'LV HANDLER HOST_TYPE'.
-#
 # The 'notice' action triggers a 'pre'-prefixed hook before triggering the
 # normal (unprefixed) hook. Same after ('post'-prefixed hook).
 #
@@ -142,31 +119,35 @@ error() {
 #
 # @see asc/instance/notice.sh
 #
+# @param 1 [optional] String p_message : error message.
+#   Defaults to '' (empty). Pass one quoted argument when the text spans lines.
+# @param 2 [optional] String p_handler : handler variant.
+#   Defaults to 'printf'. Optional ASC_ERROR_HANDLER overrides only when
+#   $p_handler is unset or empty (an explicit printf argument is kept).
+# @param 3 [optional] String p_variants : space-separated hook variant variable
+#   names. Defaults to 'p_lv p_handler HOST_TYPE'.
+#
 # @example
 #   # Defaults to : printf '%s\n' "Hello world"
 #   # @see asc/instance/notice.printf.hook.sh
 #   notice "Hello world"
 #
 notice() {
-  local ARGS
-  local LV="${LV:-v}"
-  local HANDLER="${HANDLER-}"
-  local VARIANTS="${VARIANTS:-LV HANDLER HOST_TYPE}"
+  local p_message="${1-}"
+  local p_handler="${2-}"
+  local p_variants="${3-}"
 
-  ARGS="$*"
-
-  # Precedence: explicit non-empty HANDLER (including 'printf') wins; otherwise
-  # ASC_NOTICE_HANDLER when set; otherwise hardcoded 'printf'. Locals keep these
-  # from leaking into the caller (a notice must not alter a later error).
-  if [[ -z "$HANDLER" ]]; then
-    HANDLER="${ASC_NOTICE_HANDLER:-printf}"
+  # Precedence: explicit non-empty p_handler (including 'printf') wins;
+  # otherwise ASC_NOTICE_HANDLER when set; otherwise hardcoded 'printf'.
+  if [[ -z "$p_handler" ]]; then
+    p_handler="${ASC_NOTICE_HANDLER:-printf}"
   fi
 
-  export ARGS LV HANDLER VARIANTS
+  [[ -n "$p_variants" ]] || p_variants="$p_handler $DEFAULT_VARIANTS"
 
-  hook -s 'instance' -p 'pre' -a 'notice' -v "$VARIANTS"
-  hook -s 'instance' -a 'notice' -v "$VARIANTS"
-  hook -s 'instance' -p 'post' -a 'notice' -v "$VARIANTS"
+  hook -s 'instance' -p 'pre' -a 'notice' -v "$DEFAULT_VARIANTS"
+  hook -s 'instance' -a 'notice' -v "$DEFAULT_VARIANTS"
+  hook -s 'instance' -p 'post' -a 'notice' -v "$DEFAULT_VARIANTS"
 }
 
 ##
