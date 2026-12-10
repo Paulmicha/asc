@@ -509,10 +509,10 @@ test_install_reports_initialization_failure() {
 
   test_dir="$(mktemp -d "$PWD/data/tmp/install-init-fail.XXXXXX")"
   target="$test_dir/instance"
-  mkdir -p "$target/scripts/asc/override/git"
+  mkdir -p "$target/scripts/asc/override/asc/git"
   # Instance-owned override survives the shared-tree replace and forces init to
   # fail after files are copied (git init hook runs during instance init).
-  cat > "$target/scripts/asc/override/git/init.hook.sh" <<'EOF'
+  cat > "$target/scripts/asc/override/asc/git/init.hook.sh" <<'EOF'
 #!/usr/bin/env bash
 throw "Forced initialization failure for install regression." 42
 EOF

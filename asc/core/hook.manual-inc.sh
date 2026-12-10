@@ -966,7 +966,7 @@ f_hook_resolve_source_path() {
   local p_output_var_name="${2:-hook_resolve_source_path}"
   local lookup_path="${p_path#"$PWD"/}"
   lookup_path="${lookup_path#./}"
-  local override_path="scripts/asc/override/${lookup_path#asc/}"
+  local override_path="scripts/asc/override/$lookup_path"
 
   if [[ "$lookup_path" == asc/* && -f "$override_path" ]]; then
     printf -v "$p_output_var_name" '%s' "$override_path"

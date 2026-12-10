@@ -217,6 +217,7 @@ sidecars=(
   data/doc/fixtures/widow-table.md
   data/doc/fixtures/widow-table.pdf
   scripts/asc/local/README.md
+  scripts/asc/override/README.md
 )
 
 for file in "${sidecars[@]}"; do

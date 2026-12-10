@@ -1,30 +1,26 @@
-# Overrides
+# ASC file overrides
 
-Overrides substitute a file after ASC has selected its original path. See
-the [README definition](../../../README.md#overrides).
+`scripts/asc/override/` is the only directory ASC checks for file overrides.
+To replace a hook or autoloaded include, copy the original and replace the
+its relative path with `scripts/asc/override/` - as in the following examples :
 
-## Paths in this checkout
+| Original | Override |
+| --- | --- |
+| `asc/git/init.hook.sh` | `scripts/asc/override/asc/git/init.hook.sh` |
+| `asc/extensions/compose/compose.inc.sh` | `scripts/asc/override/asc/extensions/compose/compose.inc.sh` |
 
-Replace the leading `asc/` of the selected file with `scripts/asc/override/`.
-Bootstrap includes, hook-local optional includes, `hook`, `hook_ms`, and
-aggregated global declarations use this directory. Lookup-only hook calls
-return the original path.
+`hook` replaces each matched implementation, while `hook_ms` replaces the
+winner after ranking. Lookup-only calls show the original candidates.
+Bootstrap also checks for counterparts when loading eager and optional
+includes. Global declarations under `asc/` follow the same convention.
 
-Run `asc/core/cache_clear.sh` after adding or removing a counterpart to refresh
-cached hook selections.
+Move any local counterparts from the retired `scripts/overrides/` directory
+into `scripts/asc/override/`, preserving their relative paths. Run `make cc`
+after adding, moving, or removing overrides so ASC rebuilds the hook cache.
 
-## Example using `hook`
+`make core-upgrade` preserves this directory and installs the resolver from the
+selected upstream version. Use an upstream version that supports this layout.
 
-To replace `asc/git/init.hook.sh` when `hook` selects it, create the
-following counterpart.
-
-```txt
-scripts/asc/override/git/init.hook.sh
-```
-
-The same resolver applies to a hook-local optional include.
-
-```txt
-asc/test/test.opt-inc.sh
--> scripts/asc/override/test/test.opt-inc.sh
-```
+Use `scripts/asc/extend/` for project actions and normal hook implementations.
+Keep `.env-local*.yml` and `.asc_extensions_ignore` in the project root.
+Use instance-owned paths for local documentation.

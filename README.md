@@ -354,7 +354,8 @@ Whenever possible, prefer the override mechanism to cleanly separate upstream ch
 
 | ASC upstream synced path | Overridden path* |
 |--------------------------|-----------------|
-| `asc/git/init.hook.sh` | `scripts/asc/override/git/init.hook.sh` |
+| `asc/git/init.hook.sh` | `scripts/asc/override/asc/git/init.hook.sh` |
+| `asc/extensions/compose/compose.inc.sh` | `scripts/asc/override/asc/extensions/compose/compose.inc.sh` |
 | `docs/anti-patterns/python/dependencies.md` | `scripts/asc/override/docs/anti-patterns/python/dependencies.md` |
 
 Etc.
@@ -1301,6 +1302,12 @@ If we compare the builder template instanciation pattern with the overrides patt
 | Overrides | `asc/git/init.hook.sh` | `scripts/asc/override/git/init.hook.sh` |
 | Builder templates | `scripts/asc/extend/foobar/toto.sh` | `data/build/tpl/scripts/asc/extend/foobar/toto.sh.yml` |
 
+&lt;proposal-2026-12-10&gt;
+
+The override example above uses `scripts/asc/override/asc/git/init.hook.sh`.
+
+&lt;/proposal-2026-12-10&gt;
+
 In the example above, running :
 
 ```sh
@@ -1490,6 +1497,13 @@ counterpart, replace the leading `asc/` with `scripts/asc/override/`. This
 applies to autoloaded includes (`*.inc.sh` and `*.opt-inc.sh`), implementations
 selected by `hook` and `hook_ms`, and global declarations selected during
 aggregation.
+
+&lt;proposal-2026-12-10&gt;
+
+Prefix the complete project-relative path with `scripts/asc/override/` to
+create its counterpart, retaining `asc/`.
+
+&lt;/proposal-2026-12-10&gt;
 
 [Override a regular ASC hook](docs/how-to/asc/override-asc-hook.md).
 
@@ -2454,6 +2468,12 @@ and the [case study](#example-project-demo--case-study).
 | `$variant` | A selected variant or dot-separated sequence of variant values. Valid values and ordering depend on the lookup. |
 | `$source_path`, `$hook_key` | Resolver-specific path below an override root, such as `git/init.hook.sh` for a core hook, and the generated cache key for a hook lookup. |
 | `$git_hook`, `$git_operation` | Native Git event such as `pre-commit` and ASC workflow operation such as `commit`. |
+
+&lt;proposal-2026-12-10&gt;
+
+For an override of `asc/git/init.hook.sh`, the path below the override root is `asc/git/init.hook.sh`.
+
+&lt;/proposal-2026-12-10&gt;
 
 &lt;proposal-2026-12-03&gt;
 

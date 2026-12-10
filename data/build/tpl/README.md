@@ -8,7 +8,7 @@ If we compare the builder template instanciation pattern with the overrides patt
 
 |  | target path | matching path |
 |--|-------------|---------------|
-| Overrides | `asc/git/init.hook.sh` | `scripts/asc/override/git/init.hook.sh` |
+| Overrides | `asc/git/init.hook.sh` | `scripts/asc/override/asc/git/init.hook.sh` |
 | Builder templates | `scripts/asc/extend/foobar/toto.sh` | `data/build/tpl/scripts/asc/extend/foobar/toto.sh.yml` |
 
 In the example above, running :

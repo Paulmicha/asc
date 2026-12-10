@@ -32,7 +32,7 @@ test_asc_autoload_override_works() {
   local fixture
   local override_flag
   local override_source='asc/test/self.sh'
-  local override_path='scripts/asc/override/test/self.sh'
+  local override_path='scripts/asc/override/asc/test/self.sh'
 
   if ! fixture="$(mktemp -d)"; then
     fail 'could not create override fixture'
@@ -62,6 +62,21 @@ EOF
   eval "$inc_override_evaled_code"
 
   assertEquals 'Canonical counterpart sets the flag' 'not-empty' "$override_flag"
+
+  # Extension paths retain the same project-relative prefix, including asc/.
+  mkdir -p scripts/asc/override/asc/extensions/compose
+  printf '%s\n' "override_flag='extension'" > scripts/asc/override/asc/extensions/compose/compose.inc.sh
+  f_autoload_override "$PWD/asc/extensions/compose/compose.inc.sh" ':'
+  eval "$inc_override_evaled_code"
+  assertEquals 'Absolute extension path resolves its counterpart' 'extension' "$override_flag"
+
+  # A counterpart in the former location must not shadow the original.
+  mkdir -p scripts/asc/override/git
+  printf '%s\n' "override_flag='legacy'" > scripts/asc/override/git/init.hook.sh
+  override_flag=''
+  f_autoload_override 'asc/git/init.hook.sh' ':'
+  eval "$inc_override_evaled_code"
+  assertEquals 'Former override path is not loaded' '' "$override_flag"
 
   popd >/dev/null
   rm -rf "$fixture"
