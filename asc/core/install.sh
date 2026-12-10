@@ -315,6 +315,9 @@ if [[ -f "$p_instance_path/.env" ]]; then
   done < "$p_instance_path/.env"
 fi
 
+# TODO 2026-12-10 Here, instead, just use either :
+#   1. setup if target path is cold (initial state)
+#   2. reinit if target path is warm or stale (initialized or "out of sync" state)
 [[ $p_dna_set -eq 0 && -n "$existing_dna" ]] && p_dna="$existing_dna"
 [[ $p_stack_version_set -eq 0 && -n "$existing_stack_version" ]] && p_stack_version="$existing_stack_version"
 [[ $p_instance_type_set -eq 0 && -n "$existing_instance_type" ]] && p_instance_type="$existing_instance_type"

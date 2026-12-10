@@ -51,4 +51,4 @@ ASC_BS_SKIP_GLOBALS=1
 
 . asc/bootstrap.sh
 
-f_instance_init $@
+f_instance_init "$@"
