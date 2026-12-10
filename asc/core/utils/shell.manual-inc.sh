@@ -125,7 +125,7 @@ error() {
 #   Defaults to 'printf'. Optional ASC_ERROR_HANDLER overrides only when
 #   $p_handler is unset or empty (an explicit printf argument is kept).
 # @param 3 [optional] String p_variants : space-separated hook variant variable
-#   names. Defaults to 'p_lv p_handler HOST_TYPE'.
+#   names. Defaults to "p_handler $DEFAULT_VARIANTS".
 #
 # @example
 #   # Defaults to : printf '%s\n' "Hello world"
@@ -143,7 +143,7 @@ notice() {
     p_handler="${ASC_NOTICE_HANDLER:-printf}"
   fi
 
-  [[ -n "$p_variants" ]] || p_variants="$p_handler $DEFAULT_VARIANTS"
+  [[ -n "$p_variants" ]] || p_variants="p_handler $DEFAULT_VARIANTS"
 
   hook -s 'instance' -p 'pre' -a 'notice' -v "$p_variants"
   hook -s 'instance' -a 'notice' -v "$p_variants"
