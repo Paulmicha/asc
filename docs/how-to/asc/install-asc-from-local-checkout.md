@@ -1,8 +1,10 @@
 # Install ASC from a local checkout
 
 From the source ASC project root, pass the path to an existing target directory.
-The installer replaces shared ASC files in that directory, then **initializes**
-the target so generated state exists before it reports success.
+The installer replaces shared ASC files in that directory. For a cold target it
+runs **setup**, including service startup and setup hooks. If initialization
+outputs already exist, including in a partially initialized target, it runs
+**reinit** to refresh generated state without rerunning setup hooks.
 
 A successful install therefore writes (or refreshes) instance generated files
 such as `.env`, `data/asc/globals.sh`, and `data/asc/pivots.mk`. Without those

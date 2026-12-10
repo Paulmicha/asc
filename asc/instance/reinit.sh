@@ -16,12 +16,28 @@
 #
 # If the .env file is missing, calling reinit attempts to get the values from
 # the env.yml (if it exists).
+# Optional -n, -s, -t and -h arguments override DNA, STACK_VERSION,
+# INSTANCE_TYPE and HOST_TYPE respectively.
 #
 # @example
 #   make reinit
 #   # Or :
 #   asc/instance/reinit.sh
 #
+
+override_args=()
+
+while [[ $# -gt 0 ]]; do
+  case "$1" in
+    -n|-s|-t|-h)
+      [[ $# -lt 2 ]] && throw \
+        "Error in $BASH_SOURCE line $LINENO: missing value for $1."
+      override_args+=("$1" "$2")
+      shift 2
+      ;;
+    *) throw "Error in $BASH_SOURCE line $LINENO: unsupported option $1." ;;
+  esac
+done
 
 # Update 2024-06 cache results.
 . asc/core/cache_clear.sh
@@ -111,6 +127,6 @@ env -i \
   ASC_DB_ID="$ASC_DB_ID" \
   ASC_APPS="$ASC_APPS" \
   HOME="$HOME" LC_CTYPE="${LC_ALL:-${LC_CTYPE:-$LANG}}" PATH="$PATH" USER="$USER" \
-  asc/instance/init.sh "${init_args[@]}"
+  asc/instance/init.sh "${init_args[@]}" "${override_args[@]}"
 
     # -d "$INSTANCE_DOMAIN" \

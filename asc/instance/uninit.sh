@@ -6,7 +6,7 @@
 # The following hook is provided for letting extensions clean up their own
 # generated files and/or alter the purge_list_arr :
 #
-# $ make hook-debug s:instance a:uninit v:STACK_VERSION PROVISION_USING HOST_TYPE INSTANCE_TYPE
+# $ make hook-debug s:instance a:uninit v:DNA STACK_VERSION PROVISION_USING HOST_TYPE INSTANCE_TYPE
 #
 # These implementations may optionally alter entries to the following var in
 # calling scope :
@@ -35,7 +35,7 @@ purge_list_arr+=('data/asc/generated.mk')
 purge_list_arr+=('data/asc/active.sh')
 
 # Let extensions clean up their own generated files and/or alter the purge_list_arr.
-hook -s 'instance' -a 'uninit' -v 'STACK_VERSION PROVISION_USING HOST_TYPE INSTANCE_TYPE'
+hook -s 'instance' -a 'uninit' -v 'DNA STACK_VERSION PROVISION_USING HOST_TYPE INSTANCE_TYPE'
 
 # Process the purge_list_arr.
 for entry in "${purge_list_arr[@]}"; do

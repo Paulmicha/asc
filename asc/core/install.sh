@@ -4,9 +4,9 @@
 # Turns the given folder path into an ASC project instance.
 #
 # Copies shared ASC files from the current source checkout into the target
-# directory, then initializes that target so generated state (including
-# data/asc/pivots.mk) exists before reporting success. core-upgrade runs this
-# installer against an existing instance after selecting an upstream tree.
+# directory, then runs setup for a cold target or reinit when initialization
+# outputs already exist. Setup also starts services and runs setup hooks.
+# core-upgrade uses this installer against an existing instance.
 #
 # Optional positional arguments after the target path set the default DEFAULT_VARIANTS
 # globals in that list order: DNA, STACK_VERSION, INSTANCE_TYPE, HOST_TYPE.
@@ -92,6 +92,18 @@ if [[ $# -gt 0 ]]; then
   p_host_type_set=1
   shift
 fi
+
+# An instance with any initialization output is warm or stale. Decide before
+# copying or bootstrapping the target, which can itself generate cache files.
+instance_state='cold'
+for file in .env data/asc/globals.sh data/asc/pivots.mk data/asc/generated.mk \
+  data/asc/active.sh data/asc/cache/core/stamp data/asc/cache/pivots.sh \
+  data/asc/cache/make.sh; do
+  if [[ -f "$p_instance_path/$file" ]]; then
+    instance_state='initialized'
+    break
+  fi
+done
 
 echo "Copy ASC core files ..."
 
@@ -276,60 +288,13 @@ cp -f "README.asc.md" "$p_instance_path/README.asc.md"
 echo "Copy ASC core files : done."
 echo
 
-# Preserve existing instance globals when variant args are omitted (upgrade /
-# reinstall). Also keep PROVISION_USING and ASC_APPS so init does not reset them.
-existing_dna=''
-existing_stack_version=''
-existing_instance_type=''
-existing_host_type=''
-existing_provision_using=''
-existing_asc_apps=''
-existing_asc_ssh_pubkey=''
-
-if [[ -f "$p_instance_path/.env" ]]; then
-  # Parse into locals only: bootstrap may have already loaded readonly globals.
-  while IFS= read -r line _; do
-    case "$line" in
-      'DNA='*)
-        eval "existing_dna=${line#DNA=}"
-        ;;
-      'STACK_VERSION='*)
-        eval "existing_stack_version=${line#STACK_VERSION=}"
-        ;;
-      'INSTANCE_TYPE='*)
-        eval "existing_instance_type=${line#INSTANCE_TYPE=}"
-        ;;
-      'HOST_TYPE='*)
-        eval "existing_host_type=${line#HOST_TYPE=}"
-        ;;
-      'PROVISION_USING='*)
-        eval "existing_provision_using=${line#PROVISION_USING=}"
-        ;;
-      'ASC_APPS='*)
-        eval "existing_asc_apps=${line#ASC_APPS=}"
-        ;;
-      'ASC_SSH_PUBKEY='*)
-        eval "existing_asc_ssh_pubkey=${line#ASC_SSH_PUBKEY=}"
-        ;;
-    esac
-  done < "$p_instance_path/.env"
-fi
-
-# TODO 2026-12-10 Here, instead, just use either :
-#   1. setup if target path is cold (initial state)
-#   2. reinit if target path is warm or stale (initialized or "out of sync" state)
-[[ $p_dna_set -eq 0 && -n "$existing_dna" ]] && p_dna="$existing_dna"
-[[ $p_stack_version_set -eq 0 && -n "$existing_stack_version" ]] && p_stack_version="$existing_stack_version"
-[[ $p_instance_type_set -eq 0 && -n "$existing_instance_type" ]] && p_instance_type="$existing_instance_type"
-[[ $p_host_type_set -eq 0 && -n "$existing_host_type" ]] && p_host_type="$existing_host_type"
-
-init_args=(-y)
-[[ -n "$p_dna" ]] && init_args+=(-n "$p_dna")
-[[ -n "$p_stack_version" ]] && init_args+=(-s "$p_stack_version")
-[[ -n "$p_instance_type" ]] && init_args+=(-t "$p_instance_type")
-[[ -n "$p_host_type" ]] && init_args+=(-h "$p_host_type")
-[[ -n "$existing_provision_using" ]] && init_args+=(-p "$existing_provision_using")
-[[ -n "$existing_asc_apps" ]] && init_args+=(-a "$existing_asc_apps")
+# Reinit reads the target's existing settings. Explicit installer arguments
+# are passed through as init overrides after those settings.
+init_args=()
+[[ $p_dna_set -eq 1 && -n "$p_dna" ]] && init_args+=(-n "$p_dna")
+[[ $p_stack_version_set -eq 1 && -n "$p_stack_version" ]] && init_args+=(-s "$p_stack_version")
+[[ $p_instance_type_set -eq 1 && -n "$p_instance_type" ]] && init_args+=(-t "$p_instance_type")
+[[ $p_host_type_set -eq 1 && -n "$p_host_type" ]] && init_args+=(-h "$p_host_type")
 
 # Core appends pre-commit to ASC_GIT_HOOKS_WIRED, so instance init requires a
 # Git hooks directory. Create one when the target is not yet a work tree.
@@ -345,21 +310,27 @@ if [[ ! -d "$p_instance_path/.git/hooks" ]]; then
   fi
 fi
 
-echo "Initialize ASC instance at '$p_instance_path' ..."
+if [[ "$instance_state" == 'cold' ]]; then
+  lifecycle_action='setup'
+  lifecycle_args=("${p_instance_type:-dev}" "${p_host_type:-local}" "$p_stack_version" 'asc' "$p_dna")
+else
+  lifecycle_action='reinit'
+  lifecycle_args=("${init_args[@]}")
+fi
+
+echo "Run instance $lifecycle_action at '$p_instance_path' ..."
 
 (
   cd "$p_instance_path" || exit 9
   env -i \
-    ASC_SSH_PUBKEY="$existing_asc_ssh_pubkey" \
-    ASC_APPS="$existing_asc_apps" \
     HOME="$HOME" \
     LC_CTYPE="${LC_ALL:-${LC_CTYPE:-$LANG}}" \
     PATH="$PATH" \
     USER="$USER" \
-    bash asc/instance/init.sh "${init_args[@]}"
+    bash "asc/instance/$lifecycle_action.sh" "${lifecycle_args[@]}"
 ) || throw \
-  "Error in $BASH_SOURCE line $LINENO: shared files were installed under '$p_instance_path' but initialization failed. Generated state such as data/asc/pivots.mk may be missing or incomplete; fix the init failure before treating the install as successful." \
+  "Error in $BASH_SOURCE line $LINENO: shared files were installed under '$p_instance_path' but initialization failed during $lifecycle_action. Generated state such as data/asc/pivots.mk may be missing or incomplete; fix the failure before treating the install as successful." \
   9
 
-echo "Initialize ASC instance : done."
+echo "Instance $lifecycle_action : done."
 echo

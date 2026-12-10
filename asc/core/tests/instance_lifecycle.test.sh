@@ -38,12 +38,12 @@ test_uninit_skip_dir_and_file_notices() {
   cp -a asc "$fixture/"
   [[ -f .asc_extensions_ignore ]] && cp .asc_extensions_ignore "$fixture/"
   printf '%s\n' '#!/usr/bin/env bash' > "$fixture/data/asc/active.sh"
-  printf '%s\n' 'export STACK_VERSION=v1' > "$fixture/data/asc/globals.sh"
+  printf '%s\n' 'export STACK_VERSION=v1' 'export DNA=fixture' > "$fixture/data/asc/globals.sh"
   printf '%s\n' '# pivots' > "$fixture/data/asc/pivots.mk"
   printf '%s\n' 'FIXTURE=1' > "$fixture/.env"
 
   mkdir -p "$fixture/scripts/asc/extend/instance"
-  cat >"$fixture/scripts/asc/extend/instance/uninit.hook.sh" <<'EOF'
+  cat >"$fixture/scripts/asc/extend/instance/uninit.fixture.hook.sh" <<'EOF'
 #!/usr/bin/env bash
 purge_list_arr+=('data/asc/cache')
 EOF

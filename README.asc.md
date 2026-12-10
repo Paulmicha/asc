@@ -241,7 +241,7 @@ live results stay ignored and eligible frozen files remain trackable.
 
 | Entry point | Where to run it and what it uses |
 | --- | --- |
-| `make core-install <instance-path> [DNA] [STACK_VERSION] [INSTANCE_TYPE] [HOST_TYPE]` or the [install script](asc/core/install.sh) | From the reviewed source checkout. It reads the source working tree, including local changes, copies files into the named existing directory, then initializes that target. Optional args after the path set the default `DEFAULT_VARIANTS` globals in list order. Omitted values keep existing `.env` settings on an initialized instance; otherwise init applies the usual defaults. |
+| `make core-install <instance-path> [DNA] [STACK_VERSION] [INSTANCE_TYPE] [HOST_TYPE]` or the [install script](asc/core/install.sh) | From the reviewed source checkout. It copies files into the target, then runs setup for a cold instance (including service startup and setup hooks), or reinit if initialization outputs already exist. Optional args set `DEFAULT_VARIANTS` globals in list order. Omitted values keep existing `.env` settings on an initialized instance; otherwise setup uses its defaults. |
 | `make core-upgrade` or the [upgrade script](asc/core/upgrade.sh) | From the instance. It uses a shallow clone of the mother repository and runs that tree's installer with only the instance path, so existing variant globals are preserved. `ASC_BRANCH` selects a branch or tag, defaulting to `main`. With a reviewed tree already at `data/tmp/upstream-asc/`, pass `n` to reuse it and `k` as the second argument to keep it after success. |
 
 Inspect the target's installed launcher and the selected source's installer.

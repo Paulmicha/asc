@@ -2384,6 +2384,13 @@ and the [case study](#example-project-demo--case-study).
 
 &lt;/proposal-2026-12-08&gt;
 
+&lt;proposal-2026-12-10&gt;
+
+For a cold target, `core-install` runs setup, including service startup and
+setup hooks. When initialization outputs already exist, it runs reinit instead.
+
+&lt;/proposal-2026-12-10&gt;
+
 - **Git and diagnostics.** ASC's native Git hook scripts dispatch by event name.
   The README table-of-contents implementation now lives in
   `pre-commit-hook.hook.sh` and needs wiring from the generated `pre-commit`

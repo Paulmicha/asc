@@ -356,6 +356,36 @@ test_upgrade_gitignore_post_merge_intended_ignore_policy() {
 ##
 # Fresh install initializes the target: globals, pivots.mk, and registered gacp.
 #
+test_install_runs_setup_only_for_cold_target() {
+  local test_dir target status
+
+  test_dir="$(mktemp -d "$PWD/data/tmp/install-lifecycle.XXXXXX")"
+  target="$test_dir/instance"
+  mkdir -p "$target/scripts/asc/extend/instance"
+  cat > "$target/scripts/asc/extend/instance/post_setup.custom-dna.hook.sh" <<'EOF'
+printf '%s\n' "$DNA" >> setup-runs
+EOF
+
+  bash asc/core/install.sh "$target" custom-dna v2 dev local > "$test_dir/cold.out" 2>&1
+  status=$?
+  assertEquals "cold setup succeeds: $(cat "$test_dir/cold.out")" 0 "$status"
+  assertEquals 'setup hook runs with supplied DNA' 'custom-dna' "$(cat "$target/setup-runs" 2>/dev/null)"
+
+  # A missing generated file makes an initialized target stale, not cold.
+  rm -f "$target/data/asc/pivots.mk"
+  bash asc/core/install.sh "$target" replacement-dna > "$test_dir/stale.out" 2>&1
+  status=$?
+  assertEquals "stale reinit succeeds: $(cat "$test_dir/stale.out")" 0 "$status"
+  assertEquals 'reinit does not run setup hooks again' 'custom-dna' "$(cat "$target/setup-runs" 2>/dev/null)"
+  assertEquals 'reinit applies explicit DNA' 'replacement-dna' \
+    "$(grep -E '^DNA=' "$target/.env" | head -1 | cut -d= -f2-)"
+  assertEquals 'reinit preserves omitted stack version' 'v2' \
+    "$(grep -E '^STACK_VERSION=' "$target/.env" | head -1 | cut -d= -f2-)"
+  assertTrue 'reinit regenerates pivots' "[ -f '$target/data/asc/pivots.mk' ]"
+
+  rm -rf "$test_dir"
+}
+
 test_install_initializes_fresh_target_with_default_variants() {
   local test_dir target status gacp_recipe
 

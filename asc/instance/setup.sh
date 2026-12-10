@@ -11,8 +11,8 @@
 #     - "post_setup" to run vendor install, config import, cache clear, etc.
 #
 # To check post-setup hooks :
-# make hook-debug s:instance p:stage2 a:setup v:STACK_VERSION PROVISION_USING HOST_TYPE INSTANCE_TYPE
-# make hook-debug s:instance p:post a:setup v:STACK_VERSION PROVISION_USING HOST_TYPE INSTANCE_TYPE
+# make hook-debug s:instance p:stage2 a:setup v:DNA STACK_VERSION PROVISION_USING HOST_TYPE INSTANCE_TYPE
+# make hook-debug s:instance p:post a:setup v:DNA STACK_VERSION PROVISION_USING HOST_TYPE INSTANCE_TYPE
 #
 # NB : each step is idempotent (can be run several times without incidence, even
 # if current instance was already initialized or services are already running).
@@ -28,7 +28,8 @@
 # @param 3 [optional] String : STACK_VERSION global value. Defaults to an empty
 #   string.
 # @param 4 [optional] String : PROVISION_USING global value. Defaults to
-#   'compose'.
+#   'asc'.
+# @param 5 [optional] String : DNA global value; otherwise use init's default.
 #
 # @example
 #
@@ -70,6 +71,7 @@ instance_type='dev'
 host_type='local'
 stack_version=''
 provision_using='asc'
+dna="${5:-}"
 
 if [[ -n "$1" ]]; then
   instance_type="$1"
@@ -131,20 +133,10 @@ echo
 echo "$feedback ..."
 
 # Step 1 : init.
-if [[ -n "$stack_version" ]]; then
-  asc/instance/init.sh \
-    -t "$instance_type" \
-    -s "$stack_version" \
-    -h "$host_type" \
-    -p "$provision_using" \
-    -y
-else
-  asc/instance/init.sh \
-    -t "$instance_type" \
-    -h "$host_type" \
-    -p "$provision_using" \
-    -y
-fi
+init_args=(-t "$instance_type" -h "$host_type" -p "$provision_using" -y)
+[[ -n "$stack_version" ]] && init_args+=(-s "$stack_version")
+[[ -n "$dna" ]] && init_args+=(-n "$dna")
+asc/instance/init.sh "${init_args[@]}"
 
 if [[ $? -ne 0 ]]; then
   echo >&2
@@ -171,8 +163,8 @@ fi
 # @see asc/extensions/db/instance/post_setup.hook.sh
 . asc/bootstrap.sh
 
-hook -s 'instance' -p 'stage2' -a 'setup' -v 'STACK_VERSION PROVISION_USING HOST_TYPE INSTANCE_TYPE'
-hook -s 'instance' -p 'post' -a 'setup' -v 'STACK_VERSION PROVISION_USING HOST_TYPE INSTANCE_TYPE'
+hook -s 'instance' -p 'stage2' -a 'setup' -v 'DNA STACK_VERSION PROVISION_USING HOST_TYPE INSTANCE_TYPE'
+hook -s 'instance' -p 'post' -a 'setup' -v 'DNA STACK_VERSION PROVISION_USING HOST_TYPE INSTANCE_TYPE'
 
 notice "$feedback : done.
 "
