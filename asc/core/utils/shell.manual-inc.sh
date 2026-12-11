@@ -26,10 +26,10 @@
 # @example
 #   # Defaults to : printf '%s\n' "Hello world" >&2 ; exit 1
 #   # @see asc/instance/error.printf.hook.sh
-#   throw "Hello world"
+#   throw "Error in $BASH_SOURCE line $LINENO: Hello world"
 #
 #   # Customize the exit code :
-#   throw "Hello world" 3
+#   throw "Error in $BASH_SOURCE line $LINENO: Hello world" 3
 #
 throw() {
   error "$@"
@@ -38,9 +38,6 @@ throw() {
 
 ##
 # Triggers the 'error' hook suite.
-#
-# Call-local inputs (do not leak to the caller after return). Sourced error
-# hooks still see and may mutate these via Bash dynamic scope.
 #
 # @param 1 [optional] String p_message : error message.
 #   Defaults to '' (empty). Pass one quoted argument when the text spans lines.
@@ -56,8 +53,7 @@ throw() {
 # @param 5 [optional] String p_variants : space-separated hook variant variable
 #   names. Defaults to 'p_lv p_handler HOST_TYPE'.
 #
-# To list all the possible paths that can be used among which existing files_arr
-# will be sourced when the hook is triggered, run (in this order) :
+# To list all the possible paths that can be used, run (in this order) :
 # $ make hook-debug s:instance p:pre a:error v:p_lv p_handler HOST_TYPE
 # $ make hook-debug s:instance a:error v:p_lv p_handler HOST_TYPE
 # $ make hook-debug s:instance p:post a:error v:p_lv p_handler HOST_TYPE
@@ -111,8 +107,7 @@ error() {
 # The 'notice' action triggers a 'pre'-prefixed hook before triggering the
 # normal (unprefixed) hook. Same after ('post'-prefixed hook).
 #
-# To list all the possible paths that can be used among which existing files_arr
-# will be sourced when the hook is triggered, run (in this order) :
+# To list all the possible paths that can be used, run (in this order) :
 # $ make hook-debug s:instance p:pre a:notice v:LV HANDLER HOST_TYPE
 # $ make hook-debug s:instance a:notice v:LV HANDLER HOST_TYPE
 # $ make hook-debug s:instance p:post a:notice v:LV HANDLER HOST_TYPE
