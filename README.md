@@ -16,8 +16,8 @@
   - [Subject-oriented and Subject-object-oriented convention ("*the ASC way*")](#subject-oriented-and-subject-object-oriented-convention-the-asc-way)
   - [Agnostic stance (first/last served principle)](#agnostic-stance-firstlast-served-principle)
   - [ASC analogies for atoms, molecules, organisms, templates, pages](#asc-analogies-for-atoms-molecules-organisms-templates-pages)
-  - [Physical and/or long-term oriented](#physical-andor-long-term-oriented)
   - [Outside in VS inside out](#outside-in-vs-inside-out)
+  - [Physical and/or long-term oriented](#physical-andor-long-term-oriented)
   - [Things to avoid](#things-to-avoid)
     - [Over-concentration in too abstract choices of words](#over-concentration-in-too-abstract-choices-of-words)
     - [Editing core ASC ("mother") upstream-synced files directly](#editing-core-asc-mother-upstream-synced-files-directly)
@@ -262,6 +262,12 @@ By comparison with *Atomic Design*, this is roughly how ASC organizes and thinks
 
 It always matters to follow ASC subject-oriented convention for refactoring work because it allows for a better separation of responsabilities across implementations, in a very broad sense.
 
+### Outside in VS inside out
+
+Once again borrowing from the front-end analogies, instead of implementing things "from the outside in" (from the general level down to minute details), "the ASC way" encourages for always starting with the "atomic" seeds from which full pictures eventually, gradually grow - following ASC workflow's iterative process, branching model, etc.
+
+Or, using the codec analogy : a "reverse progressive JPEG" mode of thinking.
+
 ### Physical and/or long-term oriented
 
 The "polarization" of any kind of designation (choice of word) must remain a traçable reference of the entity being addressed in simple english (DSL, filesystem path, symlink, ramfs, network drives, mount points, hardware - laptop, pendrive, etc).
@@ -306,12 +312,6 @@ ASC provides very generic lower-level defaults meant as a kind of "naming & path
 |--------|-------------------------|---------|
 | `DNA` | `mother`, `home`, `instance`, `remote-instance`, `remote-controller` + TODO : freeform `asc://` ? | `instance` |
 | `DEFAULT_VARIANTS` | any variable in scope | `DNA STACK_VERSION INSTANCE_TYPE HOST_TYPE` |
-
-### Outside in VS inside out
-
-Once again borrowing from the front-end analogies, instead of implementing things "from the outside in" (from the general level down to minute details), "the ASC way" encourages for always starting with the "atomic" seeds from which full pictures eventually, gradually grow - following ASC workflow's iterative process, branching model, etc.
-
-Or, using the codec analogy : a "reverse progressive JPEG" mode of thinking.
 
 ### Things to avoid
 
