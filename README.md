@@ -17,6 +17,7 @@
   - [Agnostic stance (first/last served principle)](#agnostic-stance-firstlast-served-principle)
   - [ASC analogies for atoms, molecules, organisms, templates, pages](#asc-analogies-for-atoms-molecules-organisms-templates-pages)
   - [Physical and/or long-term oriented](#physical-andor-long-term-oriented)
+  - [Outside in VS inside out](#outside-in-vs-inside-out)
   - [Things to avoid](#things-to-avoid)
     - [Over-concentration in too abstract choices of words](#over-concentration-in-too-abstract-choices-of-words)
     - [Editing core ASC ("mother") upstream-synced files directly](#editing-core-asc-mother-upstream-synced-files-directly)
@@ -305,6 +306,12 @@ ASC provides very generic lower-level defaults meant as a kind of "naming & path
 |--------|-------------------------|---------|
 | `DNA` | `mother`, `home`, `instance`, `remote-instance`, `remote-controller` + TODO : freeform `asc://` ? | `instance` |
 | `DEFAULT_VARIANTS` | any variable in scope | `DNA STACK_VERSION INSTANCE_TYPE HOST_TYPE` |
+
+### Outside in VS inside out
+
+Once again borrowing from the front-end analogies, instead of implementing things "from the outside in" (from the general level down to minute details), "the ASC way" encourages for always starting with the "atomic" seeds from which full pictures eventually, gradually grow - following ASC workflow's iterative process, branching model, etc.
+
+Or, using the codec analogy : a "reverse progressive JPEG" mode of thinking.
 
 ### Things to avoid
 
