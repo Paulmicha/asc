@@ -240,6 +240,8 @@ Examples :
 | `instance` shortcuts | Core<br>Core<br>Core<br>Core<br>Core<br>Core<br>Core<br>Core<br>Core<br>Core | ✅<br>✅<br>✅<br>✅<br>✅<br>✅<br>✅<br>✅<br>✅<br>✅ | `init`<br>`setup`<br>`start`<br>`stop`<br>`restart`<br>`build`<br>`rebuild`<br>`review`<br>`sync`<br>`uninit` | `asc/instance/`<br>  `init.sh`<br>  `setup.sh`<br>  `start.sh`<br>  `stop.sh`<br>  `restart.sh`<br>  `build.sh`<br>  `rebuild.sh`<br>  `review.sh`<br>  `sync.sh`<br>  `uninit.sh` | `data/instance/local/README.md`<br>`data/asc/README.md` | `docs/how-to/asc/reinitialize-instance.md`<br>`docs/how-to/asc/uninitialize-instance.md`<br>`docs/how-to/asc/apply-compose-stack-changes.md`<br>`docs/how-to/asc/rebuild-compose-stack.md` | <ul><li><code>hook -s 'instance' -p 'pre' -a 'stop' -v 'STACK_VERSION PROVISION_USING HOST_TYPE INSTANCE_TYPE'</code><br><code>asc/extensions/db/instance/pre_stop.hook.sh</code></li><li><code>hook -s 'instance' -a 'stop' -v 'STACK_VERSION PROVISION_USING HOST_TYPE INSTANCE_TYPE'</code><br><code>asc/extensions/compose/instance/stop.compose.hook.sh</code></li></ul> |
 | Fictitious instance-specific examples | Specifics<br>Specifics<br>Specifics<br>Specifics<br>Specifics<br>Specifics<br>Specifics<br>Specifics<br>Specifics<br>Specifics | 💭<br>💭<br>💭<br>💭<br>💭<br>💭<br>💭<br>💭<br>💭<br>💭 | `a11y-test`<br>`app-review`<br>`com-scan`<br>`html-tutorial`<br>`https-test`<br>`ssh-scan`<br>`tunnel-review`<br>`scale-report`<br>`software-gap`<br>`hardware-scan` | `scripts/asc/extend/`<br>  `a11y/test.sh`<br>  `app/review.sh`<br>  `com/scan.sh`<br>  `html/tutorial.sh`<br>  `https/test.sh`<br>  `ssh/scan.sh`<br>  `tunnel/review.sh`<br>  `scale/report.sh`<br>  `software/gap.sh`<br>  `hardware/scan.sh` | `data/a11y/test/`<br>`data/app/review/`<br>`data/com/scan/`<br>`data/html/tutorial/`<br>`data/https/test/`<br>`data/ssh/scan/`<br>`data/tunnel/review/`<br>`data/scale/report/`<br>`data/software/gap/`<br>`data/hardware/scan/` | `docs/how-to/a11y/test.md`<br>`docs/reviews/app/review.md`<br>`docs/reports/com/scan.md`<br>`docs/tutorials/html/tutorial.md`<br>`docs/how-to/https/test.md`<br>`docs/reports/ssh/scan.md`<br>`docs/reviews/tunnel/review.md`<br>`docs/reports/scale/report.md`<br>`docs/reports/software/gap.md`<br>`docs/reports/hardware/scan.md` | <ul><li><code>hook -s 'a11y' -a 'test' -v "$DEFAULT_VARIANTS"</code><br><code>scripts/asc/extend/a11y/test.instance.hook.sh</code> — illustrative <code>DNA=instance</code> implementation.</li><li><code>hook -s 'app' -a 'review' -v "$DEFAULT_VARIANTS"</code><br><code>scripts/asc/extend/app/review.remote-controller.hook.sh</code> — illustrative <code>DNA=remote-controller</code> implementation.</li></ul> |
 
+It always matters to follow ASC subject-oriented convention, especially for things like for refactoring, because it allows for a better separation of responsabilities across implementations in a very broad sense.
+
 ### Agnostic stance (first/last served principle)
 
 Potential collisions in filesystem ?
@@ -250,17 +252,27 @@ Resolution : first/last served principle (see hooks + variants, `scripts/asc/ext
 
 [Atomic Design](https://atomicdesign.bradfrost.com/chapter-2/) vocabulary must be reserved for front-end work, otherwise the overlap would turn the prose in some projects too hard to follow (the *Go* game and internet *domain names squatting* analogies come with a disambiguation price), so we need our own designations of a similar pattern for thinking about and talking about "standard parts" of projects using ASC.
 
+To quote the book :
+
+> [...] Five distinct stages concurrently work together to produce effective user interface design systems. To sum up atomic design in a nutshell:
+> 
+> 1. Atoms are UI elements that can’t be broken down any further and serve as the elemental building blocks of an interface.
+> 2. Molecules are collections of atoms that form relatively simple UI components.
+> 3. Organisms are relatively complex components that form discrete sections of an interface.
+> 4. Templates place components within a layout and demonstrate the design’s underlying content structure.
+> 5. Pages apply real content to templates and articulate variations to demonstrate the final UI and test the resilience of the design system.
+
 We already ship special low-level (high-genericity) function names like hook(), global(), str(), tpl(), gen(), doc(), throw(), notice(), commit(), push(), fork() in ASC core.
 
 By comparison with *Atomic Design*, this is roughly how ASC organizes and thinks about projects :
 
-1. scripts / any "active" file ~ atoms
-1. functions ~ molecules
-1. "wrappers" ~ organisms
+1. functions or tiny script wrappers ~ atoms
+1. generic scripts ~ molecules
+1. specific scripts ~ organisms
 1. instance ~ templates
 1. host ~ pages
 
-It always matters to follow ASC subject-oriented convention for refactoring work because it allows for a better separation of responsabilities across implementations, in a very broad sense.
+TODO rewrite the above as a table with concrete examples.
 
 ### Outside in VS inside out
 
