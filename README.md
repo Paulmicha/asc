@@ -267,8 +267,8 @@ We already ship special low-level (high-genericity) function names like hook(), 
 By comparison with *Atomic Design*, this is roughly how ASC organizes and thinks about projects :
 
 1. functions or tiny script wrappers ~ atoms
-1. generic scripts ~ molecules
-1. specific scripts ~ organisms
+1. specific scripts ~ molecules
+1. generic scripts ~ organisms
 1. instance ~ templates
 1. host ~ pages
 
